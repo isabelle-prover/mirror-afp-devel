@@ -15,8 +15,7 @@ sig
 
   val map : (key -> 'a -> 'b) -> 'a map -> 'b map
 
-  exception SAME
-  (*raises SAME if entry is not found*)
+  (*returns the map unchanged if the entry is not found*)
   val map_entry : key -> ('a -> 'a) -> 'a map -> 'a map
   val map_default : key * 'a -> ('a -> 'a) -> 'a map -> 'a map
 
@@ -37,7 +36,6 @@ val lookup = T.lookup
 
 val map = T.map
 
-exception SAME = T.SAME
 val map_entry = T.map_entry
 val map_default = T.map_default
 

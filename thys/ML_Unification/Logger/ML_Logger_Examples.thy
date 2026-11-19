@@ -2,6 +2,7 @@
 subsection \<open>Examples\<close>
 theory ML_Logger_Examples
   imports
+    ML_Attributes
     ML_Logger
     Setup_Result_Commands
 begin

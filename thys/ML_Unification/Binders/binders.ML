@@ -51,18 +51,16 @@ fun nth_binder_data binders = snd o nth binders
 fun replace_binders binders t = let val bvars = map snd binders
   in subst_bounds (bvars, t) end
 
-(*generalised from term.ML*)
-fun abstract_over lev v body =
-  let fun term lev tm =
-    if v aconv tm then Bound lev
-    else (case tm of
-        Abs (a, T, t) => Abs (a, T, term (lev + 1) t)
-      | t $ u => (term lev t $ Same.commit (term lev) u
+fun replace_frees binders =
+  let
+    fun term lev (Abs (a, T, t)) = Abs (a, T, term (lev + 1) t)
+      | term lev (t $ u) = (term lev t $ Same.commit (term lev) u
           handle Same.SAME => t $ term lev u)
-      | _ => raise Same.SAME)
-  in Same.commit (term lev) body end
-
-val replace_frees = General_Util.fold_rev_index (fn (i, (_, t)) => abstract_over i t)
+      | term lev (v as Free _) = (case find_index (fn (_, u) => v aconv u) binders of
+          ~1 => raise Same.SAME
+        | i => Bound (i + lev))
+      | term _ _ = raise Same.SAME
+  in Same.commit (term 0) end
 
 fun norm_binders norm =
   map (fn ((n, _), t) => let val t' = Same.commit norm t in ((n, snd (dest_Free t')), t') end)

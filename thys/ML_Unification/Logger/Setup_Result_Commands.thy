@@ -22,8 +22,7 @@ ML\<open>
       (parse >> (setup_result #> Context.theory_map #> Toplevel.theory));
     Outer_Syntax.local_theory \<^command_keyword>\<open>local_setup_result\<close>
       "ML setup with result for local theory"
-      (parse >> (setup_result #> K #>
-        Local_Theory.declaration {pos = \<^here>, syntax = false, pervasive = false}))
+      (parse >> (setup_result #> Context.proof_map))
   end
 \<close>
 

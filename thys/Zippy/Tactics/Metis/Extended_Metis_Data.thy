@@ -4,6 +4,7 @@ theory Extended_Metis_Data
   imports
     HOL.Metis
     ML_Unification.ML_Functor_Instances
+    ML_Unification.ML_General_Utils
     ML_Unification.ML_Logger
     SpecCheck.SpecCheck_Show
 begin

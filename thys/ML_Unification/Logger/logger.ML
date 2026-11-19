@@ -109,17 +109,20 @@ val ALL = 1000
 fun should_log level log_level = level <= log_level andalso level > OFF
 
 type logger_name = bstring
-datatype logger_binding = Logger_Binding of binding
+(*caches the binding's path for fast lookups*)
+datatype logger_binding = Logger_Binding of binding * Binding_Tree.path
 
-fun binding_of (Logger_Binding binding) = binding
+fun logger_binding binding = Logger_Binding (binding, Binding_Tree.path_of binding)
+fun binding_of (Logger_Binding (binding, _)) = binding
+fun path_of (Logger_Binding (_, path)) = path
 
 val root_name = "Root"
-val root = Binding.name root_name |> Logger_Binding
-fun create_child_logger (Logger_Binding parent) child_name =
-  let val child = Binding.qualify_name true parent child_name
+val root = Binding.name root_name |> logger_binding
+fun create_child_logger parent child_name =
+  let val child = Binding.qualify_name true (binding_of parent) child_name
   in
     if Symbol_Pos.is_identifier (Binding.name_of child)
-    then Logger_Binding child
+    then logger_binding child
     else error ("Bad identifier for child logger " ^ ML_Syntax.print_string child_name)
   end
 val pretty_binding = Binding.pretty o binding_of
@@ -152,7 +155,7 @@ fun set_config_show_logger show_logger {output, log_level, msg_filter,...} =
   {log_level = log_level, output = output, msg_filter = msg_filter, show_logger = show_logger}
 
 fun log_config binding {log_level, output, msg_filter, show_logger} level message_f =
-  if level > log_level then ()
+  if not (should_log level log_level) then ()
   else
     let val msg = message_f ()
       |> show_logger ? (fn msg => Pretty.fbreaks [
@@ -171,8 +174,7 @@ structure Logger_Data = Generic_Data(
   val merge = BT.merge
 )
 
-fun lookup_logger (Logger_Binding binding) =
-  Logger_Data.get #> (fn bt => BT.lookup bt binding)
+fun lookup_logger binding = Logger_Data.get #> (fn bt => BT.lookup_path bt (path_of binding))
 fun insert_logger bcp context =
   (Logger_Data.map (apfst binding_of bcp |> BT.insert) context)
   handle (exn as BT.INSERT) => (warning (Pretty.block [
@@ -183,13 +185,11 @@ fun insert_logger bcp context =
     Exn.reraise exn)
 
 fun insert_logger_safe bcp = Logger_Data.map (apfst binding_of bcp |> BT.insert_safe)
-fun delete_logger (Logger_Binding binding) = Logger_Data.map (BT.delete_safe binding)
-fun cut_loggers (Logger_Binding binding) = Logger_Data.map (BT.cut_safe binding)
+fun delete_logger binding = Logger_Data.map (BT.delete_safe (binding_of binding))
+fun cut_loggers binding = Logger_Data.map (BT.cut_safe (binding_of binding))
 
-fun set_logger (Logger_Binding binding) f =
-  Logger_Data.map (BT.map binding (Option.map f))
-fun set_loggers (Logger_Binding binding) f =
-  Logger_Data.map (BT.map_below binding (Option.map f))
+fun set_logger binding f = Logger_Data.map (BT.map (binding_of binding) (Option.map f))
+fun set_loggers binding f = Logger_Data.map (BT.map_below (binding_of binding) (Option.map f))
 
 fun set_output binding = set_logger binding o set_config_output
 fun set_outputs binding = set_loggers binding o set_config_output

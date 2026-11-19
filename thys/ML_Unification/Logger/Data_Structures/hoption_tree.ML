@@ -83,9 +83,9 @@ fun check_empty hoptt = if is_empty hoptt then raise EMPTY else hoptt
 fun del [] cut hoptt =
       delete_data hoptt |> cut ? (map_map (K M.empty)) |> check_empty
   | del (l :: ls) cut hoptt =
-      let val hoptt = map_map (M.map_entry l (del ls cut)) hoptt
-        handle M.SAME => raise DELETE
-          | EMPTY => map_map (M.delete l) hoptt
+      let val hoptt = if is_none (M.lookup (get_map hoptt) l) then raise DELETE
+        else map_map (M.map_entry l (del ls cut)) hoptt
+          handle EMPTY => map_map (M.delete l) hoptt
       in check_empty hoptt end
 in
 
@@ -102,7 +102,6 @@ fun map_aux [] map_below f hoptt =
       map_data f hoptt |> map_below ? (map_map (M.map (map_aux [] true f |> K)))
   | map_aux (l :: ls) map_below f hoptt =
       map_map (M.map_entry l (map_aux ls map_below f)) hoptt
-      handle M.SAME => hoptt
 in
 
 fun map word = map_aux word false

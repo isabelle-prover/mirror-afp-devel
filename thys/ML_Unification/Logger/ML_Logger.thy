@@ -2,7 +2,7 @@
 section \<open>ML Logger\<close>
 theory ML_Logger
   imports
-    ML_Attributes
+    ML_Code_Utils
 begin
 
 paragraph \<open>Summary\<close>

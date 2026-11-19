@@ -2,7 +2,6 @@
 section \<open>ML-Binders\<close>
 theory ML_Binders
   imports
-    ML_General_Utils
     ML_Normalisations
 begin
 

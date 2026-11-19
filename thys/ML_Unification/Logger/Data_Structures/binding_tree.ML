@@ -10,6 +10,9 @@ sig
   val is_empty : 'a binding_tree -> bool
 
   val lookup: 'a binding_tree -> binding -> 'a option
+  type path = string list
+  val path_of : binding -> path
+  val lookup_path: 'a binding_tree -> path -> 'a option
 
   exception INSERT
   (*raises INSERT if the entry is already set*)
@@ -40,24 +43,26 @@ struct
 
 structure HOT = HOption_Tree(TableMap(Symtab))
 
-fun full_path_of binding = (Binding.path_of binding |> map fst) @ [Binding.name_of binding]
+type path = string list
+fun path_of binding = (Binding.path_of binding |> map fst) @ [Binding.name_of binding]
 
 type 'a binding_tree = 'a HOT.hoption_tree
 val empty = HOT.empty
 val is_empty = HOT.is_empty
-fun lookup bt = HOT.lookup bt o full_path_of
+val lookup_path = HOT.lookup
+fun lookup bt = lookup_path bt o path_of
 exception INSERT = HOT.INSERT
-fun insert p = HOT.insert (apfst full_path_of p)
-fun insert_safe p = HOT.insert_safe (apfst full_path_of p)
+fun insert p = HOT.insert (apfst path_of p)
+fun insert_safe p = HOT.insert_safe (apfst path_of p)
 exception DELETE = HOT.DELETE
-fun delete binding = HOT.delete (full_path_of binding)
-fun delete_safe  binding = HOT.delete_safe (full_path_of binding)
-fun cut binding = HOT.cut (full_path_of binding)
-fun cut_safe  binding = HOT.cut_safe (full_path_of binding)
-fun map binding = HOT.map (full_path_of binding)
-fun map_below binding = HOT.map_below (full_path_of binding)
+fun delete binding = HOT.delete (path_of binding)
+fun delete_safe  binding = HOT.delete_safe (path_of binding)
+fun cut binding = HOT.cut (path_of binding)
+fun cut_safe  binding = HOT.cut_safe (path_of binding)
+fun map binding = HOT.map (path_of binding)
+fun map_below binding = HOT.map_below (path_of binding)
 val join = HOT.join
 
-fun merge opttp = join (fn (data1, data2) => if is_none data1 then data2 else data1) opttp
+fun merge p = join merge_options p
 
 end
