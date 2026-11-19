@@ -56,7 +56,7 @@ fun obj_logic_hint_preprocessor eq_eq_meta_eq default_conv ctxt =
   let
     fun eq_conv ct = (if can Thm.dest_equals ct then Conv.all_conv
       else Conv.rewr_conv eq_eq_meta_eq else_conv default_conv) ct
-    val forall_eq_conv = Conversion_Util.repeat_forall_conv (K o K eq_conv)
+    val forall_eq_conv = Conv.params_conv ~1 (K eq_conv)
   in Conversion_Util.imp_conv (forall_eq_conv ctxt) eq_conv |> Conversion_Util.apply_thm_conv end
 
 (*Tries to apply a hint to solve E-unification of (t1 \<equiv>? t2).

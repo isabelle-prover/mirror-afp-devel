@@ -73,13 +73,12 @@ fun subgoal_thm_from_concl_thm cbinders cprems ctxt concl_thm =
   let fun all_abstract (_, cfree) = forall_intr ctxt cfree
   in
     (*introduce the premises*)
-    SOME (fold_rev Thm.implies_intr cprems concl_thm)
+    SOME (Drule.implies_intr_list cprems concl_thm)
     (*introduce abstractions for the fresh Frees*)
     |> fold (Option.mapPartial o all_abstract) cbinders
   end
 
-fun protect thm = Thm.instantiate' [] [SOME (Thm.cprop_of thm)] Drule.protectI
-  |> Thm.elim_implies thm
+val protect = Goal.protect 0
 
 (*Tactic.make_elim allows no context passing but Thm.biresolution fails to certificate certain
 theorems without a context*)

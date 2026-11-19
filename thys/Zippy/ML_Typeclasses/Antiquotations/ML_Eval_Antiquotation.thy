@@ -2,6 +2,7 @@
 section \<open>ML Eval Antiquotation\<close>
 theory ML_Eval_Antiquotation
   imports
+    ML_Unification.ML_Attributes
     ML_Unification.ML_Functor_Instances
 begin
 

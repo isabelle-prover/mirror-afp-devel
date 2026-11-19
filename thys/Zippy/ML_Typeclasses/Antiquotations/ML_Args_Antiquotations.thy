@@ -2,6 +2,7 @@
 section \<open>ML Arguments Antiquotations\<close>
 theory ML_Args_Antiquotations
   imports
+    ML_Unification.ML_Attribute_Utils
     ML_Unification.ML_Functor_Instances
 begin
 

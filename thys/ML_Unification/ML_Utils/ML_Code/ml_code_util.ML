@@ -31,6 +31,14 @@ sig
   val list : code list -> code
   val record : code -> (code * code) list -> code
 
+  val eval_map_context : code * Position.T -> Context.generic -> Context.generic
+
+  type 'a value_tag
+  (*the string must be the ML name of the resulting value_tag*)
+  val value_tag : string -> 'a value_tag
+  val put_value : 'a value_tag -> 'a -> Context.generic -> Context.generic
+  (*evaluates code of the tag's type*)
+  val eval_value : 'a value_tag -> code * Position.T -> Context.generic -> 'a
 end
 
 structure ML_Code_Util : ML_CODE_UTIL =
@@ -57,9 +65,27 @@ fun enclose start close code = flat [start, code, close]
 val atomic = enclose (read "(") (read ")")
 val tuple = commas #> enclose (read "(") (read ")")
 fun option NONE = read "NONE"
-  | option (SOME c) = read "SOME" @ c
+  | option (SOME c) = read "SOME" @ atomic c
 val list = commas #> enclose (read "[") (read "]")
 fun record delim = map (fn (v, t) => v @ delim @ t)
   #> commas #> enclose (read "{") (read "}")
+
+fun eval_map_context (code, pos) = ML_Context.expression pos (read "Context.>>" @ atomic code)
+
+datatype 'a value_tag = Value_Tag of string * 'a Universal.tag
+fun value_tag name = Value_Tag (name, Universal.tag ())
+
+structure Value_Data = Generic_Data(
+  type T = Universal.universal option
+  val empty = NONE
+  val merge = K NONE
+)
+
+fun put_value (Value_Tag (_, tag)) = Value_Data.put o SOME o Universal.tagInject tag
+
+fun eval_value (Value_Tag (name, tag)) (code, pos) context =
+  Value_Data.put NONE context
+  |> eval_map_context (read ("ML_Code_Util.put_value " ^ name) @ atomic code, pos)
+  |> Value_Data.get |> the |> Universal.tagProject tag
 
 end

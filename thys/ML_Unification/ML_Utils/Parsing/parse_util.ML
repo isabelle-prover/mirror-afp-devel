@@ -63,11 +63,12 @@ sig
   val thms : (thm list) context_parser
   val nonempty_thms : (Context.generic * Token.T list -> string) -> (thm list) context_parser
 
-  (*the following structure may be ignored; it is needed for below ML_int parser*)
-  structure Internal_Int_Data : GENERIC_DATA
+  val ML_value : 'a ML_Code_Util.value_tag -> (Token.T list -> string) -> 'a context_parser
+
+  val internal_int_tag : int ML_Code_Util.value_tag
   val ML_int : (Token.T list -> string) -> int context_parser
 
-  structure Internal_String_Data : GENERIC_DATA
+  val internal_string_tag : string ML_Code_Util.value_tag
   val ML_string : (Token.T list -> string) -> string context_parser
 end
 
@@ -114,7 +115,9 @@ fun distinct_list eq msg_of = filter (not o has_duplicates eq) (fail o msg_of)
 fun nonempty_name msg_of = filter (curry (op <>) "") (K (fail msg_of)) Args.name
 
 val code = if_eof (K o K []) ML_Code_Util.parse_code
-fun nonempty_code msg_of = nonempty_list msg_of code
+fun nonempty_code msg_of =
+  let val is_proper = fn Antiquote.Text tok => not (ML_Lex.is_improper tok) | _ => true
+  in filter (exists is_proper) (K (fail msg_of)) code end
 
 val bool = Scan.recover (Args.name >> Value.parse_bool)
   (fail (K "expected \"true\" or \"false\""))
@@ -122,10 +125,10 @@ val bool = Scan.recover (Args.name >> Value.parse_bool)
 val eq = Parse.$$$ "\<equiv>" || Parse.$$$ "=" || fail (K "expected \"=\" or \"\<equiv>\"")
 
 val none_string = "NONE"
-fun none ts = (Parse.$$$ none_string >> K NONE) ts
+fun none ts = (Args.$$$ none_string >> K NONE) ts
 
-fun gen_option_value none value_descr scan = scan >> SOME
-  || none
+fun gen_option_value none value_descr scan = none
+  || scan >> SOME
   || fail (K ("expected " ^ value_descr ^ " or \"" ^ none_string ^ "\""))
 fun option_value value_descr = gen_option_value none value_descr
 fun option_value' value_descr = gen_option_value (Scan.lift none) value_descr
@@ -138,36 +141,16 @@ fun multi_thm x = Attrib.multi_thm x handle ERROR m => fail (K m) ()
 val thms = Scan.repeats multi_thm
 fun nonempty_thms msg_of = nonempty_list msg_of thms
 
-structure Internal_Int_Data = Generic_Data(type T = int; val empty = 0; val merge = fst)
+fun ML_value tag empty_msg_of =
+  (Scan.lift (nonempty_code empty_msg_of) -- Args.context |> position')
+  >> (fn ((code, ctxt), pos) => ML_Code_Util.eval_value tag (code, pos) (Context.Proof ctxt))
 
-fun ML_int empty_msg_of =
-  let fun int_from_code ((code, ctxt), pos) =
-    let val put_int_code = ML_Code_Util.read \<^unchecked_name>\<open>Parse_Util.Internal_Int_Data.put\<close>
-      @ ML_Code_Util.atomic code
-    in
-      Context.Proof ctxt
-      |> ML_Attribute_Util.attribute_map_context (ML_Attribute.run_map_context (put_int_code, pos))
-      |> Internal_Int_Data.get
-    end
-  in
-    Scan.lift Parse.int
-    || ((Scan.lift (nonempty_code empty_msg_of) -- Args.context |> position') >> int_from_code)
-  end
+val internal_int_tag : int ML_Code_Util.value_tag =
+  ML_Code_Util.value_tag \<^unchecked_name>\<open>Parse_Util.internal_int_tag\<close>
+fun ML_int empty_msg_of = Scan.lift Parse.int || ML_value internal_int_tag empty_msg_of
 
-structure Internal_String_Data = Generic_Data(type T = string; val empty = ""; val merge = fst)
-
-fun ML_string empty_msg_of =
-  let fun string_from_code ((code, ctxt), pos) =
-    let val put_string_code = ML_Code_Util.read \<^unchecked_name>\<open>Parse_Util.Internal_String_Data.put\<close>
-      @ ML_Code_Util.atomic code
-    in
-      Context.Proof ctxt
-      |> ML_Attribute_Util.attribute_map_context (ML_Attribute.run_map_context (put_string_code, pos))
-      |> Internal_String_Data.get
-    end
-  in
-    Scan.lift Parse.string
-    || ((Scan.lift (nonempty_code empty_msg_of) -- Args.context |> position') >> string_from_code)
-  end
+val internal_string_tag : string ML_Code_Util.value_tag =
+  ML_Code_Util.value_tag \<^unchecked_name>\<open>Parse_Util.internal_string_tag\<close>
+fun ML_string empty_msg_of = Scan.lift Parse.string || ML_value internal_string_tag empty_msg_of
 
 end

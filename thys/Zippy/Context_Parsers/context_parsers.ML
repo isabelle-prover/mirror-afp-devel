@@ -135,20 +135,11 @@ val parse_entries =
     val default_entries = PA.empty_entries ()
   in PA.parse_entries_required Parse.and_list1 true [] parse_entry default_entries end
 
-fun attribute (entries, pos) =
-  let
-    fun continue_attr (context, thm) = (SOME context, SOME thm)
-    val add_attr = PA.get_add_safe entries
-      |> (fn SOME entries => add_attribute (entries, pos) | NONE => continue_attr)
-    val del_attr = PA.get_del_safe entries
-      |> (fn SOME entries => del_attribute (entries, pos) | NONE => continue_attr)
-    val default_attr = PA.get_default_safe entries
-      |> (fn SOME default => default_attribute (default, pos) | NONE => continue_attr)
-  in
-    ML_Attribute_Util.apply_attribute del_attr
-    #> ML_Attribute_Util.apply_attribute add_attr
-    #> default_attr
-  end
+fun attribute (entries, pos) = ML_Attribute_Util.then_attributes (map_filter I [
+    Option.map (del_attribute o rpair pos) (PA.get_del_safe entries),
+    Option.map (add_attribute o rpair pos) (PA.get_add_safe entries),
+    Option.map (default_attribute o rpair pos) (PA.get_default_safe entries)
+  ])
 
 val parse_attribute = PU.position parse_entries >> attribute
   || PU.position add_arg_parser >> add_attribute

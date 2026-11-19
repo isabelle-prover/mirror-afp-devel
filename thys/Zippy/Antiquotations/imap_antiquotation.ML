@@ -60,8 +60,8 @@ fun mk_code entries ctxt =
   end
 
 val encl_parser = Parse.embedded -- Parse.embedded
-fun pos_n_parser fail_neg = PU.filter (curry (op <=) 0) (PU.fail fail_neg)
-  (Parse_Util.ML_int (K "number most not be empty"))
+fun nonneg_n_parser fail_neg = PU.filter (curry (op <=) 0) (PU.fail fail_neg)
+  (Parse_Util.ML_int (K "number must not be empty"))
 
 val fun_parser = Parse.embedded --| Parse.$$$ "=>" -- Parse.embedded_input
 
@@ -69,8 +69,8 @@ val arg_parsers = {
   sep = SOME Parse.embedded,
   encl = SOME encl_parser,
   encl_inner = SOME encl_parser,
-  start = SOME (pos_n_parser (K "start index must be non-negative")),
-  stop = SOME (pos_n_parser (K "end index must be non-negative")),
+  start = SOME (nonneg_n_parser (K "start index must be non-negative")),
+  stop = SOME (nonneg_n_parser (K "end index must be non-negative")),
   f = SOME fun_parser
 }
 

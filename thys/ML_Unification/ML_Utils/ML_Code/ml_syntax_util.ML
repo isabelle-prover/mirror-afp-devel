@@ -100,7 +100,7 @@ val mk_datatype_prefix = prefix "datatype "
 fun mk_datatype s1 s2 = spaces [mk_datatype_prefix s1, "=", s2]
 
 val mk_fun_type = space_implode " -> "
-val mk_fun_type_atomic = space_implode " -> " #> atomic
+val mk_fun_type_atomic = mk_fun_type #> atomic
 fun mk_type_app t = suffix (" " ^ t) o enclose "(" ")"
 val mk_poly_type = prefix "'"
 fun mk_poly_type_index t = prefix (mk_poly_type t) o string_of_int

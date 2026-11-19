@@ -1,9 +1,7 @@
 \<^marker>\<open>creator "Kevin Kappelmann"\<close>
 section \<open>ML Parsing Utils\<close>
 theory ML_Parsing_Utils
-  imports
-    ML_Attributes
-    ML_Attribute_Utils
+  imports ML_Code_Utils
 begin
 
 paragraph \<open>Summary\<close>

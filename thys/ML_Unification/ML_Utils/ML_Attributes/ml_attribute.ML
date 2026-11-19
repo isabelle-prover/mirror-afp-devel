@@ -5,8 +5,7 @@ Attributes from ML code.
 *)
 signature ML_ATTRIBUTE =
 sig
-  val get_thm : Context.generic -> thm
-  val put_thm : thm -> Context.generic -> Context.generic
+  val put_attribute : attribute -> Context.generic -> Context.generic
 
   val run_attribute : ML_Code_Util.code * Position.T -> attribute
   val run_mixed_attribute : ML_Code_Util.code * Position.T -> attribute
@@ -21,28 +20,19 @@ struct
 
 structure U = ML_Code_Util
 
-structure Thm_Data = Generic_Data(
-  type T = thm
-  val empty = Drule.dummy_thm
-  val merge = fst
+structure Attribute_Data = Generic_Data(
+  type T = attribute option
+  val empty = NONE
+  val merge = K NONE
 )
 
-val get_thm = Thm_Data.get
-val put_thm = Thm_Data.put
+val put_attribute = Attribute_Data.put o SOME
 
 fun run_attribute (code, pos) (context, thm) =
   let
-    val context = put_thm thm context
-    val (context_internal, thm_internal) = apply2 (U.read o U.internal_name) ("context", "thm")
-    val code =
-      U.read "Context.>> (fn" @ context_internal @ U.read "=>" @
-      U.read "let val" @ thm_internal @ U.read "= ML_Attribute.get_thm" @ context_internal @
-      U.read "val" @ U.tuple [thm_internal, context_internal] @ U.read "=" @
-        U.read \<^unchecked_name>\<open>Thm.apply_attribute\<close> @ U.atomic code @ thm_internal @ context_internal @
-      U.read "in ML_Attribute.put_thm" @ thm_internal @ context_internal @ U.read "end)"
-    val context = ML_Context.expression pos code context
-    val thm = get_thm context
-  in (SOME context, SOME thm) end
+    val code = U.read "Context.>> (ML_Attribute.put_attribute" @ U.atomic code @ U.read ")"
+    val attr = ML_Context.expression pos code context |> Attribute_Data.get |> the
+  in Context.setmp_generic_context (SOME context) attr (context, thm) end
 
 fun run_mixed_attribute (code, pos) =
   let val code = U.read \<^unchecked_name>\<open>Thm.mixed_attribute\<close> @ U.atomic code

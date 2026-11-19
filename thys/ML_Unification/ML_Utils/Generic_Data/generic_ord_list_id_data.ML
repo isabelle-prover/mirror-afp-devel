@@ -82,7 +82,8 @@ val eq_data_id = apply2 get_id #> eq_id
 structure Data = Generic_Data(
   type T = datas
   val empty = []
-  fun merge (xs, ys) = subtract eq_data_id xs ys |> curry (Ord_List.merge ord_data) xs)
+  fun merge (xs, ys) = if pointer_eq (xs, ys) then xs
+    else subtract eq_data_id xs ys |> curry (Ord_List.merge ord_data) xs)
 
 fun get_datas context = Data.get context
   |> map (morph_data (Morphism.transfer_morphism'' context))
@@ -138,14 +139,10 @@ val parse_entries =
     val default_entries = PM.empty_entries ()
   in PM.parse_entries_required Parse.and_list1 true [] parse_entry default_entries end
 
-fun attribute (entries, pos) =
-  let
-    fun default_attr (context, thm) = (SOME context, SOME thm)
-    val add_attr = PM.get_add_safe entries
-      |> (fn SOME entries => add_attribute (entries, pos) | NONE => default_attr)
-    val del_attr = PM.get_del_safe entries
-      |> (fn SOME entries => del_attribute (entries, pos) | NONE => default_attr)
-  in ML_Attribute_Util.apply_attribute del_attr #> add_attr end
+fun attribute (entries, pos) = ML_Attribute_Util.then_attributes (map_filter I [
+    Option.map (del_attribute o rpair pos) (PM.get_del_safe entries),
+    Option.map (add_attribute o rpair pos) (PM.get_add_safe entries)
+  ])
 
 val parse_attribute = PU.position parse_entries >> attribute
   || PU.position (PM.get_add GOLID.arg_parsers) >> add_attribute

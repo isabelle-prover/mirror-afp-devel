@@ -44,9 +44,9 @@ val rhs_conv = Conv.arg_conv
 
 fun repeat_forall_conv cv =
   let
-    fun conv fs ctxt =
-      Conv.forall_conv (fn (f, ctxt) => conv (f :: fs) ctxt) ctxt
-      else_conv (cv fs ctxt)
+    fun conv fs ctxt ct = if Logic.is_all (Thm.term_of ct)
+      then Conv.forall_conv (fn (f, ctxt) => conv (f :: fs) ctxt) ctxt ct
+      else cv fs ctxt ct
   in conv [] end
 
 fun imp_conv cvprem cvconcl ct = (case try Thm.dest_implies ct of

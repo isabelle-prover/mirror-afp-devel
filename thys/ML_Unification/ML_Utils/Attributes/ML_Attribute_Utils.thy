@@ -2,7 +2,7 @@
 section \<open>ML Attribute Utils\<close>
 theory ML_Attribute_Utils
   imports
-    ML_Term_Utils
+    Pure
 begin
 
 paragraph \<open>Summary\<close>

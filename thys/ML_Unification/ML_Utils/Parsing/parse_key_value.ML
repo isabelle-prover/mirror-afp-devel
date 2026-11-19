@@ -74,7 +74,7 @@ fun gen_parse_entries_required filter_parser eq_key key_to_string check_dups ks 
       ] |> Pretty.string_of
   in
     filter_parser
-      (has_required_keys eq_key_entry ks) (Util.fail failure_required) parse_entries
+      (has_required_keys eq_key_entry ks) (fn es => fn _ => failure_required es) parse_entries
     |> check_dups ? Util.distinct_list (eq_key o apply2 fst) failure_distinct
   end
 

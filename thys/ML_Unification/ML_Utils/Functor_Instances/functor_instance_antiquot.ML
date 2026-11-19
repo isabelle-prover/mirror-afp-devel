@@ -39,9 +39,12 @@ fun mk_functor_instance (entries, pos) =
   let
     val path = PA.get_path entries
     val struct_name = PA.get_struct_name entries
+    val struct_sig = PA.get_struct_sig_safe entries
+    val _ = if struct_name = "" andalso is_some struct_sig
+      then error ("Key struct_sig requires a nonempty struct_name" ^ Position.here pos) else ()
     val full_name = if path = "" then quote struct_name
       else if struct_name = "" then path
-      else MU.spaces [path, "^", quote (prefix "." struct_name)]
+      else MU.spaces [MU.atomic path, "^", quote (prefix "." struct_name)]
     val functor_arg = MU.mk_struct [
         PA.get_more_args entries,
         MU.mk_structure (PA.get_FI_struct_name entries) (SOME "FUNCTOR_INSTANCE_BASE") (MU.mk_struct [
@@ -52,7 +55,7 @@ fun mk_functor_instance (entries, pos) =
         ])
       ]
   in
-    (struct_name <> "" ? MU.mk_structure struct_name (PA.get_struct_sig_safe entries))
+    (struct_name <> "" ? MU.mk_structure struct_name struct_sig)
     (MU.mk_app [PA.get_functor_name entries, MU.atomic functor_arg])
   end
 

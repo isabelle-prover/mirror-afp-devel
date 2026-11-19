@@ -86,7 +86,7 @@ struct
       >> (fn attr => (ML_Attribute_Util.attribute_map_context attr context, ())))
   in
   fun parse_extended more_mods = Scan.repeat1 (parse_extended_data || parse_simp_modifiers more_mods
-      || Parse_Util.fail (K "extended simp modifers expected"))
+      || Parse_Util.fail (K "extended simp modifiers expected"))
     >> K ()
   end
 end

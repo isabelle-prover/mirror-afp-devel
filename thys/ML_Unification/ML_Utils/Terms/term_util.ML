@@ -56,12 +56,15 @@ fun is_Abs (Abs _) = true
   | is_Abs _ = false
 
 fun abstract_over eq s =
-  let fun term lev t = if eq (s, t) then Bound lev
-    else case t of
-        Abs (a, T, t) => Abs (a, T, term (lev + 1) t)
-      | t $ u => (term lev t $ Same.commit (term lev) u handle Same.SAME => t $ term lev u)
-      | _ => raise Same.SAME
-  in term 0 end
+  let
+    val lift = if Term.is_open s then incr_boundvars 1 else I
+    fun term s lev t = if eq (s, t) then Bound lev
+      else case t of
+          Abs (a, T, t) => Abs (a, T, term (lift s) (lev + 1) t)
+        | t $ u => (term s lev t $ Same.commit (term s lev) u handle Same.SAME => t $ term s lev u)
+        | Bound i => if i < lev then raise Same.SAME else Bound (i + 1)
+        | _ => raise Same.SAME
+  in term s 0 end
 
 fun lambda eq (x, (t, T)) s = Abs (if x = "" then Term.term_name t else x, T,
   Same.commit (abstract_over eq t) s)
@@ -72,12 +75,7 @@ fun fresh_vars name Ts idx =
 
 fun fresh_var name = yield_singleton (fresh_vars name)
 
-val strip_ccomb =
-  let fun strip cargs ct =
-    ((let val (ct, cx) = Thm.dest_comb ct
-    in strip (cx :: cargs) ct end)
-    handle CTERM _ => (ct, cargs))
-  in strip [] end
+val strip_ccomb = Drule.strip_comb
 
 val strip_all =
   let fun strip params (Const (\<^const_name>\<open>Pure.all\<close>, _) $ Abs (a, T, t)) = strip ((a, T) :: params) t
@@ -96,25 +94,14 @@ val strip_call =
     handle CTERM _ => (params, ct))
   in strip [] end
 
-fun strip_imp t =
-  (let
-    val (prem, t) = Logic.dest_implies t
-    val (prems, concl) = strip_imp t
-  in (prem :: prems, concl) end)
-  handle TERM _ => ([], t)
-
-fun strip_cimp ct =
-  (let
-    val (cprem, ct) = Thm.dest_implies ct
-    val (cprems, cconcl) = strip_cimp ct
-  in (cprem :: cprems, cconcl) end)
-  handle TERM _ => ([], ct)
+val strip_imp = Logic.strip_horn
+fun strip_cimp ct = (Drule.strip_imp_prems ct, Drule.strip_imp_concl ct)
 
 type subgoal = (string * typ) list * (term list * term)
 val strip_subgoal = strip_all ##> strip_imp
 val strip_csubgoal = strip_call ##> strip_cimp
 fun nth_subgoal i = Thm.prop_of #> pair i #> Logic.nth_prem
-fun strip_nth_subgoal i = Thm.prop_of #> pair i #> Logic.nth_prem #> strip_subgoal
+fun strip_nth_subgoal i = nth_subgoal i #> strip_subgoal
 fun strip_nth_csubgoal i state = Thm.cprem_of state i |> strip_csubgoal
 
 fun gen_pretty_subgoal f ctxt = strip_all
@@ -142,11 +129,40 @@ val unprotect = Thm.dest_arg
 val no_dummy_pattern = can Term.no_dummy_patterns
 val has_dummy_pattern = not o no_dummy_pattern
 
-fun are_variants tp =
-  let
-    val thy = Context.the_global_context ()
-    fun match tp = Pattern.first_order_match thy tp (Vartab.empty, Vartab.empty)
-  in can match tp andalso can match (swap tp) end
+local
+  exception NOT_VARIANT
+
+  fun rename lookup update (x, y) (forward, backward) =
+    (case lookup forward x of
+      SOME y' => if y = y' then (forward, backward) else raise NOT_VARIANT
+    | NONE => if is_some (lookup backward y) then raise NOT_VARIANT
+        else (update (x, y) forward, update (y, x) backward))
+
+  fun typ (TVar (x as (_, S)), TVar (y as (_, S'))) r =
+        if S = S' then rename TVars.lookup TVars.update (x, y) r else raise NOT_VARIANT
+    | typ (TFree x, TFree y) r = if x = y then r else raise NOT_VARIANT
+    | typ (Type (a, Ts), Type (b, Us)) r =
+        if a = b then fold2 (curry typ) Ts Us r handle ListPair.UnequalLengths => raise NOT_VARIANT
+        else raise NOT_VARIANT
+    | typ _ _ = raise NOT_VARIANT
+
+  fun rigid ((a, T), (b, U)) (rT, r) =
+    if a = b then (typ (T, U) rT, r) else raise NOT_VARIANT
+
+  fun term (Var (x as (_, T)), Var (y as (_, U))) (rT, r) =
+        (typ (T, U) rT, rename Vars.lookup Vars.update (x, y) r)
+    | term (Const c, Const d) rs = rigid (c, d) rs
+    | term (Free x, Free y) rs = rigid (x, y) rs
+    | term (Bound i, Bound j) rs = if i = j then rs else raise NOT_VARIANT
+    | term (Abs (_, T, s), Abs (_, U, t)) (rT, r) = term (s, t) (typ (T, U) rT, r)
+    | term (s $ u, t $ v) rs = term (u, v) (term (s, t) rs)
+    | term _ _ = raise NOT_VARIANT
+
+  val empty = ((TVars.empty, TVars.empty), (Vars.empty, Vars.empty))
+in
+fun are_variants tp = pointer_eq tp orelse
+  ((term tp empty; true) handle NOT_VARIANT => false)
+end
 
 val are_beta_eta_variants = apply2 (Same.commit Term_Normalisation.beta_eta_short)
   #> are_variants

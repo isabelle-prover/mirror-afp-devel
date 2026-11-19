@@ -2,6 +2,9 @@
 section \<open>ML Generic Data Utils\<close>
 theory ML_Generic_Data_Utils
   imports
+    ML_Attribute_Utils
+    ML_Attributes
+    ML_General_Utils
     ML_Functor_Instances
     ML_Identifiers
     ML_Logger

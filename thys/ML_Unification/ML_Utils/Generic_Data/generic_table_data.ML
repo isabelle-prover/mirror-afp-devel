@@ -84,7 +84,7 @@ fun insert (key, value) context = map_table (fn table =>
     (@{log Logger.DEBUG} ctxt (fn _ => Pretty.block [
       Pretty.str "Inserting with key ", pretty_key key, Pretty.str "."
     ] |> Pretty.string_of);
-    Table.insert (K false) (key, value) table)
+    Table.update_new (key, value) table)
     handle Table.DUP _ =>
       (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
         Pretty.str "Key ", pretty_key key, Pretty.str " already added."
@@ -100,7 +100,7 @@ fun delete key context = map_table (fn table =>
     ] |> Pretty.string_of);
     Table.delete key table)
     handle Table.UNDEF _ =>
-      (@{log Logger.WARN} (Context.proof_of context) (fn _ => Pretty.block [
+      (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
         Pretty.str "Key ", pretty_key key, Pretty.str " not found."
       ] |> Pretty.string_of);
       table)
@@ -126,14 +126,10 @@ val parse_entries =
     val default_entries = PM.empty_entries ()
   in PM.parse_entries_required Parse.and_list1 true [] parse_entry default_entries end
 
-fun attribute (entries, pos) =
-  let
-    fun default_attr (context, thm) = (SOME context, SOME thm)
-    val add_attr = PM.get_add_safe entries
-      |> (fn SOME entries => add_attribute (entries, pos) | NONE => default_attr)
-    val del_attr = PM.get_del_safe entries
-      |> (fn SOME entries => del_attribute (entries, pos) | NONE => default_attr)
-  in ML_Attribute_Util.apply_attribute del_attr #> add_attr end
+fun attribute (entries, pos) = ML_Attribute_Util.then_attributes (map_filter I [
+    Option.map (del_attribute o rpair pos) (PM.get_del_safe entries),
+    Option.map (add_attribute o rpair pos) (PM.get_add_safe entries)
+  ])
 
 val parse_attribute = PU.position parse_entries >> attribute
   || PU.position add_arg_parser >> add_attribute

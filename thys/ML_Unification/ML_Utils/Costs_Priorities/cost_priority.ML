@@ -96,8 +96,10 @@ structure Cost_Prio : COST_PRIO =
 struct
 
 val zero_rat = Rat.of_int 0
-val one_rat = Rat.of_int 1
 val two_rat = Rat.of_int 2
+
+fun scale_rat name r x = if Rat.sign r = GREATER then r * x
+  else error ("Non-positive scaling factor in " ^ name ^ ": " ^ Rat.string_of_rat r)
 
 structure Prio =
 struct
@@ -114,7 +116,7 @@ struct
   fun between (p1, p2) = Prio ((dest_prio p1 + dest_prio p2) / two_rat)
   (*assumption: BOTTOM_EXCLUSIVE = 0*)
   fun halve p = between (BOTTOM_EXCLUSIVE, p)
-  fun scale r p = Prio (r * dest_prio p)
+  fun scale r (Prio p) = Prio (scale_rat "Prio.scale" r p)
   val double = scale two_rat
 
   local
@@ -148,14 +150,14 @@ struct
   val ord = Rat.ord o apply2 dest_cost
   val pretty = Pretty.str o Rat.string_of_rat o dest_cost
 
-  fun from_prio (Prio.Prio prio) = Cost (one_rat / prio)
+  fun from_prio (Prio.Prio prio) = Cost (Rat.inv prio)
 
   fun add (Cost c1, Cost c2) = Cost (c1 + c2)
   val BOTTOM_EXCLUSIVE = Cost zero_rat
   fun between (c1, c2) = Cost ((dest_cost c1 + dest_cost c2) / two_rat)
   (*assumption: BOTTOM_EXCLUSIVE = 0*)
   fun halve c = between (BOTTOM_EXCLUSIVE, c)
-  fun scale r c = Cost (r * dest_cost c)
+  fun scale r (Cost c) = Cost (scale_rat "Cost.scale" r c)
   val double = scale two_rat
 
   val [VERY_LOW, VERY_LOW1, VERY_LOW2, VERY_LOW3, VERY_LOW4, VERY_LOW5,
@@ -172,7 +174,7 @@ struct
 end
 
 val cost_from_prio = Cost.from_prio
-fun prio_from_cost (Cost.Cost cost) = Prio.Prio (one_rat / cost)
+fun prio_from_cost (Cost.Cost cost) = Prio.Prio (Rat.inv cost)
 
 local
 open Prio
@@ -199,51 +201,25 @@ end
 structure Cost :
   sig
     include COST
-    structure Internal_Data : GENERIC_DATA
+    val internal_tag : cost ML_Code_Util.value_tag
     val parse : cost context_parser
   end =
 struct
 open Cost_Prio.Cost
-structure Internal_Data = Generic_Data( type T = cost; val empty = MEDIUM; val merge = fst)
-val parse =
-  let
-    fun cost_from_code ((code, ctxt), pos) =
-      let val put_code = ML_Code_Util.read \<^unchecked_name>\<open>Cost.Internal_Data.put\<close>
-        @ ML_Code_Util.atomic code
-      in
-        Context.Proof ctxt
-        |> ML_Attribute_Util.attribute_map_context (ML_Attribute.run_map_context (put_code, pos))
-        |> Internal_Data.get
-      end
-    val empty_msg_of = K "cost may not be empty"
-  in
-    ((Scan.lift (Parse_Util.nonempty_code empty_msg_of) -- Args.context |> Parse_Util.position')
-      >> cost_from_code)
-  end
+val internal_tag : cost ML_Code_Util.value_tag =
+  ML_Code_Util.value_tag \<^unchecked_name>\<open>Cost.internal_tag\<close>
+val parse = Parse_Util.ML_value internal_tag (K "cost may not be empty")
 end
 
 structure Prio :
   sig
     include PRIO
-    structure Internal_Data : GENERIC_DATA
+    val internal_tag : prio ML_Code_Util.value_tag
     val parse : prio context_parser
   end =
 struct
 open Cost_Prio.Prio
-structure Internal_Data = Generic_Data( type T = prio; val empty = MEDIUM; val merge = fst)
-val parse =
-  let
-    fun prio_from_code ((code, ctxt), pos) =
-      let val put_code = ML_Code_Util.read \<^unchecked_name>\<open>Prio.Internal_Data.put\<close>
-        @ ML_Code_Util.atomic code
-      in
-        Context.Proof ctxt
-        |> ML_Attribute_Util.attribute_map_context (ML_Attribute.run_map_context (put_code, pos))
-        |> Internal_Data.get
-      end
-    val empty_msg_of = K "prio may not be empty"
-  in
-    ((Scan.lift (Parse_Util.nonempty_code empty_msg_of) -- Args.context |> Parse_Util.position')
-      >> prio_from_code)
-  end
+val internal_tag : prio ML_Code_Util.value_tag =
+  ML_Code_Util.value_tag \<^unchecked_name>\<open>Prio.internal_tag\<close>
+val parse = Parse_Util.ML_value internal_tag (K "prio may not be empty")
 end
