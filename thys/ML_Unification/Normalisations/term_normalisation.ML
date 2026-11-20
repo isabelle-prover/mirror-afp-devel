@@ -28,14 +28,14 @@ val beta_head =
         Abs (_, _, body) => Same.commit norm (subst_bound (t, body))
       | nf => nf $ t)
     | norm _ = raise Same.SAME
-  in Same.commit norm end
+  in norm end
 val beta_weak_head =
   let fun norm (Abs (_, _, body) $ t) = Same.commit norm (subst_bound (t, body))
     | norm (f $ t) = (case norm f of
         Abs (_, _, body) => Same.commit norm (subst_bound (t, body))
       | nf => nf $ t)
     | norm _ = raise Same.SAME
-  in Same.commit norm end
+  in norm end
 
 local (*copied from envir.ML*)
 fun decr_same lev (Bound i) = if i >= lev then Bound (i - 1) else raise Same.SAME
@@ -66,7 +66,9 @@ end
 val beta_eta_short = Same.compose eta_short beta
 
 val dummy_var = Var (("____dummy", 0), dummyT)
-val dummy_vars = (Term.map_aterms (fn Var _ => dummy_var | x => x))
+val dummy_vars = Term.map_aterms_same (fn v as Var _ =>
+    if v = dummy_var then raise Same.SAME else dummy_var
+  | _ => raise Same.SAME)
 
 end
 

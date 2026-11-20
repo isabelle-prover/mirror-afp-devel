@@ -118,7 +118,7 @@ fun gen_e_match (match_term_types, norm_type_rec) match_theory_pattern match_the
     fun rigid_rigid ctxt p t env = Util.rigid_rigid (K o K I) ctxt p t env |> seq_try
     fun match binders ctxt pt (env as Envir.Envir {maxidx, tenv, tyenv}) =
       let
-        val pt' as (p', t') = apply2 Term_Normalisation.beta_weak_head pt
+        val pt' as (p', t') = apply2 (Same.commit Term_Normalisation.beta_weak_head) pt
         (*call match_theory on failure*)
         fun handle_failure match_theory failure_msg =
           (@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [

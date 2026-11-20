@@ -112,8 +112,16 @@ val group_mvar_eclasses = map_index (apfst GU.succ #> uncurry pair)
   #> Library.partition_eq (eq_snd eq_opt_mvar_eclass)
 val build_mvar_eclasses = init_mvar_eclasses #> apfst group_mvar_eclasses
 
-fun rearrange_mvar_eclasses_state mvar_eclasses = Drule.rearrange_prems (flat mvar_eclasses |> map GU.pred)
-val mk_conj_list_state = fold (fn n => TS.mk_conj n #> Drule.rotate_prems 1)
+(*skips the rearrangement if the goals are already in order (Thm.permute_prems always rebuilds)*)
+fun rearrange_mvar_eclasses_state mvar_eclasses =
+  let
+    val order = flat mvar_eclasses
+    fun is_identity _ [] = true
+      | is_identity i (p :: ps) = p = i andalso is_identity (i + 1) ps
+  in not (is_identity 1 order) ? Drule.rearrange_prems (map GU.pred order) end
+(*skips the conjunctions and rotations if all clusters are singletons*)
+fun mk_conj_list_state ss =
+  not (forall (equal 1) ss) ? fold (fn n => TS.mk_conj n #> Drule.rotate_prems 1) ss
 
 type state = Zippy_Thm_State.state
 

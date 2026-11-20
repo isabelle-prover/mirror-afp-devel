@@ -54,8 +54,12 @@ val pretty_hint = Thm.pretty_thm
 type hint_preprocessor = Proof.context -> thm -> unif_hint
 fun obj_logic_hint_preprocessor eq_eq_meta_eq default_conv ctxt =
   let
+    fun eq_eq_meta_eq_conv ct =
+      let val rule = Thm.incr_indexes (Thm.maxidx_of_cterm ct + 1) eq_eq_meta_eq
+      in Thm.instantiate (Thm.match (Thm.lhs_of rule, ct)) rule end
+      handle Pattern.MATCH => raise CTERM ("eq_eq_meta_eq_conv", [ct])
     fun eq_conv ct = (if can Thm.dest_equals ct then Conv.all_conv
-      else Conv.rewr_conv eq_eq_meta_eq else_conv default_conv) ct
+      else eq_eq_meta_eq_conv else_conv default_conv) ct
     val forall_eq_conv = Conv.params_conv ~1 (K eq_conv)
   in Conversion_Util.imp_conv (forall_eq_conv ctxt) eq_conv |> Conversion_Util.apply_thm_conv end
 

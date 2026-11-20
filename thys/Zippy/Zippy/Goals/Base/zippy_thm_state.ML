@@ -41,11 +41,7 @@ fun meta_vars state = if has_meta_vars state
 val mk_conj = Conjunction.uncurry_balanced
 val unmk_conj = Conjunction.curry_balanced
 
-val protect_conv = Conv.rewr_conv @{thm Pure.prop_def[symmetric]}
-val unprotect_conv = Conv.rewr_conv @{thm Pure.prop_def}
-val protect_prems_conv = Conversion_Util.imp_conv protect_conv Conv.all_conv
-val unprotect_prems_conv = Conversion_Util.imp_conv unprotect_conv Conv.all_conv
-val unprotect_prems = Conv.fconv_rule unprotect_prems_conv
-val protect_prems = Conv.fconv_rule protect_prems_conv
+val unprotect_prems = Conv.fconv_rule Conversion_Util.unprotect_prems_conv
+val protect_prems = Conv.fconv_rule Conversion_Util.protect_prems_conv
 
 end

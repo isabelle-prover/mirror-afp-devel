@@ -62,7 +62,7 @@ fun replace_frees binders =
       | term _ _ = raise Same.SAME
   in Same.commit (term 0) end
 
-fun norm_binders norm =
-  map (fn ((n, _), t) => let val t' = Same.commit norm t in ((n, snd (dest_Free t')), t') end)
+fun norm_binders norm = Same.commit (Same.map (fn ((n, _), t) =>
+  let val t' = norm t in ((n, snd (dest_Free t')), t') end))
 
 end

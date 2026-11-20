@@ -2,6 +2,7 @@
 section \<open>ML Unification Basics\<close>
 theory ML_Unification_Base
   imports
+    ML_Conversion_Utils
     ML_General_Utils
     ML_Logger
     ML_Binders

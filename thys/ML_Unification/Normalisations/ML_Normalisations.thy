@@ -1,8 +1,7 @@
 \<^marker>\<open>creator "Kevin Kappelmann"\<close>
 section \<open>ML-Normalisations\<close>
 theory ML_Normalisations
-  imports
-    ML_Conversion_Utils
+  imports Pure
 begin
 
 paragraph \<open>Summary\<close>

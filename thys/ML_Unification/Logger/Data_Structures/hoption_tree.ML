@@ -109,7 +109,10 @@ fun map_below word = map_aux word true
 
 end
 
-fun join f (HOption_Tree (data1, m1), HOption_Tree (data2, m2)) =
-  HOption_Tree (f (data1, data2), M.join (join f |> K) (m1, m2))
+fun join f (hoptt1 as HOption_Tree (data1, m1), hoptt2 as HOption_Tree (data2, m2)) =
+  if pointer_eq (hoptt1, hoptt2) then hoptt1
+  else
+    let val (data, m) = (f (data1, data2), M.join (join f |> K) (m1, m2))
+    in if pointer_eq (data, data1) andalso pointer_eq (m, m1) then hoptt1 else HOption_Tree (data, m) end
 
 end

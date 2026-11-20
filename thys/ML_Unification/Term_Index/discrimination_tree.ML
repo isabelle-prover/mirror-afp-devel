@@ -172,10 +172,25 @@ fun dest (Leaf xs) = map (pair []) xs
 fun content dt = map #2 (dest dt)
 
 fun merge eq dt1 dt2 =
-  if pointer_eq (dt1, dt2) then dt1
+  if pointer_eq (dt1, dt2) orelse is_empty dt2 then dt1
   else if is_empty dt1 then dt2
-  else fold
-    (fn (ks, v) => fn dt => insert_keys (curry eq v) v (ks, dt) handle TIB.INSERT => dt)
-    (dest dt2) dt1
+  else case (dt1, dt2) of
+    (Leaf xs, Leaf ys) =>
+      let val xs' = fold (fn y => fn xs => if exists (curry eq y) xs then xs else y :: xs) ys xs
+      in if pointer_eq (xs', xs) then dt1 else Leaf xs' end
+  | (Tree {comb = comb1, var = var1, atoms = atoms1},
+      Tree {comb = comb2, var = var2, atoms = atoms2}) =>
+      let
+        val comb = merge eq comb1 comb2
+        val var = merge eq var1 var2
+        fun merge_atom _ (x, y) =
+          let val z = merge eq x y in if pointer_eq (z, x) then raise Symtab.SAME else z end
+        val atoms = Symtab.join merge_atom (atoms1, atoms2)
+      in
+        if pointer_eq (comb, comb1) andalso pointer_eq (var, var1) andalso pointer_eq (atoms, atoms1)
+        then dt1
+        else Tree {comb = comb, var = var, atoms = atoms}
+      end
+  | _ => raise Fail "unreachable case in discrimination tree merge"
 
 end

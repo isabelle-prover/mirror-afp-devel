@@ -8,6 +8,7 @@ sig
   val apply_thm_conv : conv -> thm -> thm
   val apply_subgoal_conv : conv -> int -> thm -> thm
 
+  val swap_prems_conv : conv
   val move_prem_to_front_conv : int -> conv
   val move_prems_to_front_conv : int list -> conv
 
@@ -16,6 +17,10 @@ sig
   val rhs_conv : conv -> conv
   val repeat_forall_conv : (cterm list -> Proof.context -> conv) -> Proof.context -> conv
   val imp_conv : conv -> conv -> conv
+  val protect_conv : conv
+  val unprotect_conv : conv
+  val protect_prems_conv : conv
+  val unprotect_prems_conv : conv
   val symmetric_conv : conv
   val beta_conv : conv
   val eta_short_conv : conv
@@ -28,9 +33,15 @@ struct
 val apply_thm_conv = Conv.fconv_rule
 val apply_subgoal_conv = Conv.gconv_rule
 
+fun swap_prems_conv ct =
+  let
+    val (A, BC) = Thm.dest_implies ct
+    val (B, C) = Thm.dest_implies BC
+  in Thm.instantiate' [] [SOME A, SOME B, SOME C] Drule.swap_prems_eq end
+
 fun move_prem_to_front_conv 1 = Conv.all_conv
   | move_prem_to_front_conv i = Conv.implies_concl_conv (move_prem_to_front_conv (i - 1))
-    then_conv Conv.rewr_conv Drule.swap_prems_eq
+    then_conv swap_prems_conv
 
 val move_prems_to_front_conv = sort (rev_order o int_ord)
   #> map_index (op +)
@@ -52,6 +63,14 @@ fun repeat_forall_conv cv =
 fun imp_conv cvprem cvconcl ct = (case try Thm.dest_implies ct of
     NONE => cvconcl ct
   | SOME (A, C) => Drule.imp_cong_rule (cvprem A) (imp_conv cvprem cvconcl C))
+
+fun protect_conv ct = Thm.symmetric (Thm.instantiate' [] [SOME ct] @{thm Pure.prop_def})
+fun unprotect_conv ct = case Thm.term_of ct of
+    Const (\<^const_name>\<open>Pure.prop\<close>, _) $ _ =>
+      Thm.instantiate' [] [SOME (Thm.dest_arg ct)] @{thm Pure.prop_def}
+  | _ => raise CTERM ("unprotect_conv", [ct])
+val protect_prems_conv = imp_conv protect_conv Conv.all_conv
+val unprotect_prems_conv = imp_conv unprotect_conv Conv.all_conv
 
 fun symmetric_conv ceq = let val (cl, cr) = Thm.dest_equals ceq
   in Thm.instantiate' [SOME (Thm.ctyp_of_cterm cl)] [SOME cl, SOME cr] @{thm meta_eq_symmetric} end

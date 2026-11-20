@@ -23,7 +23,7 @@ declare [[ucombine \<open>Unification_Combine.eunif_data
 declare [[ucombine \<open>
   let open Term_Normalisation
     (*ignore changes of schematic variables to avoid loops due to index-raising of some tactics*)
-    val eq_beta_eta_dummy_vars = apply2 (Same.commit beta_eta_short #> dummy_vars) #> (op aconv)
+    val eq_beta_eta_dummy_vars = apply2 (Same.commit beta_eta_short #> Same.commit dummy_vars) #> (op aconv)
     val e_unif = Mixed_Comb_Unification.fo_hop_comb_e_unify
     val norms = Mixed_Comb_Unification.norms_fo_hop_comb_unify
     fun simp_unif unify_theory = Simplifier_Unification.simp_unify_progress eq_beta_eta_dummy_vars
