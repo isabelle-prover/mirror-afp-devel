@@ -126,7 +126,7 @@ val parse_arg_entries =
     val parsers = EHDA.arg_parsers
     val parse_value = PA.parse_entry (PA.get_search_bound parsers) (PA.get_results_bound parsers)
       (PA.get_silence_bound_exceeded parsers)
-    val parse_entry = Parse_Key_Value.parse_entry PA.parse_key (K (Parse.$$$ ":")) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut PA.parse_key (Parse.$$$ ":") parse_value
   in PA.parse_entries_required Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
 
 fun attribute entries = let val update = map_args (PA.merge_entries entries)

@@ -131,7 +131,7 @@ fun default_attribute (default, pos) =
 val parse_entries =
   let
     val parse_value = PA.parse_entry add_arg_parser del_arg_parser default_arg_parser
-    val parse_entry = PKV.parse_entry PA.parse_key (K (Parse.$$$ ":")) parse_value
+    val parse_entry = PKV.parse_entry_cut PA.parse_key (Parse.$$$ ":") parse_value
     val default_entries = PA.empty_entries ()
   in PA.parse_entries_required Parse.and_list1 true [] parse_entry default_entries end
 

@@ -31,7 +31,8 @@ sig
   val add_arg_parsers : (unit context_parser ->
       (term option list, (term * term list) option list, ML_Code_Util.code option list)
         Cases_Data_Args.PIM.entry context_parser,
-    thm context_parser, bool parser, thm list context_parser, ML_Code_Util.code parser,
+    thm context_parser, bool parser, unit context_parser -> thm list context_parser,
+    ML_Code_Util.code parser,
     ML_Code_Util.code parser, ML_Code_Util.code parser, ML_Code_Util.code parser,
     (int * ML_Code_Util.code) list parser, ML_Code_Util.code parser,
     ML_Code_Util.code parser) PAA.entries
@@ -468,17 +469,12 @@ fun gen_filter_arg_entries get_insts get_match_safe =
     val filter_msg = "Match must only be passed when using patterns for instantiations."
   in PU.filter filter (K (PU.fail (K filter_msg))) end
 
-val parse_insts_opt_args_sep = Scan.lift (Args.$$$ "use")
+val key_delim_ahead = Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":")) >> K ()
 
 fun gen_parse_add_del_arg_entries parse_entries_required parse_entry default_entries map_insts_safe =
-  let val unless = (parse_insts_opt_args_sep >> K ()) || (parse_entry >> K ())
-  in
-    Scan.optional (PAA.get_insts add_arg_parsers unless) (CDA.PIM.fix [])
-    -- (Scan.option parse_insts_opt_args_sep
-    :|-- (fn use => parse_entries_required (if is_some use then Scan.repeat1 else Scan.repeat)
-      true [] parse_entry default_entries))
-    >> (fn (insts, entries) => map_insts_safe (K (SOME insts)) entries)
-  end
+  Scan.optional (PAA.get_insts add_arg_parsers key_delim_ahead) (CDA.PIM.fix [])
+  -- parse_entries_required Scan.repeat true [] parse_entry default_entries
+  >> (fn (insts, entries) => map_insts_safe (K (SOME insts)) entries)
 
 fun gen_parse_key keys key_to_string key_from_string except = Parse_Key_Value.parse_key
   (keys |> subtract (op =) except |> map key_to_string)
@@ -489,14 +485,15 @@ fun gen_parse_add_arg_entries parse_rule =
     val parsers = add_arg_parsers
     val parse_value = PAA.parse_entry Scan.fail
       (if parse_rule then PAA.get_rule parsers else Scan.fail)
-      (Scan.lift (PAA.get_simp parsers)) (PAA.get_facts parsers) (Scan.lift (PAA.get_match parsers))
+      (Scan.lift (PAA.get_simp parsers)) (PAA.get_facts parsers key_delim_ahead)
+      (Scan.lift (PAA.get_match parsers))
       (Scan.lift (PAA.get_mk_meta parsers)) (Scan.lift (PAA.get_empty_action parsers))
       (Scan.lift (PAA.get_default_update parsers)) (Scan.lift (PAA.get_updates parsers))
       (Scan.lift (PAA.get_mk_cud parsers)) (Scan.lift (PAA.get_presultsq parsers))
     val parse_key = gen_parse_key PAA.keys PAA.key_to_string PAA.key_from_string
       (map PAA.key (PAA.insts :: (if parse_rule then [] else [PAA.rule])))
-    val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift parse_key)
-      (K (Scan.lift (Parse.$$$ ":"))) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
     val default_entries = PAA.entries_from_entry_list [PAA.updates [], PAA.facts []]
   in
     gen_parse_add_del_arg_entries PAA.parse_entries_required' parse_entry default_entries
@@ -553,11 +550,11 @@ fun gen_parse_del_arg_entries parse_rule =
     val parsers = PDA_entries_from_PAA_entries add_arg_parsers
     val parse_value = PDA.parse_entry Scan.fail
       (if parse_rule then PDA.get_rule parsers else Scan.fail)
-      (Scan.lift (PDA.get_simp parsers)) (PDA.get_facts parsers)
+      (Scan.lift (PDA.get_simp parsers)) (PDA.get_facts parsers key_delim_ahead)
     val parse_key = gen_parse_key PDA.keys PDA.key_to_string PDA.key_from_string
       (map PDA.key (PDA.insts :: (if parse_rule then [] else [PDA.rule])))
-    val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift parse_key)
-      (K (Scan.lift (Parse.$$$ ":"))) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
     val default_entries = PDA.entries_from_entry_list [PDA.facts []]
   in
     gen_parse_add_del_arg_entries PDA.parse_entries_required' parse_entry default_entries
@@ -587,7 +584,7 @@ val parse_config_arg_entries =
     val parse_value = PDC.parse_entry (PDC.get_simp parsers) (PDC.get_match parsers)
       (PDC.get_mk_meta parsers) (PDC.get_empty_action parsers) (PDC.get_default_update parsers)
       (PDC.get_mk_cud parsers) (PDC.get_presultsq parsers)
-    val parse_entry = Parse_Key_Value.parse_entry PDC.parse_key (K (Parse.$$$ ":")) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut PDC.parse_key (Parse.$$$ ":") parse_value
     val default_entries = PDC.empty_entries ()
   in PDC.parse_entries_required Scan.repeat1 true [] parse_entry default_entries end
 

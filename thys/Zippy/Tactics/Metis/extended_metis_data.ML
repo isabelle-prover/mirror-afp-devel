@@ -41,7 +41,9 @@ fun metis_tac f_timeout args ctxt i state =
     |> General_Util.seq_with_timeout' false f_timeout (seconds timeout)
   end
 
-val parse_run = Scan.lift Metis_Tactic.parse_metis_options -- Parse_Util.thms
+val parse_run = Scan.lift Metis_Tactic.parse_metis_options
+  -- Scan.repeats (Scan.unless (Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":")))
+    Parse_Util.multi_thm)
 
 val arg_parsers = {
   runs = SOME (Parse.and_list1' parse_run),
@@ -118,8 +120,8 @@ val parse_arg_entries =
   let
     val parsers = EBDA.arg_parsers
     val parse_value = PA.parse_entry (PA.get_runs parsers) (Scan.lift (PA.get_timeout parsers))
-    val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift PA.parse_key)
-      (K (Scan.lift (Parse.$$$ ":"))) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift PA.parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
   in PA.parse_entries_required' Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
 
 fun attribute entries = let val update = map_args (PA.merge_entries entries)

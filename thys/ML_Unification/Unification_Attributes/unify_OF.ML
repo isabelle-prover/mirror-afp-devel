@@ -152,12 +152,14 @@ fun unify_OF_attribute rules (context, thm) =
 
 val binding = Binding.make (FI.id, FI.pos)
 
+val key_delim_ahead = Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":"))
+
 val parse_arg_entry =
   let
     val parsers = UOA.arg_parsers |> UOA.PCA_entries_from_PA_entries
     val parse_value = PCA.parse_entry (PCA.get_normalisers parsers)
       (PCA.get_unifier parsers) (PCA.get_mode parsers)
-  in Parse_Key_Value.parse_entry PCA.parse_key (K (Parse.$$$ ":")) parse_value end
+  in Parse_Key_Value.parse_entry_cut PCA.parse_key (Parse.$$$ ":") parse_value end
 val parse_arg_entries =
   PCA.parse_entries_required Scan.repeat1 true [] parse_arg_entry (PCA.empty_entries ())
 
@@ -181,10 +183,9 @@ fun set_args_attribute (entries, pos) =
 val parse_set_args_attribute = (parse_arg_entries |> Parse_Util.position) >> set_args_attribute
 
 val parse_attribute =
-  PA.get_rules UOA.arg_parsers (Scan.lift parse_arg_entry)
+  PA.get_rules UOA.arg_parsers key_delim_ahead
   :-- (fn [] => (parse_set_args_attribute |> Parse.!!!) >> SOME |> Scan.lift
-        | _ => (Scan.option (Args.$$$ "use") |-- parse_set_args_attribute)
-            |> Parse.!!! |> Parse_Util.option |> Scan.lift)
+        | _ => parse_set_args_attribute |> Parse.!!! |> Parse_Util.option |> Scan.lift)
     (*if there are no rules, we update the arguments in the context*)
   >> (fn ([], SOME attr) => attr
     (*otherwise, we use the arguments but do not store them in the context*)

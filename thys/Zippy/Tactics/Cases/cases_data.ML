@@ -37,7 +37,8 @@ sig
   val data_parsers : (unit context_parser ->
       (term option list, (term * term list) option list, ML_Code_Util.code option list) PIM.entry
         context_parser,
-    thm context_parser, bool parser, thm list context_parser, ML_Code_Util.code parser) PD.entries
+    thm context_parser, bool parser, unit context_parser -> thm list context_parser,
+    ML_Code_Util.code parser) PD.entries
 
   val print_insts_fix : term option list -> string
   val print_insts_pat : (term * term list) option list -> string
@@ -139,7 +140,8 @@ val data_parsers = {
   insts = SOME parse_insts,
   rule = SOME PU.thm,
   simp = SOME PU.bool,
-  facts = SOME (PU.nonempty_thms (K "must provide at least one fact")),
+  facts = SOME (fn unless => Scan.repeats (Scan.unless unless PU.multi_thm)
+    |> PU.nonempty_list (K "must provide at least one fact")),
   match = SOME (PU.nonempty_code (K "match selector must not be empty"))
 }
 
@@ -311,28 +313,26 @@ val filter_arg_entries =
     val filter_msg = "Match must only be passed when using patterns for instantiations."
   in PU.filter filter (K (PU.fail (K filter_msg))) end
 
-val parse_insts_opt_args_sep = Scan.lift (Args.$$$ "use")
-
 fun gen_parse_key except = Parse_Key_Value.parse_key
   (PD.keys |> subtract (op =) except |> map PD.key_to_string)
   (Option.composePartial (Option.filter (member (op =) except #> not), PD.key_from_string))
+
+val key_delim_ahead = Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":")) >> K ()
 
 fun gen_parse_arg_entries parse_rule =
   let
     val parsers = data_parsers
     val parse_value = PD.parse_entry Scan.fail
       (if parse_rule then PD.get_rule  parsers else Scan.fail)
-      (Scan.lift (PD.get_simp parsers)) (PD.get_facts parsers) (Scan.lift (PD.get_match parsers))
+      (Scan.lift (PD.get_simp parsers)) (PD.get_facts parsers key_delim_ahead)
+      (Scan.lift (PD.get_match parsers))
     val parse_key = gen_parse_key (PD.key PD.insts :: (if parse_rule then [] else [PD.key PD.rule]))
-    val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift parse_key)
-      (K (Scan.lift (Parse.$$$ ":"))) parse_value
-    val unless = (parse_insts_opt_args_sep >> K ()) || (parse_entry >> K ())
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
     val default_entries = PD.entries_from_entry_list [PD.facts []]
   in
-    Scan.optional (PD.get_insts data_parsers unless) (PIM.fix [])
-    -- (Scan.option parse_insts_opt_args_sep
-    :|-- (fn use => PD.parse_entries_required' (if is_some use then Scan.repeat1 else Scan.repeat)
-      true [] parse_entry default_entries))
+    Scan.optional (PD.get_insts data_parsers key_delim_ahead) (PIM.fix [])
+    -- PD.parse_entries_required' Scan.repeat true [] parse_entry default_entries
     >> (fn (insts, entries) => PD.map_insts_safe (K (SOME insts)) entries)
     |> filter_arg_entries
   end
@@ -380,7 +380,7 @@ val parse_config_arg_entries =
   let
     val parsers = PDC_entries_from_PD_entries data_parsers
     val parse_value = PDC.parse_entry (PDC.get_simp parsers) (PDC.get_match parsers)
-    val parse_entry = Parse_Key_Value.parse_entry PDC.parse_key (K (Parse.$$$ ":")) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut PDC.parse_key (Parse.$$$ ":") parse_value
     val default_entries = PDC.empty_entries ()
   in PDC.parse_entries_required Scan.repeat1 true [] parse_entry default_entries end
 

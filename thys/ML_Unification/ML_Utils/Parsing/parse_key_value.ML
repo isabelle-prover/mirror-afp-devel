@@ -12,6 +12,11 @@ sig
   val parse_entry : 'k parser -> ('k -> 'd parser) -> ('k -> 'v parser) -> (('k, 'v) entry) parser
   val parse_entry' : 'k context_parser -> ('k -> 'd context_parser) -> ('k -> 'v context_parser) ->
     (('k, 'v) entry) context_parser
+  val key_delim_ahead : 'd parser -> (string * 'd) parser
+  val key_delim_ahead' : 'd context_parser -> (string * 'd) context_parser
+  val parse_entry_cut : 'k parser -> 'd parser -> ('k -> 'v parser) -> (('k, 'v) entry) parser
+  val parse_entry_cut' : 'k context_parser -> 'd context_parser -> ('k -> 'v context_parser) ->
+    (('k, 'v) entry) context_parser
 
   val pretty_keys : ('k -> string) -> 'k list -> Pretty.T
   val parse_key : string list -> (string -> 'k option) -> 'k parser
@@ -38,12 +43,24 @@ fun gen_parse_entry cut parse_key parse_delim parse_value = parse_key
 fun parse_entry parse_key = gen_parse_entry Parse.!!! parse_key
 fun parse_entry' parse_key = gen_parse_entry Parse.!!!! parse_key
 
+val parse_key_token = Parse.short_ident || Parse.long_ident
+
+fun key_delim_ahead delim = Scan.ahead (parse_key_token -- delim)
+fun key_delim_ahead' delim = Scan.ahead (Scan.lift parse_key_token -- delim)
+
+fun gen_parse_entry_cut key_delim_ahead cut parse_entry parse_key delim parse_value =
+  let val entry = parse_entry parse_key (K delim) parse_value
+  in key_delim_ahead delim |-- cut entry || entry end
+fun parse_entry_cut parse_key = gen_parse_entry_cut key_delim_ahead Parse.!!! parse_entry parse_key
+fun parse_entry_cut' parse_key =
+  gen_parse_entry_cut key_delim_ahead' Parse.!!!! parse_entry' parse_key
+
 fun pretty_keys key_to_string = map (Pretty.str o key_to_string) #> Pretty.commas #> Pretty.block
 
 fun parse_key names key_from_string =
   let
     val pretty_keys = pretty_keys I names |> Pretty.string_of
-    val parse_key = Parse.token (Parse.short_ident || Parse.long_ident)
+    val parse_key = Parse.token parse_key_token
       :|-- (fn tok => case key_from_string (Token.content_of tok) of
           NONE => Scan.fail ()
         | SOME key =>

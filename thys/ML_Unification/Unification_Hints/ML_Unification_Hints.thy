@@ -12,8 +12,8 @@ text \<open>Setup of unification hints.\<close>
 text \<open>We now set up two unifiers using unification hints. The first one allows for recursive
 applications of unification hints when unifying a hint's conclusion \<open>lhs \<equiv> rhs\<close> with a goal
 \<open>lhs' \<equiv> rhs'\<close>.
-The second disallows recursive applications of unification hints. Recursive applications have to be
-made explicit in the hint itself (cf. @{dir "../Examples"}).
+The second does not apply itself recursively. Recursive applications have to be made explicit in
+the hint itself (cf. @{dir "../Examples"}).
 
 While the former can be convenient for local hint registrations and quick developments,
 it is advisable to use the second for global hints to avoid unexpected looping behaviour.\<close>
@@ -77,8 +77,8 @@ declare [[uhint config concl_unifier: \<open>fn binders =>
 text\<open>Standard non-recursive unification hints using @{ML Mixed_Comb_Unification.fo_hop_comb_unify}
 when looking for hints are accessible via @{attribute uhint}.
 
-\<^emph>\<open>Note:\<close> there will be no recursive usage of unification hints when searching for potential
-unification hints in this case. See also @{dir "../Examples"}.\<close>
+\<^emph>\<open>Note:\<close> @{attribute uhint} does not use itself when unifying a hint's conclusion. See also
+@{dir "../Examples"}.\<close>
 
 declare [[ucombine \<open>Unification_Combine.eunif_data
   (Unification_Combine.metadata (Unification_Hints.binding, Prio.LOW1),

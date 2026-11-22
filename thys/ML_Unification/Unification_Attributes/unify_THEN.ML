@@ -127,14 +127,14 @@ functor Unify_THEN_Functor(A :
 struct
 
 structure FI = Functor_Instance(A.FI)
-structure UOA = Unify_THEN_Args
+structure UTA = Unify_THEN_Args
 structure PCA = Unify_THEN_Args.PCA
 structure PA = Unify_THEN_Args.PA
 structure MCU = ML_Code_Util
 structure PU = Parse_Util
 
 structure Data = Generic_Data(
-  type T = UOA.config_args
+  type T = UTA.config_args
   val empty = A.init_args
   val merge = fst)
 
@@ -151,30 +151,32 @@ val get_mode = PCA.get_mode o get_config_args
 val map_mode = map_config_args o PCA.map_mode
 
 fun unify_THEN i rule context =
-  UOA.unify_THEN_config_args (get_config_args (Context.Proof context)) i rule context
+  UTA.unify_THEN_config_args (get_config_args (Context.Proof context)) i rule context
 fun unify_THEN_attribute i rule (context, thm) =
-  UOA.unify_THEN_config_args_attribute (get_config_args context) i rule (context, thm)
+  UTA.unify_THEN_config_args_attribute (get_config_args context) i rule (context, thm)
 
 val binding = Binding.make (FI.id, FI.pos)
 
+val key_delim_ahead = Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":"))
+
 val parse_arg_entry =
   let
-    val parsers = UOA.arg_parsers |> UOA.PCA_entries_from_PA_entries
+    val parsers = UTA.arg_parsers |> UTA.PCA_entries_from_PA_entries
     val parse_value = PCA.parse_entry (PCA.get_normalisers parsers)
       (PCA.get_unifier parsers) (PCA.get_mode parsers)
-  in Parse_Key_Value.parse_entry PCA.parse_key (K (Parse.$$$ ":")) parse_value end
+  in Parse_Key_Value.parse_entry_cut PCA.parse_key (Parse.$$$ ":") parse_value end
 val parse_arg_entries =
   PCA.parse_entries_required Scan.repeat1 true [] parse_arg_entry (PCA.empty_entries ())
 
 fun set_args_attribute (entries, pos) =
   let
-    fun UOA_substructure_op substructure operation =
+    fun UTA_substructure_op substructure operation =
       MCU.flat_read ["Unify_THEN_Args.", substructure, ".", operation]
-    val (code_PM_op, code_PCA_op) = apply2 UOA_substructure_op ("PM", "PCA")
+    val (code_PM_op, code_PCA_op) = apply2 UTA_substructure_op ("PM", "PCA")
     val code_from_key = code_PCA_op o PCA.key_to_string
     fun code_from_entry (PCA.normalisers c) = c
       | code_from_entry (PCA.unifier c) = c
-      | code_from_entry (PCA.mode m) = code_PM_op "key" @ code_PM_op (UOA.PM.key_to_string m)
+      | code_from_entry (PCA.mode m) = code_PM_op "key" @ code_PM_op (UTA.PM.key_to_string m)
     val code_entries = PCA.key_entry_entries_from_entries entries
       |> map (fn (k, v) => code_from_key k @ MCU.atomic (code_from_entry v))
       |> MCU.list
@@ -186,12 +188,11 @@ fun set_args_attribute (entries, pos) =
 val parse_set_args_attribute = (parse_arg_entries |> PU.position) >> set_args_attribute
 
 val parse_attribute =
-  (Args.parens (PA.get_i UOA.arg_parsers |> Parse.!!!) |> PU.option |> Scan.lift)
-  :-- (fn opti => (PA.get_rule UOA.arg_parsers (Scan.lift parse_arg_entry)
+  (Args.parens (PA.get_i UTA.arg_parsers |> Parse.!!!) |> PU.option |> Scan.lift)
+  :-- (fn opti => (PA.get_rule UTA.arg_parsers key_delim_ahead
     |> (fn p => if is_none opti then PU.option' p else p >> SOME))
   :-- (fn NONE => (parse_set_args_attribute |> Parse.!!!) >> SOME |> Scan.lift
-        | _ => (Scan.option (Args.$$$ "use") |-- parse_set_args_attribute)
-            |> Parse.!!! |> PU.option |> Scan.lift))
+        | _ => parse_set_args_attribute |> Parse.!!! |> PU.option |> Scan.lift))
     (*if there is no rule, we update the arguments in the context*)
   >> (fn (_, (NONE, SOME attr)) => attr
     (*otherwise, we use the arguments but do not store them in the context*)

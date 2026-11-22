@@ -430,13 +430,11 @@ val parse_add_arg_entry_attribute =
       (PAA.get_presultsq parsers)
     val parse_key = gen_parse_key PAA.keys PAA.key_to_string PAA.key_from_string
       (map PAA.key [PAA.rule])
-  in Parse_Key_Value.parse_entry parse_key (K (Parse.$$$ ":")) parse_value end
+  in Parse_Key_Value.parse_entry_cut parse_key (Parse.$$$ ":") parse_value end
 
-fun gen_parse_add_arg_entries_attribute repeat =
-  PAA.parse_entries_required repeat true [] parse_add_arg_entry_attribute
+val parse_add_arg_entries_attribute =
+  PAA.parse_entries_required Scan.repeat true [] parse_add_arg_entry_attribute
   (PAA.entries_from_entry_list [PAA.updates []])
-
-val parse_add_arg_entries_attribute = gen_parse_add_arg_entries_attribute Scan.repeat
 
 fun Args_substructure_op substructure operation =
   MCU.flat_read ["Zippy_Instance_UResolve_Data_Args.", substructure, ".", operation]
@@ -466,12 +464,11 @@ val parse_del_arg_entry_attribute =
     val parsers = del_arg_parsers
     val parse_value = PDA.parse_entry Scan.fail (PDA.get_select parsers)
     val parse_key = gen_parse_key PDA.keys PDA.key_to_string PDA.key_from_string (map PDA.key [PDA.rule])
-  in Parse_Key_Value.parse_entry parse_key (K (Parse.$$$ ":")) parse_value end
+  in Parse_Key_Value.parse_entry_cut parse_key (Parse.$$$ ":") parse_value end
 
-fun gen_parse_del_arg_entries_attribute repeat =
-  PDA.parse_entries_required repeat true [] parse_del_arg_entry_attribute (PDA.empty_entries ())
-
-val parse_del_arg_entries_attribute = gen_parse_del_arg_entries_attribute Scan.repeat
+val parse_del_arg_entries_attribute =
+  PDA.parse_entries_required Scan.repeat true [] parse_del_arg_entry_attribute
+  (PDA.empty_entries ())
 
 fun del_attribute (entries, pos) =
   let
@@ -492,7 +489,7 @@ val parse_config_arg_entries =
     val parse_value = PDC.parse_entry (PDC.get_normalisers parsers) (PDC.get_unifier parsers)
       (PDC.get_mk_meta parsers) (PDC.get_empty_action parsers) (PDC.get_default_update parsers)
       (PDC.get_mk_cud parsers) (PDC.get_presultsq parsers) (PDC.get_del_select parsers)
-    val parse_entry = Parse_Key_Value.parse_entry PDC.parse_key (K (Parse.$$$ ":")) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut PDC.parse_key (Parse.$$$ ":") parse_value
     val default_entries = PDC.empty_entries ()
   in PDC.parse_entries_required Scan.repeat1 true [] parse_entry default_entries end
 
@@ -536,29 +533,23 @@ val setup_attribute = Attrib.local_setup binding
   (Parse.!!! parse_attribute |> Scan.lift) o
   (Either.cases I (fn what => "configure " ^ what ^ " data " ^ enclose "(" ")" FI.long_name))
 
-fun parse_rules unless = Scan.repeats (Scan.unless unless Parse_Util.multi_thm)
+val parse_rules =
+  Scan.repeats (Scan.unless (Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":")))
+    PU.multi_thm)
   |> PU.nonempty_list (K "List of theorems must not be empty.")
-val parse_thms_opt_args_sep = Scan.lift (Args.$$$ "use")
 
 local
   fun run_attr attr = curry (swap #> AU.apply_attribute attr #> fst)
-  fun gen_add_del_attr_context_update parse_entries_required parse_entry attr =
-    let val unless = (parse_thms_opt_args_sep >> K ()) || (parse_entry >> K ())
-    in
-      PU.position' (parse_rules unless)
-      -- (Scan.option parse_thms_opt_args_sep
-      :|-- (fn use => parse_entries_required (if is_some use then Scan.repeat1 else Scan.repeat)))
-      :|-- (fn ((thms, pos), entries) => Scan.depend (fn context =>
-        fold (run_attr (attr (entries, pos))) thms context
-        |> rpair () |> Scan.succeed))
-    end
+  fun gen_add_del_attr_context_update parse_entries attr =
+    PU.position' parse_rules -- parse_entries
+    :|-- (fn ((thms, pos), entries) => Scan.depend (fn context =>
+      fold (run_attr (attr (entries, pos))) thms context
+      |> rpair () |> Scan.succeed))
 in
 val parse_add_context_update = gen_add_del_attr_context_update
-  (gen_parse_add_arg_entries_attribute #> Scan.lift) (Scan.lift parse_add_arg_entry_attribute)
-  add_attribute
+  (Scan.lift parse_add_arg_entries_attribute) add_attribute
 val parse_del_context_update = gen_add_del_attr_context_update
-  (gen_parse_del_arg_entries_attribute #> Scan.lift) (Scan.lift parse_del_arg_entry_attribute)
-  del_attribute
+  (Scan.lift parse_del_arg_entries_attribute) del_attribute
 val parse_config_context_update = Scan.lift (PU.position parse_config_arg_entries)
   :|-- (fn parsed => Scan.depend (AU.attribute_map_context (config_attribute parsed)
     #> rpair () #> Scan.succeed))

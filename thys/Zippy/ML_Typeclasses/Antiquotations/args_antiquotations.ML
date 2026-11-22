@@ -192,8 +192,8 @@ val parse_args_entries =
     val parse_value = PAS.parse_entry (PAS.get_args parsers |> Scan.lift)
       (PAS.get_sep parsers |> Scan.lift) (PAS.get_encl parsers |> Scan.lift)
       (PAS.get_encl_arg parsers |> Scan.lift) (PAS.get_start parsers) (PAS.get_stop parsers)
-    val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift PAS.parse_key)
-      (K (Scan.lift (Parse.$$$ ":"))) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift PAS.parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
     val default_entries = PAS.empty_entries ()
   in PAS.parse_entries_required' Scan.repeat1 true [] parse_entry default_entries end
 
@@ -218,8 +218,8 @@ val parse_arg_config_entries =
     val parsers = AAA.arg_arg_parsers |> AAA.PACA_entries_from_PAA_entries
     val parse_value = PACA.parse_entry (PACA.get_args parsers |> Scan.lift)
       (PACA.get_encl parsers |> Scan.lift)
-    val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift PACA.parse_key)
-      (K (Scan.lift (Parse.$$$ ":"))) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift PACA.parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
     val default_entries = PACA.empty_entries ()
   in PACA.parse_entries_required' Scan.repeat1 true [] parse_entry default_entries end
 

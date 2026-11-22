@@ -151,7 +151,7 @@ val _ = Theory.setup (
 val parse_cmd_entries =
   let
     val parse_value = PA.parse_entry Parse.term Parse.term Parse.term Parse.term
-    val parse_entry = Parse_Key_Value.parse_entry PA.parse_key (K Parse_Util.eq) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut PA.parse_key Parse_Util.eq parse_value
     val required_keys = [PA.key PA.x]
   in
     PA.parse_entries_required Parse.and_list1 true required_keys parse_entry (PA.empty_entries ())

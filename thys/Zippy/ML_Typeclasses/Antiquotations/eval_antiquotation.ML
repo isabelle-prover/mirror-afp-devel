@@ -87,7 +87,7 @@ val parse_arg_entries =
   let
     val parsers = EAA.arg_parsers
     val parse_value = PA.parse_entry (PA.get_parser parsers)
-    val parse_entry = Parse_Key_Value.parse_entry PA.parse_key (K (Parse.$$$ ":")) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut PA.parse_key (Parse.$$$ ":") parse_value
     val required_keys = []
     val default_entries = PA.empty_entries ()
   in PA.parse_entries_required Scan.repeat1 true required_keys parse_entry default_entries end

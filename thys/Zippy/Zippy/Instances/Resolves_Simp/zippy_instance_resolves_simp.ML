@@ -78,7 +78,9 @@ struct
     fun app {init, attribute,...} thms context =
       fold_map (Thm.apply_attribute attribute) thms (Context.map_proof init context)
     fun section ss = Scan.lift (Scan.first ss) --
-      (Scan.repeats (Scan.unless (Scan.lift (Scan.first ss)) Parse_Util.multi_thm))
+      (Scan.repeats (Scan.unless (Scan.lift (Scan.first ss) >> K ()
+          || Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":")) >> K ())
+        Parse_Util.multi_thm))
       :|-- (fn (m, ths) => Scan.depend (fn context => Scan.succeed (snd (app m ths context), ())))
 
     fun parse_simp_modifiers more_mods = Simplifier.simp_modifiers' @ more_mods |> section

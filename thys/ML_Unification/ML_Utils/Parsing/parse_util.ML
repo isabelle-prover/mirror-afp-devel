@@ -136,8 +136,8 @@ fun option_value' value_descr = gen_option_value (Scan.lift none) value_descr
 (*for better error messages than Attrib.thm and friends*)
 val term = Scan.recover Args.term (fail (prefix "Could not parse term: "))
 val term_pattern = Scan.recover Args.term_pattern (fail (prefix "Could not parse term pattern: "))
-fun thm x = Attrib.thm x handle ERROR m => fail (K m) ()
-fun multi_thm x = Attrib.multi_thm x handle ERROR m => fail (K m) ()
+fun thm x = Attrib.thm x handle ERROR m => abort' (K m) x
+fun multi_thm x = Attrib.multi_thm x handle ERROR m => abort' (K m) x
 val thms = Scan.repeats multi_thm
 fun nonempty_thms msg_of = nonempty_list msg_of thms
 

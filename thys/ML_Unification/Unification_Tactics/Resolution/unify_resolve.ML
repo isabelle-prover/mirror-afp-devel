@@ -237,12 +237,14 @@ fun unify_resolve_tac resolve_mode rules facts ctxt =
 
 val binding = Binding.make (FI.id, FI.pos)
 
+val key_delim_ahead = Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":"))
+
 val parse_config_arg_entry =
   let
     val parsers = URA.arg_parsers |> URA.PCA_entries_from_PA_entries
     val parse_value = PCA.parse_entry (PCA.get_normalisers parsers)
       (PCA.get_unifier parsers) (PCA.get_mode parsers) (PCA.get_chained parsers)
-  in Parse_Key_Value.parse_entry PCA.parse_key (K (Parse.$$$ ":")) parse_value end
+  in Parse_Key_Value.parse_entry_cut PCA.parse_key (Parse.$$$ ":") parse_value end
 val parse_config_arg_entries =
   PCA.parse_entries_required Scan.repeat1 true [] parse_config_arg_entry (PCA.empty_entries ())
 
@@ -276,8 +278,8 @@ val parse_method =
     (PRM.key PRM.r)
   in
     Scan.lift parse_resolve_mode
-    -- Parse.!!!! (PA.get_rules URA.arg_parsers (Scan.lift parse_config_arg_entry))
-    -- ((Scan.option (Args.$$$ "use") |-- parse_attribute) |> Parse.!!! |> Parse_Util.option |> Scan.lift)
+    -- Parse.!!!! (PA.get_rules URA.arg_parsers key_delim_ahead)
+    -- (parse_attribute |> Parse.!!! |> Parse_Util.option |> Scan.lift)
     >> (fn ((resolve_mode, rules), opt_attr) =>
       the_default I (Option.map ML_Attribute_Util.attribute_map_ctxt opt_attr)
       #> Method_Util.METHOD_CONTEXT' (unify_resolve_tac resolve_mode rules))

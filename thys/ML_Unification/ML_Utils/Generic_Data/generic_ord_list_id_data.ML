@@ -133,7 +133,7 @@ val parse_entries =
   let
     val parsers = GOLID.arg_parsers
     val parse_value = PM.parse_entry (PM.get_add parsers) (PM.get_del parsers)
-    val parse_entry = Parse_Key_Value.parse_entry PM.parse_key (K (Parse.$$$ ":")) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut PM.parse_key (Parse.$$$ ":") parse_value
     val default_entries = PM.empty_entries ()
   in PM.parse_entries_required Parse.and_list1 true [] parse_entry default_entries end
 

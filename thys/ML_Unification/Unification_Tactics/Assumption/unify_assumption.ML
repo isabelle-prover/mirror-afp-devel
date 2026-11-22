@@ -101,7 +101,7 @@ val parse_arg_entries =
   let
     val parse_value = PA.parse_entry (PA.get_normalisers UAA.arg_parsers)
       (PA.get_unifier UAA.arg_parsers)
-    val parse_entry = Parse_Key_Value.parse_entry PA.parse_key (K (Parse.$$$ ":")) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut PA.parse_key (Parse.$$$ ":") parse_value
   in PA.parse_entries_required Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
 
 fun attribute (entries, pos) =

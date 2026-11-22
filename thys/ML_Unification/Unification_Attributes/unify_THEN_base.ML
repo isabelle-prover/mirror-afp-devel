@@ -16,7 +16,7 @@ struct
 
 fun unify_THEN f norms unify i thm ctxt arg_thm = SINGLE (f norms unify arg_thm ctxt i) thm
 
-fun unify_THEN_attribute f norms unify i thm = Thm.rule_attribute []
+fun unify_THEN_attribute f norms unify i thm = Thm.rule_attribute [thm]
   (fn context => fn arg_thm =>
     unify_THEN f norms unify i thm (Context.proof_of context) arg_thm
     |> (fn SOME thm => thm | _ => raise THM ("unify_THEN: no unifiers", i, [thm, arg_thm])))

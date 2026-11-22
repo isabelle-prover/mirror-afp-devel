@@ -85,7 +85,7 @@ fun retrieve_left retrieve ctxt (ti,_) (t, _) = retrieve ctxt ti t
 fun retrieve_right retrieve ctxt (_, ti) (_, t) = retrieve ctxt ti t
 
 fun retrieve_pair retrieve ctxt (ti_lhs, ti_rhs) (tlhs, trhs) =
-  retrieve ctxt ti_lhs tlhs @ retrieve ctxt ti_rhs trhs
+  retrieve ctxt ti_lhs tlhs @ retrieve ctxt ti_rhs trhs |> distinct (pointer_eq o apply2 fst)
 
 fun interleave [] ys = ys
   | interleave xs [] = xs
@@ -219,7 +219,9 @@ val logger = Logger.setup_new_logger Unification_Hints_Base.logger FI.name
   id: FI.id
   more_args: \<open>val init_args = TUHA.UHA_PA_entries_from_PCA_entries A.init_args\<close>\<close>
 
-val are_hint_variants = apply2 Thm.prop_of #> Term_Util.are_variants
+fun are_hint_variants hints = pointer_eq hints orelse
+  (Thm_Util.eq_shyps_hyps hints andalso is_equal (length_ord (apply2 Thm.tpairs_of hints))
+  andalso Term_Util.are_variants (apply2 Thm.full_prop_of hints))
 
 val term_index_data_eq = are_hint_variants o apply2 fst
 
@@ -270,16 +272,16 @@ fun pretty_index ctxt = TI.content
   #> Pretty.fbreaks
   #> Pretty.block
 
-fun pretty_index' index_description ctxt = Pretty.fbreaks [
+fun pretty_index' index_description get_index ctxt = Pretty.fbreaks [
     index_description,
-    get_lhs_index (Context.Proof ctxt) |> pretty_index ctxt
+    get_index (Context.Proof ctxt) |> pretty_index ctxt
   ] |> Pretty.block
 
 val pretty_lhs_index_description = Pretty.str "left-hand side index"
 val pretty_rhs_index_description = Pretty.str "right-hand side index"
 
-val pretty_lhs_index = pretty_index' pretty_lhs_index_description
-val pretty_rhs_index = pretty_index' pretty_rhs_index_description
+val pretty_lhs_index = pretty_index' pretty_lhs_index_description get_lhs_index
+val pretty_rhs_index = pretty_index' pretty_rhs_index_description get_rhs_index
 
 fun pretty_indexes ctxt = Pretty.fbreaks [
     pretty_lhs_index ctxt,
@@ -296,11 +298,24 @@ fun msg_illegal_hint_format ctxt hint = pretty_spaced_block [
     UHB.pretty_hint ctxt hint
   ]
 
-fun preprocess_hint context = get_hint_preprocessor context (Context.proof_of context)
-
-local fun add_hint_prio index_description get_index map_index key hint_prio context =
+fun is_hint_format hint =
   let
-    val (hint, prio) = TUHA.morph_hint_prio Morphism.trim_context_morphism hint_prio
+    val (prems, concl) = Logic.strip_horn (Thm.prop_of hint)
+    val is_eq = can Logic.dest_equals
+  in is_eq concl andalso forall (is_eq o snd o Term_Util.strip_all) prems end
+
+fun prepare_hint context hint =
+  let
+    val ctxt = Context.proof_of context
+    val prepared_hint = Thm.forall_elim_vars (Thm.maxidx_of hint + 1) hint
+      |> get_hint_preprocessor context ctxt
+  in
+    if is_hint_format prepared_hint then prepared_hint
+    else error (msg_illegal_hint_format ctxt hint)
+  end
+
+local fun add_hint_prio index_description get_index map_index key (hint_prio as (hint, _)) context =
+  let
     val ctxt = Context.proof_of context
     val is_hint_variant = curry are_hint_variants hint o fst
   in
@@ -310,7 +325,7 @@ local fun add_hint_prio index_description get_index map_index key hint_prio cont
         Pretty.str "to",
         index_description
       ]);
-    TI.insert is_hint_variant (key, (hint, prio)) (get_index context)
+    TI.insert is_hint_variant (key, hint_prio) (get_index context)
     |> (fn ti => map_index (K ti) context))
     handle Term_Index_Base.INSERT =>
       (@{log Logger.WARN} ctxt
@@ -321,8 +336,6 @@ local fun add_hint_prio index_description get_index map_index key hint_prio cont
           index_description
         ]);
       context)
-    | TERM _ => (@{log Logger.WARN} ctxt (fn _ => msg_illegal_hint_format ctxt hint);
-      context)
   end
 in
 val add_hint_prio_lhs = add_hint_prio pretty_lhs_index_description get_lhs_index map_lhs_index
@@ -331,11 +344,12 @@ end
 
 fun add_hint_prio (hint, prio) context =
   let
-    val hint = preprocess_hint context hint
+    val hint = prepare_hint context hint
     val (lhs_key, rhs_key) = term_index_keys_from_hint hint
+    val hint_prio = TUHA.morph_hint_prio Morphism.trim_context_morphism (hint, prio)
   in
-    add_hint_prio_lhs lhs_key (hint, prio) context
-    |> add_hint_prio_rhs rhs_key (hint, prio)
+    add_hint_prio_lhs lhs_key hint_prio context
+    |> add_hint_prio_rhs rhs_key hint_prio
   end
 
 local fun del_hint index_description get_index map_index key hint context =
@@ -360,8 +374,6 @@ local fun del_hint index_description get_index map_index key hint context =
           index_description
         ]);
       context)
-    | TERM _ => (@{log Logger.WARN} ctxt (fn _ => msg_illegal_hint_format ctxt hint);
-      context)
   end
 in
 val del_hint_lhs = del_hint pretty_lhs_index_description get_lhs_index map_lhs_index
@@ -370,7 +382,7 @@ end
 
 fun del_hint hint context =
   let
-    val hint = preprocess_hint context hint
+    val hint = prepare_hint context hint
     val (lhs_key, rhs_key) = term_index_keys_from_hint hint
   in del_hint_lhs lhs_key hint context |> del_hint_rhs rhs_key hint end
 
@@ -393,8 +405,8 @@ val parse_add_arg_entries =
   let
     val parsers = TUHA.add_arg_parsers
     val parse_value = PAA.parse_entry (PAA.get_prio parsers)
-    val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift PAA.parse_key)
-      (K (Scan.lift (Parse.$$$ ":"))) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift PAA.parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
   in PAA.parse_entries_required' Scan.repeat true [] parse_entry default_add_arg_entries end
 
 fun add_attribute entries =
@@ -408,27 +420,21 @@ val parse_config_arg_entries =
     val parsers = TUHA.config_arg_parsers
     val parse_value = PCA.parse_entry (PCA.get_concl_unifier parsers) (PCA.get_normalisers parsers)
       (PCA.get_prems_unifier parsers) (PCA.get_retrieval parsers) (PCA.get_hint_preprocessor parsers)
-    val parse_entry = Parse_Key_Value.parse_entry PCA.parse_key (K (Parse.$$$ ":")) parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut PCA.parse_key (Parse.$$$ ":") parse_value
     val default_entries = PCA.empty_entries ()
   in PCA.parse_entries_required Scan.repeat1 true [] parse_entry default_entries end
 
 fun config_attribute (entries, pos) =
   let
-    val UHA_PA_entries = TUHA.UHA_PA_entries_from_PCA_entries entries
-    val run_code = ML_Attribute.run_map_context o rpair pos
-    fun default_attr (context, _) = (SOME context, NONE)
-    val map_retrieval = case PCA.get_retrieval_safe entries of
-        SOME c => FI.code_struct_op "map_retrieval" @ MCU.atomic (MCU.read "K" @ MCU.atomic c)
-          |> run_code
-      | NONE => default_attr
-    val map_hint_preprocessor = case PCA.get_hint_preprocessor_safe entries of
-        SOME c => FI.code_struct_op "map_hint_preprocessor" @ MCU.atomic (MCU.read "K" @ MCU.atomic c)
-          |> run_code
-      | NONE => default_attr
+    fun map_attribute op_name c =
+      (FI.code_struct_op op_name @ MCU.atomic (MCU.read "K" @ MCU.atomic c), pos)
+      |> ML_Attribute.run_map_context
   in
-    AU.apply_attribute (UH.attribute (UHA_PA_entries, pos))
-    #> AU.apply_attribute map_retrieval
-    #> map_hint_preprocessor
+    AU.then_attributes (UH.attribute (TUHA.UHA_PA_entries_from_PCA_entries entries, pos) ::
+      map_filter I [
+        Option.map (map_attribute "map_retrieval") (PCA.get_retrieval_safe entries),
+        Option.map (map_attribute "map_hint_preprocessor") (PCA.get_hint_preprocessor_safe entries)
+      ])
   end
 
 val parse_entries =
@@ -440,16 +446,11 @@ val parse_entries =
     val default_entries = PM.empty_entries ()
   in PM.parse_entries_required' Parse.and_list1' true [] parse_entry default_entries end
 
-fun attribute (entries, pos) =
-  let
-    fun default_attr (context, thm) = (SOME context, SOME thm)
-    val add_attr = PM.get_add_safe entries
-      |> (fn SOME entries => add_attribute entries | NONE => default_attr)
-    val del_attr = PM.get_del_safe entries
-      |> (fn SOME _ => del_attribute | NONE => default_attr)
-    val config_attr = PM.get_config_safe entries
-      |> (fn SOME entries => config_attribute (entries, pos) | NONE => default_attr)
-  in AU.apply_attribute config_attr #> AU.apply_attribute del_attr #> add_attr end
+fun attribute (entries, pos) = AU.then_attributes (map_filter I [
+    Option.map (config_attribute o rpair pos) (PM.get_config_safe entries),
+    Option.map (K del_attribute) (PM.get_del_safe entries),
+    Option.map add_attribute (PM.get_add_safe entries)
+  ])
 
 val parse_attribute = PU.position' parse_entries >> attribute
   || parse_add_arg_entries >> add_attribute
