@@ -82,17 +82,20 @@ val strip_all =
         | strip params t = (params, t)
   in strip [] end
 
-val strip_call =
-  let fun strip params ct =
-    ((let val (cp as (_, cx)) = Thm.dest_comb ct
-    in case apply2 Thm.term_of cp of
-        (Const (\<^const_name>\<open>Pure.all\<close>, _), Abs (a, T, _)) =>
-          let val (cf, cb) = Thm.dest_abs_global cx
-          in strip (((a, T), cf) :: params) cb end
-      | _ => (params, ct)
-    end)
-    handle CTERM _ => (params, ct))
-  in strip [] end
+fun strip_call ct =
+  let
+    fun strip used params ct = (case Thm.term_of ct of
+        Const (\<^const_name>\<open>Pure.all\<close>, _) $ Abs (a, T, _) =>
+          let
+            val (x, used') = Name.variant a used
+            val (cf, cb) = Thm.dest_abs_fresh x (Thm.dest_arg ct)
+          in strip used' (((a, T), cf) :: params) cb end
+      | _ => (params, ct))
+    val t = Thm.term_of ct
+  in
+    if Logic.is_all t then strip (Name.build_context (Term.declare_free_names t)) [] ct
+    else ([], ct)
+  end
 
 val strip_imp = Logic.strip_horn
 fun strip_cimp ct = (Drule.strip_imp_prems ct, Drule.strip_imp_concl ct)
@@ -164,7 +167,7 @@ fun are_variants tp = pointer_eq tp orelse
   ((term tp empty; true) handle NOT_VARIANT => false)
 end
 
-val are_beta_eta_variants = apply2 (Same.commit Term_Normalisation.beta_eta_short)
-  #> are_variants
+fun are_beta_eta_variants tp = pointer_eq tp orelse
+  are_variants (apply2 (Same.commit Term_Normalisation.beta_eta_short) tp)
 
 end

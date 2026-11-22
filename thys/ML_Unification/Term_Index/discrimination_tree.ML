@@ -160,23 +160,20 @@ fun instances dt t = query Instances t dt [] |> extract_leaves
 
 (* merge *)
 
-fun cons_fst x (xs, y) = (x :: xs, y)
-
-fun dest (Leaf xs) = map (pair []) xs
-  | dest (Tree {comb, var, atoms}) = flat [
-      map (cons_fst CombK) (dest comb),
-      map (cons_fst VarK) (dest var),
-      maps (fn (a, net) => map (cons_fst (AtomK a)) (dest net)) (Symtab.dest atoms)
-    ]
-
-fun content dt = map #2 (dest dt)
+fun content dt =
+  let
+    fun add (Leaf xs) [] = xs
+      | add (Leaf xs) acc = xs @ acc
+      | add (Tree {comb, var, atoms}) acc =
+          add comb (add var (Symtab.fold_rev (add o snd) atoms acc))
+  in add dt [] end
 
 fun merge eq dt1 dt2 =
   if pointer_eq (dt1, dt2) orelse is_empty dt2 then dt1
   else if is_empty dt1 then dt2
   else case (dt1, dt2) of
     (Leaf xs, Leaf ys) =>
-      let val xs' = fold (fn y => fn xs => if exists (curry eq y) xs then xs else y :: xs) ys xs
+      let val xs' = Library.merge eq (xs, ys)
       in if pointer_eq (xs', xs) then dt1 else Leaf xs' end
   | (Tree {comb = comb1, var = var1, atoms = atoms1},
       Tree {comb = comb2, var = var2, atoms = atoms2}) =>

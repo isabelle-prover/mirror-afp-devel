@@ -9,6 +9,7 @@ sig
   val without_eq : binding option * term -> def_inst
   val pretty_def_inst : Proof.context -> def_inst -> Pretty.T
   val def_inst_ord : term ord -> def_inst ord
+  val eq_def_inst : (term * term -> bool) -> def_inst * def_inst -> bool
   val print_def_inst : def_inst -> string
 end
 
@@ -24,6 +25,8 @@ fun pretty_def_inst ctxt = Show.zip (Show.option Binding.pretty)
   (Show.zip (Show.term ctxt) Show.bool)
 fun def_inst_ord term_ord = prod_ord (option_ord (apply2 Binding.long_name_of #> fast_string_ord))
   (prod_ord term_ord bool_ord)
+fun eq_def_inst eq_term = eq_pair (eq_option (apply2 Binding.long_name_of #> (op =)))
+  (eq_pair eq_term (op =))
 local open ML_Syntax
 in
 val print_def_inst = print_pair

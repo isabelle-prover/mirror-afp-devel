@@ -348,12 +348,8 @@ fun morph_data phi =
         | morph entry = entry
   in PD.key_entry_entries_from_entries #> map (snd #> morph) #> PD.entries_from_entry_list end
 
-val data_ord = option_ord Thm.thm_ord o apply2 PD.get_rule
-  ||| CDA.insts_ord o apply2 PD.get_insts
-  ||| list_ord Thm.thm_ord o apply2 PD.get_facts
-  ||| bool_ord o apply2 PD.get_simp
-
-val eq_data = is_equal o data_ord
+fun data_ord xy = CDA.data_ord (apply2 cases_PD_entries_from_PD_entries xy)
+fun eq_data xy = CDA.eq_data (apply2 cases_PD_entries_from_PD_entries xy)
 fun pretty_data ctxt data = SShow.record [
   ("rule", SShow.option (SShow.thm ctxt) (PD.get_rule data)),
   ("insts", CDA.pretty_insts ctxt (PD.get_insts data)),

@@ -18,10 +18,10 @@ sig
   (** matching **)
   val norm_term_types_match : term_type_normaliser
   (*without beta-normalisation*)
-  val gen_norm_term_match : type_normaliser -> term_normaliser
+  val gen_norm_term_match : type_normaliser -> term_type_normaliser -> term_normaliser
   val norm_term_match : term_normaliser
   (*with beta-normalisation*)
-  val gen_beta_norm_term_match : type_normaliser -> term_normaliser
+  val gen_beta_norm_term_match : type_normaliser -> term_type_normaliser -> term_normaliser
   val beta_norm_term_match : term_normaliser
 
   (** unification **)
@@ -57,7 +57,8 @@ val norm_type_unif = Envir.norm_type_same
 
 (* terms *)
 type term_type_normaliser = Type.tyenv -> Term_Normalisation.term_normaliser
-fun norm_term_types norm_type = Term.map_types_same o norm_type
+fun norm_term_types norm_type tyenv =
+  if Vartab.is_empty tyenv then Same.same else Term.map_types_same (norm_type tyenv)
 
 type term_normaliser = Envir.env -> Term_Normalisation.term_normaliser
 
@@ -75,15 +76,15 @@ fun norm_abs_comb_same beta_norm norm (f, body) arg = if beta_norm
 
 fun norm_comb_same beta_norm norm f t = (case norm f of
     (nf as Abs (_, _, body)) => if beta_norm
-      then Same.commit norm (subst_bound (t, body))
+      then Same.commit Term_Normalisation.beta (subst_bound (Same.commit norm t, body))
       else nf $ Same.commit norm t
   | nf => nf $ Same.commit norm t)
   handle Same.SAME => f $ norm t
 
-fun norm_term_match1 beta_norm tenv : term Same.operation =
+fun norm_term_match1 beta_norm norm_inst tenv : term Same.operation =
   let
     fun norm (Var v) = (case Envir.lookup1 tenv v of
-            SOME u => u
+            SOME u => norm_inst u
           | NONE => raise Same.SAME)
       | norm (Abs (a, T, body)) = Abs (a, T, norm body)
       | norm ((f as Abs (_, _, body)) $ t) = norm_abs_comb_same beta_norm norm (f, body) t
@@ -91,13 +92,14 @@ fun norm_term_match1 beta_norm tenv : term Same.operation =
       | norm _ = raise Same.SAME
   in norm end
 
-fun norm_term_match2 norm_type beta_norm (Envir.Envir {tenv, tyenv, ...}) : term Same.operation =
+fun norm_term_match2 norm_type norm_inst beta_norm (Envir.Envir {tenv, tyenv, ...})
+  : term Same.operation =
   let
     val normT = norm_type tyenv
     fun norm (Const (a, T)) = Const (a, normT T)
       | norm (Free (a, T)) = Free (a, normT T)
       | norm (Var (xi, T)) = (case Envir.lookup1 tenv (xi, T) of
-            SOME u => Same.commit (norm_term_types norm_type tyenv) u
+            SOME u => norm_inst u
           | NONE => Var (xi, normT T))
       | norm (Abs args) = norm_abs_same2 normT norm args
       | norm ((f as Abs (_, _, body)) $ t) = norm_abs_comb_same beta_norm norm (f, body) t
@@ -105,30 +107,35 @@ fun norm_term_match2 norm_type beta_norm (Envir.Envir {tenv, tyenv, ...}) : term
       | norm _ = raise Same.SAME
   in norm end
 
-fun norm_term_match_same beta_norm norm_type (envir as Envir.Envir {tenv, tyenv, ...}) =
-  if Vartab.is_empty tyenv then norm_term_match1 beta_norm tenv
-  else norm_term_match2 norm_type beta_norm envir
+fun norm_term_match_same beta_norm norm_type norm_inst_types
+  (envir as Envir.Envir {tenv, tyenv, ...}) =
+  let val beta = beta_norm ? Same.commit Term_Normalisation.beta
+  in
+    if Vartab.is_empty tyenv then norm_term_match1 beta_norm beta tenv
+    else norm_term_match2 norm_type (Same.commit (norm_inst_types tyenv) #> beta) beta_norm envir
+  end
 
-fun gen_norm_term_match norm_type env = norm_term_match_same false norm_type env
-val norm_term_match = gen_norm_term_match norm_type_match
-fun gen_beta_norm_term_match norm_type env = norm_term_match_same true norm_type env
-val beta_norm_term_match = gen_beta_norm_term_match norm_type_match
+fun gen_norm_term_match norm_type norm_inst_types env =
+  norm_term_match_same false norm_type norm_inst_types env
+val norm_term_match = gen_norm_term_match norm_type_match (K Same.same)
+fun gen_beta_norm_term_match norm_type norm_inst_types env =
+  norm_term_match_same true norm_type norm_inst_types env
+val beta_norm_term_match = gen_beta_norm_term_match norm_type_match (K Same.same)
 
 (** unification **)
 val norm_term_types_unif = norm_term_types norm_type_unif
 
-fun norm_term_unif1 beta_norm tenv : term Same.operation =
+fun norm_term_unif1 tenv : term Same.operation =
   let
     fun norm (Var v) = (case Envir.lookup1 tenv v of
           SOME u => Same.commit norm u
         | NONE => raise Same.SAME)
       | norm (Abs (a, T, body)) = Abs (a, T, norm body)
-      | norm ((f as Abs (_, _, body)) $ t) = norm_abs_comb_same beta_norm norm (f, body) t
-      | norm (f $ t) = norm_comb_same beta_norm norm f t
+      | norm (f $ t) = (norm f $ Same.commit norm t handle Same.SAME => f $ norm t)
       | norm _ = raise Same.SAME
   in norm end
 
-fun norm_term_unif2 beta_norm (envir as Envir.Envir {tyenv, ...}) : term Same.operation =
+fun norm_term_unif2 (envir as Envir.Envir {tyenv, ...}) : term Same.operation =
   let
     val normT = norm_type_unif tyenv
     fun norm (Const (a, T)) = Const (a, normT T)
@@ -137,17 +144,15 @@ fun norm_term_unif2 beta_norm (envir as Envir.Envir {tyenv, ...}) : term Same.op
           SOME u => Same.commit norm u
         | NONE => Var (xi, normT T))
       | norm (Abs args) = norm_abs_same2 normT norm args
-      | norm ((f as Abs (_, _, body)) $ t) = norm_abs_comb_same beta_norm norm (f, body) t
-      | norm (f $ t) = norm_comb_same beta_norm norm f t
+      | norm (f $ t) = (norm f $ Same.commit norm t handle Same.SAME => f $ norm t)
       | norm _ = raise Same.SAME
   in norm end
 
-fun norm_term_unif_same beta_norm (envir as Envir.Envir {tenv, tyenv, ...}) =
-  if Vartab.is_empty tyenv then norm_term_unif1 beta_norm tenv
-  else norm_term_unif2 beta_norm envir
+fun norm_term_unif (envir as Envir.Envir {tenv, tyenv, ...}) =
+  if Vartab.is_empty tyenv then norm_term_unif1 tenv
+  else norm_term_unif2 envir
 
-val norm_term_unif = norm_term_unif_same false
-val beta_norm_term_unif = norm_term_unif_same true
+val beta_norm_term_unif = Envir.norm_term_same
 
 (*Same version of Envir.head_norm*)
 fun beta_head_unif env =
@@ -200,7 +205,8 @@ fun collect_norm_terms norm_type norm_term ctxt (env as Envir.Envir {tyenv,...})
 
 (*normalise types of a theorem*)
 fun norm_thm_types norm_type ctxt (Envir.Envir {tyenv, ...}) thm =
-  let
+  if Vartab.is_empty tyenv then thm
+  else let
     val prop = Thm.full_prop_of thm
     val type_inst = collect_norm_types norm_type ctxt tyenv prop
     val inst = (type_inst, Vars.empty)
@@ -211,7 +217,8 @@ val norm_thm_types_unif = norm_thm_types norm_type_unif
 
 (*normalise a theorem*)
 fun norm_thm norm_types norm_terms ctxt (env as Envir.Envir {tyenv,...}) thm =
-  let
+  if Envir.is_empty env then thm
+  else let
     val prop = Thm.full_prop_of thm
     val type_inst = collect_norm_types norm_types ctxt tyenv prop
     val term_inst = collect_norm_terms norm_types norm_terms ctxt env prop

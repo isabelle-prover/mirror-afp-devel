@@ -33,6 +33,8 @@ sig
   timeouts smaller than 0 are ignored; timeouts smaller than 1ms always fail*)
   val seq_with_timeout : bool -> (int -> Time.time -> ('a * 'a Seq.seq) option) ->
     (int -> Time.time) -> 'a Seq.seq -> 'a Seq.seq
+  val seq_with_timeout' : bool -> (int -> Time.time -> ('a * 'a Seq.seq) option) ->
+    Time.time -> 'a Seq.seq -> 'a Seq.seq
 end
 
 structure General_Util : GENERAL_UTIL =
@@ -96,22 +98,21 @@ fun seq_merge ord (xq, yq) =
         | _ => SOME (x, seq_merge ord (xq', Seq.cons y yq')))
   )
 
-local
-  val disable_threshold = Time.fromMilliseconds 0
-  val threshold = Time.fromMilliseconds 1 (*threshold taken from Timeout.ML*)
-  val _ = @{assert} (Time.< (disable_threshold, threshold))
-in
 fun seq_with_timeout physical f_timeout timeout =
   let
     val apply_timeout = if physical then Timeout.apply_physical else Timeout.apply
-    fun with_timeout i sq = Seq.make (fn _ => let val time = timeout i
+    fun with_timeout i sq = Seq.make (fn _ =>
+      let
+        val time = timeout i
+        val next = Option.map (apsnd (with_timeout (i + 1)))
       in
-        ((if Time.< (time, disable_threshold) then I
-        else if Time.< (time, threshold) then raise (Timeout.TIMEOUT time)
-        else apply_timeout time)
-        Seq.pull sq |> Option.map (apsnd (with_timeout (i + 1))))
-        handle Timeout.TIMEOUT time => f_timeout i time
+        if Time.< (time, Time.zeroTime) then next (Seq.pull sq)
+        else if Timeout.ignored time then f_timeout i time
+        else (next (apply_timeout time Seq.pull sq) handle Timeout.TIMEOUT t => f_timeout i t)
       end)
   in with_timeout 0 end
-end
+
+fun seq_with_timeout' physical f_timeout time =
+  if Time.< (time, Time.zeroTime) then I else seq_with_timeout physical f_timeout (K time)
+
 end

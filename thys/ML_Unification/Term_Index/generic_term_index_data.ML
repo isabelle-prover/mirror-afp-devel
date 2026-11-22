@@ -127,31 +127,25 @@ fun delete (t, select) context = map_index (fn ti =>
 
 val binding = Binding.make (FI.id, FI.pos)
 
+fun gen_arg_parser value_msg data_msg =
+  (Args.parens (Parse.term --| Parse.$$$ "," -- PU.nonempty_code (K value_msg)) >> Either.Left
+  || PU.nonempty_code (K data_msg) >> Either.Right)
+  |> Scan.repeat1
 val add_arg_parser =
-  (Args.parens (Parse.term --| Parse.$$$ "," -- PU.nonempty_code (K "value to add must not be empty"))
-    >> Either.Left
-  || PU.nonempty_code (K "data to add must not be empty") >> Either.Right)
-  |> Scan.repeat1
+  gen_arg_parser "value to add must not be empty" "data to add must not be empty"
 val del_arg_parser =
-  (Args.parens (Parse.term --| Parse.$$$ "," --
-    PU.nonempty_code (K "selector for deletion must not be empty")) >> Either.Left
-  || PU.nonempty_code (K "data for deletion must not be empty") >> Either.Right)
-  |> Scan.repeat1
+  gen_arg_parser "selector for deletion must not be empty" "data for deletion must not be empty"
 
 fun prepare_term context =
   Proof_Context.read_term_pattern (Context.proof_of context) #> ML_Syntax.print_term #> MCU.read
 
-fun add_attribute (data, pos) (x as (context, _)) =
+fun gen_attribute op_name (data, pos) (x as (context, _)) =
   let
     val args_code = map (Either.cases (fn (t, c) => MCU.tuple [prepare_term context t, c]) I) data
-    val code = MCU.read "fold" @ FI.code_struct_op "insert" @ MCU.list args_code
+    val code = MCU.read "fold" @ FI.code_struct_op op_name @ MCU.list args_code
   in ML_Attribute.run_map_context (code, pos) x end
-
-fun del_attribute (data, pos) (x as (context, _)) =
-  let
-    val args_code = map (Either.cases (fn (t, c) => MCU.tuple [prepare_term context t, c]) I) data
-    val code = MCU.read "fold" @ FI.code_struct_op "delete" @ MCU.list args_code
-  in ML_Attribute.run_map_context (code, pos) x end
+val add_attribute = gen_attribute "insert"
+val del_attribute = gen_attribute "delete"
 
 val parse_entries =
   let

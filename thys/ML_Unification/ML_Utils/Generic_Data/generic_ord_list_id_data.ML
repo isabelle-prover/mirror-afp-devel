@@ -123,13 +123,11 @@ fun pretty_datas ctxt = get_datas (Context.Proof ctxt)
 
 val binding = Binding.make (FI.id, FI.pos)
 
-fun add_attribute (data, pos) =
-  let val code = MCU.read "fold" @ FI.code_struct_op "insert_data" @ MCU.list data
+fun gen_attribute op_name (data, pos) =
+  let val code = MCU.read "fold" @ FI.code_struct_op op_name @ MCU.list data
   in ML_Attribute.run_map_context (code, pos) end
-
-fun del_attribute (data, pos) =
-  let val code = MCU.read "fold" @ FI.code_struct_op "delete_id" @ MCU.list data
-  in ML_Attribute.run_map_context (code, pos) end
+val add_attribute = gen_attribute "insert_data"
+val del_attribute = gen_attribute "delete_id"
 
 val parse_entries =
   let

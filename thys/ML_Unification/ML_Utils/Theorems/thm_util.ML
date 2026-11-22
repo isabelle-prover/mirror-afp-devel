@@ -26,6 +26,8 @@ sig
   val subgoal_thm_from_concl_thm : cterm Binders.binders -> cterm list -> Proof.context -> thm ->
     thm option
 
+  val eq_shyps_hyps : thm * thm -> bool
+
   val protect : thm -> thm
   val make_elim : Proof.context -> thm -> thm
 end
@@ -77,6 +79,9 @@ fun subgoal_thm_from_concl_thm cbinders cprems ctxt concl_thm =
     (*introduce abstractions for the fresh Frees*)
     |> fold (Option.mapPartial o all_abstract) cbinders
   end
+
+fun eq_shyps_hyps (s, t) = Thm.shyps_of s = Thm.shyps_of t andalso
+  eq_list (op aconv) (Thm.hyps_of s, Thm.hyps_of t)
 
 val protect = Goal.protect 0
 

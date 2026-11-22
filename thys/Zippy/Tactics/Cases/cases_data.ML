@@ -71,7 +71,7 @@ fun morph_insts phi (PIM.fix fix) = PIM.fix (map (Option.map (Morphism.term phi)
       in PIM.pat (map (Option.map (apfst morph #> apsnd (map morph))) pat) end
   | morph_insts _ entry = entry
 
-fun term_ord tp = if Term_Util.are_variants tp then EQUAL else Term_Ord.fast_term_ord tp
+val term_ord = Term_Ord.fast_term_ord
 
 fun insts_ord (PIM.fix x, PIM.fix y) = list_ord (option_ord term_ord) (x, y)
   | insts_ord (PIM.fix _, _) = LESS
@@ -81,6 +81,11 @@ fun insts_ord (PIM.fix x, PIM.fix y) = list_ord (option_ord term_ord) (x, y)
   | insts_ord (PIM.pat _, _) = LESS
   | insts_ord (_, PIM.pat _) = GREATER
   | insts_ord (PIM.pred x, PIM.pred y) = list_ord (option_ord (K EQUAL)) (x, y)
+fun eq_insts (PIM.fix x, PIM.fix y) = eq_list (eq_option Term_Util.are_variants) (x, y)
+  | eq_insts (PIM.pat x, PIM.pat y) =
+      eq_list (eq_option (eq_pair Term_Util.are_variants (eq_list Term_Util.are_variants))) (x, y)
+  | eq_insts insts = is_equal (insts_ord insts)
+
 fun pretty_insts _ (PIM.pred x) = Show.list (Show.option (K (Pretty.str "<predicate>"))) x
   | pretty_insts ctxt (PIM.pat x) =
       Show.list (Show.option (Show.zip (Show.term ctxt) (Show.list (Show.term ctxt)))) x
@@ -100,7 +105,10 @@ val data_ord = option_ord Thm.thm_ord o apply2 PD.get_rule
   ||| insts_ord o apply2 PD.get_insts
   ||| list_ord Thm.thm_ord o apply2 PD.get_facts
   ||| bool_ord o apply2 PD.get_simp
-val eq_data = is_equal o data_ord
+fun eq_data xy = eq_option Thm.eq_thm (apply2 PD.get_rule xy)
+  andalso eq_insts (apply2 PD.get_insts xy)
+  andalso eq_list Thm.eq_thm (apply2 PD.get_facts xy)
+  andalso (op =) (apply2 PD.get_simp xy)
 fun pretty_data ctxt data = Show.record [
   ("rule", Show.option (Show.thm ctxt) (PD.get_rule data)),
   ("insts", pretty_insts ctxt (PD.get_insts data)),

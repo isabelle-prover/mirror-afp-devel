@@ -6,7 +6,7 @@ theory ML_Term_Index
 begin
 
 paragraph \<open>Summary\<close>
-text \<open>Termin indexes signatures and implementations.\<close>
+text \<open>Term index signatures and implementations.\<close>
 
 ML_file\<open>term_index.ML\<close>
 ML_file\<open>discrimination_tree.ML\<close>

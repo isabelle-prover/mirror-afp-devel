@@ -22,10 +22,13 @@ sig
   val nth_binder_data : 'a binders -> int -> 'a
   (*replaces all binders by their corresponding free variable in the given term*)
   val replace_binders : term binders -> term -> term
+  val replace_binders_same : term binders -> term Same.operation
   (*replaces all free variables that correspond to a binder by their binder*)
   val replace_frees : term binders -> term -> term
+  val replace_frees_same : term binders -> term Same.operation
   (*normalises types and associated free variables*)
   val norm_binders : Term_Normalisation.term_normaliser -> term binders -> term binders
+  val norm_binders_same : Term_Normalisation.term_normaliser -> term binders Same.operation
 end
 
 structure Binders : BINDERS =
@@ -48,10 +51,11 @@ fun binder_types binders = map (snd o fst) binders
 
 fun nth_binder_data binders = snd o nth binders
 
-fun replace_binders binders t = let val bvars = map snd binders
-  in subst_bounds (bvars, t) end
+fun replace_binders_same binders = Term.subst_bounds_same (map snd binders) 0
+fun replace_binders binders = Same.commit (replace_binders_same binders)
 
-fun replace_frees binders =
+fun replace_frees_same [] = Same.same
+  | replace_frees_same binders =
   let
     fun term lev (Abs (a, T, t)) = Abs (a, T, term (lev + 1) t)
       | term lev (t $ u) = (term lev t $ Same.commit (term lev) u
@@ -60,9 +64,11 @@ fun replace_frees binders =
           ~1 => raise Same.SAME
         | i => Bound (i + lev))
       | term _ _ = raise Same.SAME
-  in Same.commit (term 0) end
+  in term 0 end
+fun replace_frees binders = Same.commit (replace_frees_same binders)
 
-fun norm_binders norm = Same.commit (Same.map (fn ((n, _), t) =>
-  let val t' = norm t in ((n, snd (dest_Free t')), t') end))
+fun norm_binders_same norm = Same.map (fn ((n, _), t) =>
+  let val t' = norm t in ((n, snd (dest_Free t')), t') end)
+fun norm_binders norm = Same.commit (norm_binders_same norm)
 
 end

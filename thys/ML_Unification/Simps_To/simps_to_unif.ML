@@ -25,7 +25,7 @@ struct
 val logger = Logger.setup_new_logger simps_to_base_logger "Simps_To_Unif"
 
 val dest_SIMPS_TO_UNIF = \<^Const_fn>\<open>SIMPS_TO_UNIF _ for lhs rhs => \<open>(lhs, rhs)\<close>\<close>
-val cdest_SIMPS_TO_UNIF = Thm.dest_comb #>> Thm.dest_arg
+val cdest_SIMPS_TO_UNIF = Thm.dest_binop
 
 fun mk_SIMPS_TO_UNIF_cprop (clhs, crhs) = \<^instantiate>\<open>'a = \<open>Thm.ctyp_of_cterm clhs\<close>
   and clhs and crhs in cprop\<open>clhs \<equiv>\<^sup>?> crhs\<close> for clhs :: 'a\<close>
@@ -34,11 +34,10 @@ fun SIMPS_TO_UNIF_tac simp_tac eq_tac maxidx ctxt =
   let open Tactic_Util
     fun inst_tac (params, concl) state =
       let
-        val (binders, ctxt) = Binders.fix_binders params ctxt
         val (lhs, rhs) = Simps_To.dest_SIMPS_TO concl
         val env = Envir.empty (Thm.maxidx_of state)
       in
-        Unify.hounifiers (map fst binders) (Context.Proof ctxt, env, [(rhs, lhs)])
+        Unify.hounifiers params (Context.Proof ctxt, env, [(rhs, lhs)])
         |> Seq.filter (fn (env, _) => Envir.above env maxidx) (*only keep matchers (note: incomplete)*)
         |> Seq.map (fn (env, _) => #inst_thm Higher_Order_Unification.norms_unify ctxt env state)
       end

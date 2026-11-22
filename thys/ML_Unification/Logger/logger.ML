@@ -203,7 +203,8 @@ fun set_show_loggers binding = set_loggers binding o set_config_show_logger
 fun new_logger parent child_name context =
   let val child = create_child_logger parent child_name
   in (child, insert_logger (child, default_config) context) end
-fun setup_new_logger parent child_name = Context.>>> (new_logger parent child_name)
+fun setup_new_logger parent child_name =
+  Theory.setup_result (Context.Theory #> new_logger parent child_name #> apsnd Context.the_theory)
 
 fun log binding log_level ctxt message_f =
   case lookup_logger binding (Context.Proof ctxt) of

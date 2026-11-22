@@ -450,9 +450,27 @@ struct
 end
 end
 
-val are_thm_variants = apply2 Thm.prop_of #> Term_Util.are_beta_eta_variants
-fun changed_uniquesq st = Seq.filter (fn st' => not (are_thm_variants (st, st')))
-  #> Tactic_Util.unique_thmsq are_thm_variants
+(*precondition: eq (x, y) implies that term_of x and term_of y have the same Net key*)
+fun distinct_seq term_of eq xsq =
+  let fun go net = Seq.pull #> Option.mapPartial (fn (x, xsq) =>
+    Net.insert eq (Net.key_of_term (term_of x), x) net
+    |> (fn net => SOME (x, Seq.make (fn _ => go net xsq)))
+    handle Net.INSERT => go net xsq)
+  in Seq.make (fn _ => go Net.empty xsq) end
+
+fun changed_uniquesq st =
+  let
+    fun with_prop st = (Thm.full_prop_of st |> Same.commit Term_Normalisation.beta_eta_short, st)
+    fun are_beta_eta_variants ((p, s), (q, t)) = pointer_eq (s, t) orelse
+      (Thm_Util.eq_shyps_hyps (s, t) andalso is_equal (length_ord (apply2 Thm.tpairs_of (s, t)))
+      andalso Term_Util.are_variants (p, q))
+    val st = with_prop st
+  in
+    Seq.map with_prop
+    #> Seq.filter (fn st' => not (are_beta_eta_variants (st, st')))
+    #> distinct_seq fst are_beta_eta_variants
+    #> Seq.map snd
+  end
 end
 end
 end

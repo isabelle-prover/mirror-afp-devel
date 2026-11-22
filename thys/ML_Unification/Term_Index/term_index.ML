@@ -30,7 +30,7 @@ sig
   val insert : ('a -> bool) -> (term * 'a) -> 'a term_index -> 'a term_index
   val insert_safe : ('a -> bool) -> (term * 'a) -> 'a term_index -> 'a term_index
 
-  (*first argument selects which values for the given term should be removed;
+  (*first argument selects which values at the given index key should be removed;
   raises Term_Index_Base.DELETE if no value is deleted*)
   val delete : ('a -> bool) -> term -> 'a term_index -> 'a term_index
   val delete_safe : ('a -> bool) -> term -> 'a term_index -> 'a term_index

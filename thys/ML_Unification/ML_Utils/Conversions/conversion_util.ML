@@ -40,11 +40,14 @@ fun swap_prems_conv ct =
   in Thm.instantiate' [] [SOME A, SOME B, SOME C] Drule.swap_prems_eq end
 
 fun move_prem_to_front_conv 1 = Conv.all_conv
-  | move_prem_to_front_conv i = Conv.implies_concl_conv (move_prem_to_front_conv (i - 1))
-    then_conv swap_prems_conv
+  | move_prem_to_front_conv i =
+      Conv.implies_concl_conv (fn ct => move_prem_to_front_conv (i - 1) ct)
+      then_conv swap_prems_conv
 
 val move_prems_to_front_conv = sort (rev_order o int_ord)
-  #> map_index (op +)
+  #> map_index (fn (j, i) => if i < 1
+    then error ("move_prems_to_front_conv: invalid index " ^ string_of_int i)
+    else i + j)
   #> map move_prem_to_front_conv
   #> Conv.every_conv
 
@@ -69,8 +72,8 @@ fun unprotect_conv ct = case Thm.term_of ct of
     Const (\<^const_name>\<open>Pure.prop\<close>, _) $ _ =>
       Thm.instantiate' [] [SOME (Thm.dest_arg ct)] @{thm Pure.prop_def}
   | _ => raise CTERM ("unprotect_conv", [ct])
-val protect_prems_conv = imp_conv protect_conv Conv.all_conv
-val unprotect_prems_conv = imp_conv unprotect_conv Conv.all_conv
+val protect_prems_conv = Conv.prems_conv ~1 protect_conv
+val unprotect_prems_conv = Conv.prems_conv ~1 unprotect_conv
 
 fun symmetric_conv ceq = let val (cl, cr) = Thm.dest_equals ceq
   in Thm.instantiate' [SOME (Thm.ctyp_of_cterm cl)] [SOME cl, SOME cr] @{thm meta_eq_symmetric} end

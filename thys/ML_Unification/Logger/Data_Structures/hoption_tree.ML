@@ -112,7 +112,10 @@ end
 fun join f (hoptt1 as HOption_Tree (data1, m1), hoptt2 as HOption_Tree (data2, m2)) =
   if pointer_eq (hoptt1, hoptt2) then hoptt1
   else
-    let val (data, m) = (f (data1, data2), M.join (join f |> K) (m1, m2))
+    let
+      fun join_child _ (x, y) = let val z = join f (x, y)
+        in if pointer_eq (z, x) then raise Same.SAME else z end
+      val (data, m) = (f (data1, data2), M.join join_child (m1, m2))
     in if pointer_eq (data, data1) andalso pointer_eq (m, m1) then hoptt1 else HOption_Tree (data, m) end
 
 end

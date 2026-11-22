@@ -20,7 +20,7 @@ sig
   val map_default : key * 'a -> ('a -> 'a) -> 'a map -> 'a map
 
   val delete : key -> 'a map -> 'a map
-  val join : (key -> 'a * 'a -> 'a) -> ('a map * 'a map) -> 'a map
+  val join : (key -> ('a * 'a, 'a) Same.function) -> ('a map * 'a map) -> 'a map
 end
 
 functor TableMap(T : TABLE) : MAP =
@@ -40,6 +40,6 @@ val map_entry = T.map_entry
 val map_default = T.map_default
 
 val delete = T.delete
-val join = T.join
+fun join f = T.join (fn k => fn xy => f k xy handle Same.SAME => raise T.SAME)
 
 end

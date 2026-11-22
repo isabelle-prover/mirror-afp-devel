@@ -111,13 +111,11 @@ val binding = Binding.make (FI.id, FI.pos)
 val add_arg_parser = PU.nonempty_code (K "data to add must not be empty") |> Scan.repeat1
 val del_arg_parser = PU.nonempty_code (K "key to delete must not be empty") |> Scan.repeat1
 
-fun add_attribute (data, pos) =
-  let val code = MCU.read "fold" @ FI.code_struct_op "insert" @ MCU.list data
+fun gen_attribute op_name (data, pos) =
+  let val code = MCU.read "fold" @ FI.code_struct_op op_name @ MCU.list data
   in ML_Attribute.run_map_context (code, pos) end
-
-fun del_attribute (data, pos) =
-  let val code = MCU.read "fold" @ FI.code_struct_op "delete" @ MCU.list data
-  in ML_Attribute.run_map_context (code, pos) end
+val add_attribute = gen_attribute "insert"
+val del_attribute = gen_attribute "delete"
 
 val parse_entries =
   let

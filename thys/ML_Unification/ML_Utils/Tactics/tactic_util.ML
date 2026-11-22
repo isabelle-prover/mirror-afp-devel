@@ -32,11 +32,6 @@ sig
   (* like RANGE but applies tactics in increasing subgoal order *)
   val RANGE_UP : (int -> tactic) list -> int -> tactic
 
-  (*filters duplicate results*)
-  val unique_thmsq : (thm * thm -> bool) -> thm Seq.seq -> thm Seq.seq
-  val UNIQUE : (thm * thm -> bool) -> tactic -> tactic
-  val UNIQUE' : (thm * thm -> bool) -> ('a -> tactic) -> 'a -> tactic
-
   val FOCUS_PARAMS' : (Subgoal.focus -> int -> tactic) -> Proof.context -> int -> tactic
   val FOCUS_PARAMS_CTXT : (Proof.context -> tactic) -> Proof.context -> int -> tactic
   val FOCUS_PARAMS_CTXT' : (Proof.context -> int -> tactic) -> Proof.context -> int -> tactic
@@ -133,21 +128,6 @@ fun RANGE_UP [] _ = Seq.succeed
   | RANGE_UP (tac :: tacs) i = fn st => (tac i
       THEN (fn st' => RANGE_UP tacs (i + Thm.nprems_of st' - Thm.nprems_of st + 1) st')) st
 
-local structure TI = Net
-in
-fun unique_thmsq eq_thm thmsq =
-  let fun go ti = Seq.pull #> Option.mapPartial (fn (thm, thmsq) =>
-    let val key = Thm.full_prop_of thm
-      |> Same.commit Term_Normalisation.beta_eta_short |> TI.key_of_term
-    in
-      TI.insert eq_thm (key, thm) ti |> (fn ti => SOME (thm, Seq.make (fn _ => go ti thmsq)))
-      handle TI.INSERT => go ti thmsq
-    end)
-  in Seq.make (fn _ => go TI.empty thmsq) end
-fun UNIQUE eq_thm tac = unique_thmsq eq_thm o tac
-fun UNIQUE' eq_thm tac = UNIQUE eq_thm o tac
-end
-
 fun FOCUS_PARAMS' tac = Subgoal.FOCUS_PARAMS (HEADGOAL o tac)
 fun FOCUS_PARAMS_FIXED' tac = Subgoal.FOCUS_PARAMS_FIXED (HEADGOAL o tac)
 fun FOCUS_PREMS' tac = Subgoal.FOCUS_PREMS (HEADGOAL o tac)
@@ -237,7 +217,7 @@ fun protected_tac n tac ctxt =
   THEN_ALL_NEW (unprotect_tac ctxt)
 
 fun focus_prems_tac is tac ctxt =
-  CONVERSION (Conversion_Util.move_prems_to_front_conv is)
+  CONVERSION (Conv.params_conv ~1 (K (Conversion_Util.move_prems_to_front_conv is)) ctxt)
   THEN' protect_tac (length is) ctxt
   THEN' FOCUS_PREMS' (fn {context=ctxt, params=params, prems=prems,
     asms=asms, schematics=schematics, concl=concl} => unprotect_tac ctxt

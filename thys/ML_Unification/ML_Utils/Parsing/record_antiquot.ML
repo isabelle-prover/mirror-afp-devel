@@ -129,7 +129,7 @@ val parse_mode = Parse_Key_Value.parse_key ["sig", "struct", "all"] mode_of_stri
 
 val parse =
   let
-    val parse_mode = Scan.optional (Args.parens (Parse.!!! parse_mode)) ALL
+    val parse_mode = Scan.optional (Args.parens parse_mode) ALL
     val parse_Tconstr = Scan.optional (Args.parens (Parse.!!! parse_Tconstr)) ""
     fun parse_of_mode (SIG, Tconstr) = parse_sig >> (uncurry (mk_signature Tconstr))
       | parse_of_mode (STRUCT, Tconstr) = parse_struct >> uncurry (uncurry (mk_structure Tconstr))
