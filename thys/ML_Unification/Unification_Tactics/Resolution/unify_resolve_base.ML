@@ -72,7 +72,7 @@ fun unify_resolve_tac norms unify rule ctxt i st = Seq.make (fn _ =>
           Pretty.str "and rule:",
           Thm.pretty_thm ctxt rule
         ] |> Pretty.block |> Pretty.string_of)
-      val lifted_rule = Thm.lift_rule cgoal (Drule.incr_indexes state rule)
+      val lifted_rule = Thm.lift_rule cgoal rule
       val nprems_rule = Thm.nprems_of rule
       val rparams = Term_Util.strip_all (Thm.term_of cgoal) |> fst
       val (binders, ctxt) = Binders.fix_binders rparams ctxt
@@ -99,37 +99,35 @@ fun unify_resolve_every_tac norms unify rules =
 
 fun unify_resolve_any_tac norms unify rules = unify_resolve_tacs norms unify rules #> TacU.CONCAT'
 
+fun unify_resolve_protected_tac norms unify rule ctxt i =
+  unify_resolve_tac norms unify (Thm_Util.protect rule) ctxt i
+
 fun unify_resolve_atomic_tac norms unify rule ctxt = TacU.protect_tac 0 ctxt
-  THEN' unify_resolve_tac norms unify (Thm_Util.protect rule) ctxt
+  THEN' unify_resolve_protected_tac norms unify rule ctxt
 
-fun unify_resolve_atomic_tacs norms unify rules ctxt =
-  map (fn rule => unify_resolve_atomic_tac norms unify rule ctxt) rules
+fun unify_resolve_atomic_every_tac norms unify rules ctxt =
+  map (fn rule => unify_resolve_atomic_tac norms unify rule ctxt) rules |> EVERY'
 
-fun unify_resolve_atomic_every_tac norms unify rules =
-  unify_resolve_atomic_tacs norms unify rules #> EVERY'
-
-fun unify_resolve_atomic_any_tac norms unify rules =
-  unify_resolve_atomic_tacs norms unify rules #> TacU.CONCAT'
+fun unify_resolve_atomic_any_tac norms unify rules ctxt = TacU.protect_tac 0 ctxt
+  THEN' TacU.CONCAT' (map (fn rule => unify_resolve_protected_tac norms unify rule ctxt) rules)
 
 fun unify_eresolve_tac_index norms_resolve unify_resolve norms_assume unify_assume
   rule ctxt i state =
-  unify_resolve_tac norms_resolve unify_resolve rule ctxt i state
-  |> Seq.maps (Unify_Assumption_Base.unify_assumption_tac_index norms_assume unify_assume ctxt i)
+  if Thm.nprems_of rule = 0 then
+    (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
+        Pretty.str "elim-resolution rule ",
+        Thm.pretty_thm ctxt rule,
+        Pretty.str " has no premises."
+      ] |> Pretty.string_of);
+    Seq.empty)
+  else unify_resolve_tac norms_resolve unify_resolve rule ctxt i state
+    |> Seq.maps (Unify_Assumption_Base.unify_assumption_tac_index norms_assume unify_assume ctxt i)
 
-fun unify_eresolve_tac norms_resolve unify_resolve norms_assume unify_assume rule ctxt i =
-  let val nprems = Thm.nprems_of rule
-  in
-    if nprems = 0 then
-      (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
-          Pretty.str "elim-resolution rule ",
-          Thm.pretty_thm ctxt rule,
-          Pretty.str " has no premises."
-        ] |> Pretty.string_of);
-      no_tac)
-    else
-      unify_eresolve_tac_index norms_resolve unify_resolve norms_assume unify_assume rule ctxt i
-      #> Seq.maps (fn (n, state) => TacU.EVERY_ARG (TacU.thin_tac n) (i upto i + nprems - 2) state)
-  end
+fun unify_eresolve_tac norms_resolve unify_resolve norms_assume unify_assume rule ctxt i state =
+  unify_eresolve_tac_index norms_resolve unify_resolve norms_assume unify_assume rule ctxt i state
+  |> Seq.maps (fn (n, state') =>
+    if n > length (Term_Util.strip_nth_subgoal i state |> snd |> fst) then Seq.single state'
+    else TacU.EVERY_ARG (TacU.thin_tac n) (i upto i + Thm.nprems_of rule - 2) state')
 
 fun unify_eresolve_tacs norms_resolve unify_resolve norms_assume unify_assume rules ctxt =
   map (fn rule => unify_eresolve_tac norms_resolve unify_resolve norms_assume unify_assume rule ctxt)
@@ -144,18 +142,15 @@ fun unify_eresolve_any_tac norms_resolve unify_resolve norms_assume unify_assume
   #> TacU.CONCAT'
 
 fun unify_dresolve_tac norms unify rule ctxt =
-  let val nprems = Thm.nprems_of rule
-  in
-    if nprems = 0 then
-      (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
-          Pretty.str "destruct-resolution rule ",
-          Thm.pretty_thm ctxt rule,
-          Pretty.str " has no premises."
-        ] |> Pretty.string_of);
-      K no_tac)
-    else unify_eresolve_tac HOPU.norms_match HOPU.match norms
-      (Unification_Combinator.flip_unifier unify) (Thm_Util.make_elim ctxt rule) ctxt
-  end
+  if Thm.nprems_of rule = 0 then
+    (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
+        Pretty.str "destruct-resolution rule ",
+        Thm.pretty_thm ctxt rule,
+        Pretty.str " has no premises."
+      ] |> Pretty.string_of);
+    K no_tac)
+  else unify_eresolve_tac HOPU.norms_match HOPU.match norms
+    (Unification_Combinator.flip_unifier unify) (Thm_Util.make_elim ctxt rule) ctxt
 
 fun unify_dresolve_tacs norms unify rules ctxt =
   map (fn rule => unify_dresolve_tac norms unify rule ctxt) rules
@@ -165,20 +160,17 @@ fun unify_dresolve_every_tac norms unify rules = unify_dresolve_tacs norms unify
 fun unify_dresolve_any_tac norms unify rules = unify_dresolve_tacs norms unify rules #> TacU.CONCAT'
 
 fun unify_fresolve_tac norms unify rule ctxt i =
-  let val nprems = Thm.nprems_of rule
-  in
-    if nprems = 0 then
-      (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
-          Pretty.str "forward-resolution rule ",
-          Thm.pretty_thm ctxt rule,
-          Pretty.str " has no premises."
-        ] |> Pretty.string_of);
-      no_tac)
-    else
-      unify_eresolve_tac_index HOPU.norms_unify HOPU.unify norms
-        (Unification_Combinator.flip_unifier unify) (Thm_Util.make_elim ctxt rule) ctxt i
-      #> Seq.map snd
-  end
+  if Thm.nprems_of rule = 0 then
+    (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
+        Pretty.str "forward-resolution rule ",
+        Thm.pretty_thm ctxt rule,
+        Pretty.str " has no premises."
+      ] |> Pretty.string_of);
+    no_tac)
+  else
+    unify_eresolve_tac_index HOPU.norms_match HOPU.match norms
+      (Unification_Combinator.flip_unifier unify) (Thm_Util.make_elim ctxt rule) ctxt i
+    #> Seq.map snd
 
 fun unify_fresolve_tacs norms unify rules ctxt =
   map (fn rule => unify_fresolve_tac norms unify rule ctxt) rules

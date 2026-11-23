@@ -47,7 +47,7 @@ schematic_goal
   (* by assumption *)
 
 schematic_goal
-  "\<And>x. PROP D \<Longrightarrow> (\<And>P y. PROP P y x) \<Longrightarrow> PROP C \<Longrightarrow> PROP P x"
+  "\<And>x :: ?'a. PROP D \<Longrightarrow> (\<And>P (y :: ?'a). PROP P y x) \<Longrightarrow> PROP C \<Longrightarrow> PROP P x"
   by (uassm unifier: Higher_Order_Unification.unify) \<comment>\<open>the line below is equivalent\<close>
   (* supply [[uassm unifier: Higher_Order_Unification.unify]] by uassm *)
 

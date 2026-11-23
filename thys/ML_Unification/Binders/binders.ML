@@ -21,14 +21,14 @@ sig
   (*returns free variable corresponding to the given binder*)
   val nth_binder_data : 'a binders -> int -> 'a
   (*replaces all binders by their corresponding free variable in the given term*)
-  val replace_binders : term binders -> term -> term
   val replace_binders_same : term binders -> term Same.operation
+  val replace_binders : term binders -> term -> term
   (*replaces all free variables that correspond to a binder by their binder*)
-  val replace_frees : term binders -> term -> term
   val replace_frees_same : term binders -> term Same.operation
+  val replace_frees : term binders -> term -> term
   (*normalises types and associated free variables*)
-  val norm_binders : Term_Normalisation.term_normaliser -> term binders -> term binders
   val norm_binders_same : Term_Normalisation.term_normaliser -> term binders Same.operation
+  val norm_binders : Term_Normalisation.term_normaliser -> term binders -> term binders
 end
 
 structure Binders : BINDERS =

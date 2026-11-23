@@ -1,12 +1,10 @@
 (*  Title:      ML_Unification/unify_fact.ML
     Author:     Kevin Kappelmann
 
-Fact tactic tactic with arguments from context.
+Fact tactic with arguments from context.
 *)
 @{parse_entries (sig) PARSE_UNIFY_FACT_ARGS [normalisers, unifier, facts]}
 @{parse_entries (sig) PARSE_UNIFY_FACT_CONFIG_ARGS [normalisers, unifier]}
-
-@{parse_entries (sig) UNIFY_RESOLVE_CHAINED_MODES [insert, resolve, fact]}
 
 signature UNIFY_FACT_ARGS =
 sig

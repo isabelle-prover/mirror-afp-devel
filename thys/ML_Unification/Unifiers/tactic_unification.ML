@@ -42,8 +42,8 @@ fun tac_from_env_tac' env_tac state = tac_from_env_tac env_tac
   (Envir.empty (Thm.maxidx_of state)) state
 fun env_tac_from_no_inst_tac tac i (env, state) = tac i state |> Seq.map (pair env)
 
-fun subgoal_concl_env_tac mk_subgoal_thm subgoal_tac inst_binders norm_state norm_concl_thm
-  binders concl_thm ctxt i (env, state) =
+fun subgoal_concl_env_tac wrap_concl_tac mk_subgoal_thm subgoal_tac inst_binders norm_state
+  norm_concl_thm binders concl_thm ctxt i (env, state) =
   let
     (*updates binders with their normalised type*)
     fun normed_binders env = Binders.norm_binders (inst_binders env) binders
@@ -56,8 +56,7 @@ fun subgoal_concl_env_tac mk_subgoal_thm subgoal_tac inst_binders norm_state nor
         val cprems = Term_Util.strip_nth_subgoal i state |> snd |> fst
           |> map (cterm_of o Binders.replace_binders binders)
       in
-        (norm_concl_thm ctxt env concl_thm
-        |> mk_subgoal_thm (map (apsnd cterm_of) binders) cprems ctxt
+        (mk_subgoal_thm (map (apsnd cterm_of) binders) cprems ctxt concl_thm
         |> Option.map (subgoal_tac env)
         |> \<^if_none>\<open>K (K Seq.empty)\<close>) i state
       end
@@ -65,12 +64,17 @@ fun subgoal_concl_env_tac mk_subgoal_thm subgoal_tac inst_binders norm_state nor
     (*smash tpairs in case some binder occurs*)
     fold (smash_tpairs_if_occurs o snd) binders (Seq.single (env, concl_thm))
     |> Seq.maps (fn (env, concl_thm) => PRIMITIVE (norm_state i ctxt env) state
-      |> Seq.maps (env_concl_tac env concl_thm))
+      |> Seq.maps (wrap_concl_tac env_concl_tac env (norm_concl_thm ctxt env concl_thm)))
   end
 
-val rewrite_subgoal_eq_concl_env_tac = subgoal_concl_env_tac Thm_Util.eq_subgoal_from_eq_concl
+val rewrite_subgoal_eq_concl_env_tac = subgoal_concl_env_tac
+  (fn tac => fn env => fn thm => fn state =>
+    if null (Thm.hyps_of thm) andalso null (Thm.tpairs_of thm) andalso Thm.is_reflexive thm
+    then Seq.single (env, state)
+    else tac env thm state)
+  Thm_Util.eq_subgoal_from_eq_concl
   (fn env => Seq.map (pair env) ooo Tactic_Util.rewrite_subgoal_tac)
-val finish_subgoal_concl_env_tac = subgoal_concl_env_tac Thm_Util.subgoal_thm_from_concl_thm
+val finish_subgoal_concl_env_tac = subgoal_concl_env_tac I Thm_Util.subgoal_thm_from_concl_thm
   (fn env => fn thm => fn i => Seq.map (pair env) o
     PRIMITIVE (Drule.with_subgoal i (Thm.elim_implies thm)))
 

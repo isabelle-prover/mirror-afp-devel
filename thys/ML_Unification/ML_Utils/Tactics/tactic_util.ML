@@ -85,6 +85,9 @@ sig
   (*focus_prems_tac and then deletes all focused premises*)
   val focus_delete_prems_tac : int list -> (Subgoal.focus -> int -> tactic) ->
     Proof.context -> int -> tactic
+  (*reduce subgoal \<And>x. G to \<And>x. body', where loose bounds in body' refer to x.
+  prove derives G from body' with x and the schematic variables of both goals fixed*)
+  val focus_suffices : term -> (Subgoal.focus -> thm -> thm) -> Proof.context -> int -> thm -> thm
 
   (*apply tactic to the specified subgoal, where the state is given as a cterm*)
   val apply_tac : (int -> tactic) -> int -> cterm -> thm Seq.seq
@@ -229,7 +232,36 @@ fun focus_delete_prems_tac is tac ctxt =
   focus_prems_tac is tac ctxt
   THEN_ALL_NEW thin_tacs (1 upto length is)
 
+fun focus_suffices body' prove ctxt i state =
+  let
+    val goal = Term_Util.nth_subgoal i state
+    val goal' = Logic.list_all (Term.strip_all_vars goal, body')
+    val ts = [goal', goal]
+    val (inst as (instT, insts), ctxt1) = fold Variable.declare_term ts ctxt
+      |> Variable.import_inst true ts
+    val cert = Term_Subst.instantiate inst #> Thm.cterm_of ctxt1
+    val cgoal' = cert goal'
+    val ((params, concl), ctxt2) = Variable.focus_cterm NONE (cert goal) ctxt1
+    val ps = map snd params
+    val focus = {context = ctxt2, params = params, prems = [], asms = [], concl = concl,
+      schematics = (TVars.map (K (Thm.ctyp_of ctxt1)) instT,
+        Vars.map (K (Thm.cterm_of ctxt1)) insts)}
+    val (instT', inst') = Variable.import_inst_revert inst
+    fun replace rule st =
+      let
+        val (old_goal, rest) = Thm.dest_implies (Thm.cprop_of st)
+        val trans = Thm.instantiate' [] (map SOME [Thm.cprem_of rule 1, old_goal, rest])
+          @{thm meta_imp_trans}
+      in Drule.implies_elim_list trans [rule, st] end
+  in
+    prove focus (Drule.forall_elim_list ps (Thm.assume cgoal'))
+    |> Drule.forall_intr_list ps
+    |> Thm.implies_intr cgoal'
+    |> Thm.instantiate_frees (TFrees.map (K (Thm.ctyp_of ctxt)) instT',
+      Frees.map (K (Thm.cterm_of ctxt)) inst')
+    |> (fn rule => Drule.with_subgoal i (replace rule) state)
+  end
+
 fun apply_tac tac i = Seq.single #> Seq.map Goal.init #> Seq.maps (tac i) #> Seq.map Goal.conclude
 
 end
-

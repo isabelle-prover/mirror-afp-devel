@@ -55,6 +55,7 @@ structure Unify_Resolve_Args : UNIFY_RESOLVE_ARGS =
 struct
 
 structure URB = Unify_Resolve_Base
+structure TU = Tactic_Util
 
 val logger = Logger.setup_new_logger URB.logger "Unify_Resolve_Args"
 
@@ -91,53 +92,48 @@ fun unify_resolve_tac args chained_facts ctxt i =
   let
     val norms = PA.get_normalisers args
     val unify = PA.get_unifier args
-    val mode = PA.get_mode args
     fun rmode_repeat rmode = case rmode of
         PRM.rr _ => (PRM.key PRM.r, true)
       | PRM.re _ => (PRM.key PRM.e, true)
       | PRM.rd _ => (PRM.key PRM.d, true)
       | _ => (rmode, false)
     val (rmode, repeat) = rmode_repeat (PA.get_resolve_mode args)
-    val resolve_fn = (case (rmode, mode) of
-        (PRM.r _, PM.any _) => URB.unify_resolve_any_tac
-      | (PRM.r _, PM.every _) => URB.unify_resolve_every_tac
+    fun resolve_tac rule = (case rmode of
+        PRM.r _ => URB.unify_resolve_tac
         (*note: for e-resolution, we use the passed unifier to unify the conclusion
           as well as the premise of the elim-rule*)
-      | (PRM.e _, PM.any _) => URB.unify_eresolve_any_tac norms unify
-      | (PRM.e _, PM.every _) => URB.unify_eresolve_every_tac norms unify
-      | (PRM.d _, PM.any _) => URB.unify_dresolve_any_tac
-      | (PRM.d _, PM.every _) => URB.unify_dresolve_every_tac
-      | (PRM.f _, PM.any _) => URB.unify_fresolve_any_tac
-      | (PRM.f _, PM.every _) => URB.unify_fresolve_every_tac)
-        norms unify
-      |> repeat ? (fn resolve_fn => CHANGED_PROP oo REPEAT_ALL_NEW oo resolve_fn)
+      | PRM.e _ => URB.unify_eresolve_tac norms unify
+      | PRM.d _ => URB.unify_dresolve_tac
+      | PRM.f _ => URB.unify_fresolve_tac) norms unify rule ctxt
+    val combine_tac = (case PA.get_mode args of PM.any _ => TU.CONCAT' | PM.every _ => EVERY')
+      #> repeat ? (fn tac => REPEAT_ALL_NEW (CHANGED_PROP o tac))
     val rules = PA.get_rules args
   in case PA.get_chained args of
-      PCM.insert _ => (*insert chained facts*)
-        (Tactic_Util.insert_tac chained_facts ctxt
-        THEN' resolve_fn rules ctxt) i
-    | cm => (*pre-process rules with chained facts*)
+      PCM.insert _ => (TU.insert_tac chained_facts ctxt
+        THEN' combine_tac (map resolve_tac rules)) i
+    | cm => if null chained_facts then combine_tac (map resolve_tac rules) i
+      else (*pre-process rules with chained facts*)
         let
-          val process_rule_tac = (case cm of
-              PCM.resolve _ => Unify_Resolve_Base.unify_resolve_every_tac
-            | PCM.fact _ => Unify_Resolve_Base.unify_resolve_atomic_every_tac)
-                norms unify chained_facts ctxt
-            |> HEADGOAL
-          fun add_rulesq (is_empty, rulesq) = case (is_empty, mode) of
-              (true, PM.any _) => I
-            | (true, PM.every _) => Seq.fail
-            | _ => Seq.maps (fn rules => Seq.map (fn rule => rule :: rules) rulesq)
-          fun process_rule rule = process_rule_tac rule
-            |> General_Util.seq_is_empty
-            |> tap (fn (true, _) => @{log Logger.WARN} ctxt (fn _ => Pretty.block [
+          val resolve_fact_tac = (case cm of
+              PCM.resolve _ => URB.unify_resolve_tac
+            | PCM.fact _ => URB.unify_resolve_atomic_tac) norms unify
+          val resolve_facts_tac = map (fn fact => resolve_fact_tac fact ctxt) chained_facts
+            |> TU.RANGE_UP |> HEADGOAL
+          fun resolve_variant_tacs rule = case General_Util.seq_is_empty (resolve_facts_tac rule) of
+              (true, _) => (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
                   Pretty.str "Could not use chained facts for rule ",
                   Thm.pretty_thm ctxt rule
-                ] |> Pretty.string_of)
-              | _ => ())
-            |> add_rulesq
+                ] |> Pretty.string_of);
+                Seq.single (K no_tac))
+            | (false, variants) => Seq.map resolve_tac variants
+          val resolve_variant_tacqs = map resolve_variant_tacs rules
         in
-          fold_rev process_rule rules (Seq.single [])
-          |> Seq.lifts (fn rules => resolve_fn rules ctxt i)
+          if repeat (*stick to one variant per rule*)
+          then fold_rev (fn tacq => fn tacsq => Seq.maps (fn tac => Seq.map (cons tac) tacsq) tacq)
+              resolve_variant_tacqs (Seq.single [])
+            |> Seq.lifts (fn tacs => combine_tac tacs i)
+          else combine_tac (map (fn tacq => fn i => fn state => Seq.maps (fn tac => tac i state) tacq)
+            resolve_variant_tacqs) i
         end
   end
 

@@ -15,7 +15,7 @@ structure Unify_OF_Base : UNIFY_OF_BASE =
 struct
 
 fun unify_OF f norms unify thms ctxt =
-  map (fn thm => f norms unify thm ctxt) thms |> RANGE |> HEADGOAL |> SINGLE
+  map (fn thm => f norms unify thm ctxt) thms |> Tactic_Util.RANGE_UP |> HEADGOAL |> SINGLE
 
 fun unify_OF_attribute f norms unify thms = Thm.rule_attribute thms
   (fn context => fn thm =>
