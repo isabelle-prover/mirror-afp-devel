@@ -33,9 +33,9 @@ sig
   val flip_unifier : Unification_Base.unifier -> Unification_Base.unifier
   val flip_e_unifier : Unification_Base.e_unifier -> Unification_Base.e_unifier
 
-  val flip_closed_match : Unification_Base.closed_matcher -> Unification_Base.closed_matcher
-  val flip_match : Unification_Base.matcher -> Unification_Base.matcher
-  val flip_e_match : Unification_Base.e_matcher -> Unification_Base.e_matcher
+  val flip_closed_matcher : Unification_Base.closed_matcher -> Unification_Base.closed_matcher
+  val flip_matcher : Unification_Base.matcher -> Unification_Base.matcher
+  val flip_e_matcher : Unification_Base.e_matcher -> Unification_Base.e_matcher
 
   (* sequential *)
   (*try all unifiers in sequence*)
@@ -58,32 +58,25 @@ sig
   val orelse_e_matchers : Unification_Base.e_matcher list -> Unification_Base.e_matcher
 
   (* normalisation *)
-  (*apply normaliser before calling the matcher/unifier*)
-  val norm_closed_unifier : Envir_Normalisation.term_normaliser -> Unification_Base.closed_unifier ->
-    Unification_Base.closed_unifier
-  val norm_closed_matcher : Envir_Normalisation.term_normaliser -> Unification_Base.closed_matcher ->
-    Unification_Base.closed_matcher
-  val norm_unifier : Envir_Normalisation.term_normaliser -> Unification_Base.unifier ->
-    Unification_Base.unifier
-  val norm_matcher : Envir_Normalisation.term_normaliser -> Unification_Base.matcher ->
+  (*apply normalisers before calling the matcher/unifier.
+  Precondition: for all \<sigma>' extending \<sigma>. inst_norm_term_x(\<sigma>', norm_x(\<sigma>, x)) \<equiv>\<^sub>\<alpha> inst_norm_term_x(\<sigma>', x)*)
+  val norm_closed_unifier : Envir_Normalisation.term_norm * Envir_Normalisation.term_norm ->
+    Unification_Base.closed_unifier -> Unification_Base.closed_unifier
+  val norm_unifier : Envir_Normalisation.term_norm * Envir_Normalisation.term_norm ->
+    Unification_Base.unifier -> Unification_Base.unifier
+  val norm_closed_matcher : Envir_Normalisation.term_norm * Envir_Normalisation.term_norm ->
+    Unification_Base.closed_matcher -> Unification_Base.closed_matcher
+  val norm_matcher : Envir_Normalisation.term_norm * Envir_Normalisation.term_norm ->
+    Unification_Base.matcher -> Unification_Base.matcher
+
+  (* misc *)
+  (*fixes the variables of rhs and of the images of lhs's variables*)
+  val fix_matcher : Unification_Base.matcher -> Unification_Base.matcher
+
+  (*assigns variables to themselves*)
+  val self_assign_matcher : (term Binders.binders -> term * term ->
+      (indexname * sort) list * (indexname * typ) list) -> Unification_Base.matcher ->
     Unification_Base.matcher
-
-  (* binder replacements *)
-  val replace_binders_closed_unifier : Unification_Base.closed_unifier -> Unification_Base.unifier
-  val replace_binders_closed_matcher : Unification_Base.closed_matcher -> Unification_Base.matcher
-  val replace_binders_unifier : Unification_Base.unifier -> Unification_Base.unifier
-  val replace_binders_matcher : Unification_Base.matcher -> Unification_Base.matcher
-
-  val replace_frees_closed_unifier : Unification_Base.closed_unifier -> Unification_Base.unifier
-  val replace_frees_closed_matcher : Unification_Base.closed_matcher -> Unification_Base.matcher
-  val replace_frees_unifier : Unification_Base.unifier -> Unification_Base.unifier
-  val replace_frees_matcher : Unification_Base.matcher -> Unification_Base.matcher
-
-  (*approximates a unifier (working with bound variables) from a closed unifier
-    by replacing all bound variables with their associated free variables*)
-  val unifier_from_closed_unifier : Unification_Base.closed_unifier -> Unification_Base.unifier
-  val matcher_from_closed_matcher : Unification_Base.closed_matcher -> Unification_Base.matcher
-
 end
 
 structure Unification_Combinator : UNIFICATION_COMBINATOR =
@@ -113,9 +106,9 @@ fun flip_closed_unifier unif ctxt tp = unif ctxt (swap tp)
 fun flip_unifier unif = flip_closed_unifier o unif
 fun flip_e_unifier unif = flip_unifier o unif
 
-val flip_closed_match = flip_closed_unifier
-val flip_match = flip_unifier
-val flip_e_match = flip_e_unifier
+val flip_closed_matcher = flip_closed_unifier
+val flip_matcher = flip_unifier
+val flip_e_matcher = flip_e_unifier
 
 (* sequential *)
 fun concat_closed_unifiers unifiers ctxt tp =
@@ -143,31 +136,55 @@ fun orelse_e_unifiers unifiers unif binders ctxt tp =
 val orelse_e_matchers = orelse_e_unifiers
 
 (* normalisation *)
-fun norm_closed_unifier norm_t unif ctxt tp env = unif ctxt (apply2 (Same.commit (norm_t env)) tp) env
-fun norm_closed_matcher norm_p match ctxt (p, t) env = match ctxt (Same.commit (norm_p env) p, t) env
+fun norm_closed_unifier (norm_s, norm_t) unif ctxt (s, t) env =
+  unif ctxt (Same.commit (norm_s env) s, Same.commit (norm_t env) t) env
 
-fun norm_unifier norm_t unif binders ctxt tp env =
-  norm_closed_unifier norm_t (unif (Binders.norm_binders (norm_t env) binders)) ctxt tp env
-fun norm_matcher norm_p match binders ctxt pt env =
-  norm_closed_matcher norm_p (match (Binders.norm_binders (norm_p env) binders)) ctxt pt env
+fun norm_unifier (norms as (_, norm)) unif binders ctxt tp env =
+  norm_closed_unifier norms (unif (Binders.norm_binders (norm env) binders)) ctxt tp env
+val norm_closed_matcher = norm_closed_unifier
+val norm_matcher = norm_unifier
 
-(* binder replacements *)
-fun replace_binders_closed_unifier unif binders ctxt =
-  unif ctxt o apply2 (Binders.replace_binders binders)
-val replace_binders_closed_matcher = replace_binders_closed_unifier
+(* misc *)
+local
+  fun restrict keys tab = fold (fn (x, _) => fn res =>
+    case Vartab.lookup tab x of SOME v => Vartab.update (x, v) res | NONE => res) keys Vartab.empty
+  fun add_new old f =
+    Vartab.fold (fn (x, v) => not (Vartab.defined old x) ? Vartab.update_new (x, f v))
+in
+fun fix_matcher match binders ctxt (lhs, rhs) (Envir.Envir {maxidx, tenv, tyenv}) =
+  let
+    val (tyenv_lhs, tenv_lhs) =
+      (restrict (Term.add_tvars lhs []) tyenv, restrict (Term.add_vars lhs []) tenv)
+    val ts = Vartab.fold (cons o Logic.mk_type o snd o snd) tyenv_lhs []
+      |> Vartab.fold (cons o snd o snd) tenv_lhs
+    val (inst as (instT, _), ctxt) = Variable.set_body true ctxt
+      |> Variable.import_inst true (rhs :: ts)
+      ||> Variable.restore_body ctxt
+    val (fixT, fix) = (Term_Subst.instantiateT instT, Term_Subst.instantiate inst)
+    val revert_inst as (revert_instT, revert_inst_vars) = Variable.import_inst_revert inst
+    val (revertT, revert) =
+      (Term_Subst.instantiateT_frees revert_instT, Term_Subst.instantiate_frees revert_inst)
+    val env_lhs = Envir.Envir {maxidx = maxidx, tenv = Vartab.map (K (apsnd fix)) tenv_lhs,
+      tyenv = Vartab.map (K (apsnd fixT)) tyenv_lhs}
+    fun add_new_assignments (Envir.Envir {maxidx, tenv = tenv', tyenv = tyenv'}) = Envir.Envir {
+      maxidx = maxidx, tenv = add_new tenv_lhs (fn (T, t) => (revertT T, revert t)) tenv' tenv,
+      tyenv = add_new tyenv_lhs (apsnd revertT) tyenv' tyenv}
+    val revert_thm = Thm.instantiate_frees (TFrees.map (K (Thm.ctyp_of ctxt)) revert_instT,
+      Frees.map (K (Thm.cterm_of ctxt)) revert_inst_vars)
+  in
+    match (map (fn ((n, T), t) => ((n, fixT T), fix t)) binders) ctxt (lhs, fix rhs) env_lhs
+    |> Seq.map (fn (env, thm) => (add_new_assignments env, revert_thm thm))
+  end
+end
 
-fun replace_binders_unifier unif binders = replace_binders_closed_unifier (unif binders) binders
-fun replace_binders_matcher match binders = replace_binders_closed_matcher (match binders) binders
-
-fun replace_frees_closed_unifier unif binders ctxt =
-  unif ctxt o apply2 (Binders.replace_frees binders)
-val replace_frees_closed_matcher = replace_frees_closed_unifier
-
-fun replace_frees_unifier unif binders = replace_frees_closed_unifier (unif binders) binders
-fun replace_frees_matcher match binders = replace_frees_closed_matcher (match binders) binders
-
-(* miscellaneous *)
-val unifier_from_closed_unifier = replace_binders_closed_unifier
-val matcher_from_closed_matcher = replace_binders_closed_matcher
+fun self_assign_matcher get_vars match binders ctxt tp =
+  let
+    val (tvars, vars) = get_vars binders tp
+    fun self_assign (Envir.Envir {maxidx, tenv, tyenv}) = Envir.Envir {maxidx = maxidx,
+      tenv = fold (fn v as (x, T) => not (Vartab.defined tenv x) ? Vartab.update (x, (T, Var v)))
+        vars tenv,
+      tyenv = fold (fn v as (x, S) => not (Vartab.defined tyenv x) ? Vartab.update (x, (S, TVar v)))
+        tvars tyenv}
+  in match binders ctxt tp #> Seq.map (apfst self_assign) end
 
 end

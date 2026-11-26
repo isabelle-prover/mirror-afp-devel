@@ -24,11 +24,14 @@ ML\<open>
       ((fn binders =>
         (Hints.map_retrieval (TIUHA.mk_retrieval_pair (K Hints.TI.generalisations) Hints.TI.norm_term |> K)
         #> Hints.UH.map_concl_unifier (match |> K)
-        #> Hints.UH.map_normalisers (Unif.norms_match |> K)
+        #> Hints.UH.map_norms (Unif.norms_match |> K)
         #> Hints.UH.map_prems_unifier (match |> K))
         |> Context.proof_map
         #> Test_Unification_Hints.try_hints binders)
-        |> UC.norm_matcher (UU.inst_norm_term' Unif.norms_match))
+        |> UC.norm_matcher (UU.inst_norm_terms Unif.norms_match)
+        |> UC.fix_matcher
+        |> UC.self_assign_matcher
+          (K (fn (lhs, _) => (Term.add_tvars lhs [], Term.add_vars lhs []))))
       binders
     in match [] end
 
@@ -40,13 +43,16 @@ ML\<open>
       (fn unif_theory => Unif.e_unify unif_theory unif_theory |> unif_types)
       ((fn binders =>
         (Hints.UH.map_concl_unifier (match |> K)
-        #> Hints.UH.map_normalisers (Unif.norms_unify |> K)
+        #> Hints.UH.map_norms (Unif.norms_unify |> K)
         #> Hints.UH.map_prems_unifier (unif |> K))
         |> Context.proof_map
         #> Test_Unification_Hints.try_hints binders)
-        |> UC.norm_unifier (UU.inst_norm_term' Unif.norms_unify))
+        |> UC.norm_unifier (UU.inst_norm_terms Unif.norms_unify))
       binders
     in unif [] end
+  fun check_unit_tests_hints_unif tests = check_unit_tests_hints Unif.norms_unify tests
+  fun check_unit_tests_hints_match tests = check_unit_tests_hints Unif.norms_match tests
+  fun terms_unify_thms_correct_unif ctxt = terms_unify_thms_correct Unif.norms_unify ctxt
 \<close>
 
 subsubsection \<open>Matching\<close>
@@ -69,6 +75,30 @@ ML_command\<open>
       ("\<lambda>(x :: ?'X). (g :: ?'X \<Rightarrow> ?'X) x", "(g :: ?'X \<Rightarrow> ?'X)"),
       ("\<lambda>y. (?x :: nat \<Rightarrow> bool \<Rightarrow> nat) y", "\<lambda>y. f y"),
       ("\<lambda>y z. (?x :: nat \<Rightarrow> bool \<Rightarrow> nat) y z", "f")
+    ]
+    val check = check_unit_tests_hints_match tests true []
+  in
+    Lecker.test_group ctxt () [
+      check "match" closed_match,
+      check "match_hints" match_hints
+    ]
+  end
+\<close>
+
+subparagraph \<open>Terms Not in \<open>\<beta>\<close>-Normal Form\<close>
+
+ML_command\<open>
+  let
+    val ctxt = Proof_Context.set_mode Proof_Context.mode_schematic @{context}
+    val (k, suc, zero) = (@{term "k :: nat \<Rightarrow> nat \<Rightarrow> nat"}, @{term Suc}, @{term "0 :: nat"})
+    val nat = @{typ nat}
+    val (x, y, f) = (Var (("x", 0), nat), Var (("y", 0), nat), Var (("f", 0), nat --> nat))
+    fun id_app t = Abs ("z", nat, Bound 0) $ t
+    (*constructed manually since reading contracts beta-redexes*)
+    val tests = [
+      (k $ x $ x, k $ (suc $ zero) $ (suc $ id_app zero)),
+      (Abs ("x", nat, f $ id_app (Bound 0)), Abs ("x", nat, Bound 0)),
+      (Abs ("x", nat, y), Abs ("x", nat, suc $ (Abs ("u", nat, zero) $ Bound 0)))
     ]
     val check = check_unit_tests_hints_match tests true []
   in
@@ -119,6 +149,29 @@ ML_command\<open>
 \<close>
 
 
+subparagraph \<open>Hints with Premises\<close>
+
+ML_command\<open>
+  let
+    val ctxt = Proof_Context.set_mode Proof_Context.mode_schematic @{context}
+      |> fold Variable.declare_term [@{term "f :: nat \<Rightarrow> nat"}, @{term "g :: nat \<Rightarrow> nat"},
+        @{term "h :: nat \<Rightarrow> nat \<Rightarrow> nat"}, @{term "a :: nat"}, @{term "c :: nat"},
+        @{term "d :: nat"}]
+    val read = Syntax.read_term ctxt
+    val read_hint = Skip_Proof.make_thm (Proof_Context.theory_of ctxt) o read
+    fun check should_succeed hint test = check_unit_tests_hints_match [apply2 read test]
+      should_succeed [read_hint hint] "match_hints" match_hints
+  in
+    Lecker.test_group ctxt () [
+      check true "?x \<equiv> ?y \<Longrightarrow> f ?x \<equiv> g ?y" ("f a", "g a"),
+      check true "?x \<equiv> c \<Longrightarrow> f ?x \<equiv> d" ("f ?y", "d"),
+      check false "?x \<equiv> c \<Longrightarrow> f ?x \<equiv> f c" ("h ?y ?y", "h (f ?z) (f c)"),
+      check false "f ?x \<equiv> c" ("h (f ?y) ?y", "h c d"),
+      check true "f ?x \<equiv> c" ("h ?y (f ?y)", "h d c")
+    ]
+  end
+\<close>
+
 subsubsection \<open>Unification\<close>
 
 paragraph \<open>Generated Tests\<close>
@@ -129,6 +182,7 @@ ML_command\<open>
   struct
     val unify = closed_unify
     val unify_hints = unify_hints
+    val norms = Unif.norms_unify
     val params = {
       nv = 4,
       ni = 2,
@@ -155,6 +209,78 @@ ML_command\<open>
 \<close>
 
 paragraph \<open>Unit Tests\<close>
+subparagraph \<open>Terms Not in \<open>\<beta>\<close>-Normal Form\<close>
+
+ML_command\<open>
+  let
+    val ctxt = Proof_Context.set_mode Proof_Context.mode_schematic @{context}
+    val (nat, x) = (@{typ nat}, Var (("x", 0), @{typ nat}))
+    (*constructed manually since reading contracts beta-redexes*)
+    val tests = [(x, @{term Suc} $ (Abs ("u", nat, @{term "0 :: nat"}) $ x))]
+    val check_hints = check_unit_tests_hints_unif tests
+  in
+    Lecker.test_group ctxt () [
+      check_hints true [] "unify" closed_unify,
+      check_hints true [] "unify_hints" unify_hints
+    ]
+  end
+\<close>
+
+subparagraph \<open>Occurrences Removed by \<open>\<beta>\<close>\<close>
+
+ML_command\<open>
+  let
+    val ctxt = Proof_Context.set_mode Proof_Context.mode_schematic @{context}
+    val (x, c) = (Var (("x", 0), @{typ nat}), @{term "0 :: nat"})
+    (*constructed manually since reading contracts beta-redexes*)
+    val tests = [
+      (x, Abs ("y", @{typ nat}, c) $ x),
+      (Abs ("u", @{typ nat}, x), Abs ("u", @{typ nat}, Abs ("y", @{typ nat}, c) $ Bound 0))
+    ]
+    val check = check_unit_tests_hints_unif tests true []
+  in
+    Lecker.test_group ctxt () [
+      check "unify" closed_unify,
+      check "unify_hints" unify_hints
+    ]
+  end
+\<close>
+
+subparagraph \<open>Higher-Order Pattern Variables\<close>
+
+ML_command\<open>
+  let
+    val nat = @{typ nat}
+    val (c, h) = (@{term "0 :: nat"}, @{term "Suc"})
+    val (F, G) = (Var (("F", 0), nat --> nat), Var (("G", 0), nat --> nat))
+    val env = Envir.update ((("G", 0), nat --> nat), Abs ("z", nat, c)) (Envir.empty 0)
+    val hop_var_match = Higher_Order_Pattern_Var_Unification.hop_var_match env
+  in
+    (*under binders x, y (x = Bound 1, y = Bound 0), the target is instantiated and
+      \<beta>-normalised before checking its bound variables*)
+    @{assert} (hop_var_match (F $ Bound 1, h $ (G $ Bound 0)) = SOME (F $ Bound 1, h $ c));
+    @{assert} (is_none (hop_var_match (F $ Bound 1, h $ Bound 0)));
+    @{assert} (is_none (hop_var_match (F $ Bound 1, h $ (F $ Bound 1))))
+  end
+\<close>
+
+subparagraph \<open>Simplifier Unification\<close>
+
+ML_command\<open>
+  let
+    val ctxt = Proof_Context.set_mode Proof_Context.mode_schematic @{context}
+    val (x, c) = (Var (("X", 0), @{typ nat}), @{term "0 :: nat"})
+    val env = Envir.update ((("X", 0), @{typ nat}), c) (Envir.empty 0)
+    val simp_unify = Simplifier_Unification.simp_unify
+      (UU.joint_norms_of_norms Unif.norms_unify) Unif.unify []
+    fun correct (env, thm) =
+      Thm.prop_of (#inst_norm_unif_thm Unif.norms_unify ctxt env thm) aconv Logic.mk_equals (c, c)
+    fun check tp = @{assert} (case Seq.list_of (simp_unify ctxt tp env) of
+        [] => false
+      | res => forall correct res)
+  in check (c, x); check (x, c) end
+\<close>
+
 subparagraph \<open>With Unification Hints\<close>
 
 ML_command\<open>

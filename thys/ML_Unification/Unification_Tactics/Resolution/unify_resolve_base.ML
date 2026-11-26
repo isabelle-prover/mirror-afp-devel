@@ -8,47 +8,47 @@ sig
   include HAS_LOGGER
 
   (*unify the conclusions of the rule and the subgoal and resolve*)
-  val unify_resolve_tac : Unification_Base.normalisers ->
+  val unify_resolve_tac : Unification_Base.norms ->
     Unification_Base.unifier -> thm -> Proof.context -> int -> tactic
-  val unify_resolve_every_tac : Unification_Base.normalisers ->
+  val unify_resolve_every_tac : Unification_Base.norms ->
     Unification_Base.unifier -> thm list -> Proof.context -> int -> tactic
-  val unify_resolve_any_tac : Unification_Base.normalisers ->
+  val unify_resolve_any_tac : Unification_Base.norms ->
     Unification_Base.unifier -> thm list -> Proof.context -> int -> tactic
   (*treats the rule and subgoal as atomic propositions; example:
     resolving rule A ==> B and subgoal A ==> B leads to A ==> A while
     resolving rule A ==> B and subgoal A ==> B atomically solves the subgoal*)
-  val unify_resolve_atomic_tac : Unification_Base.normalisers ->
+  val unify_resolve_atomic_tac : Unification_Base.norms ->
     Unification_Base.unifier -> thm -> Proof.context -> int -> tactic
-  val unify_resolve_atomic_every_tac : Unification_Base.normalisers ->
+  val unify_resolve_atomic_every_tac : Unification_Base.norms ->
     Unification_Base.unifier -> thm list -> Proof.context -> int -> tactic
-  val unify_resolve_atomic_any_tac : Unification_Base.normalisers ->
+  val unify_resolve_atomic_any_tac : Unification_Base.norms ->
     Unification_Base.unifier -> thm list -> Proof.context -> int -> tactic
 
-  val unify_eresolve_tac_index : Unification_Base.normalisers -> Unification_Base.unifier ->
-    Unification_Base.normalisers -> Unification_Base.unifier -> thm -> Proof.context ->
+  val unify_eresolve_tac_index : Unification_Base.norms -> Unification_Base.unifier ->
+    Unification_Base.joint_norms -> Unification_Base.unifier -> thm -> Proof.context ->
     int -> thm -> (int * thm) Seq.seq
-  val unify_eresolve_tac : Unification_Base.normalisers -> Unification_Base.unifier ->
-    Unification_Base.normalisers -> Unification_Base.unifier -> thm ->
+  val unify_eresolve_tac : Unification_Base.norms -> Unification_Base.unifier ->
+    Unification_Base.joint_norms -> Unification_Base.unifier -> thm ->
     Proof.context -> int -> tactic
-  val unify_eresolve_every_tac : Unification_Base.normalisers -> Unification_Base.unifier ->
-    Unification_Base.normalisers -> Unification_Base.unifier -> thm list ->
+  val unify_eresolve_every_tac : Unification_Base.norms -> Unification_Base.unifier ->
+    Unification_Base.joint_norms -> Unification_Base.unifier -> thm list ->
     Proof.context -> int -> tactic
-  val unify_eresolve_any_tac : Unification_Base.normalisers -> Unification_Base.unifier ->
-    Unification_Base.normalisers -> Unification_Base.unifier -> thm list ->
+  val unify_eresolve_any_tac : Unification_Base.norms -> Unification_Base.unifier ->
+    Unification_Base.joint_norms -> Unification_Base.unifier -> thm list ->
     Proof.context -> int -> tactic
 
-  val unify_dresolve_tac : Unification_Base.normalisers -> Unification_Base.unifier -> thm ->
+  val unify_dresolve_tac : Unification_Base.joint_norms -> Unification_Base.unifier -> thm ->
     Proof.context -> int -> tactic
-  val unify_dresolve_every_tac : Unification_Base.normalisers -> Unification_Base.unifier ->
+  val unify_dresolve_every_tac : Unification_Base.joint_norms -> Unification_Base.unifier ->
     thm list -> Proof.context -> int -> tactic
-  val unify_dresolve_any_tac : Unification_Base.normalisers -> Unification_Base.unifier ->
+  val unify_dresolve_any_tac : Unification_Base.joint_norms -> Unification_Base.unifier ->
     thm list -> Proof.context -> int -> tactic
 
-  val unify_fresolve_tac : Unification_Base.normalisers -> Unification_Base.unifier -> thm ->
+  val unify_fresolve_tac : Unification_Base.joint_norms -> Unification_Base.unifier -> thm ->
     Proof.context -> int -> tactic
-  val unify_fresolve_every_tac : Unification_Base.normalisers -> Unification_Base.unifier ->
+  val unify_fresolve_every_tac : Unification_Base.joint_norms -> Unification_Base.unifier ->
     thm list -> Proof.context -> int -> tactic
-  val unify_fresolve_any_tac : Unification_Base.normalisers -> Unification_Base.unifier ->
+  val unify_fresolve_any_tac : Unification_Base.joint_norms -> Unification_Base.unifier ->
     thm list -> Proof.context -> int -> tactic
 
 end
@@ -79,15 +79,13 @@ fun unify_resolve_tac norms unify rule ctxt i st = Seq.make (fn _ =>
       val conclp = (*only unify the conclusion of the rule and the goal*)
         apply2 Logic.strip_assums_concl (Thm.prop_of lifted_rule, Thm.term_of cgoal)
       val env_thmq = unify binders ctxt conclp (Envir.empty (Thm.maxidx_of lifted_rule))
-      val conv = #conv norms
-      val inst_thm = #inst_thm norms
       fun rewrite_tac (env, unif_thm) =
         Tactic_Unification.tac_from_env_tac (Tactic_Unification.rewrite_subgoal_eq_concl_env_tac
-          (#inst_term norms) (Util.inst_norm_subgoal inst_thm conv)
-          (Util.inst_norm_thm (#inst_unif_thm norms) conv)
-          binders unif_thm ctxt i) env
+          (Envir_Normalisation.term_type_norm_of_term_norm (#inst_norm_term_rhs norms))
+          (Util.inst_norm_subgoal (#inst_thm_rhs norms) (#conv norms))
+          (#inst_norm_unif_thm norms) binders unif_thm ctxt i) env
         THEN (TacU.no_lift_resolve_tac
-          (Util.inst_norm_thm inst_thm conv ctxt env lifted_rule) nprems_rule ctxt i)
+          (#inst_norm_thm_lhs norms ctxt env lifted_rule) nprems_rule ctxt i)
     in Seq.maps (fn res => rewrite_tac res state) env_thmq end
   in TacU.CSUBGOAL_DATA I tac i st end |> Seq.pull)
 

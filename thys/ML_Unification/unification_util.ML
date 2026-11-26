@@ -27,8 +27,6 @@ sig
   (*returns empty environment with maxidx set to maximum of given terms*)
   val empty_envir : term * term -> Envir.env
   val update_maxidx_envir : int -> Envir.env -> Envir.env
-  (*returns type and flag indicating whether the type is already normalised*)
-  val fastype_match_lhs : Envir.env -> typ list -> term -> typ * bool
   val fastype_match_rhs : typ list -> term -> typ
   val fastype_unif : Envir.env -> typ list -> term -> typ
 
@@ -38,54 +36,76 @@ sig
   val match_term_types : Unification_Base.term_type_matcher
   val unify_term_types : Unification_Base.term_type_unifier
 
-  (* normalisers *)
-  val beta_norms_match : Unification_Base.normalisers
-  val eta_short_norms_match : Unification_Base.normalisers
-  val beta_eta_short_norms_match : Unification_Base.normalisers
-  val beta_norms_match_type_unify : Unification_Base.normalisers
-  val eta_short_norms_match_type_unify : Unification_Base.normalisers
-  val beta_eta_short_norms_match_type_unify : Unification_Base.normalisers
-  val beta_norms_unif : Unification_Base.normalisers
-  val eta_short_norms_unif : Unification_Base.normalisers
-  val beta_eta_short_norms_unif : Unification_Base.normalisers
+  (* norms *)
+  val inst_norm_terms : Unification_Base.norms ->
+    Envir_Normalisation.term_norm * Envir_Normalisation.term_norm
+  val inst_norm_thm : Envir_Normalisation.thm_norm -> conv -> Envir_Normalisation.thm_norm
+  val inst_norm_subgoal : Envir_Normalisation.thm_norm -> conv -> int ->
+    Envir_Normalisation.thm_norm
+  (*precondition: results (\<sigma>, thm) of lhs \<equiv>\<^sup>? rhs satisfy
+    prop(inst_norm_unif_thm(\<sigma>, thm)) \<equiv>\<^sub>\<alpha> inst_norm_term_lhs(\<sigma>, lhs) \<equiv> inst_norm_term_lhs(\<sigma>, rhs)*)
+  val joint_norms_of_norms : Unification_Base.norms -> Unification_Base.joint_norms
+  val flip_norms : Unification_Base.norms -> Unification_Base.norms
 
-  val inst_norm_term : Envir_Normalisation.term_normaliser -> Term_Normalisation.term_normaliser ->
-    Envir_Normalisation.term_normaliser
-  val inst_norm_term' : Unification_Base.normalisers -> Envir_Normalisation.term_normaliser
-  val inst_norm_thm : Envir_Normalisation.thm_normaliser -> conv ->
-    Envir_Normalisation.thm_normaliser
-  val inst_norm_subgoal : Envir_Normalisation.thm_normaliser -> conv -> int ->
-    Envir_Normalisation.thm_normaliser
+  val beta_norms_match : Unification_Base.norms
+  val eta_short_norms_match : Unification_Base.norms
+  val beta_eta_short_norms_match : Unification_Base.norms
+  val beta_norms_match_type_unify : Unification_Base.norms
+  val eta_short_norms_match_type_unify : Unification_Base.norms
+  val beta_eta_short_norms_match_type_unify : Unification_Base.norms
+  val beta_norms_unif : Unification_Base.norms
+  val eta_short_norms_unif : Unification_Base.norms
+  val beta_eta_short_norms_unif : Unification_Base.norms
 
   (* shared standard cases for unifiers *)
+  (*is t a higher-order pattern variable,
+  i.e. a term of the form ?H b1 ... bn where b1,...,bn are distinct, bound variables*)
+  val is_hop_var : term -> bool * (term * term list)
+  exception OCCURS
+  exception OPEN
+  (*instantiates and optionally \<beta>-normalises t while checking that ?x does not occur in it
+  (unless t=x) and that its loose bound variables are among bounds*)
+  val norm_check : {beta : bool, occurs : indexname option, bounds : int list option} ->
+    Envir.env -> term Same.operation (*exception OCCURS, OPEN*)
   val smash_tpairs_if_occurs : Proof.context -> term -> Envir.env * thm -> (Envir.env * thm) Seq.seq
-  val gen_abstract : Envir_Normalisation.term_type_normaliser -> Unification_Base.unifier ->
+  val gen_abstract : Envir_Normalisation.term_type_norm -> Unification_Base.unifier ->
     term Binders.binders -> Proof.context -> string -> typ ->
     (term * term) -> Envir.env -> (Envir.env * thm) Seq.seq
-  val abstract_abstract : Envir_Normalisation.term_type_normaliser -> Unification_Base.unifier ->
+  val abstract_abstract : Envir_Normalisation.term_type_norm -> Unification_Base.unifier ->
     term Binders.binders -> Proof.context -> string * typ * term -> string * typ * term ->
     Envir.env -> (Envir.env * thm) Seq.seq
-  val abstract_left : Envir_Normalisation.term_type_normaliser -> Unification_Base.unifier ->
+  val abstract_left : Envir_Normalisation.term_type_norm -> Unification_Base.unifier ->
     term Binders.binders -> Proof.context -> string * typ * term -> term ->
     Envir.env -> (Envir.env * thm) Seq.seq
-  val abstract_right : Envir_Normalisation.term_type_normaliser -> Unification_Base.unifier ->
+  val abstract_right : Envir_Normalisation.term_type_norm -> Unification_Base.unifier ->
     term Binders.binders -> Proof.context -> term -> string * typ * term ->
     Envir.env -> (Envir.env * thm) Seq.seq
-  val rigid_rigid : Unification_Base.type_unifier -> Proof.context -> (string * typ) -> term ->
+  val reflexive : Envir_Normalisation.term_type_norm -> Proof.context ->
+    Envir.env -> term -> thm
+  val rigid_rigid : Envir_Normalisation.term_type_norm ->
+    Unification_Base.type_unifier -> Proof.context -> (string * typ) -> term ->
     Envir.env -> (Envir.env * thm) Seq.seq
-  val bound_bound : term Binders.binders -> Proof.context -> (int * int) ->
-    thm Seq.seq
-  val comb_comb : Envir_Normalisation.thm_type_normaliser -> Unification_Base.closed_unifier ->
+  val bound_bound : Envir_Normalisation.term_type_norm -> term Binders.binders ->
+    Proof.context -> (int * int) -> Envir.env -> thm Seq.seq
+  val pointer_eq_match : Envir_Normalisation.term_type_norm -> term Binders.binders ->
+    Proof.context -> term * term -> Envir.env -> (Envir.env * thm) Seq.seq option
+  val pointer_eq_unif : Envir_Normalisation.term_type_norm -> term Binders.binders ->
+    Proof.context -> term * term -> Envir.env -> (Envir.env * thm) Seq.seq option
+  val comb_comb : Envir_Normalisation.thm_type_norm -> Unification_Base.closed_unifier ->
     Proof.context -> (term * term) -> (term * term) -> Envir.env -> (Envir.env * thm) Seq.seq
-  val args_args : Envir_Normalisation.thm_type_normaliser -> Unification_Base.closed_unifier ->
-    Proof.context -> (term list * term list) -> (Envir.env * thm) Seq.seq -> (Envir.env * thm) Seq.seq
-  val strip_comb_strip_comb : Envir_Normalisation.thm_type_normaliser -> Unification_Base.unifier ->
-    term Binders.binders -> Proof.context -> (term * term) ->
+  (*precondition: unify returns theorems with normalised types*)
+  val unify_list : (Type.tyenv -> thm -> thm) -> ('a -> Envir.env -> (Envir.env * thm) Seq.seq) ->
+    'a list -> Envir.env -> (Envir.env * thm list) Seq.seq
+  val args_args : Envir_Normalisation.thm_type_norm -> Unification_Base.closed_unifier ->
+    Proof.context -> (term list * term list) -> (Envir.env * thm) Seq.seq ->
+    (Envir.env * thm) Seq.seq
+  val strip_comb_strip_comb : Envir_Normalisation.thm_type_norm ->
+    Unification_Base.unifier -> term Binders.binders -> Proof.context -> (term * term) ->
     (term list * term list) -> Envir.env -> (Envir.env * thm) Seq.seq
 
   (*matches application "?f s1 ... sn" with t by abstracting s1,...,sn in t, resulting
-  in \<lambda>x1 ... xn. t', and assigning ?f to it provided that it contains no loose bound variables*)
-  (*precondition: types are matched and types paired with si normalised*)
+  in \<lambda>x1 ... xn. t', and assigning ?f to it provided that it contains no loose bound variables
+  precondition: types are matched and types paired with si normalised*)
   val match_var_args : (term * term -> bool) -> (indexname * typ) * (term * typ) list -> term ->
     Envir.env -> Envir.env option
   (*given target terms [t1,...,tn], lowers applications "?fi s1 ... s{mi}" to "?fi' t1 ... tn"
@@ -95,9 +115,10 @@ sig
     ((indexname * typ) * (term * typ) list) list -> Envir.env -> Envir.env option
 
   (* logging *)
-  val log_unif_result : Proof.context -> term * term -> Envir.env * thm -> unit
+  val log_unif_result : Proof.context -> Envir.env * thm -> unit
   val log_unif_results : Proof.context -> term * term -> Unification_Base.closed_unifier -> unit
-  val log_unif_results' : int -> Proof.context  -> term * term -> Unification_Base.closed_unifier -> unit
+  val log_unif_results' : int -> Proof.context -> term * term -> Unification_Base.closed_unifier ->
+    unit
 end
 
 structure Unification_Util : UNIFICATION_UTIL =
@@ -121,7 +142,8 @@ val pretty_tyenv = Show.tyenv
 val pretty_tenv = Show.tenv
 val pretty_env = Show.env
 
-val show_unif_problem_skolem = Attrib.setup_config_bool @{binding "show_unif_problem_skolem"} (K true)
+val show_unif_problem_skolem =
+  Attrib.setup_config_bool @{binding "show_unif_problem_skolem"} (K true)
 
 fun pretty_unif_problem binders ctxt (t1, t2) =
   let val norm = Config.get ctxt show_unif_problem_skolem ? Binders.replace_binders binders
@@ -148,40 +170,19 @@ fun pretty_call_theory_unif binders ctxt tp = Pretty.block [
   ]
 
 (* terms and environments *)
-fun maxidx_of_terms ts = fold (Integer.max o maxidx_of_term) ts ~1
+fun maxidx_of_terms ts = fold Term.maxidx_term ts ~1
 
 fun empty_envir (t1, t2) = Envir.empty (maxidx_of_terms [t1, t2])
 fun update_maxidx_envir maxidx' (Envir.Envir {maxidx, tenv = tenv, tyenv = tyenv}) =
   Envir.Envir {maxidx = Integer.max maxidx maxidx', tenv = tenv, tyenv = tyenv}
 
-(*adapted from envir.ML*)
-fun fastype_match_lhs (Envir.Envir {tyenv, ...}) =
-  let
-    val pure = rpair false
-    val normed = rpair true
-    fun err_app f u = raise TERM ("fastype_match_lhs: expected function type", [f $ u])
-    fun fast Ts (f $ u) = (case fast Ts f |> apfst (`(try range_type)) of
-          ((NONE, T), false) => (case try (Norm.norm_type_match tyenv #> range_type) T of
-              SOME T' => normed T'
-            | NONE => err_app f u)
-        | ((NONE, _), true) => err_app f u
-        | ((SOME T, _), normed) => (T, normed))
-      | fast _ (Const (_, T)) = pure T
-      | fast _ (Free (_, T)) = pure T
-      | fast Ts (Bound i) = (normed (nth Ts i) (*precondition: bound type variables are normalised*)
-          handle General.Subscript => raise TERM ("fastype_match_lhs: Bound", [Bound i]))
-      | fast _ (Var (_, T)) = pure T
-      | fast Ts (Abs (_, T, u)) = fast (T :: Ts) u |> apfst (fn T' => T --> T')
-  in fast end
 val fastype_match_rhs = curry fastype_of1
 val fastype_unif = Envir.fastype
 
 (* type unification *)
-fun match_types ctxt (T, U) (env as Envir.Envir {maxidx, tenv, tyenv}) =
-  (if pointer_eq (T, U) then env
-  else
-    let val tyenv' = Sign.typ_match (Proof_Context.theory_of ctxt) (T, U) tyenv
-    in Envir.Envir {maxidx = maxidx, tenv = tenv, tyenv = tyenv'} end)
+fun match_types ctxt (T, U) (Envir.Envir {maxidx, tenv, tyenv}) =
+  (let val tyenv' = Sign.typ_match (Proof_Context.theory_of ctxt) (T, U) tyenv
+  in Envir.Envir {maxidx = maxidx, tenv = tenv, tyenv = tyenv'} end)
   handle Type.TYPE_MATCH =>
     (@{log Logger.DEBUG} ctxt
       (fn _ => Pretty.block [
@@ -204,92 +205,166 @@ fun unify_types ctxt (T, U) (env as Envir.Envir {maxidx, tenv, tyenv}) =
         ] |> Pretty.string_of);
     raise UBase.UNIF)
 
+local
+  (*Pattern: type still to be matched
+    Target: type already matched
+    Fun (T, U): function type with domain T still to be matched*)
+  datatype pattern_type = Pattern of typ | Target of typ | Fun of typ * pattern_type
+
+  fun typ_of_pattern_type (Pattern T) = T
+    | typ_of_pattern_type (Target T) = T
+    | typ_of_pattern_type (Fun (T, U)) = T --> typ_of_pattern_type U
+
+  (*adapted from envir.ML*)
+  fun fastype_match_lhs (Envir.Envir {tyenv, ...}) =
+    let
+      fun err_app t = raise TERM ("fastype_match_lhs: expected function type", [t])
+      fun range _ (Fun (_, U)) = U
+        | range t (Target T) = (case try range_type T of
+            SOME U => Target U
+          | NONE => err_app t)
+        | range t (Pattern T) = (case try range_type T of
+            SOME U => Pattern U
+          | NONE => (case try (Norm.norm_type_match tyenv #> range_type) T of
+              SOME U => Target U
+            | NONE => err_app t))
+      (*n is the number of binders introduced inside the term, whose types are not yet matched*)
+      fun fast _ _ (Var (_, T)) = Pattern T
+        | fast _ _ (Const (_, T)) = Pattern T
+        | fast _ _ (Free (_, T)) = Pattern T
+        | fast n Ts (Bound i) = ((if i < n then Pattern else Target) (nth Ts i)
+            handle General.Subscript => raise TERM ("fastype_match_lhs: Bound", [Bound i]))
+        | fast n Ts (t as _ $ _) = strip_comb t |> (fn (h, us) => fast_app n Ts t h us)
+        | fast n Ts (Abs (_, T, u)) = Fun (T, fast (n + 1) (T :: Ts) u)
+      and fast_app n Ts t (Abs (_, T, b)) (_ :: us) = fast_app (n + 1) (T :: Ts) t b us
+        | fast_app n Ts t h us = fold (K (range t)) us (fast n Ts h)
+    in fast 0 end
+in
 fun match_term_types Ts ctxt (p, t) env =
   let
-    val (pT, normed) = fastype_match_lhs env Ts p
-    val tT = fastype_match_rhs Ts t
-  in
-    if normed then if pT = tT then env else raise UBase.UNIF
-    else match_types ctxt (pT, tT) env
-  end
+    fun match (Fun (T, U)) (Type ("fun", [T', U'])) env = match U U' (match_types ctxt (T, T') env)
+      | match (Target T) T' env = if pointer_eq (T, T') orelse T = T' then env
+          else raise UBase.UNIF
+      | match P T' env = match_types ctxt (typ_of_pattern_type P, T') env
+  in match (fastype_match_lhs env Ts p) (fastype_match_rhs Ts t) env end
+end
 fun unify_term_types Ts ctxt st env = unify_types ctxt (apply2 (fastype_unif env Ts) st) env
 
-(* normalisers *)
-val beta_norms_match = {
-  (*precondition: the matcher must produce a normalised theorem*)
-  inst_unif_thm = K o K I,
-  inst_term = Norm.norm_term_match,
-  inst_thm = Norm.norm_thm_match,
-  norm_term = Term_Normalisation.beta,
-  conv = Conversion_Util.beta_conv
-}
-val eta_short_norms_match = {
-  (*precondition: the matcher must produce a normalised theorem*)
-  inst_unif_thm = #inst_unif_thm beta_norms_match,
-  inst_term = #inst_term beta_norms_match,
-  inst_thm = #inst_thm beta_norms_match,
-  norm_term = Term_Normalisation.eta_short,
-  conv = Conversion_Util.eta_short_conv
-}
-val beta_eta_short_norms_match = {
-  (*precondition: the matcher must produce a normalised theorem*)
-  inst_unif_thm = #inst_unif_thm beta_norms_match,
-  inst_term = #inst_term beta_norms_match,
-  inst_thm = #inst_thm beta_norms_match,
-  norm_term = Term_Normalisation.beta_eta_short,
-  conv = Conversion_Util.beta_eta_short_conv
-}
-val beta_norms_match_type_unify =
-  let val inst_term = Norm.gen_norm_term_match Norm.norm_type_unif
-  in {
-    inst_unif_thm = Norm.norm_thm_types_unif,
-    inst_term = inst_term,
-    inst_thm = Norm.norm_thm Norm.norm_type_unif inst_term,
-    norm_term = #norm_term beta_norms_match,
-    conv = #conv beta_norms_match}
-  end
-val eta_short_norms_match_type_unify = {
-  inst_unif_thm = #inst_unif_thm beta_norms_match_type_unify,
-  inst_term = #inst_term beta_norms_match_type_unify,
-  inst_thm = #inst_thm beta_norms_match_type_unify,
-  norm_term = #norm_term eta_short_norms_match,
-  conv = #conv eta_short_norms_match
-}
-val beta_eta_short_norms_match_type_unify = {
-  inst_unif_thm = #inst_unif_thm beta_norms_match_type_unify,
-  inst_term = #inst_term beta_norms_match_type_unify,
-  inst_thm = #inst_thm beta_norms_match_type_unify,
-  norm_term = #norm_term beta_eta_short_norms_match,
-  conv = #conv beta_eta_short_norms_match
-}
-val beta_norms_unif = {
-  inst_unif_thm = Norm.norm_thm_unif,
-  inst_term = Norm.norm_term_unif,
-  inst_thm = Norm.norm_thm_unif,
-  norm_term = #norm_term beta_norms_match,
-  conv = #conv beta_norms_match
-}
-val eta_short_norms_unif = {
-  inst_unif_thm = #inst_unif_thm beta_norms_unif,
-  inst_term = #inst_term beta_norms_unif,
-  inst_thm = #inst_thm beta_norms_unif,
-  norm_term = #norm_term eta_short_norms_match,
-  conv = #conv eta_short_norms_match
-}
-val beta_eta_short_norms_unif = {
-  inst_unif_thm = #inst_unif_thm beta_norms_unif,
-  inst_term = #inst_term beta_norms_unif,
-  inst_thm = #inst_thm beta_norms_unif,
-  norm_term = #norm_term beta_eta_short_norms_match,
-  conv = #conv beta_eta_short_norms_match
-}
-
-fun inst_norm_term inst_term norm_term = Same.compose norm_term o inst_term
-fun inst_norm_term' norms = inst_norm_term (#inst_term norms) (#norm_term norms)
+(* norms *)
+fun inst_norm_terms norms = (#inst_norm_term_lhs norms, #inst_norm_term_rhs norms)
 fun inst_norm_thm inst_thm conv = Conversion_Util.apply_thm_conv conv ooo inst_thm
 fun inst_norm_subgoal inst_thm conv i = Conversion_Util.apply_subgoal_conv conv i ooo inst_thm
+fun joint_norms_of_norms norms = {
+  inst_norm_params = Norm.term_type_norm_of_term_norm (#inst_norm_term_lhs norms),
+  inst_norm_unif_thm = #inst_norm_unif_thm norms,
+  inst_thm = #inst_thm_lhs norms,
+  conv = #conv norms
+}
+fun flip_norms ({inst_norm_term_lhs, inst_norm_term_rhs, inst_norm_unif_thm, inst_thm_lhs,
+  inst_thm_rhs, conv, inst_norm_thm_lhs, inst_norm_thm_rhs} : UBase.norms) = {
+    inst_norm_term_lhs = inst_norm_term_rhs,
+    inst_norm_term_rhs = inst_norm_term_lhs,
+    inst_norm_unif_thm = inst_norm_unif_thm,
+    inst_thm_lhs = inst_thm_rhs,
+    inst_thm_rhs = inst_thm_lhs,
+    conv = conv,
+    inst_norm_thm_lhs = inst_norm_thm_rhs,
+    inst_norm_thm_rhs = inst_norm_thm_lhs
+  }
+
+local
+  val no_inst_thm = K o K I
+  fun norms_match (flags as (beta, _), conv) = {
+    inst_norm_term_lhs = Norm.gen_norm_term_match flags,
+    inst_norm_term_rhs = Norm.gen_norm_term_types (K Same.same) flags,
+    (*precondition: the matcher must produce an instantiated theorem*)
+    inst_norm_unif_thm = inst_norm_thm no_inst_thm conv,
+    inst_thm_lhs = Norm.norm_thm_match,
+    inst_thm_rhs = no_inst_thm,
+    conv = conv,
+    inst_norm_thm_lhs =
+      inst_norm_thm (if beta then Norm.beta_norm_thm_match else Norm.norm_thm_match) conv,
+    inst_norm_thm_rhs = inst_norm_thm no_inst_thm conv
+  }
+  fun norms_match_type_unify (flags as (beta, _), conv) =
+    let
+      val inst_norm_term = Norm.gen_norm_term_match_type_unify
+      val inst_thm_rhs = Norm.thm_norm_of_thm_type_norm Norm.norm_thm_types_unif
+      val inst_norm_thm_rhs = inst_norm_thm inst_thm_rhs conv
+    in {
+      inst_norm_term_lhs = inst_norm_term flags,
+      inst_norm_term_rhs = Norm.gen_norm_term_types Norm.norm_type_unif flags,
+      (*precondition: the matcher must produce a theorem with instantiated terms*)
+      inst_norm_unif_thm = inst_norm_thm_rhs,
+      inst_thm_lhs = Norm.norm_thm Norm.norm_type_unif (inst_norm_term (false, false)),
+      inst_thm_rhs = inst_thm_rhs,
+      conv = conv,
+      inst_norm_thm_lhs = inst_norm_thm ((if beta then Norm.beta_norm_thm else Norm.norm_thm)
+        Norm.norm_type_unif (inst_norm_term (beta, false))) conv,
+      inst_norm_thm_rhs = inst_norm_thm_rhs
+    } end
+  fun norms_unif (flags as (beta, _), conv) =
+    let
+      val inst_norm_term = Norm.gen_norm_term_unif flags
+      val norm_thm = inst_norm_thm
+        (if beta then Norm.beta_norm_thm_unif else Norm.norm_thm_unif) conv
+    in {
+      inst_norm_term_lhs = inst_norm_term,
+      inst_norm_term_rhs = inst_norm_term,
+      inst_norm_unif_thm = norm_thm,
+      inst_thm_lhs = Norm.norm_thm_unif,
+      inst_thm_rhs = Norm.norm_thm_unif,
+      conv = conv,
+      inst_norm_thm_lhs = norm_thm,
+      inst_norm_thm_rhs = norm_thm
+    } end
+  val beta = ((true, false), Conversion_Util.beta_conv)
+  val eta_short = ((false, true), Conversion_Util.eta_short_conv)
+  val beta_eta_short = ((true, true), Conversion_Util.beta_eta_short_conv)
+in
+val beta_norms_match = norms_match beta
+val eta_short_norms_match = norms_match eta_short
+val beta_eta_short_norms_match = norms_match beta_eta_short
+val beta_norms_match_type_unify = norms_match_type_unify beta
+val eta_short_norms_match_type_unify = norms_match_type_unify eta_short
+val beta_eta_short_norms_match_type_unify = norms_match_type_unify beta_eta_short
+val beta_norms_unif = norms_unif beta
+val eta_short_norms_unif = norms_unif eta_short
+val beta_eta_short_norms_unif = norms_unif beta_eta_short
+end
 
 (* shared standard cases for unifiers *)
+fun is_hop_var t = let val t' as (head, args) = strip_comb t
+  in (is_Var head andalso forall is_Bound args andalso not (has_duplicates (op aconv) args), t') end
+
+exception OCCURS
+exception OPEN
+
+fun norm_check {beta, occurs, bounds} env t =
+  let
+    val whnf = Norm.gen_norm_term {norm_type = K Same.same, inst = Norm.Unif_Inst, beta = beta,
+      eta = false, scope = Norm.Weak_Head} env
+    fun check_atom _ (Var (y, _)) = if occurs = SOME y then raise OCCURS else ()
+      | check_atom d (Bound i) = (case bounds of
+          SOME bs => if i >= d andalso not (member (op =) bs (i - d)) then raise OPEN else ()
+        | NONE => ())
+      | check_atom _ _ = ()
+    (*t is in weak head normal form*)
+    fun norm_whnf d (Abs (x, T, t)) = Abs (x, T, norm (d + 1) t)
+      | norm_whnf d (f $ t) = (case Same.catch (norm_whnf d) f of
+          SOME f => f $ Same.commit (norm d) t
+        | NONE => f $ norm d t)
+      | norm_whnf d t = (check_atom d t; raise Same.SAME)
+    and norm d t = (case Same.catch whnf t of
+        SOME t => Same.commit (norm_whnf d) t
+      | NONE => norm_whnf d t)
+    fun is_x (Var (y, _)) = occurs = SOME y
+      | is_x _ = false
+  in case Same.catch whnf t of
+      SOME t => if is_x t then t else Same.commit (norm_whnf 0) t
+    | NONE => if is_x t then raise Same.SAME else norm_whnf 0 t
+  end
+
 fun smash_tpairs_if_occurs ctxt t (env, thm) = Seq.make (fn _ =>
   let
     val tpairs = Thm.tpairs_of thm
@@ -304,21 +379,24 @@ fun smash_tpairs_if_occurs ctxt t (env, thm) = Seq.make (fn _ =>
           with the built-in higher-order (pattern) unifier.*)
         (*only the kernel HO-unifier may add flex-flex pairs -> safe to normalise wrt. unification*)
         val normed_thm = Norm.norm_thm_unif ctxt env thm
+          |> Thm.adjust_maxidx_thm (Envir.maxidx_of env)
         val normed_tpairs = Thm.tpairs_of normed_thm
       in
-        (*note: we need to use the same unifier and environment as Thm.flexflex_rule here so that
-          the final environment and theorem agree*)
-        Unify.smash_unifiers (Context.Proof ctxt) normed_tpairs
-          (Envir.empty (Thm.maxidx_of normed_thm))
-        |> Seq.maps (fn smash_env =>
-          (let val new_env = Envir.merge (smash_env, env)
-          in Thm.flexflex_rule (SOME ctxt) normed_thm |> Seq.map (pair new_env) end)
+        (*note: we use the same unifier and environment as Thm.flexflex_rule here so that the
+          environments and theorems of both sequences correspond elementwise*)
+        General_Util.seq_zip
+          (Unify.smash_unifiers (Context.Proof ctxt) normed_tpairs
+            (Envir.empty (Thm.maxidx_of normed_thm)))
+          (Thm.flexflex_rule (SOME ctxt) normed_thm)
+        |> Seq.map_filter (fn (smash_env, smashed_thm) =>
+          SOME (Envir.merge (smash_env, env), smashed_thm)
           handle Vartab.DUP _ => (@{log Logger.INFO} ctxt
             (fn _ => Pretty.block [
-                Pretty.str "Failed to merge environment for smashed tpairs and environment created by flexflex_rule: ",
+                Pretty.str ("Failed to merge environment for smashed tpairs and environment " ^
+                  "created by flexflex_rule: "),
                 pretty_unif_result ctxt (env, thm)
-              ]|> Pretty.string_of);
-            Seq.empty))
+              ] |> Pretty.string_of);
+            NONE))
       end
     else Seq.single (env, thm))
     |> Seq.pull
@@ -355,17 +433,30 @@ fun abstract_right norm_term_types unify binders ctxt p (nt, Tt, tt) =
   gen_abstract norm_term_types unify binders ctxt nt Tt (eta_expand p, tt)
 end
 
-fun rigid_rigid unify_types ctxt (ns, Ts) t env = Seq.make (fn _ =>
+fun reflexive norm_term_types ctxt (Envir.Envir {tyenv, ...}) =
+  (if Vartab.is_empty tyenv then I else Same.commit (norm_term_types tyenv))
+  #> UBase.reflexive_term ctxt
+
+fun rigid_rigid norm_term_types unify_types ctxt (ns, Ts) t env = Seq.make (fn _ =>
   let val (nt, Tt) = (if is_Const t then dest_Const else dest_Free) t
   in
-    if ns = nt then (unify_types ctxt (Ts, Tt) env, UBase.reflexive_term ctxt t)
-      |> Seq.single |> Seq.pull
+    if ns = nt then
+      let val env' = unify_types ctxt (Ts, Tt) env
+      in reflexive norm_term_types ctxt env' t |> pair env' |> Seq.single |> Seq.pull end
     else NONE
   end)
 
-fun bound_bound binders ctxt (i, j) = Seq.make (fn _ => if i = j
-  then Binders.nth_binder_data binders i |> UBase.reflexive_term ctxt |> Seq.single |> Seq.pull
+fun bound_bound norm_term_types binders ctxt (i, j) env = Seq.make (fn _ => if i = j
+  then Binders.nth_binder_data binders i |> reflexive norm_term_types ctxt env
+    |> Seq.single |> Seq.pull
   else NONE)
+
+fun gen_pointer_eq cond norm_term_types binders ctxt (s, t) env =
+  if pointer_eq (s, t) andalso cond s then SOME (Seq.single (env, Binders.replace_binders binders s
+    |> reflexive norm_term_types ctxt env))
+  else NONE
+val pointer_eq_match = gen_pointer_eq (not o Term.is_schematic)
+val pointer_eq_unif = gen_pointer_eq (K true)
 
 fun comb_comb norm_thm_types unify ctxt (f, x) (g, y) env = Seq.make (fn _ =>
   let
@@ -374,31 +465,39 @@ fun comb_comb norm_thm_types unify ctxt (f, x) (g, y) env = Seq.make (fn _ =>
       |> Seq.maps (fn (env, thm_fg) => unif (x, y) env |> Seq.map (apsnd (pair thm_fg)))
     fun combine (env, thmp) =
       (*normalise types for the combination theorem to succeed*)
-      apply2 (norm_thm_types ctxt env) thmp
+      apfst (norm_thm_types ctxt (Envir.type_env env)) thmp
       |> uncurry UBase.combination
       |> pair env
   in Seq.map combine env_thmq |> Seq.pull end)
 
-fun args_args norm_thm_types unify ctxt (ss, ts) env_thmhq = Seq.make (fn _ =>
-  (let
-    val args = ss ~~ ts
+fun unify_list norm_thm_types unify args env =
+  let
     fun unif_arg tp = Seq.maps
-      (fn (env, thms) => unify ctxt tp env |> Seq.map (apsnd (fn thm => thm :: thms)))
-    fun unif_args env = fold unif_arg args (Seq.single (env, []))
-    (*combine the theorems*)
-    fun combine thmh (env_res, arg_thms) =
-      let
-        (*normalise types for the combination theorem to succeed*)
-        val norm_thm_types = norm_thm_types ctxt env_res
-        fun norm_combine thm_arg thm = norm_thm_types thm_arg |> UBase.combination thm
-      in (env_res, fold_rev norm_combine arg_thms (norm_thm_types thmh)) end
-  in Seq.maps (fn (env, thmh) => unif_args env |> Seq.map (combine thmh)) env_thmhq |> Seq.pull end)
-  handle ListPair.UnequalLengths => NONE)
+      (fn (env, thms) => unify tp env |> Seq.map (apsnd (fn thm => thm :: thms)))
+    fun norm_thms (env_res, []) = (env_res, [])
+      | norm_thms (env_res, thm :: thms) =
+          (env_res, fold (cons o norm_thm_types (Envir.type_env env_res)) thms [thm])
+  in fold unif_arg args (Seq.single (env, [])) |> Seq.map norm_thms end
 
-fun strip_comb_strip_comb norm_thm_types unify binders ctxt (sh, th) (ss, ts) env = Seq.make (fn _ =>
-  unify binders ctxt (sh, th) env
-  |> args_args norm_thm_types (unify binders) ctxt (ss, ts)
-  |> Seq.pull)
+fun args_args norm_thm_types unify ctxt (ss, ts) env_thmhq =
+  case SOME (ss ~~ ts) handle ListPair.UnequalLengths => NONE of
+    NONE => Seq.empty
+  | SOME args => Seq.make (fn _ =>
+    let
+      val unif_args = unify_list (norm_thm_types ctxt) (unify ctxt) args
+      (*combine the theorems*)
+      fun combine thmh (env_res, arg_thms) =
+        norm_thm_types ctxt (Envir.type_env env_res) thmh
+        |> fold (General_Util.flip UBase.combination) arg_thms
+        |> pair env_res
+    in
+      Seq.maps (fn (env, thmh) => unif_args env |> Seq.map (combine thmh)) env_thmhq |> Seq.pull
+    end)
+
+fun strip_comb_strip_comb norm_thm_types unify binders ctxt (sh, th) (ss, ts) env =
+  Seq.make (fn _ => unify binders ctxt (sh, th) env
+    |> args_args norm_thm_types (unify binders) ctxt (ss, ts)
+    |> Seq.pull)
 
 fun match_var_args eq (f, tTs) t env =
   let val abst = fold_rev (curry (Term_Util.lambda eq) "") tTs t
@@ -416,16 +515,14 @@ fun lower_var_args eq target_tTs =
 
 (* logging *)
 
-fun log_unif_result ctxt _ res =
+fun log_unif_result ctxt res =
   @{log Logger.INFO} ctxt (fn _ => pretty_unif_result ctxt res |> Pretty.string_of)
 
 fun log_unif_results ctxt tp unify =
-  let val res = unify ctxt tp (empty_envir tp) |> Seq.list_of
-  in fold (log_unif_result ctxt tp #> K) res () end
+  unify ctxt tp (empty_envir tp) |> Seq.list_of |> List.app (log_unif_result ctxt)
 
 fun log_unif_results' limit ctxt tp unify =
-  let val res = unify ctxt tp (empty_envir tp) |> Seq.take limit |> Seq.list_of
-  in fold (log_unif_result ctxt tp #> K) res () end
+  unify ctxt tp (empty_envir tp) |> Seq.take limit |> Seq.list_of |> List.app (log_unif_result ctxt)
 
 end
 

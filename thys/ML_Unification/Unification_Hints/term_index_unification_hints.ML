@@ -6,7 +6,7 @@ Unification hints stored in term indexes.
 @{parse_entries (sig) PARSE_TERM_INDEX_UNIFICATION_HINTS_MODE [add, del, config]}
 @{parse_entries (sig) PARSE_TERM_INDEX_UNIFICATION_HINTS_ADD_ARGS [prio]}
 @{parse_entries (sig) PARSE_TERM_INDEX_UNIFICATION_HINTS_CONFIG_ARGS
-  [concl_unifier, normalisers, prems_unifier, retrieval, hint_preprocessor]}
+  [concl_unifier, norms, prems_unifier, retrieval, hint_preprocessor]}
 
 signature TERM_INDEX_UNIFICATION_HINTS_ARGS =
 sig
@@ -36,17 +36,17 @@ sig
   val mk_retrieval : (Proof.context -> 'ti -> term * term -> hint_prio list) ->
     (term * term -> term * term) -> 'ti -> Unification_Hints_Base.hint_retrieval
   val mk_retrieval_left : (Proof.context -> 'ti -> term -> hint_prio list) ->
-    Term_Normalisation.term_normaliser -> 'ti * 'ti -> Unification_Hints_Base.hint_retrieval
+    Term_Normalisation.term_norm -> 'ti * 'ti -> Unification_Hints_Base.hint_retrieval
   val mk_retrieval_right : (Proof.context -> 'ti -> term -> hint_prio list) ->
-    Term_Normalisation.term_normaliser -> 'ti * 'ti -> Unification_Hints_Base.hint_retrieval
+    Term_Normalisation.term_norm -> 'ti * 'ti -> Unification_Hints_Base.hint_retrieval
   val mk_retrieval_pair : (Proof.context -> 'ti -> term -> hint_prio list) ->
-    Term_Normalisation.term_normaliser -> 'ti * 'ti -> Unification_Hints_Base.hint_retrieval
+    Term_Normalisation.term_norm -> 'ti * 'ti -> Unification_Hints_Base.hint_retrieval
   val mk_retrieval_sym : (Proof.context -> 'ti -> term * term -> hint_prio list) ->
-    Term_Normalisation.term_normaliser -> 'ti -> Unification_Hints_Base.hint_retrieval
+    Term_Normalisation.term_norm -> 'ti -> Unification_Hints_Base.hint_retrieval
   val mk_retrieval_sym_pair : (Proof.context -> 'ti -> term -> hint_prio list) ->
-    Term_Normalisation.term_normaliser -> 'ti * 'ti -> Unification_Hints_Base.hint_retrieval
+    Term_Normalisation.term_norm -> 'ti * 'ti -> Unification_Hints_Base.hint_retrieval
 
-  type 'ti config_args = (Unification_Base.unifier, Unification_Base.normalisers,
+  type 'ti config_args = (Unification_Base.unifier, Unification_Base.norms,
     Unification_Base.unifier, 'ti * 'ti -> Unification_Hints_Base.hint_retrieval,
     Unification_Hints_Base.hint_preprocessor) PCA.entries
 
@@ -67,11 +67,11 @@ structure TUHP = Prio
 @{parse_entries (struct) PM [add, del, config]}
 @{parse_entries (struct) PAA [prio]}
 @{parse_entries (struct) PCA
-  [concl_unifier, normalisers, prems_unifier, retrieval, hint_preprocessor]}
+  [concl_unifier, norms, prems_unifier, retrieval, hint_preprocessor]}
 
-fun UHA_PA_entries_from_PCA_entries {concl_unifier = concl_unifier, normalisers = normalisers,
+fun UHA_PA_entries_from_PCA_entries {concl_unifier = concl_unifier, norms = norms,
   prems_unifier = prems_unifier,...} =
-  {concl_unifier = concl_unifier, normalisers = normalisers, prems_unifier = prems_unifier}
+  {concl_unifier = concl_unifier, norms = norms, prems_unifier = prems_unifier}
 
 type hint_prio = UHB.unif_hint * TUHP.prio
 
@@ -110,7 +110,7 @@ fun mk_retrieval_pair retrieve = mk_retrieval (retrieve_pair retrieve) o apply2 
 fun mk_retrieval_sym retrieve = mk_retrieval (retrieve_sym retrieve) o apply2 o Same.commit
 fun mk_retrieval_sym_pair retrieve = mk_retrieval (retrieve_sym (retrieve_pair retrieve)) o apply2 o Same.commit
 
-type 'ti config_args = (UB.unifier, UB.normalisers, UB.unifier, 'ti * 'ti -> UHB.hint_retrieval,
+type 'ti config_args = (UB.unifier, UB.norms, UB.unifier, 'ti * 'ti -> UHB.hint_retrieval,
   UHB.hint_preprocessor) PCA.entries
 
 val add_arg_parsers = {
@@ -119,7 +119,7 @@ val add_arg_parsers = {
 
 val config_arg_parsers = {
     concl_unifier = UHA.PA.get_concl_unifier_safe UHA.arg_parsers,
-    normalisers = UHA.PA.get_normalisers_safe UHA.arg_parsers,
+    norms = UHA.PA.get_norms_safe UHA.arg_parsers,
     prems_unifier = UHA.PA.get_prems_unifier_safe UHA.arg_parsers,
     retrieval = SOME (Parse_Util.nonempty_code (K "retrieval function must not be empty")),
     hint_preprocessor = SOME (Parse_Util.nonempty_code (K "hint preprocessor must not be empty"))
@@ -418,7 +418,7 @@ val del_attribute = Thm.declaration_attribute del_hint
 val parse_config_arg_entries =
   let
     val parsers = TUHA.config_arg_parsers
-    val parse_value = PCA.parse_entry (PCA.get_concl_unifier parsers) (PCA.get_normalisers parsers)
+    val parse_value = PCA.parse_entry (PCA.get_concl_unifier parsers) (PCA.get_norms parsers)
       (PCA.get_prems_unifier parsers) (PCA.get_retrieval parsers) (PCA.get_hint_preprocessor parsers)
     val parse_entry = Parse_Key_Value.parse_entry_cut PCA.parse_key (Parse.$$$ ":") parse_value
     val default_entries = PCA.empty_entries ()

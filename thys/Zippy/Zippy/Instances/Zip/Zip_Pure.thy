@@ -67,7 +67,7 @@ val _ = Theory.setup (Rule.Resolve.map_default_update (K default_update)
   more_args: \<open>open Resolve_Base
     structure PDC = Zippy_Instance_Hom_Changed_Goals_Data_Args.PDC
     val init_args = init_args Zippy_Instance_UResolve_Data_Args.PD.get_rule |> (fn args => {
-      normalisers = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
+      norms = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
       unifier = SOME Mixed_Comb_Unification.fo_hop_comb_unify,
       mk_meta = SOME (PDC.get_mk_meta args),
       empty_action = SOME (PDC.get_empty_action args),
@@ -240,7 +240,7 @@ declare [[zip_init_gc \<open>
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "resolution with proof-producing unification on first possible goal")
     val tac = Unify_Resolve_Base.unify_resolve_tac
-    fun ztac normalisers unifier mk_meta thm _ = Ctxt.with_ctxt (tac normalisers unifier thm
+    fun ztac norms unifier mk_meta thm _ = Ctxt.with_ctxt (tac norms unifier thm
       #> Tac_AAM.lift_tac mk_meta
       #> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       #> arr)
@@ -318,8 +318,9 @@ declare [[zip_init_gc
     val id = @{binding eresolve_proof_unif_first}
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "e-resolution with proof-producing unification on first possible goal")
-    fun tac norms unify = Unify_Resolve_Base.unify_eresolve_tac norms unify norms unify
-    fun ztac normalisers unifier mk_meta thm _ = Ctxt.with_ctxt (tac normalisers unifier thm
+    fun tac norms unify = Unify_Resolve_Base.unify_eresolve_tac norms unify
+      (Unification_Util.joint_norms_of_norms norms) unify
+    fun ztac norms unifier mk_meta thm _ = Ctxt.with_ctxt (tac norms unifier thm
       #> Tac_AAM.lift_tac mk_meta
       #> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       #> arr)
@@ -391,8 +392,8 @@ declare [[zip_init_gc
     val id = @{binding dresolve_proof_unif_first}
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "d-resolution with proof-producing unification on first possible goal")
-    val tac = Unify_Resolve_Base.unify_dresolve_tac
-    fun ztac normalisers unifier mk_meta thm _ = Ctxt.with_ctxt (tac normalisers unifier thm
+    val tac = Unify_Resolve_Base.unify_dresolve_tac o Unification_Util.joint_norms_of_norms
+    fun ztac norms unifier mk_meta thm _ = Ctxt.with_ctxt (tac norms unifier thm
       #> Tac_AAM.lift_tac mk_meta
       #> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       #> arr)
@@ -417,7 +418,8 @@ declare [[zip_init_gc
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "f-resolution with higher-order unification on first possible goal")
     val tac = Unify_Resolve_Base.unify_fresolve_tac
-      Higher_Order_Unification.norms_unify Higher_Order_Unification.unify
+      (Unification_Util.joint_norms_of_norms Higher_Order_Unification.norms_unify)
+      Higher_Order_Unification.unify
     fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac thm ctxt
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
@@ -443,7 +445,8 @@ declare [[zip_init_gc
       Lazy.value "f-resolution with higher-order matching on first possible goal")
     (*FIXME: use same matcher as in other match tactics*)
     val tac = Unify_Resolve_Base.unify_fresolve_tac
-      Mixed_Unification.norms_fo_hop_match Mixed_Unification.fo_hop_match
+      (Unification_Util.joint_norms_of_norms Mixed_Unification.norms_fo_hop_match)
+      Mixed_Unification.fo_hop_match
     fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac thm ctxt
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
@@ -467,8 +470,8 @@ declare [[zip_init_gc
     val id = @{binding fresolve_proof_unif_first}
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "f-resolution with proof-producing unification on first possible goal")
-    val tac = Unify_Resolve_Base.unify_fresolve_tac
-    fun ztac normalisers unifier mk_meta thm _ = Ctxt.with_ctxt (tac normalisers unifier thm
+    val tac = Unify_Resolve_Base.unify_fresolve_tac o Unification_Util.joint_norms_of_norms
+    fun ztac norms unifier mk_meta thm _ = Ctxt.with_ctxt (tac norms unifier thm
       #> Tac_AAM.lift_tac mk_meta
       #> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       #> arr)

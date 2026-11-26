@@ -7,9 +7,9 @@ signature UNIFY_ASSUMPTION_BASE =
 sig
   include HAS_LOGGER
 
-  val unify_assumption_tac_index : Unification_Base.normalisers -> Unification_Base.unifier ->
+  val unify_assumption_tac_index : Unification_Base.joint_norms -> Unification_Base.unifier ->
     Proof.context -> int -> thm -> (int * thm) Seq.seq
-  val unify_assumption_tac : Unification_Base.normalisers -> Unification_Base.unifier ->
+  val unify_assumption_tac : Unification_Base.joint_norms -> Unification_Base.unifier ->
     Proof.context -> int -> tactic
 end
 
@@ -40,8 +40,9 @@ fun unify_assumption norms unify ctxt i state =
       fun close_subgoal state (env, eq_thm) =
         (*rewrite conclusion to match the premise*)
         Tactic_Unification.tac_from_env_tac (Tactic_Unification.rewrite_subgoal_eq_concl_env_tac
-          (#inst_term norms) (Unification_Util.inst_norm_subgoal (#inst_thm norms) (#conv norms))
-          (Unification_Util.inst_norm_thm (#inst_unif_thm norms) (#conv norms))
+          (#inst_norm_params norms)
+          (Unification_Util.inst_norm_subgoal (#inst_thm norms) (#conv norms))
+          (#inst_norm_unif_thm norms)
           binders eq_thm ctxt i) env state
         |> Seq.maps (eq_assume_tac i)
       fun unify_prem (k, prem) =

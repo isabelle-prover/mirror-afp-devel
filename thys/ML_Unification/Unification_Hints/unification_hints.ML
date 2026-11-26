@@ -3,13 +3,13 @@
 
 Unification hints with arguments from context.
 *)
-@{parse_entries (sig) PARSE_UNIFICATION_HINTS_ARGS [concl_unifier, normalisers, prems_unifier]}
+@{parse_entries (sig) PARSE_UNIFICATION_HINTS_ARGS [concl_unifier, norms, prems_unifier]}
 
 signature UNIFICATION_HINTS_ARGS =
 sig
   structure PA : PARSE_UNIFICATION_HINTS_ARGS
 
-  type args = (Unification_Base.unifier, Unification_Base.normalisers, Unification_Base.unifier)
+  type args = (Unification_Base.unifier, Unification_Base.norms, Unification_Base.unifier)
     PA.entries
 
   val try_hints : args -> Unification_Hints_Base.hint_retrieval -> Unification_Base.unifier
@@ -23,17 +23,17 @@ struct
 structure UB = Unification_Base
 structure UHB = Unification_Hints_Base
 
-@{parse_entries (struct) PA [concl_unifier, normalisers, prems_unifier]}
+@{parse_entries (struct) PA [concl_unifier, norms, prems_unifier]}
 
-type args = (UB.unifier, UB.normalisers, UB.unifier) PA.entries
+type args = (UB.unifier, UB.norms, UB.unifier) PA.entries
 
 fun try_hints args retrieval =
-  UHB.try_hints retrieval (PA.get_concl_unifier args) (PA.get_normalisers args)
+  UHB.try_hints retrieval (PA.get_concl_unifier args) (PA.get_norms args)
     (PA.get_prems_unifier args)
 
 val arg_parsers = {
   concl_unifier = SOME Unification_Parser.parse_unifier,
-  normalisers = SOME Unification_Parser.parse_normalisers,
+  norms = SOME Unification_Parser.parse_norms,
   prems_unifier = SOME Unification_Parser.parse_unifier
 }
 end
@@ -51,8 +51,8 @@ sig
   val map_concl_unifier : (Unification_Base.unifier -> Unification_Base.unifier) ->
     Context.generic -> Context.generic
 
-  val get_normalisers : Context.generic -> Unification_Base.normalisers
-  val map_normalisers : (Unification_Base.normalisers -> Unification_Base.normalisers) ->
+  val get_norms : Context.generic -> Unification_Base.norms
+  val map_norms : (Unification_Base.norms -> Unification_Base.norms) ->
     Context.generic -> Context.generic
 
   val get_prems_unifier : Context.generic -> Unification_Base.unifier
@@ -88,8 +88,8 @@ val map_args = Data.map
 val get_concl_unifier = PA.get_concl_unifier o get_args
 val map_concl_unifier = map_args o PA.map_concl_unifier
 
-val get_normalisers = PA.get_normalisers o get_args
-val map_normalisers = map_args o PA.map_normalisers
+val get_norms = PA.get_norms o get_args
+val map_norms = map_args o PA.map_norms
 
 val get_prems_unifier = PA.get_prems_unifier o get_args
 val map_prems_unifier = map_args o PA.map_prems_unifier
@@ -102,7 +102,7 @@ fun attribute (entries, pos) =
     fun code_PA_op operation = MCU.flat_read ["Unification_Hints_Args.PA.", operation]
     val code_from_key = code_PA_op o PA.key_to_string
     fun code_from_entry (PA.concl_unifier c) = c
-      | code_from_entry (PA.normalisers c) = c
+      | code_from_entry (PA.norms c) = c
       | code_from_entry (PA.prems_unifier c) = c
     val code_entries = PA.key_entry_entries_from_entries entries
       |> map (fn (k, v) => code_from_key k @ MCU.atomic (code_from_entry v))

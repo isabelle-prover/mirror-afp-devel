@@ -167,8 +167,8 @@ val meta_vars = get_state #> TS.meta_vars
 
 fun finish_cluster_state_tac cluster_state ctxt =
   let
-    val norms = Mixed_Unification.norms_fo_hop_match
-    val match = Mixed_Unification.fo_hop_match |> Unification_Combinator.flip_match
+    val norms = Unification_Util.flip_norms Mixed_Unification.norms_fo_hop_match
+    val match = Mixed_Unification.fo_hop_match |> Unification_Combinator.flip_matcher
     val (op ORELSE') = (op Tactic_Util.ORELSE') (*default ORELSE' is not lazy*)
   in
     Unify_Resolve_Base.unify_resolve_tac norms match cluster_state ctxt

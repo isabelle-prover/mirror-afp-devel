@@ -73,8 +73,7 @@ struct
       val init_args = simp_init_args
       val parent_logger = logger\<close>\<close>
   local
-    (*modified version of old section parser in Method that allows backtracking to alternatives
-    when parsing theorems*)
+    (*modified version of old section parser in Method*)
     fun app {init, attribute,...} thms context =
       fold_map (Thm.apply_attribute attribute) thms (Context.map_proof init context)
     fun section ss = Scan.lift (Scan.first ss) --

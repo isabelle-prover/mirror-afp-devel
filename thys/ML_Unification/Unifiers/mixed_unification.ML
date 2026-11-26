@@ -9,33 +9,36 @@ sig
 
   (*first-order, then higher-order pattern, then fallback*)
   (*precondition: types of terms are matched*)
-  val gen_fo_hop_e_match : Unification_Base.term_type_matcher * Envir_Normalisation.type_normaliser ->
+  val gen_fo_hop_e_match : Unification_Base.term_type_matcher *
+    Envir_Normalisation.term_type_norm * Envir_Normalisation.thm_type_norm ->
     Unification_Base.e_matcher
-  val gen_fo_hop_match_args_match : Unification_Base.term_type_matcher * Envir_Normalisation.type_normaliser
-  val gen_fo_hop_match_args_unif : Unification_Base.term_type_matcher * Envir_Normalisation.type_normaliser
+  val gen_fo_hop_match_args_match : Unification_Base.term_type_matcher *
+    Envir_Normalisation.term_type_norm * Envir_Normalisation.thm_type_norm
+  val gen_fo_hop_match_args_unify : Unification_Base.term_type_matcher *
+    Envir_Normalisation.term_type_norm * Envir_Normalisation.thm_type_norm
   val fo_hop_e_match : Unification_Base.e_matcher
   val fo_hop_match : Unification_Base.matcher
-  val norms_fo_hop_match : Unification_Base.normalisers
+  val norms_fo_hop_match : Unification_Base.norms
   val fo_hop_e_match_type_unify : Unification_Base.e_matcher
   val fo_hop_match_type_unify : Unification_Base.matcher
-  val norms_fo_hop_match_type_unify : Unification_Base.normalisers
+  val norms_fo_hop_match_type_unify : Unification_Base.norms
 
   (*precondition: types of terms are unified*)
   val fo_hop_e_unify : Unification_Base.e_unifier
   val fo_hop_unify : Unification_Base.unifier
-  val norms_fo_hop_unify : Unification_Base.normalisers
+  val norms_fo_hop_unify : Unification_Base.norms
 
   (*fo_hop_e_unify with higher-order pattern variable unification fallback*)
   (*precondition: types of terms are unified*)
   val fo_hop_hop_var_e_unify : Unification_Base.e_unifier
   val fo_hop_hop_var_unify : Unification_Base.unifier
-  val norms_fo_hop_hop_var_unify : Unification_Base.normalisers
+  val norms_fo_hop_hop_var_unify : Unification_Base.norms
 
   (*fo_hop_hop_var_e_unify with higher-order unification fallback*)
   (*precondition: types of terms are unified*)
   val fo_hop_hop_var_ho_e_unify : Unification_Base.e_unifier
   val fo_hop_hop_var_ho_unify : Unification_Base.unifier
-  val norms_fo_hop_hop_var_ho_unify : Unification_Base.normalisers
+  val norms_fo_hop_hop_var_ho_unify : Unification_Base.norms
 end
 
 structure Mixed_Unification : MIXED_UNIFICATION =
@@ -63,11 +66,11 @@ fun gen_fo_hop_e_match args match_theory binders ctxt tp env = Seq.make (fn _ =>
     |> Seq.pull
   end)
 val gen_fo_hop_match_args_match = First_Order_Unification.gen_match_args_match
-val gen_fo_hop_match_args_unif = First_Order_Unification.gen_match_args_unify
+val gen_fo_hop_match_args_unify = First_Order_Unification.gen_match_args_unify
 val fo_hop_e_match = gen_fo_hop_e_match gen_fo_hop_match_args_match
 val fo_hop_match = fo_hop_e_match UCO.fail_match
 val norms_fo_hop_match = UUtil.beta_eta_short_norms_match
-val fo_hop_e_match_type_unify = gen_fo_hop_e_match gen_fo_hop_match_args_unif
+val fo_hop_e_match_type_unify = gen_fo_hop_e_match gen_fo_hop_match_args_unify
 val fo_hop_match_type_unify = fo_hop_e_match_type_unify UCO.fail_match
 val norms_fo_hop_match_type_unify = UUtil.beta_eta_short_norms_match_type_unify
 
@@ -102,8 +105,7 @@ fun fo_hop_hop_var_e_unify unif_theory binders ctxt tp env = Seq.make (fn _ =>
     "First-order with higher-order pattern with higher-order pattern variable E-unifying"
     (apply2 (Same.commit (Norm.norm_term_unif env))) binders ctxt tp);
   UCO.add_fallback_unifier fo_hop_e_unify
-    (UCO.norm_unifier (UUtil.inst_norm_term' norms_fo_hop_unify)
-      (Higher_Order_Pattern_Var_Unification.e_unify unif_theory))
+    (Higher_Order_Pattern_Var_Unification.e_unify unif_theory)
     binders ctxt tp env)
   |> Seq.pull)
 val fo_hop_hop_var_unify = fo_hop_hop_var_e_unify UCO.fail_unify
@@ -129,10 +131,10 @@ sig
 
   structure UC : UNIFICATION_COMBINE
 
-  (*first-order, then higher-order pattern with decomposition, then UC.e_unify*)
+  (*first-order, then higher-order pattern, then UC.e_unify*)
   val fo_hop_comb_e_unify : Unification_Base.e_unifier
   val fo_hop_comb_unify : Unification_Base.unifier
-  val norms_fo_hop_comb_unify : Unification_Base.normalisers
+  val norms_fo_hop_comb_unify : Unification_Base.norms
 end
 
 functor Mixed_Comb_Unification_Functor(A :

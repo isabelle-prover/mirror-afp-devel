@@ -117,9 +117,7 @@ ML\<open>
 \<close>
 declare [[trp_ucombine \<open>Transport_Unification_Combine.eunif_data
   (Transport_Unification_Combine.metadata (\<^binding>\<open>hop_var_unif\<close>, Prio.HIGH1),
-  Higher_Order_Pattern_Var_Unification.e_unify
-  #> Unification_Combinator.norm_unifier (Unification_Util.inst_norm_term'
-    Transport_Mixed_Comb_Unification.norms_fo_hop_comb_unify))\<close>]]
+  Higher_Order_Pattern_Var_Unification.e_unify)\<close>]]
 ML\<open>
 \<^functor_instance>\<open>struct_name: Transport_Unification_Hints
   functor_name: Term_Index_Unification_Hints
@@ -129,9 +127,8 @@ ML\<open>
     structure Args = Term_Index_Unification_Hints_Args
     val init_args = {
       concl_unifier = SOME (Type_Unification.e_unify Higher_Order_Pattern_Unification.unify),
-      prems_unifier = SOME (Transport_Mixed_Comb_Unification.fo_hop_comb_unify
-        |> Unification_Combinator.norm_unifier Envir_Normalisation.beta_norm_term_unif),
-      normalisers = SOME Transport_Mixed_Comb_Unification.norms_fo_hop_comb_unify,
+      prems_unifier = SOME Transport_Mixed_Comb_Unification.fo_hop_comb_unify,
+      norms = SOME Transport_Mixed_Comb_Unification.norms_fo_hop_comb_unify,
       retrieval = SOME (Args.mk_retrieval_sym_pair (K TI.unifiables) TI.norm_term),
       hint_preprocessor = SOME (K I)
     }\<close>\<close>
@@ -142,7 +139,7 @@ declare [[trp_uhint config hint_preprocessor: \<open>Unification_Hints_Base.obj_
 declare [[trp_ucombine \<open>Transport_Unification_Combine.eunif_data
   (Transport_Unification_Combine.metadata (Transport_Unification_Hints.binding, Prio.MEDIUM),
   Transport_Unification_Hints.try_hints
-  |> Unification_Combinator.norm_unifier (Unification_Util.inst_norm_term'
+  |> Unification_Combinator.norm_unifier (Unification_Util.inst_norm_terms
     Transport_Mixed_Comb_Unification.norms_fo_hop_comb_unify)
   |> K)\<close>]]
 

@@ -23,50 +23,30 @@ sig
   val term_pair_gen' : Proof.context -> int -> int -> int * int * int * int ->
     int -> int -> (term * term) SpecCheck_Generator.gen
 
-  val thms_correct : (Envir.env -> (term * term) -> (term * term)) ->
-    Envir_Normalisation.thm_normaliser -> Proof.context -> Unification_Base.closed_unifier ->
+  (*all results satisfy the specification of the given norms*)
+  val thms_correct : Unification_Base.norms -> Proof.context -> Unification_Base.closed_unifier ->
     (term * term) SpecCheck_Property.pred
 
   val terms_unify : Proof.context -> Unification_Base.closed_unifier ->
     (term * term) SpecCheck_Property.pred
 
-  val terms_unify_thms_correct : (Envir.env -> (term * term) -> (term * term)) ->
-    Envir_Normalisation.thm_normaliser -> Proof.context -> Unification_Base.closed_unifier ->
-    (term * term) SpecCheck_Property.pred
-
-  val terms_unify_thms_correct_unif : Proof.context -> Unification_Base.closed_unifier ->
-    (term * term) SpecCheck_Property.pred
-
-  val terms_unify_thms_correct_match : Proof.context -> Unification_Base.closed_unifier ->
-    (term * term) SpecCheck_Property.pred
+  (*there is a result and all results satisfy the specification of the given norms*)
+  val terms_unify_thms_correct : Unification_Base.norms -> Proof.context ->
+    Unification_Base.closed_unifier -> (term * term) SpecCheck_Property.pred
 
   val check : (term * term, 'a) SpecCheck_Generator.gen_state -> string ->
     (term * term) SpecCheck_Property.prop ->
     (Proof.context, 'a) Lecker.test_state
 
-  val check_thm : (Envir.env -> (term * term) -> (term * term)) -> Envir_Normalisation.thm_normaliser ->
-    (term * term, 'a) SpecCheck_Generator.gen_state -> string ->
-    Unification_Base.closed_unifier -> (Proof.context, 'a) Lecker.test_state
-
-  val check_thm_unif : (term * term, 'a) SpecCheck_Generator.gen_state -> string ->
-    Unification_Base.closed_unifier -> (Proof.context, 'a) Lecker.test_state
-
-  val check_thm_match : (term * term, 'a) SpecCheck_Generator.gen_state -> string ->
-    Unification_Base.closed_unifier -> (Proof.context, 'a) Lecker.test_state
+  val check_thm : Unification_Base.norms -> (term * term, 'a) SpecCheck_Generator.gen_state ->
+    string -> Unification_Base.closed_unifier -> (Proof.context, 'a) Lecker.test_state
 
   val check_list : (term * term) list -> string ->
     (term * term) SpecCheck_Property.prop -> Proof.context ->
     (term * term) Seq.seq
 
-  val check_unit_tests_hints : (Envir.env -> (term * term) -> (term * term)) ->
-    Envir_Normalisation.thm_normaliser -> (term * term) list -> bool -> thm list -> string ->
-    Unification_Base.closed_unifier -> (Proof.context, 'a) Lecker.test_state
-
-  val check_unit_tests_hints_unif : (term * term) list -> bool -> thm list -> string ->
-    Unification_Base.closed_unifier -> (Proof.context, 'a) Lecker.test_state
-
-  val check_unit_tests_hints_match : (term * term) list -> bool -> thm list -> string ->
-    Unification_Base.closed_unifier -> (Proof.context, 'a) Lecker.test_state
+  val check_unit_tests_hints : Unification_Base.norms -> (term * term) list -> bool ->
+    thm list -> string -> Unification_Base.closed_unifier -> (Proof.context, 'a) Lecker.test_state
 
 end
 
@@ -81,8 +61,6 @@ fun add_hints thms ctxt = fold add_hint thms (Context.Proof ctxt) |> Context.pro
 structure Gen = SpecCheck_Generator
 structure UUtil = Unification_Util
 structure CUtil = Conversion_Util
-structure Norm = Envir_Normalisation
-structure TNorm = Term_Normalisation
 
 fun term_num_args_gen nv ni weights num_args_gen h i =
   Gen.zip (Gen.aterm' (Gen.nonneg nv) (Gen.nonneg ni) weights) (num_args_gen h i)
@@ -121,70 +99,52 @@ fun show_termpair ctxt =
 
 val shrink_termpair = SpecCheck_Shrink.product SpecCheck_Shrink.term SpecCheck_Shrink.none
 
-fun thms_correct norm_terms norm_thm ctxt unif tp =
+fun results ctxt unif tp = unif ctxt tp (UUtil.empty_envir tp)
+
+fun results_correct (norms : Unification_Base.norms) ctxt (s, t) =
   let
-    val env_thmq = unif ctxt tp (UUtil.empty_envir tp)
-    fun thm_correct (env, thm) =
+    val (norm_s, norm_t) = UUtil.inst_norm_terms norms
+    fun correct (env, thm) =
       let
-        val (t1, t2) = norm_terms env tp
-        val thm' = norm_thm ctxt env thm
-        val (lhs, rhs) = Thm.concl_of thm' |> Logic.dest_equals
-      in List.all Envir.aeconv [(t1, lhs), (t2, rhs)] andalso Thm.no_prems thm' end
-  in List.all thm_correct (Seq.list_of env_thmq) end
+        val thm = #inst_norm_unif_thm norms ctxt env thm
+        val (lhs, rhs) = Thm.prop_of thm |> Logic.dest_equals
+      in
+        Thm.no_prems thm andalso lhs aconv Same.commit (norm_s env) s
+        andalso rhs aconv Same.commit (norm_t env) t
+      end
+    fun all_correct resq = (case Seq.pull resq of
+        NONE => true
+      | SOME (res, resq) => correct res andalso all_correct resq)
+  in all_correct end
 
-fun terms_unify ctxt unif tp =
-  UUtil.empty_envir tp
-  |> unif ctxt tp
-  |> General_Util.seq_is_empty
-  |> not o fst
+fun thms_correct norms ctxt unif tp = results ctxt unif tp |> results_correct norms ctxt tp
 
-fun terms_unify_thms_correct norm_terms norm_thm ctxt unif tp =
-  terms_unify ctxt unif tp andalso thms_correct norm_terms norm_thm ctxt unif tp
+fun terms_unify ctxt unif tp = is_some (Seq.pull (results ctxt unif tp))
 
-val beta_eta_short_norm_term_unif = Same.commit o UUtil.inst_norm_term Norm.norm_term_unif TNorm.beta_eta_short
-val inst_norm_beta_eta_short_unif = UUtil.inst_norm_thm
-  (#inst_unif_thm UUtil.beta_eta_short_norms_unif) (#conv UUtil.beta_eta_short_norms_unif)
-val beta_eta_short_norm_term_match = Same.commit o UUtil.inst_norm_term Norm.norm_term_match TNorm.beta_eta_short
-val inst_norm_beta_eta_short_match = UUtil.inst_norm_thm
-  (#inst_unif_thm UUtil.beta_eta_short_norms_match) (#conv UUtil.beta_eta_short_norms_match)
-
-val terms_unify_thms_correct_unif = terms_unify_thms_correct
-  (apply2 o beta_eta_short_norm_term_unif) inst_norm_beta_eta_short_unif
-
-val terms_unify_thms_correct_match = terms_unify_thms_correct
-  (apfst o beta_eta_short_norm_term_match) inst_norm_beta_eta_short_match
+fun terms_unify_thms_correct norms ctxt unif tp = (case Seq.pull (results ctxt unif tp) of
+    NONE => false
+  | SOME (res, resq) => results_correct norms ctxt tp (Seq.cons res resq))
 
 fun check gen name prop ctxt =
   SpecCheck.check_shrink (show_termpair ctxt) shrink_termpair
     gen name prop ctxt
 
-fun check_thm norm_terms norm_thm gen name unif ctxt = check gen ("Theorem correctness: " ^ name)
-  (SpecCheck_Property.==> (terms_unify ctxt unif, thms_correct norm_terms norm_thm ctxt unif))
+fun check_thm norms gen name unif ctxt = check gen ("Theorem correctness: " ^ name)
+  (SpecCheck_Property.==> (terms_unify ctxt unif, thms_correct norms ctxt unif))
   ctxt
-
-fun check_thm_unif norm_terms = check_thm (apply2 o beta_eta_short_norm_term_unif)
-  inst_norm_beta_eta_short_unif norm_terms
-
-fun check_thm_match norm_terms = check_thm (apfst o beta_eta_short_norm_term_match) inst_norm_beta_eta_short_match
-  norm_terms
 
 fun check_list tests name prop ctxt =
   SpecCheck.check_list (show_termpair ctxt) tests name prop ctxt
 
-fun check_unit_tests_hints norm_terms norm_thm tests should_succeed hints name unif ctxt s =
+fun check_unit_tests_hints norms tests should_succeed hints name unif ctxt s =
   let val ctxt' = add_hints hints ctxt
   in
     check_list tests name
       (SpecCheck_Property.prop
-        (fn tp => terms_unify_thms_correct norm_terms norm_thm ctxt' unif tp = should_succeed))
+        (if should_succeed then terms_unify_thms_correct norms ctxt' unif
+        else not o terms_unify ctxt' unif))
       ctxt'
     |> K s
   end
-
-fun check_unit_tests_hints_unif norm_terms = check_unit_tests_hints
-  (apply2 o beta_eta_short_norm_term_unif) inst_norm_beta_eta_short_unif norm_terms
-
-fun check_unit_tests_hints_match norm_terms = check_unit_tests_hints
-  (apfst o beta_eta_short_norm_term_match) inst_norm_beta_eta_short_match norm_terms
 
 end

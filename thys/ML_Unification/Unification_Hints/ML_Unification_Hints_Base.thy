@@ -14,7 +14,7 @@ begin
 paragraph \<open>Summary\<close>
 text \<open>A generalisation of unification hints, originally introduced in \<^cite>\<open>"unif-hints"\<close>.
 The general shape of a hint is:
-\<open>\<And>y1...yn. (\<And>x1...xn1. lhs1 \<equiv> rhs1) \<Longrightarrow> ... \<Longrightarrow> (\<And>x1...xnk. lhsk \<equiv> rhsk) \<Longrightarrow> lhs \<equiv> rhs\<close>
+\<open>\<And>y1...yn. (\<And>x1...xn1. lhs1 \<equiv> rhs1) \<Longrightarrow> ... \<Longrightarrow> (\<And>x1...xnk. lhsk \<equiv> rhsk) \<Longrightarrow> C1 \<equiv> C2\<close>
 
 Originally, unification hints are restricted to produce equal terms with respect to the prover's
 built-in definitional equality (e.g. \<open>\<alpha>\<beta>\<eta>\<close>-equality). Since we use proof-producing unification, we

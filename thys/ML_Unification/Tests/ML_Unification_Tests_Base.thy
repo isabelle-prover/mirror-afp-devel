@@ -20,7 +20,7 @@ ML\<open>
     structure Args = Term_Index_Unification_Hints_Args
     val init_args = {
       concl_unifier = SOME Higher_Order_Pattern_Unification.match,
-      normalisers = SOME Unification_Util.beta_eta_short_norms_unif,
+      norms = SOME Unification_Util.beta_eta_short_norms_unif,
       prems_unifier = SOME Higher_Order_Pattern_Unification.unify,
       retrieval = SOME (Args.mk_retrieval_sym_pair (K TI.generalisations) TI.norm_term),
       hint_preprocessor = SOME (K I)}\<close>\<close>

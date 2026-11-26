@@ -14,7 +14,7 @@ ML\<open>
   functor_name: Unify_Fact_Functor
   id: \<open>"ufact"\<close>
   more_args: \<open>val init_args = {
-    normalisers = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
+    norms = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
     unifier = SOME Mixed_Comb_Unification.fo_hop_comb_unify
   }\<close>\<close>
 \<close>

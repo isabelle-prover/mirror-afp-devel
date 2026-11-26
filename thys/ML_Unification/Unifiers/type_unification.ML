@@ -24,17 +24,17 @@ fun e_match match binders ctxt pt env = Seq.make (fn _ =>
         Pretty.str "Matching types of ",
         Util.pretty_unif_problem binders ctxt (apfst (Same.commit (Norm.norm_term_match env)) pt)
       ] |> Pretty.string_of);
-    (Util.match_term_types (Binders.binder_types binders) ctxt pt env
-    |> match binders ctxt pt |> Seq.pull)
-    handle Unification_Base.UNIF => NONE) (*types do not match*))
+    (SOME (Util.match_term_types (Binders.binder_types binders) ctxt pt env)
+      handle Unification_Base.UNIF => NONE (*types do not match*))
+    |> Option.mapPartial (match binders ctxt pt #> Seq.pull)))
 
 fun e_unify unif binders ctxt st env = Seq.make (fn _ =>
   (@{log Logger.DEBUG} ctxt (fn _ => Pretty.block [
       Pretty.str "Unifying types of ",
       Util.pretty_unif_problem binders ctxt (apply2 (Same.commit (Norm.norm_term_unif env)) st)
     ] |> Pretty.string_of);
-  (Util.unify_term_types (Binders.binder_types binders) ctxt st env
-  |> unif binders ctxt st |> Seq.pull)
-  handle Unification_Base.UNIF => NONE) (*types do not unify*))
+  (SOME (Util.unify_term_types (Binders.binder_types binders) ctxt st env)
+    handle Unification_Base.UNIF => NONE (*types do not unify*))
+  |> Option.mapPartial (unif binders ctxt st #> Seq.pull)))
 
 end

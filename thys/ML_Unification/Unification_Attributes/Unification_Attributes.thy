@@ -13,7 +13,7 @@ ML\<open>
   functor_name: Unify_OF_Functor
   id: \<open>"uOF"\<close>
   more_args: \<open>val init_args = {
-    normalisers = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
+    norms = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
     unifier = SOME Mixed_Comb_Unification.fo_hop_comb_unify,
     mode = SOME (Unify_OF_Args.PM.key Unify_OF_Args.PM.fact)
   }\<close>\<close>
@@ -25,7 +25,7 @@ ML\<open>
   functor_name: Unify_THEN_Functor
   id: \<open>"uTHEN"\<close>
   more_args: \<open>val init_args = {
-    normalisers = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
+    norms = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
     unifier = SOME Mixed_Comb_Unification.fo_hop_comb_unify,
     mode = SOME (Unify_THEN_Args.PM.key Unify_THEN_Args.PM.fact)
   }\<close>\<close>

@@ -182,7 +182,7 @@ schematic_goal foo:
   assumes "\<And>T x. P T x \<Longrightarrow> T (x :: 'b)"
   shows "T (x :: ?'b)"
   apply (urule assms unifier: Mixed_Unification.fo_hop_match_type_unify
-    normalisers: Unification_Util.beta_eta_short_norms_match_type_unify)
+    norms: Unification_Util.beta_eta_short_norms_match_type_unify)
   \<comment>\<open>Note that the we cannot obtain this result by standard matching:\<close>
   (* apply (tactic \<open>match_tac @{context} @{thms assms} 1\<close>) *)
   oops

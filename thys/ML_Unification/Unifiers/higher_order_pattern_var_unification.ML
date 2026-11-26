@@ -16,34 +16,39 @@ However, the problem is first-order before lifting the bound variables:
 we should be able to use ?Q to solve any goal G by setting ?Q to G.
 The unifier of this file returns the expected substitution "?Q := \<lambda>x. ?P x 0" in this case.
 *)
-signature HIGHER_ORDER_VAR_PATTERN_UNIFICATION =
+signature HIGHER_ORDER_PATTERN_VAR_UNIFICATION =
 sig
   include HAS_LOGGER
 
-  (*is t a higher-order pattern variable,
-  i.e. a term of the form ?H b1 ... bn where b1,...,bn are distinct, bound variables*)
-  val is_hop_var : term -> bool * (term * term list)
-  val maybe_hop_var_match : term * term -> bool * term list
-  (*precondition: terms are normalised wrt. the passed environment and type-unified*)
+  (*uses instantiation and \<beta>-normalisation*)
+  val hop_var_match : Envir.env -> term * term -> (term * term) option
+  (*precondition: types of terms are unified*)
   val e_unify : Unification_Base.e_unifier
 end
 
-structure Higher_Order_Pattern_Var_Unification : HIGHER_ORDER_VAR_PATTERN_UNIFICATION =
+structure Higher_Order_Pattern_Var_Unification : HIGHER_ORDER_PATTERN_VAR_UNIFICATION =
 struct
 
 val logger = Logger.setup_new_logger Unification_Base.logger "Higher_Order_Pattern_Var_Unification"
 
 structure Util = Unification_Util
 structure Comb = Unification_Combinator
+structure Norm = Envir_Normalisation
+structure HOP = Higher_Order_Pattern_Unification
 
-fun is_hop_var t = let val t' as (head, args) = strip_comb t
-  in (is_Var head andalso forall is_Bound args andalso not (has_duplicates (op aconv) args), t') end
-
-fun maybe_hop_var_match (p, t) = let val (is_hop_var, (head, args)) = is_hop_var p
-  in
-    if is_hop_var andalso not (Term.exists_subterm (equal head) t) then (true, args)
-    else (false, [])
-  end
+fun hop_var_match env (p, t) =
+  case strip_comb (Same.commit (Norm.beta_weak_head_unif env) p) of
+    (head as Var (x, _), args) =>
+      (let
+        val bs = HOP.bound_args_of env args
+        val t = Same.commit (Util.norm_check {beta = true, occurs = SOME x, bounds = SOME bs} env) t
+      in
+        (*excluded since the matcher would assign ?H to itself*)
+        if (case t of Var (y, _) => x = y | _ => false) then NONE
+        else SOME (list_comb (head, map Bound bs), t)
+      end
+      handle Unification_Base.PATTERN => NONE | Util.OCCURS => NONE | Util.OPEN => NONE)
+  | _ => NONE
 
 local
   exception FALLBACK of Pretty.T
@@ -51,23 +56,25 @@ local
   fun seq_try msg = General_Util.seq_try (FALLBACK (Pretty.str msg))
 in
 
-fun e_unify unif_theory binders ctxt (tp as (t, p)) env = Seq.make (fn _ =>
+fun e_unify unif_theory binders ctxt (tp as (s, t)) env = Seq.make (fn _ =>
   let
-    val hop_match_type_unif = Higher_Order_Pattern_Unification.match_type_unify
-    val hop_match_type_unif_tp = hop_match_type_unif binders ctxt tp
-    val hop_match_type_unif_pt = Comb.flip_unifier hop_match_type_unif binders ctxt tp
+    val binders' = Lazy.lazy (fn _ =>
+      Binders.norm_binders (Norm.norm_term_types_unif (Envir.type_env env)) binders)
+    fun match st = HOP.match_type_unify (Lazy.force binders') ctxt st
+    fun flip_match st = Comb.flip_unifier HOP.match_type_unify (Lazy.force binders') ctxt st
     val seq_try = seq_try "Higher-order pattern matching failed."
+    val nargs = length o snd o strip_comb
   in
     ((@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
         Pretty.str "Higher-order pattern variable E-unifying",
         Util.pretty_unif_problem binders ctxt tp
       ] |> Pretty.block |> Pretty.string_of);
-    case apply2 maybe_hop_var_match (tp, (p, t)) of
-      ((true, boundst), (true, boundsp)) => (if length boundst >= length boundsp
-          then hop_match_type_unif_tp else hop_match_type_unif_pt) env
+    case (hop_var_match env (s, t), hop_var_match env (t, s)) of
+      (SOME st, SOME (t', s')) => (if nargs (fst st) >= nargs t'
+          then match st else flip_match (s', t')) env
         |> seq_try
-    | ((true, _), _) => hop_match_type_unif_tp env |> seq_try
-    | (_, (true, _)) => hop_match_type_unif_pt env |> seq_try
+    | (SOME st, _) => match st env |> seq_try
+    | (_, SOME (t', s')) => flip_match (s', t') env |> seq_try
     | _ => raise FALLBACK (Pretty.str ("Terms not of the form " ^ form_msg)))
     handle FALLBACK msg => (@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
           msg,

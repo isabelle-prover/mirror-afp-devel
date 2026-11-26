@@ -28,7 +28,7 @@ ML\<open>
     val init_args = {
       concl_unifier = NONE, (*will be set later*)
       prems_unifier = NONE, (*will be set later*)
-      normalisers = SOME Higher_Order_Pattern_Unification.norms_unify,
+      norms = SOME Higher_Order_Pattern_Unification.norms_unify,
       (*only retrieve hints based on hints' left-hand sides*)
       retrieval = SOME (Args.mk_retrieval_sym (Library.K TI.unifiables |> Args.retrieve_left)
         TI.norm_term),
@@ -39,7 +39,7 @@ val reify_unify = Unification_Combinator.add_fallback_unifier
   (fn unif_theory => Higher_Order_Pattern_Unification.e_unify unif_theory unif_theory)
   (Reification_Unification_Hints.try_hints
     |> Unification_Combinator.norm_unifier
-      (Unification_Util.inst_norm_term' Higher_Order_Pattern_Unification.norms_unify))
+      (Unification_Util.inst_norm_terms Higher_Order_Pattern_Unification.norms_unify))
 \<close>
 local_setup \<open>Reification_Unification_Hints.setup_attribute NONE\<close>
 

@@ -26,9 +26,36 @@ sig
   type closed_term_type_matcher = closed_term_type_unifier
   type term_type_matcher = term_type_unifier
 
-  (* proof-producing unifiers and matchers *)
+  (*norms for unifier results (\<sigma>, thm) of lhs \<equiv>\<^sup>? rhs*)
+  type norms = {
+    inst_norm_term_lhs : Envir_Normalisation.term_norm,
+    inst_norm_term_rhs : Envir_Normalisation.term_norm,
+    (*for all \<sigma>' extending \<sigma>.
+      prop(inst_norm_unif_thm(\<sigma>', thm)) \<equiv>\<^sub>\<alpha> inst_norm_term_lhs(\<sigma>', lhs) \<equiv> inst_norm_term_rhs(\<sigma>', rhs)*)
+    inst_norm_unif_thm : Envir_Normalisation.thm_norm,
+    (*for all thm. prop(conv(inst_thm_x(\<sigma>, thm))) \<equiv>\<^sub>\<alpha> inst_norm_term_x(\<sigma>, prop(thm))*)
+    inst_thm_lhs : Envir_Normalisation.thm_norm,
+    inst_thm_rhs : Envir_Normalisation.thm_norm,
+    conv : conv,
+    (*for all thm. prop(inst_norm_thm_x(\<sigma>, thm)) \<equiv>\<^sub>\<alpha> inst_norm_term_x(\<sigma>, prop(thm))*)
+    inst_norm_thm_lhs : Envir_Normalisation.thm_norm,
+    inst_norm_thm_rhs : Envir_Normalisation.thm_norm
+  }
+
+  (*norms for results (\<sigma>, thm) of lhs \<equiv>\<^sup>? rhs occurring in goal \<And>x1 ... xn. G*)
+  type joint_norms = {
+    (*inst_norm_params(\<sigma>, xk) has the type of xk in inst_thm(\<sigma>, \<And>x1 ... xn. G)*)
+    inst_norm_params : Envir_Normalisation.term_type_norm,
+    (*prop(inst_norm_unif_thm(\<sigma>, thm)) \<equiv>\<^sub>\<alpha> lhs' \<equiv> rhs', where lhs', rhs' are lhs, rhs in
+      conv(inst_thm(\<sigma>, \<And>x1 ... xn. G))*)
+    inst_norm_unif_thm : Envir_Normalisation.thm_norm,
+    inst_thm : Envir_Normalisation.thm_norm,
+    conv : conv
+  }
+
+  (*proof-producing unifiers and matchers for lhs \<equiv>\<^sup>? rhs with results (\<sigma>, thm), where thm's
+  lhs, rhs types are the ones of inst_norm_term_lhs(\<sigma>, lhs), inst_norm_term_rhs(\<sigma>, rhs)*)
   type closed_unifier = Proof.context -> term * term -> Envir.env -> (Envir.env * thm) Seq.seq
-  (*term binders stores fresh free variables associated to each loose bound variable*)
   type unifier = term Binders.binders -> closed_unifier
   type e_unifier = unifier -> unifier
 
@@ -36,24 +63,6 @@ sig
   (*precondition: binders are stored with the normalised, matched type*)
   type matcher = unifier
   type e_matcher = matcher -> matcher
-
-  (* normalisers for matching/unification results (\<sigma>, lhs \<equiv> rhs) of terms t1 \<equiv>\<^sup>? t2:
-  it must hold (ignoring conversions between terms and theorems) that
-  - inst_unif_thm(\<sigma>, lhs \<equiv> rhs) \<equiv>\<^sub>\<alpha>\<^sub>\<beta>\<^sub>\<eta> (inst_term(\<sigma>, t1) \<equiv> inst_term(\<sigma>, t2))
-  - norm_term(inst_unif_thm(\<sigma>, lhs \<equiv> rhs)) \<equiv>\<^sub>\<alpha> norm_term(inst_term(\<sigma>, t1) \<equiv> inst_term(\<sigma>, t2))
-  *)
-  type normalisers = {
-    (*instantiation for equality theorem of unifier*)
-    inst_unif_thm : Envir_Normalisation.thm_normaliser,
-    (*instantiation for terms*)
-    inst_term : Envir_Normalisation.term_normaliser,
-    (*instantiation for theorems corresponding to inst_term*)
-    inst_thm : Envir_Normalisation.thm_normaliser,
-    (*normalisation for terms*)
-    norm_term : Term_Normalisation.term_normaliser,
-    (*normalisation conversion corresponding to norm_term*)
-    conv : conv
-  }
 
 end
 
@@ -78,6 +87,25 @@ type closed_term_type_unifier = Proof.context -> term * term -> Envir.env -> Env
 type term_type_unifier = typ list -> closed_term_type_unifier
 type closed_term_type_matcher = closed_term_type_unifier
 type term_type_matcher = term_type_unifier
+
+type norms = {
+  inst_norm_term_lhs : Envir_Normalisation.term_norm,
+  inst_norm_term_rhs : Envir_Normalisation.term_norm,
+  inst_norm_unif_thm : Envir_Normalisation.thm_norm,
+  inst_thm_lhs : Envir_Normalisation.thm_norm,
+  inst_thm_rhs : Envir_Normalisation.thm_norm,
+  conv : conv,
+  inst_norm_thm_lhs : Envir_Normalisation.thm_norm,
+  inst_norm_thm_rhs : Envir_Normalisation.thm_norm
+}
+
+type joint_norms = {
+  inst_norm_params : Envir_Normalisation.term_type_norm,
+  inst_norm_unif_thm : Envir_Normalisation.thm_norm,
+  inst_thm : Envir_Normalisation.thm_norm,
+  conv : conv
+}
+
 type closed_unifier = Proof.context -> term * term -> Envir.env ->
   (Envir.env * thm) Seq.seq
 type unifier = term Binders.binders -> closed_unifier
@@ -85,13 +113,5 @@ type e_unifier = unifier -> unifier
 type closed_matcher = closed_unifier
 type matcher = unifier
 type e_matcher = matcher -> matcher
-
-type normalisers = {
-  inst_unif_thm : Envir_Normalisation.thm_normaliser,
-  inst_term : Envir_Normalisation.term_normaliser,
-  inst_thm : Envir_Normalisation.thm_normaliser,
-  norm_term : Term_Normalisation.term_normaliser,
-  conv : conv
-}
 
 end

@@ -24,7 +24,7 @@ sig
   val content : 'a term_index -> 'a list
 
   (*puts a term into normal form as required by the index structure*)
-  val norm_term : Term_Normalisation.term_normaliser
+  val norm_term : Term_Normalisation.term_norm
   (*first argument decides which values should be considered as duplicates;
   raises Term_Index_Base.INSERT if the term, value pair is already inserted*)
   val insert : ('a -> bool) -> (term * 'a) -> 'a term_index -> 'a term_index

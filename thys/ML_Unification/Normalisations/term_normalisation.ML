@@ -5,20 +5,20 @@ Term normalisations.
 *)
 signature TERM_NORMALISATION =
 sig
-  type term_normaliser = term Same.operation
-  val beta : term_normaliser
-  val beta_head : term_normaliser
-  val beta_weak_head : term_normaliser
-  val eta_short : term_normaliser
-  val beta_eta_short : term_normaliser
+  type term_norm = term Same.operation
+  val beta : term_norm
+  val beta_head : term_norm
+  val beta_weak_head : term_norm
+  val eta_short : term_norm
+  val beta_eta_short : term_norm
   val dummy_var : term
-  val dummy_vars : term_normaliser
+  val dummy_vars : term_norm
 end
 
 structure Term_Normalisation : TERM_NORMALISATION =
 struct
 
-type term_normaliser = term Same.operation
+type term_norm = term Same.operation
 
 val beta = Envir.norm_term_same Envir.init
 val beta_head =

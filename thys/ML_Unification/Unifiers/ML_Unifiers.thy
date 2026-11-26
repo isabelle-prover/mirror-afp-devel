@@ -46,9 +46,7 @@ ML\<open>
 
 declare [[ucombine \<open>Unification_Combine.eunif_data
   (Unification_Combine.metadata (\<^binding>\<open>hop_var_unify\<close>, Prio.HIGH1),
-  Higher_Order_Pattern_Var_Unification.e_unify
-  #> Unification_Combinator.norm_unifier (Unification_Util.inst_norm_term'
-    Mixed_Comb_Unification.norms_fo_hop_comb_unify))\<close>]]
+  Higher_Order_Pattern_Var_Unification.e_unify)\<close>]]
 
 ML\<open>
 structure Unification_Combine :
@@ -77,16 +75,15 @@ declare [[ucombine \<open>Unification_Combine.eunif_data
   K Unification_Combine.HO_Unify.unify)\<close>]]
 
 declare [[ucombine \<open>
-  let open Term_Normalisation
-    (*quick check: ignore changes of schematic variables to avoid loops due to index-raising of some
-    tactics; this check is not precise, but quick. The precise version is Term_Util.are_beta_eta_variants*)
-    val eq_beta_eta_dummy_vars = apply2 (Same.commit beta_eta_short #> Same.commit dummy_vars) #> op aconv
+  let
     val e_unif = Mixed_Comb_Unification.fo_hop_comb_e_unify
     val norms = Mixed_Comb_Unification.norms_fo_hop_comb_unify
-    fun simp_unif unify_theory = Simplifier_Unification.simp_unify_progress eq_beta_eta_dummy_vars
-      (Unification_Util.inst_norm_term' norms) (Simplifier_Unification.simp_unify norms)
+    (*ignore changes of schematic variables to avoid loops due to index-raising of some tactics*)
+    fun simp_unif unify_theory = Simplifier_Unification.simp_unify_progress
+      Term_Util.are_variants_list (Unification_Util.inst_norm_terms norms)
+      (Simplifier_Unification.simp_unify (Unification_Util.joint_norms_of_norms norms))
       (e_unif unify_theory)
-      |> Unification_Combinator.norm_unifier (#inst_term norms)
+      |> Unification_Combinator.norm_unifier (Unification_Util.inst_norm_terms norms)
     val metadata = Unification_Combine.metadata (\<^binding>\<open>simp_unify\<close>, Prio.MEDIUM)
   in Unification_Combine.eunif_data (metadata, simp_unif) end\<close>]]
 

@@ -29,6 +29,8 @@ end
 functor First_Order_Unification_Tests(P : sig
     val unify : Unification_Base.closed_unifier
     val unify_hints : Unification_Base.closed_unifier
+    (*norms of unify and unify_hints*)
+    val norms : Unification_Base.norms
     val params : {
       nv : int,
       ni : int,
@@ -42,6 +44,10 @@ structure Prop = SpecCheck_Property
 structure Gen = SpecCheck_Generator
 structure UUtil = Unification_Util
 open Unification_Tests_Base
+
+fun check_thm_unif gen = check_thm P.norms gen
+fun terms_unify_thms_correct_unif ctxt = terms_unify_thms_correct P.norms ctxt
+fun check_unit_tests_hints_unif tests = check_unit_tests_hints P.norms tests
 
 val weights = (1, 1, 1, 0)
 

@@ -14,6 +14,7 @@ sig
   type 'a binders = ('a binder) list
   (*add_binders bs1 bs2 adds binders bs1 to binders bs2*)
   val add_binders : 'a binders -> 'a binders -> 'a binders
+  (*creates free variables fresh wrt. the free variables declared in the context*)
   val fix_binders : (string * typ) list -> Proof.context -> term binders * Proof.context
   val fix_binder : (string * typ) -> Proof.context -> term binder * Proof.context
   (*returns types of binders*)
@@ -27,8 +28,8 @@ sig
   val replace_frees_same : term binders -> term Same.operation
   val replace_frees : term binders -> term -> term
   (*normalises types and associated free variables*)
-  val norm_binders_same : Term_Normalisation.term_normaliser -> term binders Same.operation
-  val norm_binders : Term_Normalisation.term_normaliser -> term binders -> term binders
+  val norm_binders_same : Term_Normalisation.term_norm -> term binders Same.operation
+  val norm_binders : Term_Normalisation.term_norm -> term binders -> term binders
 end
 
 structure Binders : BINDERS =

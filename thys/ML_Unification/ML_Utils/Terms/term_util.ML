@@ -46,7 +46,8 @@ sig
   val has_dummy_pattern : term -> bool
 
   val are_variants : term * term -> bool
-  val are_beta_eta_variants : term * term -> bool
+  (*uses one renaming for all pairs*)
+  val are_variants_list : term list * term list -> bool
 end
 
 structure Term_Util : TERM_UTIL =
@@ -165,9 +166,9 @@ local
 in
 fun are_variants tp = pointer_eq tp orelse
   ((term tp empty; true) handle NOT_VARIANT => false)
+fun are_variants_list tsp = pointer_eq tsp orelse
+  ((fold2 (curry term) (fst tsp) (snd tsp) empty; true)
+  handle NOT_VARIANT => false | ListPair.UnequalLengths => false)
 end
-
-fun are_beta_eta_variants tp = pointer_eq tp orelse
-  are_variants (apply2 (Same.commit Term_Normalisation.beta_eta_short) tp)
 
 end

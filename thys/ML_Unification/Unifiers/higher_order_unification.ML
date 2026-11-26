@@ -13,7 +13,7 @@ sig
   val ho_unifiers : term Binders.binders -> Proof.context -> term * term -> Envir.env ->
     (Envir.env * (term * term) list) Seq.seq
   val unify : Unification_Base.unifier
-  val norms_unify : Unification_Base.normalisers
+  val norms_unify : Unification_Base.norms
 end
 
 structure Higher_Order_Unification : HIGHER_ORDER_UNIFICATION =
@@ -36,8 +36,9 @@ fun unify binders ctxt tp env = Seq.make (fn _ =>
     val init_goal = Term_Util.mk_equals [] #> Thm.cterm_of ctxt #> Goal.init
     fun create_env_thmq env = tp
       (*replace binders and apply the computed unifier*)
-      |> apply2 (Binders.replace_binders binders
-        #> Same.commit (Util.inst_norm_term' norms_unify env))
+      |> apply2 (Binders.replace_binders binders)
+      |> (fn (s, t) => (Same.commit (#inst_norm_term_lhs norms_unify env) s,
+        Same.commit (#inst_norm_term_rhs norms_unify env) t))
       (*create a goal such that we can create a theorem including the flex-flex pairs*)
       |> init_goal
       (*kind of a hack: resolving against the equality theorem will add the

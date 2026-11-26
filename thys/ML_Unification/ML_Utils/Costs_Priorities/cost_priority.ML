@@ -116,7 +116,7 @@ struct
   fun between (p1, p2) = Prio ((dest_prio p1 + dest_prio p2) / two_rat)
   (*assumption: BOTTOM_EXCLUSIVE = 0*)
   fun halve p = between (BOTTOM_EXCLUSIVE, p)
-  fun scale r (Prio p) = Prio (scale_rat "Prio.scale" r p)
+  fun scale r (Prio p) = Prio (scale_rat \<^unchecked_name>\<open>Prio.scale\<close> r p)
   val double = scale two_rat
 
   local
@@ -157,7 +157,7 @@ struct
   fun between (c1, c2) = Cost ((dest_cost c1 + dest_cost c2) / two_rat)
   (*assumption: BOTTOM_EXCLUSIVE = 0*)
   fun halve c = between (BOTTOM_EXCLUSIVE, c)
-  fun scale r (Cost c) = Cost (scale_rat "Cost.scale" r c)
+  fun scale r (Cost c) = Cost (scale_rat \<^unchecked_name>\<open>Cost.scale\<close> r c)
   val double = scale two_rat
 
   val [VERY_LOW, VERY_LOW1, VERY_LOW2, VERY_LOW3, VERY_LOW4, VERY_LOW5,

@@ -4,9 +4,9 @@
 Unification-resolution tactics with arguments from context.
 *)
 @{parse_entries (sig) PARSE_UNIFY_RESOLVE_ARGS
-  [normalisers, unifier, mode, chained, resolve_mode, rules]}
+  [norms, unifier, mode, chained, resolve_mode, rules]}
 
-@{parse_entries (sig) PARSE_UNIFY_RESOLVE_CONFIG_ARGS [normalisers, unifier, mode, chained]}
+@{parse_entries (sig) PARSE_UNIFY_RESOLVE_CONFIG_ARGS [norms, unifier, mode, chained]}
 
 @{parse_entries (sig) PARSE_UNIFY_RESOLVE_MODES [any, every]}
 
@@ -38,9 +38,9 @@ sig
   type resolve_mode = PRM.key
   val parse_resolve_mode : resolve_mode parser
 
-  type args = (Unification_Base.normalisers, Unification_Base.unifier, mode, chained_mode,
+  type args = (Unification_Base.norms, Unification_Base.unifier, mode, chained_mode,
     resolve_mode, thm list) PA.entries
-  type config_args = (Unification_Base.normalisers, Unification_Base.unifier, mode,
+  type config_args = (Unification_Base.norms, Unification_Base.unifier, mode,
     chained_mode) PCA.entries
 
   val unify_resolve_tac : args -> thm list -> Proof.context -> int -> tactic
@@ -60,15 +60,15 @@ structure TU = Tactic_Util
 val logger = Logger.setup_new_logger URB.logger "Unify_Resolve_Args"
 
 @{parse_entries (struct) PA
-  [normalisers, unifier, mode, chained, resolve_mode, rules]}
+  [norms, unifier, mode, chained, resolve_mode, rules]}
 @{parse_entries (struct) PCA
-  [normalisers, unifier, mode, chained]}
+  [norms, unifier, mode, chained]}
 
-fun PCA_entries_from_PA_entries {normalisers = normalisers, unifier = unifier, mode = mode,
+fun PCA_entries_from_PA_entries {norms = norms, unifier = unifier, mode = mode,
   chained = chained,...} =
-  {normalisers = normalisers, unifier = unifier, mode = mode, chained = chained}
-fun PA_entries_from_PCA_entries {normalisers = normalisers, unifier = unifier, mode = mode,
-  chained = chained} resolve_mode rules = {normalisers = normalisers, unifier = unifier,
+  {norms = norms, unifier = unifier, mode = mode, chained = chained}
+fun PA_entries_from_PCA_entries {norms = norms, unifier = unifier, mode = mode,
+  chained = chained} resolve_mode rules = {norms = norms, unifier = unifier,
   mode = mode, chained = chained, resolve_mode = SOME resolve_mode, rules = SOME rules}
 
 @{parse_entries (struct) PM [any, every]}
@@ -83,14 +83,15 @@ val parse_chained_mode = PCM.parse_key
 type resolve_mode = PRM.key
 val parse_resolve_mode = PRM.parse_key
 
-type args = (Unification_Base.normalisers, Unification_Base.unifier, mode, chained_mode,
+type args = (Unification_Base.norms, Unification_Base.unifier, mode, chained_mode,
   resolve_mode, thm list) PA.entries
-type config_args = (Unification_Base.normalisers, Unification_Base.unifier, mode,
+type config_args = (Unification_Base.norms, Unification_Base.unifier, mode,
   chained_mode) PCA.entries
 
 fun unify_resolve_tac args chained_facts ctxt i =
   let
-    val norms = PA.get_normalisers args
+    val norms = PA.get_norms args
+    val joint_norms = Unification_Util.joint_norms_of_norms norms
     val unify = PA.get_unifier args
     fun rmode_repeat rmode = case rmode of
         PRM.rr _ => (PRM.key PRM.r, true)
@@ -99,12 +100,12 @@ fun unify_resolve_tac args chained_facts ctxt i =
       | _ => (rmode, false)
     val (rmode, repeat) = rmode_repeat (PA.get_resolve_mode args)
     fun resolve_tac rule = (case rmode of
-        PRM.r _ => URB.unify_resolve_tac
+        PRM.r _ => URB.unify_resolve_tac norms unify
         (*note: for e-resolution, we use the passed unifier to unify the conclusion
           as well as the premise of the elim-rule*)
-      | PRM.e _ => URB.unify_eresolve_tac norms unify
-      | PRM.d _ => URB.unify_dresolve_tac
-      | PRM.f _ => URB.unify_fresolve_tac) norms unify rule ctxt
+      | PRM.e _ => URB.unify_eresolve_tac norms unify joint_norms unify
+      | PRM.d _ => URB.unify_dresolve_tac joint_norms unify
+      | PRM.f _ => URB.unify_fresolve_tac joint_norms unify) rule ctxt
     val combine_tac = (case PA.get_mode args of PM.any _ => TU.CONCAT' | PM.every _ => EVERY')
       #> repeat ? (fn tac => REPEAT_ALL_NEW (CHANGED_PROP o tac))
     val rules = PA.get_rules args
@@ -140,7 +141,7 @@ fun unify_resolve_tac args chained_facts ctxt i =
 val unify_resolve_config_args_tac = unify_resolve_tac ooo PA_entries_from_PCA_entries
 
 val arg_parsers = {
-  normalisers = SOME Unification_Parser.parse_normalisers,
+  norms = SOME Unification_Parser.parse_norms,
   unifier = SOME Unification_Parser.parse_unifier,
   mode = SOME parse_mode,
   chained = SOME parse_chained_mode,
@@ -162,8 +163,8 @@ sig
   val map_config_args : (Unify_Resolve_Args.config_args -> Unify_Resolve_Args.config_args) ->
     Context.generic -> Context.generic
 
-  val get_normalisers : Context.generic -> Unification_Base.normalisers
-  val map_normalisers : (Unification_Base.normalisers -> Unification_Base.normalisers) ->
+  val get_norms : Context.generic -> Unification_Base.norms
+  val map_norms : (Unification_Base.norms -> Unification_Base.norms) ->
     Context.generic -> Context.generic
 
   val get_unifier : Context.generic -> Unification_Base.unifier
@@ -215,8 +216,8 @@ structure Data = Generic_Data(
 val get_config_args = Data.get
 val map_config_args = Data.map
 
-val get_normalisers = PCA.get_normalisers o get_config_args
-val map_normalisers = map_config_args o PCA.map_normalisers
+val get_norms = PCA.get_norms o get_config_args
+val map_norms = map_config_args o PCA.map_norms
 
 val get_unifier = PCA.get_unifier o get_config_args
 val map_unifier = map_config_args o PCA.map_unifier
@@ -238,7 +239,7 @@ val key_delim_ahead = Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":"
 val parse_config_arg_entry =
   let
     val parsers = URA.arg_parsers |> URA.PCA_entries_from_PA_entries
-    val parse_value = PCA.parse_entry (PCA.get_normalisers parsers)
+    val parse_value = PCA.parse_entry (PCA.get_norms parsers)
       (PCA.get_unifier parsers) (PCA.get_mode parsers) (PCA.get_chained parsers)
   in Parse_Key_Value.parse_entry_cut PCA.parse_key (Parse.$$$ ":") parse_value end
 val parse_config_arg_entries =
@@ -250,7 +251,7 @@ fun attribute (entries, pos) =
       MCU.flat_read ["Unify_Resolve_Args.", substructure, ".", operation]
     val [code_PM_op, code_PCM_op, code_PCA_op] = map URA_substructure_op ["PM", "PCM", "PCA"]
     val code_from_key = code_PCA_op o PCA.key_to_string
-    fun code_from_entry (PCA.normalisers c) = c
+    fun code_from_entry (PCA.norms c) = c
       | code_from_entry (PCA.unifier c) = c
       | code_from_entry (PCA.mode m) = code_PM_op "key" @ code_PM_op (URA.PM.key_to_string m)
       | code_from_entry (PCA.chained cm) = code_PCM_op "key" @ code_PCM_op (URA.PCM.key_to_string cm)

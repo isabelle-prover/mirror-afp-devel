@@ -13,6 +13,7 @@ ML\<open>
   open Unification_Tests_Base
   structure Unif = Higher_Order_Unification
   val unify = (Unif.unify |> Type_Unification.e_unify) []
+  fun check_unit_tests_hints_unif tests = check_unit_tests_hints Unif.norms_unify tests
 \<close>
 
 subsubsection \<open>Unification\<close>
@@ -27,6 +28,7 @@ ML_command\<open>
     (*TODO: there is no higher-order unification with hints as of now;
       we hence use the higher-order pattern hint unifier for those tests*)
     val unify_hints = unify_hints
+    val norms = Unif.norms_unify
     val params = {
       nv = 10,
       ni = 10,

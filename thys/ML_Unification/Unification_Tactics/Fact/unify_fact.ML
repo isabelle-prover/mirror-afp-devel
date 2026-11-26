@@ -3,8 +3,8 @@
 
 Fact tactic with arguments from context.
 *)
-@{parse_entries (sig) PARSE_UNIFY_FACT_ARGS [normalisers, unifier, facts]}
-@{parse_entries (sig) PARSE_UNIFY_FACT_CONFIG_ARGS [normalisers, unifier]}
+@{parse_entries (sig) PARSE_UNIFY_FACT_ARGS [norms, unifier, facts]}
+@{parse_entries (sig) PARSE_UNIFY_FACT_CONFIG_ARGS [norms, unifier]}
 
 signature UNIFY_FACT_ARGS =
 sig
@@ -14,8 +14,8 @@ sig
   val PCA_entries_from_PA_entries : ('a, 'b, 'c) PA.entries -> ('a, 'b) PCA.entries
   val PA_entries_from_PCA_entries : ('a, 'b) PCA.entries -> 'c -> ('a, 'b, 'c) PA.entries
 
-  type args = (Unification_Base.normalisers, Unification_Base.unifier, thm list) PA.entries
-  type config_args = (Unification_Base.normalisers, Unification_Base.unifier) PCA.entries
+  type args = (Unification_Base.norms, Unification_Base.unifier, thm list) PA.entries
+  type config_args = (Unification_Base.norms, Unification_Base.unifier) PCA.entries
 
   val unify_fact_tac : args -> Proof.context -> int -> tactic
   val unify_fact_config_args_tac : config_args -> thm list -> Proof.context -> int -> tactic
@@ -27,24 +27,24 @@ end
 structure Unify_Fact_Args : UNIFY_FACT_ARGS =
 struct
 
-@{parse_entries (struct) PA [normalisers, unifier, facts]}
-@{parse_entries (struct) PCA [normalisers, unifier]}
+@{parse_entries (struct) PA [norms, unifier, facts]}
+@{parse_entries (struct) PCA [norms, unifier]}
 
-fun PCA_entries_from_PA_entries {normalisers = normalisers, unifier = unifier,...} =
-  {normalisers = normalisers, unifier = unifier}
-fun PA_entries_from_PCA_entries {normalisers = normalisers, unifier = unifier} facts =
-  {normalisers = normalisers, unifier = unifier, facts = SOME facts}
+fun PCA_entries_from_PA_entries {norms = norms, unifier = unifier,...} =
+  {norms = norms, unifier = unifier}
+fun PA_entries_from_PCA_entries {norms = norms, unifier = unifier} facts =
+  {norms = norms, unifier = unifier, facts = SOME facts}
 
-type args = (Unification_Base.normalisers, Unification_Base.unifier, thm list) PA.entries
-type config_args = (Unification_Base.normalisers, Unification_Base.unifier) PCA.entries
+type args = (Unification_Base.norms, Unification_Base.unifier, thm list) PA.entries
+type config_args = (Unification_Base.norms, Unification_Base.unifier) PCA.entries
 
 fun unify_fact_tac args =
-  Unify_Fact_Base.unify_fact_tac (PA.get_normalisers args) (PA.get_unifier args) (PA.get_facts args)
+  Unify_Fact_Base.unify_fact_tac (PA.get_norms args) (PA.get_unifier args) (PA.get_facts args)
 
 val unify_fact_config_args_tac = unify_fact_tac oo PA_entries_from_PCA_entries
 
 val arg_parsers = {
-  normalisers = SOME Unification_Parser.parse_normalisers,
+  norms = SOME Unification_Parser.parse_norms,
   unifier = SOME Unification_Parser.parse_unifier,
   facts = SOME (fn unless => Scan.repeats (Scan.unless unless Parse_Util.multi_thm))
 }
@@ -62,8 +62,8 @@ sig
   val map_config_args : (Unify_Fact_Args.config_args -> Unify_Fact_Args.config_args) ->
     Context.generic -> Context.generic
 
-  val get_normalisers : Context.generic -> Unification_Base.normalisers
-  val map_normalisers : (Unification_Base.normalisers -> Unification_Base.normalisers) ->
+  val get_norms : Context.generic -> Unification_Base.norms
+  val map_norms : (Unification_Base.norms -> Unification_Base.norms) ->
     Context.generic -> Context.generic
 
   val get_unifier : Context.generic -> Unification_Base.unifier
@@ -106,8 +106,8 @@ structure Data = Generic_Data(
 val get_config_args = Data.get
 val map_config_args = Data.map
 
-val get_normalisers = PCA.get_normalisers o get_config_args
-val map_normalisers = map_config_args o PCA.map_normalisers
+val get_norms = PCA.get_norms o get_config_args
+val map_norms = map_config_args o PCA.map_norms
 
 val get_unifier = PCA.get_unifier o get_config_args
 val map_unifier = map_config_args o PCA.map_unifier
@@ -122,7 +122,7 @@ val key_delim_ahead = Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":"
 val parse_arg_entry =
   let
     val parsers = UFA.arg_parsers |> UFA.PCA_entries_from_PA_entries
-    val parse_value = PCA.parse_entry (PCA.get_normalisers parsers) (PCA.get_unifier parsers)
+    val parse_value = PCA.parse_entry (PCA.get_norms parsers) (PCA.get_unifier parsers)
   in Parse_Key_Value.parse_entry_cut PCA.parse_key (Parse.$$$ ":") parse_value end
 val parse_arg_entries =
   PCA.parse_entries_required Scan.repeat1 true [] parse_arg_entry (PCA.empty_entries ())
@@ -131,7 +131,7 @@ fun attribute (entries, pos) =
   let
     fun code_PCA_op operation = MCU.flat_read ["Unify_Fact_Args.PCA.", operation]
     val code_from_key = code_PCA_op o PCA.key_to_string
-    fun code_from_entry (PCA.normalisers c) = MCU.atomic c
+    fun code_from_entry (PCA.norms c) = MCU.atomic c
       | code_from_entry (PCA.unifier c) = MCU.atomic c
     val code_entries = PCA.key_entry_entries_from_entries entries
       |> map (fn (k, v) => code_from_key k @ code_from_entry v)

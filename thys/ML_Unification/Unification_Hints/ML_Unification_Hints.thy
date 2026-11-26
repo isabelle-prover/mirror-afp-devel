@@ -10,8 +10,8 @@ paragraph \<open>Summary\<close>
 text \<open>Setup of unification hints.\<close>
 
 text \<open>We now set up two unifiers using unification hints. The first one allows for recursive
-applications of unification hints when unifying a hint's conclusion \<open>lhs \<equiv> rhs\<close> with a goal
-\<open>lhs' \<equiv> rhs'\<close>.
+applications of unification hints when unifying a hint's conclusion \<open>C1 \<equiv> C2\<close> with a goal
+\<open>t1 \<equiv> t2\<close>.
 The second does not apply itself recursively. Recursive applications have to be made explicit in
 the hint itself (cf. @{dir "../Examples"}).
 
@@ -27,9 +27,8 @@ ML\<open>
     structure Args = Term_Index_Unification_Hints_Args
     val init_args = {
       concl_unifier = SOME (Type_Unification.e_unify Mixed_Comb_Unification.fo_hop_comb_unify),
-      prems_unifier = SOME (Mixed_Comb_Unification.fo_hop_comb_unify
-        |> Unification_Combinator.norm_unifier Envir_Normalisation.beta_norm_term_unif),
-      normalisers = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
+      prems_unifier = SOME Mixed_Comb_Unification.fo_hop_comb_unify,
+      norms = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
       retrieval = SOME (Args.mk_retrieval_sym_pair (K TI.unifiables) TI.norm_term),
       hint_preprocessor = SOME (K I)}\<close>\<close>
 \<close>
@@ -38,16 +37,16 @@ local_setup \<open>Unification_Hints_Rec.setup_attribute NONE\<close>
 text\<open>Standard recursive unification hints using @{ML Mixed_Comb_Unification.fo_hop_comb_unify} when
 looking for hints are accessible via @{attribute rec_uhint}.
 
-\<^emph>\<open>Note:\<close> when we retrieve a potential unification hint with conclusion \<open>lhs \<equiv> rhs\<close> for a goal
-\<open>lhs' \<equiv> rhs'\<close>, we consider those hints whose lhs or rhs potentially higher-order unifies with
-lhs' or rhs' \<^emph>\<open>without using hints\<close>. For otherwise, any hint \<open>lhs \<equiv> rhs\<close> applied to a goal
-\<open>rhs \<equiv> lhs\<close> leads to an immediate loop. The retrieval can be further restricted and modified with
+\<^emph>\<open>Note:\<close> when we retrieve a potential unification hint with conclusion \<open>C1 \<equiv> C2\<close> for a goal
+\<open>t1 \<equiv> t2\<close>, we consider those hints whose \<open>C1\<close> or \<open>C2\<close> potentially higher-order unifies with
+\<open>t1\<close> or \<open>t2\<close> \<^emph>\<open>without using hints\<close>. For otherwise, any hint \<open>C1 \<equiv> C2\<close> applied to a goal
+\<open>C2 \<equiv> C1\<close> leads to an immediate loop. The retrieval can be further restricted and modified with
 the retrieval setting of @{attribute rec_uhint}.\<close>
 
 declare [[ucombine \<open>Unification_Combine.eunif_data
   (Unification_Combine.metadata (Unification_Hints_Rec.binding, Prio.LOW),
   Unification_Hints_Rec.try_hints
-  |> Unification_Combinator.norm_unifier (Unification_Util.inst_norm_term'
+  |> Unification_Combinator.norm_unifier (Unification_Util.inst_norm_terms
     Mixed_Comb_Unification.norms_fo_hop_comb_unify)
   |> K)\<close>]]
 
@@ -60,9 +59,8 @@ ML\<open>
     structure Args = Term_Index_Unification_Hints_Args
     val init_args = {
       concl_unifier = NONE,
-      prems_unifier = SOME (Mixed_Comb_Unification.fo_hop_comb_unify
-        |> Unification_Combinator.norm_unifier Envir_Normalisation.beta_norm_term_unif),
-      normalisers = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
+      prems_unifier = SOME Mixed_Comb_Unification.fo_hop_comb_unify,
+      norms = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
       retrieval = SOME (Args.mk_retrieval_sym_pair (K TI.unifiables) TI.norm_term),
       hint_preprocessor = SOME (K I)}\<close>\<close>
 \<close>
@@ -83,7 +81,7 @@ when looking for hints are accessible via @{attribute uhint}.
 declare [[ucombine \<open>Unification_Combine.eunif_data
   (Unification_Combine.metadata (Unification_Hints.binding, Prio.LOW1),
   Unification_Hints.try_hints
-  |> Unification_Combinator.norm_unifier (Unification_Util.inst_norm_term'
+  |> Unification_Combinator.norm_unifier (Unification_Util.inst_norm_terms
       Mixed_Comb_Unification.norms_fo_hop_comb_unify)
   |> K)\<close>]]
 

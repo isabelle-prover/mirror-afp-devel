@@ -14,7 +14,7 @@ ML\<open>
   functor_name: Unify_Resolve_Functor
   id: \<open>"urule"\<close>
   more_args: \<open>val init_args = {
-    normalisers = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
+    norms = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
     unifier = SOME Mixed_Comb_Unification.fo_hop_comb_unify,
     mode = SOME (Unify_Resolve_Args.PM.key Unify_Resolve_Args.PM.any),
     chained = SOME (Unify_Resolve_Args.PCM.key Unify_Resolve_Args.PCM.resolve)

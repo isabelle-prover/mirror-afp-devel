@@ -82,7 +82,8 @@ fun insts_ord (PIM.fix x, PIM.fix y) = list_ord (option_ord term_ord) (x, y)
   | insts_ord (PIM.pat _, _) = LESS
   | insts_ord (_, PIM.pat _) = GREATER
   | insts_ord (PIM.pred x, PIM.pred y) = list_ord (option_ord (K EQUAL)) (x, y)
-fun eq_insts (PIM.fix x, PIM.fix y) = eq_list (eq_option Term_Util.are_variants) (x, y)
+fun eq_insts (PIM.fix x, PIM.fix y) = eq_list (eq_option (K true)) (x, y) andalso
+      Term_Util.are_variants_list (apply2 (map_filter I) (x, y))
   | eq_insts (PIM.pat x, PIM.pat y) =
       eq_list (eq_option (eq_pair Term_Util.are_variants (eq_list Term_Util.are_variants))) (x, y)
   | eq_insts insts = is_equal (insts_ord insts)

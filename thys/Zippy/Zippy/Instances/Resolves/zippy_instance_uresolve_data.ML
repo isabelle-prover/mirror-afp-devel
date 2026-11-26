@@ -3,12 +3,12 @@
 *)
 @{parse_entries (sig) PARSE_ZIPPY_INSTANCE_URESOLVE_DATA_MODE [add, del, config]}
 @{parse_entries (sig) PARSE_ZIPPY_INSTANCE_URESOLVE_DATA
-  [rule, normalisers, unifier, mk_meta, empty_action, updates, mk_cud, presultsq]}
+  [rule, norms, unifier, mk_meta, empty_action, updates, mk_cud, presultsq]}
 @{parse_entries (sig) PARSE_ZIPPY_INSTANCE_URESOLVE_DATA_ADD_ARGS
-  [rule, normalisers, unifier, mk_meta, empty_action, default_update, updates, mk_cud, presultsq]}
+  [rule, norms, unifier, mk_meta, empty_action, default_update, updates, mk_cud, presultsq]}
 @{parse_entries (sig) PARSE_ZIPPY_INSTANCE_URESOLVE_DATA_DEL_ARGS [rule, select]}
 @{parse_entries (sig) PARSE_ZIPPY_INSTANCE_URESOLVE_DATA_CONFIG
-  [normalisers, unifier, mk_meta, empty_action, default_update, mk_cud, presultsq, del_select]}
+  [norms, unifier, mk_meta, empty_action, default_update, mk_cud, presultsq, del_select]}
 
 signature ZIPPY_INSTANCE_URESOLVE_DATA_ARGS =
 sig
@@ -44,27 +44,27 @@ structure MCU = ML_Code_Util
 structure HCGD = Zippy_Instance_Hom_Changed_Goals_Data_Args
 
 @{parse_entries (struct) PM [add, del, config]}
-@{parse_entries (struct) PD [rule, normalisers, unifier, mk_meta, empty_action, updates, mk_cud,
+@{parse_entries (struct) PD [rule, norms, unifier, mk_meta, empty_action, updates, mk_cud,
   presultsq]}
-@{parse_entries (struct) PAA [rule, normalisers, unifier, mk_meta, empty_action, default_update,
+@{parse_entries (struct) PAA [rule, norms, unifier, mk_meta, empty_action, default_update,
   updates, mk_cud, presultsq]}
 @{parse_entries (struct) PDA [rule, select]}
-@{parse_entries (struct) PDC [normalisers, unifier, mk_meta, empty_action, default_update, mk_cud,
+@{parse_entries (struct) PDC [norms, unifier, mk_meta, empty_action, default_update, mk_cud,
   presultsq, del_select]}
 
-fun PD_entries_from_PAA_entries {rule, normalisers, unifier, mk_meta, empty_action, updates, mk_cud,
+fun PD_entries_from_PAA_entries {rule, norms, unifier, mk_meta, empty_action, updates, mk_cud,
   presultsq,...} =
-  {rule = rule, normalisers = normalisers, unifier = unifier, mk_meta = mk_meta,
+  {rule = rule, norms = norms, unifier = unifier, mk_meta = mk_meta,
   empty_action = empty_action, updates = updates, mk_cud = mk_cud, presultsq = presultsq}
 fun PDA_entries_from_PAA_entries {rule,...} select = {rule = rule, select = SOME select}
-fun PDC_entries_from_PAA_entries {mk_meta, normalisers, unifier, empty_action, default_update,
+fun PDC_entries_from_PAA_entries {mk_meta, norms, unifier, empty_action, default_update,
   mk_cud, presultsq,...} select =
-  {normalisers = normalisers, unifier = unifier, mk_meta = mk_meta, empty_action = empty_action,
+  {norms = norms, unifier = unifier, mk_meta = mk_meta, empty_action = empty_action,
   default_update = default_update, mk_cud = mk_cud, presultsq = presultsq, del_select = SOME select}
 
 val add_arg_parsers = {
   rule = SOME (HCGD.PAA.get_thm HCGD.add_arg_parsers),
-  normalisers = SOME UP.parse_normalisers,
+  norms = SOME UP.parse_norms,
   unifier = SOME UP.parse_unifier,
   mk_meta = SOME (HCGD.PAA.get_mk_meta HCGD.add_arg_parsers),
   empty_action = SOME (HCGD.PAA.get_empty_action HCGD.add_arg_parsers),
@@ -86,7 +86,7 @@ sig
   structure UResolve_Data :
   sig
     type data = (thm,
-      Unification_Base.normalisers,
+      Unification_Base.norms,
       Unification_Base.unifier,
       Tac_AAM.mk_meta,
       int -> @{AllT_args} Base_Data.PAction.action,
@@ -97,7 +97,7 @@ sig
     structure Data : GENERIC_TERM_INDEX_DATA
     where type value = data
 
-    type config = (Unification_Base.normalisers,
+    type config = (Unification_Base.norms,
       Unification_Base.unifier,
       Tac_AAM.mk_meta,
       int -> @{AllT_args} Base_Data.PAction.action,
@@ -112,8 +112,8 @@ sig
     val get_config : Context.generic -> Config_Data.T
     val map_config : (Config_Data.T -> Config_Data.T) -> Context.generic -> Context.generic
 
-    val get_normalisers : Context.generic -> Unification_Base.normalisers
-    val map_normalisers : (Unification_Base.normalisers -> Unification_Base.normalisers) ->
+    val get_norms : Context.generic -> Unification_Base.norms
+    val map_norms : (Unification_Base.norms -> Unification_Base.norms) ->
       Context.generic -> Context.generic
 
     val get_unifier : Context.generic -> Unification_Base.unifier
@@ -148,7 +148,7 @@ sig
       Context.generic -> Context.generic
 
     type add_args = (thm,
-      Unification_Base.normalisers,
+      Unification_Base.norms,
       Unification_Base.unifier,
       Tac_AAM.mk_meta,
       int -> @{AllT_args} Base_Data.PAction.action,
@@ -204,33 +204,33 @@ sig
       Base_Data.GFocus.focus -> (Base_Data.GFocus.focus * Data.value) list
 
     val tac_data_from_data : Base_Data.AMeta.metadata ->
-      (Unification_Base.normalisers -> Unification_Base.unifier -> Tac_AAM.mk_meta -> thm ->
+      (Unification_Base.norms -> Unification_Base.unifier -> Tac_AAM.mk_meta -> thm ->
         @{AllT_args} ZLPC.Z4.zipper -> (@{ParaT_args} Base_Data.GFocus.focus,
         Tac_AAM.ztactic) morph) ->
       data -> @{AllT_args} Tac.data
 
     val paction_data_from_data : @{ParaT_args encl: "(" ")"} Exn.ME.exn ->
       Base_Data.AMeta.metadata ->
-      (Unification_Base.normalisers -> Unification_Base.unifier -> Tac_AAM.mk_meta -> thm ->
+      (Unification_Base.norms -> Unification_Base.unifier -> Tac_AAM.mk_meta -> thm ->
         @{AllT_args} ZLPC.Z4.zipper -> (@{ParaT_args} Base_Data.GFocus.focus,
         Tac_AAM.ztactic) morph) ->
       data -> @{AllT_args} PAction.data
 
     val cons_action : @{ParaT_args encl: "(" ")"} Exn.ME.exn -> Base_Data.AMeta.metadata ->
-      (Unification_Base.normalisers -> Unification_Base.unifier -> Tac_AAM.mk_meta -> thm ->
+      (Unification_Base.norms -> Unification_Base.unifier -> Tac_AAM.mk_meta -> thm ->
         @{AllT_args} ZLPC.Z4.zipper -> (@{ParaT_args} Base_Data.GFocus.focus,
         Tac_AAM.ztactic) morph) ->
       data -> Base_Data.GFocus.focus -> (@{ParaT_args} @{AllT_args} ZLPC.Z3.zipper,
         @{AllT_args} ZLPC.Z4.zipper) morph
     val cons_nth_action : @{ParaT_args encl: "(" ")"} Exn.ME.exn -> Base_Data.ACMeta.metadata ->
-      (Unification_Base.normalisers -> Unification_Base.unifier -> Tac_AAM.mk_meta -> thm ->
+      (Unification_Base.norms -> Unification_Base.unifier -> Tac_AAM.mk_meta -> thm ->
         @{AllT_args} ZLPC.Z4.zipper -> (@{ParaT_args} Base_Data.GFocus.focus,
         Tac_AAM.ztactic) morph) ->
       Proof.context -> int -> data -> Base_Data.GFocus.focus ->
       (@{ParaT_args} @{AllT_args} ZLPC.Z3.zipper, @{AllT_args} ZLPC.Z4.zipper) morph
 
     val cons_action_cluster : @{ParaT_args encl: "(" ")"} Exn.ME.exn -> Base_Data.ACMeta.metadata ->
-      (Unification_Base.normalisers -> Unification_Base.unifier -> Tac_AAM.mk_meta -> thm ->
+      (Unification_Base.norms -> Unification_Base.unifier -> Tac_AAM.mk_meta -> thm ->
         @{AllT_args} ZLPC.Z4.zipper -> (@{ParaT_args} Base_Data.GFocus.focus,
         Tac_AAM.ztactic) morph) ->
       Proof.context -> (Base_Data.GFocus.focus * data) list ->
@@ -245,7 +245,7 @@ functor Zippy_Instance_UResolve_Data(
     structure TI : TERM_INDEX
     val key_of_thm : thm -> term
     val num_new_goals : thm -> int
-    val init_args : (Unification_Base.normalisers,
+    val init_args : (Unification_Base.norms,
       Unification_Base.unifier,
       Z.Tac_AAM.mk_meta,
       int -> @{AllT_args} Z.Base_Data.PAction.action,
@@ -253,7 +253,7 @@ functor Zippy_Instance_UResolve_Data(
       @{AllT_args} Z.Result_Action.mk_copy_update_data,
       @{AllT_args} Z.PResults.presultsq,
       thm * (term * (thm,
-        Unification_Base.normalisers,
+        Unification_Base.norms,
         Unification_Base.unifier,
         Z.Tac_AAM.mk_meta,
         int -> @{AllT_args} Z.Base_Data.PAction.action,
@@ -279,7 +279,7 @@ structure FI = Functor_Instance(FI_UResolve_Data)
 local open Zippy_Instance_UResolve_Data_Args ZLPC Base_Data
 in
 type data = (thm,
-  Unification_Base.normalisers,
+  Unification_Base.norms,
   Unification_Base.unifier,
   Tac_AAM.mk_meta,
   int -> @{AllT_args} PAction.action,
@@ -310,7 +310,7 @@ fun pretty_data ctxt data = SShow.record [
     val eq_value = eq_data
     val pretty_value = pretty_data\<close>\<close>
 
-type config = (Unification_Base.normalisers,
+type config = (Unification_Base.norms,
   Unification_Base.unifier,
   Tac_AAM.mk_meta,
   int -> @{AllT_args} PAction.action,
@@ -327,8 +327,8 @@ structure Config_Data = Generic_Data(
 val get_config = Config_Data.get
 val map_config = Config_Data.map
 
-val get_normalisers = PDC.get_normalisers o get_config
-val map_normalisers = map_config o PDC.map_normalisers
+val get_norms = PDC.get_norms o get_config
+val map_norms = map_config o PDC.map_norms
 
 val get_unifier = PDC.get_unifier o get_config
 val map_unifier = map_config o PDC.map_unifier
@@ -352,7 +352,7 @@ val get_del_select = PDC.get_del_select o get_config
 val map_del_select = map_config o PDC.map_del_select
 
 type add_args = (thm,
-  Unification_Base.normalisers,
+  Unification_Base.norms,
   Unification_Base.unifier,
   Tac_AAM.mk_meta,
   int -> @{AllT_args} PAction.action,
@@ -387,7 +387,7 @@ fun insert_declaration_attribute args thm context =
   end
 
 fun add_args_context_defaults args = get_config
-  #> (fn cargs => [PAA.normalisers (PDC.get_normalisers cargs),
+  #> (fn cargs => [PAA.norms (PDC.get_norms cargs),
     PAA.unifier (PDC.get_unifier cargs),
     PAA.mk_meta (PDC.get_mk_meta cargs),
     PAA.empty_action (PDC.get_empty_action cargs),
@@ -424,7 +424,7 @@ fun gen_parse_key keys key_to_string key_from_string except = Parse_Key_Value.pa
 val parse_add_arg_entry_attribute =
   let
     val parsers = add_arg_parsers
-    val parse_value = PAA.parse_entry Scan.fail (PAA.get_normalisers parsers)
+    val parse_value = PAA.parse_entry Scan.fail (PAA.get_norms parsers)
       (PAA.get_unifier parsers) (PAA.get_mk_meta parsers) (PAA.get_empty_action parsers)
       (PAA.get_default_update parsers) (PAA.get_updates parsers) (PAA.get_mk_cud parsers)
       (PAA.get_presultsq parsers)
@@ -443,7 +443,7 @@ fun add_attribute (entries, pos) =
   let
     val code_PAA_op = Args_substructure_op "PAA"
     val code_from_key = code_PAA_op o PAA.key_to_string
-    fun code_from_entry (PAA.normalisers c) = c
+    fun code_from_entry (PAA.norms c) = c
       | code_from_entry (PAA.unifier c) = c
       | code_from_entry (PAA.mk_meta c) = c
       | code_from_entry (PAA.empty_action c) = c
@@ -486,7 +486,7 @@ fun del_attribute (entries, pos) =
 val parse_config_arg_entries =
   let
     val parsers = config_data_parsers
-    val parse_value = PDC.parse_entry (PDC.get_normalisers parsers) (PDC.get_unifier parsers)
+    val parse_value = PDC.parse_entry (PDC.get_norms parsers) (PDC.get_unifier parsers)
       (PDC.get_mk_meta parsers) (PDC.get_empty_action parsers) (PDC.get_default_update parsers)
       (PDC.get_mk_cud parsers) (PDC.get_presultsq parsers) (PDC.get_del_select parsers)
     val parse_entry = Parse_Key_Value.parse_entry_cut PDC.parse_key (Parse.$$$ ":") parse_value
@@ -497,7 +497,7 @@ fun config_attribute (entries, pos) =
   let
     val code_PDC_op = Args_substructure_op "PDC"
     val code_from_key = code_PDC_op o PDC.key_to_string
-    fun code_from_entry (PDC.normalisers c) = c
+    fun code_from_entry (PDC.norms c) = c
       | code_from_entry (PDC.unifier c) = c
       | code_from_entry (PDC.mk_meta c) = c
       | code_from_entry (PDC.empty_action c) = c
@@ -570,7 +570,7 @@ fun tac_data_from_data meta tac data = {
   empty_action = PD.get_empty_action data,
   result_action = Result_Action.hom_changed_goals_action (PD.get_updates data) (PD.get_mk_cud data),
   presultsq = PD.get_presultsq data,
-  tac = tac (PD.get_normalisers data) (PD.get_unifier data) (PD.get_mk_meta data) (PD.get_rule data)}
+  tac = tac (PD.get_norms data) (PD.get_unifier data) (PD.get_mk_meta data) (PD.get_rule data)}
 
 fun paction_data_from_data exn meta tac = tac_data_from_data meta tac
   #> Tac.paction_data_from_data exn

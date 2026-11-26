@@ -5,7 +5,7 @@ functor Zippy_Instance_UResolves_Data(
     structure FI : FUNCTOR_INSTANCE_BASE
     structure Z : ZIPPY_INSTANCE_TACTIC
     structure TI : TERM_INDEX
-    val init_args : (Unification_Base.normalisers,
+    val init_args : (Unification_Base.norms,
       Unification_Base.unifier,
       Z.Tac_AAM.mk_meta,
       int -> @{AllT_args} Z.Base_Data.PAction.action,
@@ -13,7 +13,7 @@ functor Zippy_Instance_UResolves_Data(
       @{AllT_args} Z.Result_Action.mk_copy_update_data,
       @{AllT_args} Z.PResults.presultsq,
       thm * (term * (thm,
-        Unification_Base.normalisers,
+        Unification_Base.norms,
         Unification_Base.unifier,
         Z.Tac_AAM.mk_meta,
         int -> @{AllT_args} Z.Base_Data.PAction.action,
