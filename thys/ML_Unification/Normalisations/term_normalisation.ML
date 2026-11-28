@@ -63,7 +63,21 @@ in
 fun eta_short t = (if Term.could_eta_contract t then eta_same else Same.same) t
 end
 
-val beta_eta_short = Same.compose eta_short beta
+val beta_eta_short =
+  let
+    fun contract (f $ Bound 0) = if Term.is_dependent f then raise Same.SAME
+          else incr_boundvars ~1 f
+      | contract _ = raise Same.SAME
+    fun norm (Abs (a, T, body)) = (case Same.catch norm body of
+          SOME body => (contract body handle Same.SAME => Abs (a, T, body))
+        | NONE => contract body)
+      | norm (Abs (_, _, body) $ t) = Same.commit norm (subst_bound (t, body))
+      | norm (f $ t) = (case Same.catch norm f of
+          SOME (Abs (_, _, body)) => Same.commit norm (subst_bound (t, body))
+        | SOME f => f $ Same.commit norm t
+        | NONE => f $ norm t)
+      | norm _ = raise Same.SAME
+  in norm end
 
 val dummy_var = Var (("____dummy", 0), dummyT)
 val dummy_vars = Term.map_aterms_same (fn v as Var _ =>

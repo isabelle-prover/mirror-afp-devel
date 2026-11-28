@@ -30,7 +30,7 @@ sig
   1. norms fits the passed matcher and unifier
   2. for each resulting \<sigma> and x \<in> {rhs'1, ..., rhs'k, t2}.
      inst_norm_term_lhs(\<sigma>, x) \<equiv>\<^sub>\<alpha> inst_norm_term_rhs(\<sigma>, x)
-  3. for all \<sigma>' extending \<sigma>c.
+  3. for all \<sigma>' \<supseteq> \<sigma>c.
      prop(inst_norm_thm_lhs(\<sigma>', thmi)) \<equiv>\<^sub>\<alpha> inst_norm_term_lhs(\<sigma>', inst_norm_term_lhs(\<sigma>c, Ci) \<equiv> ti)
   Results (\<sigma>, thm) satisfy prop(thm) \<equiv>\<^sub>\<alpha> inst_norm_term_lhs(\<sigma>, t1) \<equiv> inst_norm_term_rhs(\<sigma>, t2).*)
   val try_hint : Unification_Base.matcher -> Unification_Base.norms -> unif_hint ->

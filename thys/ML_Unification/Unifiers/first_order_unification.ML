@@ -47,18 +47,18 @@ exception FALLBACK
 fun seq_try sq = General_Util.seq_try FALLBACK sq
 
 (* E-matching *)
-fun gen_e_match (match_term_types, norm_term_types, norm_thm_types) match_theory
+fun gen_e_match (match_term_types, norm_rhs_types, norm_thm_types) match_theory
   binders ctxt pt env = Seq.make (fn _ =>
   let
-    val reflexive = Util.reflexive norm_term_types
+    val reflexive = Util.reflexive norm_rhs_types
     fun normp (env as Envir.Envir {tyenv, ...}) =
-      Same.compose (norm_term_types tyenv) (Norm.norm_term_match env)
+      Same.compose (norm_rhs_types tyenv) (Norm.norm_term_match env)
     val norm_pt = apfst o Same.commit o normp
     fun rigid_rigid ctxt p t env =
-      Util.rigid_rigid norm_term_types (K o K I) ctxt p t env |> seq_try
+      Util.rigid_rigid norm_rhs_types (K o K I) ctxt p t env |> seq_try
     (*standard first-order matcher that calls match_theory on failure*)
     fun match binders ctxt (pt as (p, t)) (env as Envir.Envir {tenv, tyenv, ...}) =
-      case Util.pointer_eq_match norm_term_types binders ctxt pt env of
+      case Util.pointer_eq_match norm_rhs_types binders ctxt pt env of
         SOME res => res
       | NONE => (case pt of
         (Var (x, Tx), _) => (case Envir.lookup1 tenv (x, Tx) of
@@ -71,24 +71,20 @@ fun gen_e_match (match_term_types, norm_term_types, norm_thm_types) match_theory
               raise FALLBACK)
             else Seq.single (Envir.update ((x, Tx), t) env, reflexive ctxt env t)
         | SOME p' =>
-            let
-              fun norm_eq norm eq (p, t) = p aconv t orelse
-                (case Same.catch (Same.map norm) [p, t] of
-                  SOME [p', t'] => eq (p', t')
-                | _ => false)
-              val eta_eq = norm_eq Term_Normalisation.eta_short (op aconv)
+            let val norm = Same.commit
+              (Same.compose Term_Normalisation.eta_short (norm_rhs_types tyenv))
             in
-              if eta_eq (p', t) orelse norm_eq (norm_term_types tyenv) eta_eq (p', t)
+              if p' aconv t orelse norm p' aconv norm t
               then Seq.single (env, reflexive ctxt env t)
               else raise FALLBACK
             end)
       | (Abs absp, Abs abst) =>
-          Util.abstract_abstract norm_term_types match binders ctxt absp abst env |> seq_try
+          Util.abstract_abstract norm_rhs_types match binders ctxt absp abst env |> seq_try
       (*eta-expand on the fly*)
-      | (Abs absp, _) => Util.abstract_left norm_term_types match binders ctxt absp t env |> seq_try
-      | (_, Abs abst) => Util.abstract_right norm_term_types match binders ctxt p abst env |> seq_try
+      | (Abs absp, _) => Util.abstract_left norm_rhs_types match binders ctxt absp t env |> seq_try
+      | (_, Abs abst) => Util.abstract_right norm_rhs_types match binders ctxt p abst env |> seq_try
       | (Bound i, Bound j) =>
-          Util.bound_bound norm_term_types binders ctxt (i, j) env |> Seq.map (pair env) |> seq_try
+          Util.bound_bound norm_rhs_types binders ctxt (i, j) env |> Seq.map (pair env) |> seq_try
       | (Free f, Free _) => rigid_rigid ctxt f t env
       | (Const c, Const _) => rigid_rigid ctxt c t env
       | (f $ x, g $ y) => ((match_term_types (Binders.binder_types binders) ctxt (x, y) env

@@ -26,10 +26,11 @@ declare [[ucombine \<open>
     val norms = Mixed_Comb_Unification.norms_fo_hop_comb_unify
     (*ignore changes of schematic variables to avoid loops due to index-raising of some tactics*)
     fun simp_unif unify_theory = Simplifier_Unification.simp_unify_progress
-      Term_Util.are_variants_list (Unification_Util.inst_norm_terms norms)
-      (Simplifier_Unification.SIMPS_TO_UNIF_unify @{thm eq_TrueI}
-        (Unification_Util.joint_norms_of_norms norms))
-      (e_unif unify_theory)
+        (Term_Util.are_variants_list o apply2 (fn (s, t) => [s, t]))
+        (Unification_Util.inst_norm_terms norms)
+        (Simplifier_Unification.SIMPS_TO_UNIF_unify @{thm eq_TrueI}
+          (Unification_Util.joint_norms_of_norms norms))
+        (e_unif unify_theory)
       |> Unification_Combinator.norm_unifier (Unification_Util.inst_norm_terms norms)
   in
     Unification_Combine.eunif_data

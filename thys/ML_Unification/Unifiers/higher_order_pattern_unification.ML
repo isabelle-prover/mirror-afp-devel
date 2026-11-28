@@ -18,8 +18,9 @@ signature HIGHER_ORDER_PATTERN_UNIFICATION =
 sig
   include HAS_LOGGER
 
-  (*check for distinct bound variables with weak-head normalisation; raises PATTERN otherwise*)
-  val bound_args_of : Envir.env -> term list -> int list
+  (*indices of terms if they are distinct bound variables and PATTERN otherwise*)
+  val distinct_bounds : term Same.operation -> term list -> int list
+  val distinct_bounds_unif : Envir.env -> term list -> int list
 
   (* E-matching *)
   (*precondition: types of terms are matched*)
@@ -76,14 +77,17 @@ exception IDX
 fun idx [] _ = raise IDX
   | idx (i :: is) j = if i = j then length is else idx is j
 
-fun ints_of bs =
-  (*collects arguments and checks if they are all distinct, bound variables*)
-  let fun dest_check (Bound i) acc =
-          if member (op =) acc i then raise UBase.PATTERN else i :: acc
-        | dest_check _ _ = raise UBase.PATTERN
-  in fold_rev dest_check bs [] end
+fun distinct_bounds norm ts =
+  let
+    fun dest (Bound i) = i
+      | dest t = case Same.commit norm t of Bound i => i | _ => raise UBase.PATTERN
+    fun dest_check t is = let val i = dest t
+      in if member (op =) is i then raise UBase.PATTERN else i :: is end
+  in fold_rev dest_check ts [] end
 
-fun bound_args_of env ts = ints_of (map (Same.commit (Norm.beta_weak_head_unif env)) ts)
+fun distinct_bounds_unif env = distinct_bounds (Norm.beta_weak_head_unif env)
+val beta_weak_head_match =
+  Norm.gen_norm_term_match (K Same.same) NONE (Norm.Weak_Head_Beta Norm.Leave)
 
 fun app (s, []) = s
   | app (s, (i :: is)) = app (s $ Bound i, is)
@@ -113,18 +117,18 @@ fun match_bind (tenv, binders, ixn, T, is, t) =
 
 
 (** higher-order pattern E-unification **)
-fun gen_e_match (match_term_types, norm_term_types, norm_thm_types) match_theory_pattern
+fun gen_e_match (match_term_types, norm_rhs_types, norm_thm_types) match_theory_pattern
   match_theory_fail binders ctxt pt env =
   Seq.make (fn _ =>
   let
-    val reflexive = Util.reflexive norm_term_types
+    val reflexive = Util.reflexive norm_rhs_types
     fun normp (env as Envir.Envir {tyenv, ...}) =
-      Same.compose (norm_term_types tyenv) (Norm.norm_term_match env)
+      Same.compose (norm_rhs_types tyenv) (Norm.norm_term_match env)
     val norm_pt = apfst o Same.commit o normp
     fun rigid_rigid ctxt p t env =
-      Util.rigid_rigid norm_term_types (K o K I) ctxt p t env |> seq_try
+      Util.rigid_rigid norm_rhs_types (K o K I) ctxt p t env |> seq_try
     fun match binders ctxt pt (env as Envir.Envir {maxidx, tenv, tyenv}) =
-      case Util.pointer_eq_match norm_term_types binders ctxt pt env of
+      case Util.pointer_eq_match norm_rhs_types binders ctxt pt env of
         SOME res => res
       | NONE =>
         let
@@ -138,22 +142,21 @@ fun gen_e_match (match_term_types, norm_term_types, norm_thm_types) match_theory
             match_theory binders ctxt pt' env)
         in (case pt' of
             (Abs absp, Abs abst) =>
-              Util.abstract_abstract norm_term_types match binders ctxt absp abst env |> seq_try
+              Util.abstract_abstract norm_rhs_types match binders ctxt absp abst env |> seq_try
           (*eta-expand on the fly*)
           | (Abs absp, _) =>
-              Util.abstract_left norm_term_types match binders ctxt absp t' env |> seq_try
+              Util.abstract_left norm_rhs_types match binders ctxt absp t' env |> seq_try
           | (_, Abs abst) =>
-              Util.abstract_right norm_term_types match binders ctxt p' abst env |> seq_try
+              Util.abstract_right norm_rhs_types match binders ctxt p' abst env |> seq_try
           | (Bound i, Bound j) =>
-              Util.bound_bound norm_term_types binders ctxt (i, j) env |> Seq.map (pair env)
+              Util.bound_bound norm_rhs_types binders ctxt (i, j) env |> Seq.map (pair env)
               |> seq_try
           | (Free f, Free _) => rigid_rigid ctxt f t' env
           | (Const c, Const _) => rigid_rigid ctxt c t' env
           | _ => case strip_comb p' of
               (Var (x, T), ps) =>
                 let
-                  val is = ints_of ps
-                    handle UBase.PATTERN => ints_of (map (Same.commit TNorm.beta_weak_head) ps)
+                  val is = distinct_bounds (beta_weak_head_match env) ps
                   val env = case Envir.lookup1 tenv (x, T) of
                       NONE =>
                         ((let
@@ -170,15 +173,12 @@ fun gen_e_match (match_term_types, norm_term_types, norm_thm_types) match_theory
                           raise FALLBACK))
                     | SOME ph' =>
                         let
-                          fun norm_eq norm eq eq' (p, t) = case Same.catch (Same.map norm) [p, t] of
-                              SOME [p', t'] => eq (p', t')
-                            | _ => eq' (p, t)
-                          val eq_beta = norm_eq TNorm.beta Envir.aeconv (K false)
-                          val pt = (red ph' is [], t')
+                          val norm = Same.commit
+                            (Same.compose TNorm.beta_eta_short (norm_rhs_types tyenv))
+                          val p = red ph' is []
                         in
-                          if Envir.aeconv pt orelse norm_eq (norm_term_types tyenv)
-                            (fn pt => Envir.aeconv pt orelse eq_beta pt) eq_beta pt
-                          then env else raise FALLBACK
+                          if p aconv t' orelse norm p aconv norm t' then env
+                          else raise FALLBACK
                         end
                   val thm = Binders.replace_binders binders t' |> reflexive ctxt env
                 in Seq.single (env, thm) end
@@ -298,7 +298,7 @@ fun proj ctxt (s, env, binders, is) =
             in (list_comb (Bound j, ts'), env') end
         | (Var (F as (a, _), Fty), ts) =>
             let
-              val js = bound_args_of env ts
+              val js = distinct_bounds_unif env ts
               val js' = map (try (trans d)) js
               val ls = map_filter I js'
             in
@@ -396,6 +396,7 @@ fun gen_e_unify unify_types unify_theory_pattern unify_theory_fail binders ctxt 
       | NONE =>
       let
         val st' as (s', t') = apply2 (Same.commit (Norm.beta_weak_head_unif env)) st
+        val bounds = distinct_bounds_unif env
         fun rigid_rigid ctxt t n env =
           Util.rigid_rigid norm_term_types (K o K I) ctxt t n env |> seq_try
         (*call unify_theory on failure*)
@@ -424,16 +425,16 @@ fun gen_e_unify unify_types unify_theory_pattern unify_theory_fail binders ctxt 
             ((Var (F, Fty), ss), (Var (G, Gty), ts)) => Seq.single
               (if F = G then
                 flexflex1 unify_types ctxt
-                  (env, binders, F, Fty, Gty, bound_args_of env ss, bound_args_of env ts)
+                  (env, binders, F, Fty, Gty, bounds ss, bounds ts)
                 handle UBase.UNIF => raise FALLBACK (*types do not unify*)
               else flexflex2 ctxt
-                (env, binders, F, Fty, bound_args_of env ss, G, Gty, bound_args_of env ts))
+                (env, binders, F, Fty, bounds ss, G, Gty, bounds ts))
           | ((Var (F, Fty), ss), _) =>
-              (flexrigid norm_term_types ctxt (env, binders, F, Fty, bound_args_of env ss, t')
+              (flexrigid norm_term_types ctxt (env, binders, F, Fty, bounds ss, t')
                 |> Seq.single
               handle OPEN_TERM => raise FALLBACK)
           | (_, (Var (F, Fty), ts)) =>
-              (flexrigid norm_term_types ctxt (env, binders, F, Fty, bound_args_of env ts, s')
+              (flexrigid norm_term_types ctxt (env, binders, F, Fty, bounds ts, s')
                 |> Seq.single
               handle OPEN_TERM => raise FALLBACK)
           | ((sh, ss), (th, ts)) => if null ss orelse null ts then raise FALLBACK

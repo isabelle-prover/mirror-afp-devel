@@ -166,7 +166,7 @@ local
 in
 fun are_variants tp = pointer_eq tp orelse
   ((term tp empty; true) handle NOT_VARIANT => false)
-fun are_variants_list tsp = pointer_eq tsp orelse
+fun are_variants_list tsp = eq_list pointer_eq tsp orelse
   ((fold2 (curry term) (fst tsp) (snd tsp) empty; true)
   handle NOT_VARIANT => false | ListPair.UnequalLengths => false)
 end

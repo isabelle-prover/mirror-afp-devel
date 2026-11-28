@@ -93,13 +93,14 @@ ML_command\<open>
     val (k, suc, zero) = (@{term "k :: nat \<Rightarrow> nat \<Rightarrow> nat"}, @{term Suc}, @{term "0 :: nat"})
     val nat = @{typ nat}
     val (x, y, f) = (Var (("x", 0), nat), Var (("y", 0), nat), Var (("f", 0), nat --> nat))
-    fun id_app t = Abs ("z", nat, Bound 0) $ t
+    val id = Abs ("z", nat, Bound 0)
     (*constructed manually since reading contracts beta-redexes*)
     val tests = [
-      (k $ x $ x, k $ (suc $ zero) $ (suc $ id_app zero)),
-      (Abs ("x", nat, f $ id_app (Bound 0)), Abs ("x", nat, Bound 0)),
+      (k $ x $ x, k $ (suc $ zero) $ (suc $ (id $ zero))),
+      (Abs ("x", nat, f $ (id $ Bound 0)), Abs ("x", nat, Bound 0)),
       (Abs ("x", nat, y), Abs ("x", nat, suc $ (Abs ("u", nat, zero) $ Bound 0)))
-    ]
+    ] @ [apply2 (Syntax.read_term ctxt) ("\<lambda>x. (?g :: nat \<Rightarrow> nat, (?f :: nat \<Rightarrow> nat) (?g x))",
+      "\<lambda>x. (\<lambda>y :: nat. y, Suc x)")]
     val check = check_unit_tests_hints_match tests true []
   in
     Lecker.test_group ctxt () [
@@ -246,39 +247,34 @@ ML_command\<open>
   end
 \<close>
 
-subparagraph \<open>Higher-Order Pattern Variables\<close>
-
-ML_command\<open>
-  let
-    val nat = @{typ nat}
-    val (c, h) = (@{term "0 :: nat"}, @{term "Suc"})
-    val (F, G) = (Var (("F", 0), nat --> nat), Var (("G", 0), nat --> nat))
-    val env = Envir.update ((("G", 0), nat --> nat), Abs ("z", nat, c)) (Envir.empty 0)
-    val hop_var_match = Higher_Order_Pattern_Var_Unification.hop_var_match env
-  in
-    (*under binders x, y (x = Bound 1, y = Bound 0), the target is instantiated and
-      \<beta>-normalised before checking its bound variables*)
-    @{assert} (hop_var_match (F $ Bound 1, h $ (G $ Bound 0)) = SOME (F $ Bound 1, h $ c));
-    @{assert} (is_none (hop_var_match (F $ Bound 1, h $ Bound 0)));
-    @{assert} (is_none (hop_var_match (F $ Bound 1, h $ (F $ Bound 1))))
-  end
-\<close>
-
-subparagraph \<open>Simplifier Unification\<close>
-
 ML_command\<open>
   let
     val ctxt = Proof_Context.set_mode Proof_Context.mode_schematic @{context}
-    val (x, c) = (Var (("X", 0), @{typ nat}), @{term "0 :: nat"})
-    val env = Envir.update ((("X", 0), @{typ nat}), c) (Envir.empty 0)
-    val simp_unify = Simplifier_Unification.simp_unify
-      (UU.joint_norms_of_norms Unif.norms_unify) Unif.unify []
-    fun correct (env, thm) =
-      Thm.prop_of (#inst_norm_unif_thm Unif.norms_unify ctxt env thm) aconv Logic.mk_equals (c, c)
-    fun check tp = @{assert} (case Seq.list_of (simp_unify ctxt tp env) of
-        [] => false
-      | res => forall correct res)
-  in check (c, x); check (x, c) end
+    val hop_var = Higher_Order_Pattern_Var_Unification.e_unify UC.fail_unify
+    val unify_hop_var = (Unif.e_unify hop_var UC.fail_unify |> unif_types) []
+    val (nat, c) = (@{typ nat}, @{term "0 :: nat"})
+    val (F, P) = (Var (("F", 0), nat --> nat), Var (("P", 0), [nat, nat] ---> nat))
+    val (const, id) = (Abs ("z", nat, c), Abs ("z", nat, Bound 0))
+    (*constructed manually since reading contracts beta-redexes*)
+    val succeeding = [
+      (Abs ("x", nat, Abs ("y", nat, F $ Bound 1)),
+        Abs ("x", nat, Abs ("y", nat, P $ Bound 1 $ (const $ Bound 0)))),
+      (Abs ("x", nat, F $ Bound 0), Abs ("x", nat, P $ Bound 0 $ (const $ (F $ Bound 0)))),
+      apply2 (Syntax.read_term ctxt)
+        ("\<lambda>x y :: nat. (?G :: nat \<Rightarrow> nat, (?F :: nat \<Rightarrow> nat) x)",
+        "\<lambda>x y :: nat. (\<lambda>z :: nat. 0 :: nat, (?P :: nat \<Rightarrow> nat \<Rightarrow> nat) x (?G y))")
+    ]
+    val failing = [
+      (Abs ("x", nat, Abs ("y", nat, F $ Bound 1)),
+        Abs ("x", nat, Abs ("y", nat, P $ Bound 1 $ (@{term Suc} $ (id $ Bound 0))))),
+      (Abs ("x", nat, F $ Bound 0), Abs ("x", nat, P $ Bound 0 $ (id $ (F $ Bound 0))))
+    ]
+  in
+    Lecker.test_group ctxt () [
+      check_unit_tests_hints_unif succeeding true [] "unify_hop_var" unify_hop_var,
+      check_unit_tests_hints_unif failing false [] "unify_hop_var" unify_hop_var
+    ]
+  end
 \<close>
 
 subparagraph \<open>With Unification Hints\<close>

@@ -195,6 +195,21 @@ ML_command\<open>
   end
 \<close>
 
+ML_command\<open>
+  let
+    val ctxt = Proof_Context.set_mode Proof_Context.mode_schematic @{context}
+      |> fold Variable.declare_term [@{term "c :: nat set"}, @{term "d :: nat"}]
+    val read = Syntax.read_term ctxt
+    val hint = Skip_Proof.make_thm (Proof_Context.theory_of ctxt)
+      (read "?x \<equiv> c \<Longrightarrow> card (?x :: nat set) \<equiv> d")
+    val tests = [apply2 read ("(card (?y :: ?'a set), ?y)", "(d, c)")]
+  in
+    Lecker.test_group ctxt () [
+      check_unit_tests_hints_match tests true [hint] "match_hints" match_hints
+    ]
+  end
+\<close>
+
 subsubsection \<open>Unification\<close>
 paragraph \<open>Generated Tests\<close>
 
@@ -264,7 +279,7 @@ ML_command\<open>
   end
 \<close>
 
-subparagraph \<open>Occurrences Removed by Instantiation\<close>
+subparagraph \<open>Variable Instantiated to Itself\<close>
 
 ML_command\<open>
   let

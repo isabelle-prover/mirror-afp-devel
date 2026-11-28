@@ -30,7 +30,7 @@ sig
   type norms = {
     inst_norm_term_lhs : Envir_Normalisation.term_norm,
     inst_norm_term_rhs : Envir_Normalisation.term_norm,
-    (*for all \<sigma>' extending \<sigma>.
+    (*for all \<sigma>' \<supseteq> \<sigma>.
       prop(inst_norm_unif_thm(\<sigma>', thm)) \<equiv>\<^sub>\<alpha> inst_norm_term_lhs(\<sigma>', lhs) \<equiv> inst_norm_term_rhs(\<sigma>', rhs)*)
     inst_norm_unif_thm : Envir_Normalisation.thm_norm,
     (*for all thm. prop(conv(inst_thm_x(\<sigma>, thm))) \<equiv>\<^sub>\<alpha> inst_norm_term_x(\<sigma>, prop(thm))*)

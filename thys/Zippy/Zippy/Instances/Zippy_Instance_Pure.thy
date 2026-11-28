@@ -464,10 +464,10 @@ fun changed_uniquesq st =
     fun are_beta_eta_variants ((p, s), (q, t)) = pointer_eq (s, t) orelse
       (Thm_Util.eq_shyps_hyps (s, t) andalso is_equal (length_ord (apply2 Thm.tpairs_of (s, t)))
       andalso Term_Util.are_variants (p, q))
-    val st = with_prop st
+    val st = Lazy.lazy (fn _ => with_prop st)
   in
     Seq.map with_prop
-    #> Seq.filter (fn st' => not (are_beta_eta_variants (st, st')))
+    #> Seq.filter (fn st' => not (are_beta_eta_variants (Lazy.force st, st')))
     #> distinct_seq fst are_beta_eta_variants
     #> Seq.map snd
   end

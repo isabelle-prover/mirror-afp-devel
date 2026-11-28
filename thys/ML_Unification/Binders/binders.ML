@@ -14,7 +14,7 @@ sig
   type 'a binders = ('a binder) list
   (*add_binders bs1 bs2 adds binders bs1 to binders bs2*)
   val add_binders : 'a binders -> 'a binders -> 'a binders
-  (*creates free variables fresh wrt. the free variables declared in the context*)
+  (*creates fresh free variables wrt. the variables declared in the context*)
   val fix_binders : (string * typ) list -> Proof.context -> term binders * Proof.context
   val fix_binder : (string * typ) -> Proof.context -> term binder * Proof.context
   (*returns types of binders*)

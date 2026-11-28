@@ -28,6 +28,7 @@ struct
     parsers_separator, clasimp_parser_id]
   fun command_update_config config method_with_config s =
     let
+      val s = XML.content_of (YXML.parse_body s)
       val (pfx, sfx) = first_field method_with_config s |> the
         |>> (fn pfx => (not (String.isSuffix "(" pfx) ? suffix "(") pfx)
       val (mid, sfxs) = Substring.full sfx |> (if String.isSuffix "]" sfx
@@ -56,7 +57,7 @@ end
 
 local val registrations = Zip.Try0.mk_registrations Zip.Try.execs
 in
-val _ = map Zip.Try0.gen_register registrations
+val _ = Theory.setup (Context.theory_map (fold Zip.Try0.gen_register registrations))
 val _ = Theory.setup (Config.map_global Try0.schedule
   (prefix (implode_space (map fst registrations) ^ " ")))
 end

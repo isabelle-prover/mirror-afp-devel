@@ -19,7 +19,7 @@ sig
     Unification_Base.unifier
   (*updates passed simplification unifier such that it aborts if no progress was made*)
   (*precondition: terms are normalised*)
-  val simp_unify_progress : (term list * term list -> bool) ->
+  val simp_unify_progress : ((term * term) * (term * term) -> bool) ->
     Envir_Normalisation.term_norm * Envir_Normalisation.term_norm ->
     (Unification_Base.unifier -> Unification_Base.unifier) ->
     Unification_Base.unifier -> Unification_Base.unifier
@@ -98,7 +98,7 @@ fun simp_unify_progress teq (norm_s, norm_t) simp_unify unif binders ctxt (tp as
   let fun unify binders ctxt (s', t') env =
     let val tp' as (s', t') = (Same.commit (norm_s env) s', Same.commit (norm_t env) t')
     in
-      if teq ([s, t], [s', t'])
+      if teq ((s, t), (s', t'))
       then (@{log Logger.DEBUG} ctxt (fn _ => Pretty.block [
             Pretty.str "Simplification of ",
             UUtil.pretty_unif_problem binders ctxt tp,

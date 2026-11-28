@@ -59,11 +59,13 @@ sig
 
   (* normalisation *)
   (*apply normalisers before calling the matcher/unifier.
-  Precondition: for all \<sigma>' extending \<sigma>. inst_norm_term_x(\<sigma>', norm_x(\<sigma>, x)) \<equiv>\<^sub>\<alpha> inst_norm_term_x(\<sigma>', x)*)
+  Precondition: for all \<sigma>' \<supseteq> \<sigma>. inst_norm_term_x(\<sigma>', norm_x(\<sigma>, x)) \<equiv>\<^sub>\<alpha> inst_norm_term_x(\<sigma>', x)*)
   val norm_closed_unifier : Envir_Normalisation.term_norm * Envir_Normalisation.term_norm ->
     Unification_Base.closed_unifier -> Unification_Base.closed_unifier
   val norm_unifier : Envir_Normalisation.term_norm * Envir_Normalisation.term_norm ->
     Unification_Base.unifier -> Unification_Base.unifier
+  (*precondition: the lhs's image contains no schematic term or type variable;
+  use fix_matcher if required*)
   val norm_closed_matcher : Envir_Normalisation.term_norm * Envir_Normalisation.term_norm ->
     Unification_Base.closed_matcher -> Unification_Base.closed_matcher
   val norm_matcher : Envir_Normalisation.term_norm * Envir_Normalisation.term_norm ->
@@ -141,8 +143,17 @@ fun norm_closed_unifier (norm_s, norm_t) unif ctxt (s, t) env =
 
 fun norm_unifier (norms as (_, norm)) unif binders ctxt tp env =
   norm_closed_unifier norms (unif (Binders.norm_binders (norm env) binders)) ctxt tp env
-val norm_closed_matcher = norm_closed_unifier
-val norm_matcher = norm_unifier
+fun norm_closed_matcher norms match ctxt (pt as (p, _)) env =
+  let
+    val unassigned_vars =
+      filter_out (Vartab.defined (Envir.term_env env) o fst) (Term.add_vars p [])
+    fun restore_types (Envir.Envir {maxidx, tenv, tyenv}) = Envir.Envir {maxidx = maxidx,
+      tenv = fold (fn (x, T) => Vartab.map_entry x (apfst (K T))) unassigned_vars tenv,
+      tyenv = tyenv}
+  in norm_closed_unifier norms match ctxt pt env |> Seq.map (apfst restore_types) end
+
+fun norm_matcher (norms as (_, norm)) match binders ctxt pt env =
+  norm_closed_matcher norms (match (Binders.norm_binders (norm env) binders)) ctxt pt env
 
 (* misc *)
 local

@@ -47,9 +47,11 @@ sig
   val joint_norms_of_norms : Unification_Base.norms -> Unification_Base.joint_norms
   val flip_norms : Unification_Base.norms -> Unification_Base.norms
 
+  (*precondition: the matcher produces an instantiated theorem*)
   val beta_norms_match : Unification_Base.norms
   val eta_short_norms_match : Unification_Base.norms
   val beta_eta_short_norms_match : Unification_Base.norms
+  (*precondition: the matcher produces a theorem with instantiated terms*)
   val beta_norms_match_type_unify : Unification_Base.norms
   val eta_short_norms_match_type_unify : Unification_Base.norms
   val beta_eta_short_norms_match_type_unify : Unification_Base.norms
@@ -93,9 +95,6 @@ sig
     Proof.context -> term * term -> Envir.env -> (Envir.env * thm) Seq.seq option
   val comb_comb : Envir_Normalisation.thm_type_norm -> Unification_Base.closed_unifier ->
     Proof.context -> (term * term) -> (term * term) -> Envir.env -> (Envir.env * thm) Seq.seq
-  (*precondition: unify returns theorems with normalised types*)
-  val unify_list : (Type.tyenv -> thm -> thm) -> ('a -> Envir.env -> (Envir.env * thm) Seq.seq) ->
-    'a list -> Envir.env -> (Envir.env * thm list) Seq.seq
   val args_args : Envir_Normalisation.thm_type_norm -> Unification_Base.closed_unifier ->
     Proof.context -> (term list * term list) -> (Envir.env * thm) Seq.seq ->
     (Envir.env * thm) Seq.seq
@@ -274,10 +273,10 @@ fun flip_norms ({inst_norm_term_lhs, inst_norm_term_rhs, inst_norm_unif_thm, ins
 
 local
   val no_inst_thm = K o K I
-  fun norms_match (flags as (beta, _), conv) = {
-    inst_norm_term_lhs = Norm.gen_norm_term_match flags,
-    inst_norm_term_rhs = Norm.gen_norm_term_types (K Same.same) flags,
-    (*precondition: the matcher must produce an instantiated theorem*)
+  fun norms_match (reduction, beta, conv) = {
+    inst_norm_term_lhs = Norm.gen_norm_term_match Norm.norm_type_match NONE reduction,
+    inst_norm_term_rhs =
+      Norm.term_norm_of_term_type_norm (Norm.gen_norm_term_types (K Same.same) reduction),
     inst_norm_unif_thm = inst_norm_thm no_inst_thm conv,
     inst_thm_lhs = Norm.norm_thm_match,
     inst_thm_rhs = no_inst_thm,
@@ -286,26 +285,26 @@ local
       inst_norm_thm (if beta then Norm.beta_norm_thm_match else Norm.norm_thm_match) conv,
     inst_norm_thm_rhs = inst_norm_thm no_inst_thm conv
   }
-  fun norms_match_type_unify (flags as (beta, _), conv) =
+  fun norms_match_type_unify (reduction, beta, conv) =
     let
-      val inst_norm_term = Norm.gen_norm_term_match_type_unify
+      val inst_norm_term = Norm.gen_norm_term_match Norm.norm_type_unif (SOME Norm.norm_type_unif)
       val inst_thm_rhs = Norm.thm_norm_of_thm_type_norm Norm.norm_thm_types_unif
       val inst_norm_thm_rhs = inst_norm_thm inst_thm_rhs conv
     in {
-      inst_norm_term_lhs = inst_norm_term flags,
-      inst_norm_term_rhs = Norm.gen_norm_term_types Norm.norm_type_unif flags,
-      (*precondition: the matcher must produce a theorem with instantiated terms*)
+      inst_norm_term_lhs = inst_norm_term reduction,
+      inst_norm_term_rhs = Norm.term_norm_of_term_type_norm
+        (Norm.gen_norm_term_types Norm.norm_type_unif reduction),
       inst_norm_unif_thm = inst_norm_thm_rhs,
-      inst_thm_lhs = Norm.norm_thm Norm.norm_type_unif (inst_norm_term (false, false)),
+      inst_thm_lhs = Norm.norm_thm Norm.norm_type_unif (inst_norm_term Norm.No_Reduction),
       inst_thm_rhs = inst_thm_rhs,
       conv = conv,
       inst_norm_thm_lhs = inst_norm_thm ((if beta then Norm.beta_norm_thm else Norm.norm_thm)
-        Norm.norm_type_unif (inst_norm_term (beta, false))) conv,
+        Norm.norm_type_unif (inst_norm_term (if beta then Norm.Beta else Norm.No_Reduction))) conv,
       inst_norm_thm_rhs = inst_norm_thm_rhs
     } end
-  fun norms_unif (flags as (beta, _), conv) =
+  fun norms_unif (reduction, beta, conv) =
     let
-      val inst_norm_term = Norm.gen_norm_term_unif flags
+      val inst_norm_term = Norm.gen_norm_term_unif reduction
       val norm_thm = inst_norm_thm
         (if beta then Norm.beta_norm_thm_unif else Norm.norm_thm_unif) conv
     in {
@@ -318,9 +317,9 @@ local
       inst_norm_thm_lhs = norm_thm,
       inst_norm_thm_rhs = norm_thm
     } end
-  val beta = ((true, false), Conversion_Util.beta_conv)
-  val eta_short = ((false, true), Conversion_Util.eta_short_conv)
-  val beta_eta_short = ((true, true), Conversion_Util.beta_eta_short_conv)
+  val beta = (Norm.Beta, true, Conversion_Util.beta_conv)
+  val eta_short = (Norm.Eta_Short, false, Conversion_Util.eta_short_conv)
+  val beta_eta_short = (Norm.Beta_Eta_Short, true, Conversion_Util.beta_eta_short_conv)
 in
 val beta_norms_match = norms_match beta
 val eta_short_norms_match = norms_match eta_short
@@ -342,8 +341,8 @@ exception OPEN
 
 fun norm_check {beta, occurs, bounds} env t =
   let
-    val whnf = Norm.gen_norm_term {norm_type = K Same.same, inst = Norm.Unif_Inst, beta = beta,
-      eta = false, scope = Norm.Weak_Head} env
+    val whnf = (if beta then Norm.beta_weak_head_unif
+      else Norm.gen_norm_term (K Same.same) Norm.Unif_Inst Norm.Deref_Head) env
     fun check_atom _ (Var (y, _)) = if occurs = SOME y then raise OCCURS else ()
       | check_atom d (Bound i) = (case bounds of
           SOME bs => if i >= d andalso not (member (op =) bs (i - d)) then raise OPEN else ()

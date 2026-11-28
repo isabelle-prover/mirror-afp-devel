@@ -20,8 +20,6 @@ signature HIGHER_ORDER_PATTERN_VAR_UNIFICATION =
 sig
   include HAS_LOGGER
 
-  (*uses instantiation and \<beta>-normalisation*)
-  val hop_var_match : Envir.env -> term * term -> (term * term) option
   (*precondition: types of terms are unified*)
   val e_unify : Unification_Base.e_unifier
 end
@@ -36,27 +34,13 @@ structure Comb = Unification_Combinator
 structure Norm = Envir_Normalisation
 structure HOP = Higher_Order_Pattern_Unification
 
-fun hop_var_match env (p, t) =
-  case strip_comb (Same.commit (Norm.beta_weak_head_unif env) p) of
-    (head as Var (x, _), args) =>
-      (let
-        val bs = HOP.bound_args_of env args
-        val t = Same.commit (Util.norm_check {beta = true, occurs = SOME x, bounds = SOME bs} env) t
-      in
-        (*excluded since the matcher would assign ?H to itself*)
-        if (case t of Var (y, _) => x = y | _ => false) then NONE
-        else SOME (list_comb (head, map Bound bs), t)
-      end
-      handle Unification_Base.PATTERN => NONE | Util.OCCURS => NONE | Util.OPEN => NONE)
-  | _ => NONE
-
 local
   exception FALLBACK of Pretty.T
   val form_msg = "?H b1 ... bn \<equiv>\<^sup>? t where ?H does not occur in t and bvars(t) \<subseteq> {b1,...,bn}."
   fun seq_try msg = General_Util.seq_try (FALLBACK (Pretty.str msg))
 in
 
-fun e_unify unif_theory binders ctxt (tp as (s, t)) env = Seq.make (fn _ =>
+fun e_unify unif_theory binders ctxt (st as (s, t)) env = Seq.make (fn _ =>
   let
     val binders' = Lazy.lazy (fn _ =>
       Binders.norm_binders (Norm.norm_term_types_unif (Envir.type_env env)) binders)
@@ -64,23 +48,35 @@ fun e_unify unif_theory binders ctxt (tp as (s, t)) env = Seq.make (fn _ =>
     fun flip_match st = Comb.flip_unifier HOP.match_type_unify (Lazy.force binders') ctxt st
     val seq_try = seq_try "Higher-order pattern matching failed."
     val nargs = length o snd o strip_comb
+    fun hop_var_match (p, t) = case strip_comb p of
+        (head as Var (x, _), args) =>
+          (let
+            val bs = HOP.distinct_bounds_unif env args
+            val t = Same.commit
+              (Util.norm_check {beta = true, occurs = SOME x, bounds = SOME bs} env) t
+          in
+            if (case t of Var (y, _) => x = y | _ => false) then NONE
+            else SOME (list_comb (head, map Bound bs), t)
+          end
+          handle Unification_Base.PATTERN => NONE | Util.OCCURS => NONE | Util.OPEN => NONE)
+      | _ => NONE
   in
     ((@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
         Pretty.str "Higher-order pattern variable E-unifying",
-        Util.pretty_unif_problem binders ctxt tp
+        Util.pretty_unif_problem binders ctxt st
       ] |> Pretty.block |> Pretty.string_of);
-    case (hop_var_match env (s, t), hop_var_match env (t, s)) of
-      (SOME st, SOME (t', s')) => (if nargs (fst st) >= nargs t'
-          then match st else flip_match (s', t')) env
+    case (hop_var_match st, hop_var_match (t, s)) of
+      (SOME st, SOME (t', s')) => env
+        |> (if nargs (fst st) >= nargs t' then match st else flip_match (s', t'))
         |> seq_try
     | (SOME st, _) => match st env |> seq_try
     | (_, SOME (t', s')) => flip_match (s', t') env |> seq_try
     | _ => raise FALLBACK (Pretty.str ("Terms not of the form " ^ form_msg)))
     handle FALLBACK msg => (@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
           msg,
-          Util.pretty_call_theory_unif binders ctxt tp
+          Util.pretty_call_theory_unif binders ctxt st
         ] |> Pretty.block |> Pretty.string_of);
-      unif_theory binders ctxt tp env))
+      unif_theory binders ctxt st env))
     |> Seq.pull
   end)
 end
