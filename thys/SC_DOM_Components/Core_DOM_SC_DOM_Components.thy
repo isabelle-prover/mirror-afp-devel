@@ -1817,7 +1817,7 @@ proof -
       assume "x \<in> parent_child_rel h'"
       then show "x \<in> parent_child_rel h2"
         using object_ptr_kinds_h2_eq3  object_ptr_kinds_h3_eq3 children_eq2_h2 children_eq2_h3
-          mem_Collect_eq object_ptr_kinds_M_eq_h3 select_result_eq split_cong
+          mem_Collect_eq object_ptr_kinds_M_eq_h3 select_result_eq case_prod_cong
         unfolding parent_child_rel_def
         by(simp)
     qed

@@ -354,7 +354,7 @@ proof (induction fs)
 next
   case (Cons a fs)
   then show ?case apply auto
-    using mult.commute mult_smult_right prod.case_distrib smult_smult split_cong split_conv
+    using mult.commute mult_smult_right prod.case_distrib smult_smult case_prod_cong split_conv
     by (simp add: Groups.mult_ac(2) split_beta)
 qed
 
@@ -463,7 +463,7 @@ proof -
   moreover have "... = ((real_of_rat c) * (\<Prod>ai\<in> set fs. case ai of (a,i) \<Rightarrow> rpoly (a ^ i) x))"
     by (simp add: finite_prod_map_of_rat_poly_hom)
   moreover have "... = ((real_of_rat c) * (\<Prod>ai\<in> set fs. case ai of (a,i) \<Rightarrow> (rpoly a x) ^ i))"
-    by (metis (mono_tags, lifting) of_rat_poly_hom.hom_power poly_hom.hom_power split_cong)
+    by (metis (mono_tags, lifting) of_rat_poly_hom.hom_power poly_hom.hom_power case_prod_cong)
   moreover have "...  = ((real_of_rat c) * (prod_list (map (\<lambda>ai. case ai of (a,i) \<Rightarrow> (rpoly a x) ^ i) fs)))"
     by (simp add: fs prod.distinct_set_conv_list)
   ultimately have "rpoly p x = ((real_of_rat c) * (prod_list (map (\<lambda>ai. case ai of (a,i) \<Rightarrow> (rpoly a x) ^ i) fs)))" by auto
@@ -484,7 +484,7 @@ proof -
     by (metis (mono_tags, lifting) case_prod_conv old.prod.exhaust)
   moreover have "... =  squash
      (c * (\<Prod>xa\<leftarrow>fs. case xa of (f, y) \<Rightarrow> (squash (rpoly f x)) ^ y))"
-    using assms(2) sign_vec_index_of map_eq_conv split_cong by (smt (verit, del_insts))
+    using assms(2) sign_vec_index_of map_eq_conv case_prod_cong by (smt (verit, del_insts))
   ultimately show ?thesis using rp
     by (metis (mono_tags, lifting) of_rat_hom.hom_mult squash_idem squash_mult squash_real_of_rat)
 qed
@@ -728,7 +728,7 @@ proof -
     using assms degree_0 square_free_factorizationD(2) apply blast
     by (simp add: prod.case_distrib)
   ultimately show ?thesis
-    by (smt (verit, ccfv_SIG) Polynomial.degree_power_eq Suc_eq_plus1 assms degree_0 map_eq_conv split_cong square_free_factorizationD(2))
+    by (smt (verit, ccfv_SIG) Polynomial.degree_power_eq Suc_eq_plus1 assms degree_0 map_eq_conv case_prod_cong square_free_factorizationD(2))
 qed
 
 subsection "Auxiliary Polynomial Lemmas"

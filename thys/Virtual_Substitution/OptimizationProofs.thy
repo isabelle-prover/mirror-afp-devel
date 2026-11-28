@@ -544,7 +544,7 @@ proof-
   have "insertion f p = sum_list [insertion f term * (f v) ^ i. (term,i)\<leftarrow>(chop (to_list v p))]" using insertion_chop[of f p v] .
   also have "...= (\<Sum>(term, d)\<leftarrow>chop (to_list v p). insertion f term * f v ^ (d-i) * f v ^ i)" 
     using simp
-    by (smt (z3) Pair_inject case_prodE map_eq_conv mult.assoc split_cong) 
+    by (smt (z3) Pair_inject case_prodE map_eq_conv mult.assoc case_prod_cong) 
   also have "... =  (\<Sum>(term, d)\<leftarrow>chop (to_list v p). insertion f term * f v ^ (d - i)) * f v ^ i"
   proof-
     define d where "d = chop(to_list v p)"

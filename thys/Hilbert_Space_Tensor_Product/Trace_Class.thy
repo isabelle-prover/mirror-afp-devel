@@ -3279,7 +3279,7 @@ proof -
     have sum_g_summable: \<open>(\<lambda>x. \<Sum>\<^sub>\<infinity>y\<in>Y x. g x y) summable_on X\<close>
       by (metis (mono_tags, lifting) SigmaI g_def assms(2) infsum_cong summable_on_cong)
     have \<open>(\<Sum>(x,y)\<in>F. f x y) = (\<Sum>(x,y)\<in>F. g x y)\<close>
-      by (smt (verit, ccfv_SIG) g_def split_cong subsetD sum.cong that(1))
+      by (smt (verit, ccfv_SIG) g_def case_prod_cong subsetD sum.cong that(1))
     also have \<open>(\<Sum>(x,y)\<in>F. g x y) \<le> (\<Sum>(x,y)\<in>fst ` F \<times> snd ` F. g x y)\<close>
       using that assms apply (auto intro!: sum_mono2 assms simp: image_iff)
       by force+

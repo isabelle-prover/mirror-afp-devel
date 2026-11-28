@@ -225,9 +225,7 @@ lemma fglb_rep_eq:
   "\<langle>fglb A t\<rangle>\<^sub>f = (if (A = {}) then \<langle>t\<rangle>\<^sub>f else (\<Inter>x\<in>A. \<langle>x\<rangle>\<^sub>f))"
   apply (subgoal_tac "(if (A = {}) then \<langle>t\<rangle>\<^sub>f else (\<Inter>x\<in>A. \<langle>x\<rangle>\<^sub>f)) \<in> {x. finite x}")
    apply (metis Abs_fset_inverse fglb_def)
-  apply (auto)
-  apply (metis finite_INT finite_fset)
-  done
+  by (auto)
 
 lemma FinPow_rep_eq [simp]:
   "fset (FinPow xs) = {ys. ys |\<subseteq>| xs}"

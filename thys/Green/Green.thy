@@ -2693,7 +2693,7 @@ proof -
     then have line_integral_distrib: 
           "(\<Sum>(k,g)\<in>\<gamma>. k * line_integral F {i, j} g) =
            (\<Sum>(k,g)\<in>\<gamma>. k * line_integral F {i} g +  k * line_integral F {j} g)"
-      by (force intro: sum.cong split_cong)
+      by (force intro: sum.cong case_prod_cong)
     have "(\<lambda>x. (case x of (k, g) \<Rightarrow> (k::int) * line_integral F {i} g) + (case x of (k, g) \<Rightarrow> (k::int) * line_integral F {j} g)) =
                                      (\<lambda>x. (case x of (k, g) \<Rightarrow> (k * line_integral F {i} g) +  (k::int) * line_integral F {j} g))"
       using comm_monoid_add_class.sum.distrib by auto
@@ -2810,7 +2810,7 @@ proof -
           by (simp add: distrib_left)
       qed
       then show ?thesis
-        using 0 by (smt (z3) sum.cong split_cong)
+        using 0 by (smt (z3) sum.cong case_prod_cong)
     qed
     show "(\<Sum>(k::int, g)\<in>one_chain_typeI. k * line_integral F {i, j} g) =
           (\<Sum>(k, g)\<in>one_chain_typeI. k * line_integral F {i} g) + (\<Sum>(k::int, g)\<in>one_chain_typeI. k * line_integral F {j} g) \<and>
@@ -3053,7 +3053,7 @@ proof -
           by (simp add: distrib_left)
       qed
       then show ?thesis
-        using 0  by (smt (z3) sum.cong split_cong)
+        using 0  by (smt (z3) sum.cong case_prod_cong)
     qed
     show "(\<Sum>(k::int, g)\<in>one_chain_typeI. k * line_integral F {i, j} g) =
           (\<Sum>(k, g)\<in>one_chain_typeI. k * line_integral F {i} g) + (\<Sum>(k::int, g)\<in>one_chain_typeI. k * line_integral F {j} g) \<and>

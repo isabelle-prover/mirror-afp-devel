@@ -1147,7 +1147,7 @@ proof -
      case_prodE mem_Collect_eq)
   hence \<open>MC1 \<noteq> {} \<and> MC2 \<noteq> {} \<and> Zc \<noteq> {}\<close> 
     by (smt (verit, ccfv_SIG) case_prodE not_empty mem_Collect_eq 
-        prod.inject split_cong) 
+        prod.inject case_prod_cong) 
   hence WZ: \<open>W (M1 CanMod) \<noteq> {} \<and> W (M2 CanMod) \<noteq> {} \<and> Z CanMod \<noteq> {} \<and> 
       Z CanMod \<subseteq> (W (M1 CanMod)) \<times> (W (M2 CanMod))\<close> by auto
   \<comment> \<open>Properties of R1 and R2\<close>

@@ -40,7 +40,7 @@ fun rewrite_rhs_prem thm = rhs_prem_conv (Conv.rewr_conv thm)
  *)
 fun map_opt_simpset use_ugly_rules =
     Simplifier.add_cong @{thm if_cong}
-    #> Simplifier.add_cong @{thm split_cong}
+    #> Simplifier.add_cong @{thm case_prod_cong}
     #> Simplifier.add_cong @{thm HOL.conj_cong}
     #> Simplifier.add_simps @{thms triv_ex_apply} (* fixme: should already be handled by HOL.ex_simps?*)
     #> (if use_ugly_rules then
