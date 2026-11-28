@@ -774,7 +774,7 @@ next
     case (Cons t ts)
     have "?rs (t # ts) = ?r t + ?rs ts" by auto
     also have "\<dots> = ?l t + ?ls ts" using Cons by auto
-    also have "\<dots> = ?ls (t # ts)" by (simp add: replicate_mset_add)
+    also have "\<dots> = ?ls (t # ts)" by simp
     finally show ?case ..
   qed auto
   finally show ?case by simp
