@@ -1760,7 +1760,7 @@ corollary soundness_list:
     and \<open>wf_model M\<close>
   shows \<open>(M, case_tm (\<NN> M) (\<N> M) i) \<Turnstile> p\<close>
   using assms soundness calculus_set
-  by (metis (mono_tags, lifting) model.surjective unit.exhaust split_cong)
+  by (metis (mono_tags, lifting) model.surjective unit.exhaust case_prod_cong)
 
 corollary soundness_nil:
   \<open>[] \<turnstile> (\<^bold>\<circle>i, p) \<Longrightarrow> i \<notin> symbols_fm p \<Longrightarrow> wf_model M \<Longrightarrow> w \<in> \<W> M \<Longrightarrow> (M, w) \<Turnstile> p\<close>

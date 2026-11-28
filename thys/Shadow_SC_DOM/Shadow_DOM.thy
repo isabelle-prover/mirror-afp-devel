@@ -5233,7 +5233,7 @@ lemma a_host_shadow_root_rel_host:
   apply(auto simp add: a_host_shadow_root_rel_def)[1]
   using shadow_root_host_dual
   by (metis (no_types, lifting) Collect_cong a_host_shadow_root_rel_shadow_root
-      local.a_host_shadow_root_rel_def split_cong)
+      local.a_host_shadow_root_rel_def case_prod_cong)
 
 lemma a_ptr_disconnected_node_rel_disconnected_node:
   "h \<turnstile> get_disconnected_nodes document \<rightarrow>\<^sub>r disc_nodes \<Longrightarrow> node_ptr \<in> set disc_nodes \<longleftrightarrow>
@@ -8339,7 +8339,7 @@ h3 \<turnstile> get_disconnected_nodes doc_ptr \<rightarrow>\<^sub>r disc_nodes 
       assume "x \<in> parent_child_rel h'"
       then show "x \<in> parent_child_rel h2"
         using object_ptr_kinds_h2_eq3  object_ptr_kinds_h3_eq3 children_eq2_h2 children_eq2_h3
-          mem_Collect_eq object_ptr_kinds_M_eq_h3 select_result_eq split_cong
+          mem_Collect_eq object_ptr_kinds_M_eq_h3 select_result_eq case_prod_cong
         unfolding CD.parent_child_rel_def
         by(simp)
     qed

@@ -673,7 +673,7 @@ qed
 
 lemma mat_inverse_same: "mat_inverse_var A = mat_inverse A"
   unfolding mat_inverse_var_def mat_inverse_def mat_equal_def
-  by (smt (verit) mat_equal_list_lem split_cong)
+  by (smt (verit) mat_equal_list_lem case_prod_cong)
 
 lemma construct_lhs_matches_solve_for_lhs:
   fixes p:: "real poly"

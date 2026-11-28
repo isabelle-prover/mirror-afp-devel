@@ -279,7 +279,7 @@ lemma darcs_mset_ge_suc:
 lemma darcs_mset_count_sum_aux:
   "(\<Sum>(t1,e1) \<in> fset xs. count (darcs_mset t1) x) = count ((\<Sum>(t,e) \<in> fset xs. darcs_mset t)) x"
   by (smt (verit, ccfv_SIG) count_add_mset count_sum  multi_self_add_other_not_self
-      prod.case prod.case_distrib split_cong sum.cong)
+      prod.case prod.case_distrib case_prod_cong sum.cong)
 
 lemma darcs_mset_count_sum_aux0:
   "x \<notin> snd ` fset xs \<Longrightarrow> count ((\<Sum>(t, e)\<in>fset xs. {#e#})) x = 0"
@@ -806,7 +806,7 @@ qed (simp)
 lemma elem_neq_if_fset_neq:
   "((\<lambda>(t,e). (f t, e)) |`| xs) \<noteq> xs \<Longrightarrow> \<exists>t \<in> fst ` fset xs. f t \<noteq> t"
   by (smt (verit, ccfv_threshold) case_prod_eta case_prod_eta fimage.rep_eq fset_inject fst_conv
-      image_cong image_ident image_subset_iff old.prod.case prod.case_distrib split_cong subsetI)
+      image_cong image_ident image_subset_iff old.prod.case prod.case_distrib case_prod_cong subsetI)
 
 lemma ffold_commute_supset:
   "\<lbrakk>xs |\<subseteq>| ys; P ys; \<And>ys xs. \<lbrakk>xs |\<subseteq>| ys; P ys\<rbrakk> \<Longrightarrow> P xs;

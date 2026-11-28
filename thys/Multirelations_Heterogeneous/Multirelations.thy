@@ -3583,7 +3583,7 @@ proof -
   hence "(U * p)\<down> = {(a,A). (a,A) \<in> U \<and> (\<forall>a \<in> A. (a,{a}) \<in> p)} \<inter>\<inter> U"
     by (smt (verit) Collect_cong case_prodI2 case_prod_conv s_prod_test_var)
   also have "\<dots> = {(a,A). \<forall>a \<in> A. (a,{a}) \<in> p} \<inter>\<inter> U"
-    by (smt (verit) Collect_cong ii_assoc lower_ii_down mem_Collect_eq split_cong subsetD top_down)
+    by (smt (verit) Collect_cong ii_assoc lower_ii_down mem_Collect_eq case_prod_cong subsetD top_down)
   also have "\<dots> = {(a,A). (a,A) \<in> U \<and> (\<forall>a \<in> A. (a,{a}) \<in> p)}"
     by (auto simp: mr_simp)
   also have "\<dots> = U * p"
@@ -3729,7 +3729,7 @@ lemma complement_test_sp_top:
   shows "-(p * U) = \<wrong> p * U"
 proof -
   have "-(p * U) = -{(a,A). (a,{a}) \<in> p \<and> (a,A) \<in> U}"
-    by (metis (no_types, lifting) Collect_cong assms inf.orderE split_cong test_s_prod_var)
+    by (metis (no_types, lifting) Collect_cong assms inf.orderE case_prod_cong test_s_prod_var)
   also have "\<dots> = -{(a,A). (a,{a}) \<in> p}"
     using top_upper_least by auto
   also have "\<dots> = {(a,A). (a,{a}) \<notin> p}"

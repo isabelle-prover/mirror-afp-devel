@@ -7581,7 +7581,7 @@ proof (induction a)
     have "\<forall>f \<in> set F. f \<cdot>\<^sub>p (rm_vars (set Y) \<sigma>) = f"
       by auto
     then have "F = F \<cdot>\<^sub>p\<^sub>a\<^sub>i\<^sub>r\<^sub>s rm_vars (set Y) \<sigma>"
-      by (metis (no_types, lifting) map_idI split_cong subst_apply_pairs_def)
+      by (metis (no_types, lifting) map_idI case_prod_cong subst_apply_pairs_def)
   }
   moreover
   from NegChecks have F'Y: "fv\<^sub>p\<^sub>a\<^sub>i\<^sub>r\<^sub>s F' - set Y = {}"
