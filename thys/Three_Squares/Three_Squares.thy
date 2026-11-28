@@ -833,7 +833,7 @@ next
       by (rule prod.cong; auto)
     also have "... = (\<Prod>q\<in>{q\<in>prime_factors d'. [q = 5] (mod 8) \<or> [q = 7] (mod 8)}.
                       (- 1) ^ multiplicity q d')"
-      using prod.inter_filter[symmetric] by fast
+      unfolding prod.inter_filter[symmetric, of "prime_factors d'", simplified] ..
     also have "... = (- 1) ^ (\<Sum>q\<in>{q\<in>prime_factors d'.
                                    [q = 5] (mod 8) \<or> [q = 7] (mod 8)}.
                               multiplicity q d')"
