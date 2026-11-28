@@ -247,6 +247,9 @@ lemma fset_fset_upto[simp]: "fset (fset_upto m n) = {m..n}"
   apply simp
   using atLeastAtMostSuc_conv by presburger
 
+lemma subset_mset_add_mset_if_subset_eq_mset[intro]: "M\<^sub>1 \<subseteq># M\<^sub>2 \<Longrightarrow> M\<^sub>1 \<subset># add_mset x M\<^sub>2"
+  by (metis mset_subset_trans multi_psub_of_add_self subset_mset.le_less)
+
 lemma minus_mset_replicate_strict_subset_minus_msetI:
   assumes "m < n" and "n < count C L"
   shows "C - replicate_mset n L \<subset># C - replicate_mset m L"
@@ -268,12 +271,12 @@ proof -
 
   have "C - replicate_mset n L = C\<^sub>0 + replicate_mset (Suc k2) L"
     unfolding C_eq n_def
-    by (simp add: replicate_mset_plus)
+    using count_inject by fastforce
   also have "\<dots> \<subset># C\<^sub>0 + replicate_mset (Suc k1) L + replicate_mset (Suc k2) L"
-    by simp
+    by auto
   also have "\<dots> = C - replicate_mset m L"
     unfolding C_eq
-    by (simp add: replicate_mset_plus)
+    by simp
   finally show ?thesis .
 qed
 
