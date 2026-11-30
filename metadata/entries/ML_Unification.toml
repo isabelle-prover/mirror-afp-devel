@@ -45,6 +45,7 @@ kappelmann = "kappelmann_email"
 [history]
 2026-06-15 = "Clarified and unified several invariants across unifiers. Add support for term matching with type unification. Breaking changes: some unifiers now require pre-unified/matched types."
 2026-07-09 = "Added uTHEN attribute."
+2026-11-30 = "Faster and more robust normalisation. Clarified invariants across unifiers, tactics, and unification hints. ML code in attributes and methods is now passed as morphism-aware ML values."
 
 [extra]
 
