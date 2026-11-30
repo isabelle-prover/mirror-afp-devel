@@ -4992,10 +4992,7 @@ proof -
 qed
 
 lemma fv_fo_fmla_list_exists: "fv_fo_fmla_list (Exists n \<phi>) = filter ((\<noteq>) n) (fv_fo_fmla_list \<phi>)"
-  by (auto simp: fv_fo_fmla_list_def)
-     (metis (mono_tags, lifting) distinct_filter distinct_remdups_adj_sort
-      distinct_remdups_id filter_set filter_sort remdups_adj_set sorted_list_of_set_sort_remdups
-      sorted_remdups_adj sorted_sort sorted_sort_id)
+by (auto simp: fv_fo_fmla_list_def filter_sort simp flip: remdups_filter)
 
 lemma eval_exists:
   fixes \<phi> :: "('a :: infinite, 'b) fo_fmla"
@@ -5103,11 +5100,8 @@ proof -
 qed
 
 lemma fv_fo_fmla_list_forall: "fv_fo_fmla_list (Forall n \<phi>) = filter ((\<noteq>) n) (fv_fo_fmla_list \<phi>)"
-  by (auto simp: fv_fo_fmla_list_def)
-     (metis (mono_tags, lifting) distinct_filter distinct_remdups_adj_sort
-      distinct_remdups_id filter_set filter_sort remdups_adj_set sorted_list_of_set_sort_remdups
-      sorted_remdups_adj sorted_sort sorted_sort_id)
-
+by (auto simp: fv_fo_fmla_list_def filter_sort simp flip: remdups_filter)
+ 
 lemma pairwise_take_drop:
   assumes "pairwise P (set (zip xs ys))" "length xs = length ys"
   shows "pairwise P (set (zip (take i xs @ drop (Suc i) xs) (take i ys @ drop (Suc i) ys)))"
