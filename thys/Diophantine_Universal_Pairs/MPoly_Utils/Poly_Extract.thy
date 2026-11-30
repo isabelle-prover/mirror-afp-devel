@@ -285,17 +285,18 @@ val _ =
 
         val input_def_value_with_closed_ints : term = fold lambda (rev intparams) input_def_value
 
-        val full_substitution : (indexname * term) list = 
-          ListPair.zip (map #1 (map dest_Var input_def_params), input_params)
+        val full_substitution = 
+          ListPair.zip (map dest_Var input_def_params, input_params)
 
-        val substitution : (indexname * term) list =
+        val substitution =
           List.filter (fn (_, term) => 
             let 
               val termtype : typ = fastype_of term 
             in termtype <> @{typ "int"} end) 
           full_substitution
 
-        val applied_input_def_value = Misc_Legacy.subst_Vars substitution input_def_value_with_closed_ints;
+        val applied_input_def_value =
+          Term_Subst.instantiate (TVars.empty, Vars.make substitution) input_def_value_with_closed_ints;
 
         val (vars, input_def_value_content) = strip_abs applied_input_def_value;
 
