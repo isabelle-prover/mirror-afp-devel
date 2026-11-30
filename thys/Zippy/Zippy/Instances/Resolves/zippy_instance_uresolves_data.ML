@@ -88,6 +88,9 @@ structure FResolve = FResolve.UResolve_Data
 local open Zippy_Instance_Resolves_Data_Args
   val parse_mode_opt_default = Scan.optional (Args.parens (Parse.!!! PM.parse_key)) (PM.key PM.r)
 in
+val parse_declaration = Scan.lift parse_mode_opt_default
+  :|-- (fn PM.r _ => Resolve.parse_declaration | PM.e _ => EResolve.parse_declaration
+    | PM.d _ => DResolve.parse_declaration | PM.f _ => FResolve.parse_declaration)
 val parse_attribute = Scan.lift parse_mode_opt_default
   :|-- (fn PM.r _ => Resolve.parse_attribute | PM.e _ => EResolve.parse_attribute
     | PM.d _ => DResolve.parse_attribute | PM.f _ => FResolve.parse_attribute)

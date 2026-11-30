@@ -11,6 +11,9 @@ sig
   (*returns false on exceptions other than interrupts*)
   val try_bool : ('a -> bool) -> 'a -> bool
 
+  (*options*)
+  val fold_opt : ('a -> 'b -> 'b) -> 'a option -> 'b -> 'b
+
   (*lists*)
   val find_first_index : ('a -> bool) -> 'a list -> (int * 'a) option
   val find_indices : ('a -> bool) -> 'a list -> int list
@@ -45,6 +48,9 @@ fun flip f x y = f y x
 fun fun_update p y f x = if p x then y else f x
 
 fun try_bool f = try f #> (Option.getOpt o rpair false)
+
+(*options*)
+fun fold_opt f = the_default I o Option.map f
 
 (*lists*)
 fun find_first_index p = get_index (Option.filter p)

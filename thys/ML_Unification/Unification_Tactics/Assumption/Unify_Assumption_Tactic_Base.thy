@@ -2,7 +2,6 @@
 subsection \<open>Assumption Tactic\<close>
 theory Unify_Assumption_Tactic_Base
   imports
-    ML_Attribute_Utils
     ML_Attributes
     ML_Functor_Instances
     ML_Unifiers_Base

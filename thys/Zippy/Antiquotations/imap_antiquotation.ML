@@ -111,8 +111,7 @@ sig
 
   val parse_config_args : (string, string * string, string * string, int, int)
     IMap_Antiquotation_Args.PCA.entries context_parser
-  val attribute : IMap_Antiquotation_Args.config_args -> attribute
-  val parse_attribute : attribute context_parser
+  val parse_map_context : (Context.generic -> Context.generic) context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 
   val parse_antiquotation_args : (Proof.context -> string * Proof.context) context_parser
@@ -170,9 +169,8 @@ val parse_config_args =
     val default_entries = PCA.empty_entries ()
   in PCA.parse_entries_required' Scan.repeat1 true [] parse_entry default_entries end
 
-fun attribute entries = Thm.declaration_attribute (K (map_config_args (PCA.merge_entries entries)))
-
-val parse_attribute = parse_config_args >> attribute
+val parse_map_context = parse_config_args >> (PCA.merge_entries #> map_config_args)
+val parse_attribute = parse_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure imap antiquotation data " ^ enclose "(" ")" FI.long_name)

@@ -107,8 +107,6 @@ sig
   val binding : binding
 
   val parse_arg_entries : Unify_OF_Args.config_args context_parser
-  val set_args_attribute : Unify_OF_Args.config_args -> attribute
-  val parse_set_args_attribute : attribute context_parser
 
   val parse_attribute : attribute context_parser
   val setup_attribute : string option -> local_theory -> local_theory
@@ -164,20 +162,16 @@ val parse_arg_entry =
 val parse_arg_entries =
   PCA.parse_entries_required' Scan.repeat1 true [] parse_arg_entry (PCA.empty_entries ())
 
-fun set_args_attribute entries =
-  Thm.declaration_attribute (K (map_config_args (PCA.merge_entries entries)))
-
-val parse_set_args_attribute = parse_arg_entries >> set_args_attribute
+val set_args = PCA.merge_entries #> map_config_args
 
 val parse_attribute =
   PA.get_rules UOA.arg_parsers key_delim_ahead
-  :-- (fn [] => (parse_set_args_attribute |> Parse.!!!!) >> SOME
-        | _ => parse_set_args_attribute |> Parse.!!!! |> Parse_Util.option')
+  :-- (fn [] => (parse_arg_entries |> Parse.!!!!) >> SOME
+        | _ => parse_arg_entries |> Parse.!!!! |> Parse_Util.option')
     (*if there are no rules, we update the arguments in the context*)
-  >> (fn ([], SOME attr) => attr
+  >> (fn ([], SOME entries) => Thm.declaration_attribute (K (set_args entries))
     (*otherwise, we use the arguments but do not store them in the context*)
-    | (rules, opt_attr) =>
-        apfst (the_default I (Option.map ML_Attribute_Util.attribute_map_context opt_attr))
+    | (rules, opt_entries) => apfst (General_Util.fold_opt set_args opt_entries)
         #> unify_OF_attribute rules)
 
 val setup_attribute = Attrib.local_setup binding parse_attribute o

@@ -60,8 +60,6 @@ sig
     Context.generic -> Context.generic
 
   val try_hints : Unification_Hints_Base.hint_retrieval -> Unification_Base.unifier
-
-  val attribute : Unification_Hints_Args.args -> attribute
 end
 
 functor Unification_Hints_Functor(A :
@@ -94,7 +92,5 @@ val map_prems_unifier = map_args o PA.map_prems_unifier
 
 fun try_hints retrieval binders ctxt  =
   UHA.try_hints (get_args (Context.Proof ctxt)) retrieval binders ctxt
-
-fun attribute entries = Thm.declaration_attribute (K (map_args (PA.merge_entries entries)))
 
 end

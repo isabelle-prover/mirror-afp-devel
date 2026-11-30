@@ -80,13 +80,13 @@ struct
       (Scan.repeats (Scan.unless (Scan.lift (Scan.first ss) >> K ()
           || Parse_Key_Value.key_delim_ahead' (Scan.lift (Parse.$$$ ":")) >> K ())
         Parse_Util.multi_thm))
-      :|-- (fn (m, ths) => Scan.depend (fn context => Scan.succeed (snd (app m ths context), ())))
+      :|-- (fn (m, ths) => Parse_Util.map_context (snd o app m ths))
 
     fun parse_simp_modifiers more_mods = Simplifier.simp_modifiers' @ more_mods |> section
-    val parse_extended_data = Scan.depend (fn context => Extended_Data.parse_attribute
-      >> (fn attr => (ML_Attribute_Util.attribute_map_context attr context, ())))
+    val parse_extended_data = Scan.lift Extended_Data.parse_map_context :|-- Parse_Util.map_context
   in
-  fun parse_extended more_mods = Scan.repeat1 (parse_extended_data || parse_simp_modifiers more_mods
+  fun parse_extended more_mods = Scan.repeat1 (parse_extended_data
+      || parse_simp_modifiers more_mods
       || Parse_Util.fail (K "extended simp modifiers expected"))
     >> K ()
   end

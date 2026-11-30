@@ -56,10 +56,8 @@ sig
   val post_tag : (Zippy_Thm_State.state -> (@{ParaT_args} Zippy_Thm_State.state Seq.seq) emorph)
     ML_Code_Util.value_tag
   val parse_arg_entries : data context_parser
-  val attribute : data -> attribute
-  val parse_attribute : attribute context_parser
+  val parse_map_context : (Context.generic -> Context.generic) context_parser
   val setup_attribute : string option -> local_theory -> local_theory
-  val parse_context_update : unit context_parser
 end
 
 functor Zippy_Run_Data(
@@ -135,14 +133,9 @@ val parse_arg_entries =
       (Scan.lift (Parse.$$$ ":")) parse_value
   in PA.parse_entries_required' Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
 
-fun attribute entries = Thm.declaration_attribute (K (map_data (PA.merge_entries entries)))
-
-val parse_attribute = parse_arg_entries >> attribute
+val parse_map_context = parse_arg_entries >> (PA.merge_entries #> map_data)
+val parse_attribute = parse_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure run data " ^ enclose "(" ")" FI.long_name)
-
-val parse_context_update = parse_attribute
-  :|-- (fn attr => Scan.depend (fn context =>
-    Scan.succeed (ML_Attribute_Util.attribute_map_context attr context, ())))
 end

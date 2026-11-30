@@ -76,8 +76,7 @@ sig
   val binding : binding
 
   val parse_arg_entries : Unify_Fact_Args.config_args context_parser
-  val attribute : Unify_Fact_Args.config_args -> attribute
-  val parse_attribute : attribute context_parser
+  val parse_map_context : (Context.generic -> Context.generic) context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 
   val parse_method : (Proof.context -> Method.method) context_parser
@@ -128,19 +127,17 @@ val parse_arg_entry =
 val parse_arg_entries =
   PCA.parse_entries_required' Scan.repeat1 true [] parse_arg_entry (PCA.empty_entries ())
 
-fun attribute entries =
-  Thm.declaration_attribute (K (map_config_args (PCA.merge_entries entries)))
-
-val parse_attribute = parse_arg_entries >> attribute
+val parse_map_context = parse_arg_entries >> (PCA.merge_entries #> map_config_args)
+val parse_attribute = parse_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure unify-fact data " ^ enclose "(" ")" FI.long_name)
 
 val parse_method =
   PA.get_facts UFA.arg_parsers key_delim_ahead
-  -- (parse_attribute |> Parse.!!!! |> Parse_Util.option')
-  >> (fn (facts, opt_attr) =>
-    the_default I (Option.map ML_Attribute_Util.attribute_map_ctxt opt_attr)
+  -- (parse_map_context |> Parse.!!!! |> Parse_Util.option')
+  >> (fn (facts, opt_map_context) =>
+    General_Util.fold_opt Context.proof_map opt_map_context
     #> Method_Util.METHOD_CONTEXT' (append facts #> unify_fact_tac))
 
 val setup_method = Method.local_setup binding parse_method o

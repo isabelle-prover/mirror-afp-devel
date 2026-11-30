@@ -2,7 +2,6 @@
 section \<open>ML Utils\<close>
 theory ML_Utils
   imports
-    ML_Attribute_Utils
     ML_Conversion_Utils
     ML_Costs_Priorities
     ML_Functor_Instances

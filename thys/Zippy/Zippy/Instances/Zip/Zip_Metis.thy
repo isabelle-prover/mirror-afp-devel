@@ -89,8 +89,7 @@ declare [[zip_init_gc \<open>
         >>= AC.opt (K z) Up3.morph
       end)
   in (id, init) end\<close>]]
-declare [[zip_parse \<open>(@{binding metis}, Zip.Metis.parse_attribute
-  :|-- (fn attr => Scan.depend (ML_Attribute_Util.attribute_map_context attr
-    #> rpair () #> Scan.succeed)))\<close>]]
+declare [[zip_parse \<open>(@{binding metis},
+  Zip.Metis.parse_map_context :|-- Parse_Util.map_context)\<close>]]
 
 end

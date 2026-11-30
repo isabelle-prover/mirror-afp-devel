@@ -31,10 +31,9 @@ sig
   val add_arg_parser : (Parsers_Data.key * Parsers_Data.value) list context_parser
   val del_arg_parser : Parsers_Data.key list context_parser
   val default_arg_parser : Parsers_Data.key option context_parser
-  val add_attribute : (Parsers_Data.key * Parsers_Data.value) list -> attribute
-  val del_attribute : Parsers_Data.key list -> attribute
-  val default_attribute : Parsers_Data.key option -> attribute
-  val parse_attribute : attribute context_parser
+  val entries_map_context : ((Parsers_Data.key * Parsers_Data.value) list, Parsers_Data.key list,
+    Parsers_Data.key option) PA.entries -> Context.generic -> Context.generic
+  val parse_map_context : (Context.generic -> Context.generic) context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 
   val parsers_separator : string
@@ -112,10 +111,6 @@ val del_arg_parser = Parsers_Data.del_arg_parser
 val default_arg_parser =
   PU.option' (PU.ML_value Parsers_Data.key_tag (K "default key must not be empty"))
 
-fun add_attribute key_values = Thm.declaration_attribute (K (fold insert key_values))
-fun del_attribute keys = Thm.declaration_attribute (K (fold delete keys))
-fun default_attribute default = Thm.declaration_attribute (K (map_default (K default)))
-
 val parse_entries =
   let
     val parse_value = PA.parse_entry add_arg_parser del_arg_parser default_arg_parser
@@ -124,14 +119,12 @@ val parse_entries =
     val default_entries = PA.empty_entries ()
   in PA.parse_entries_required' Parse.and_list1' true [] parse_entry default_entries end
 
-fun attribute entries = ML_Attribute_Util.then_attributes (map_filter I [
-    Option.map del_attribute (PA.get_del_safe entries),
-    Option.map add_attribute (PA.get_add_safe entries),
-    Option.map default_attribute (PA.get_default_safe entries)
-  ])
+fun entries_map_context entries = fold delete (these (PA.get_del_safe entries))
+  #> fold insert (these (PA.get_add_safe entries))
+  #> General_Util.fold_opt (K #> map_default) (PA.get_default_safe entries)
 
-val parse_attribute = parse_entries >> attribute
-  || add_arg_parser >> add_attribute
+val parse_map_context = parse_entries >> entries_map_context || add_arg_parser >> fold insert
+val parse_attribute = parse_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure context parsers data " ^ enclose "(" ")" FI.long_name)

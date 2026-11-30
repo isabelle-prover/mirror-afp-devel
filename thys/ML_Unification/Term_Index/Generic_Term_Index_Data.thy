@@ -2,7 +2,6 @@
 subsection \<open>Term Index Data\<close>
 theory Generic_Term_Index_Data
   imports
-    ML_Attribute_Utils
     ML_Attributes
     ML_Functor_Instances
     ML_General_Utils

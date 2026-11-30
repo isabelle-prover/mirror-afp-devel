@@ -9,7 +9,7 @@ sig
   val map_context_tag : (Context.generic -> Context.generic) ML_Code_Util.value_tag
 
   val parse_attribute : attribute context_parser
-  val parse_map_context : attribute context_parser
+  val parse_map_context : (Context.generic -> Context.generic) context_parser
 end
 
 structure ML_Attribute : ML_ATTRIBUTE =
@@ -20,14 +20,15 @@ structure U = ML_Code_Util
 val attribute_tag = U.value_tag \<^unchecked_name>\<open>ML_Attribute.attribute_tag\<close>
 val map_context_tag = U.value_tag \<^unchecked_name>\<open>ML_Attribute.map_context_tag\<close>
 
-fun gen_parse_attribute tag mk_attr = U.parse_value tag
-  >> (fn x => fn y as (context, _) => Context.setmp_generic_context (SOME context) (mk_attr x) y)
+fun gen_parse tag get_context = U.parse_value tag
+  >> (fn f => fn x => Context.setmp_generic_context (SOME (get_context x)) f x)
 
-val parse_attribute = gen_parse_attribute attribute_tag I
-val parse_map_context = gen_parse_attribute map_context_tag (Thm.declaration_attribute o K)
+val parse_attribute = gen_parse attribute_tag fst
+val parse_map_context = gen_parse map_context_tag I
 
 val _ = Theory.setup
   (Attrib.setup \<^binding>\<open>ML_attr\<close> parse_attribute "attribute as ML code" #>
-  Attrib.setup \<^binding>\<open>ML_map_context\<close> parse_map_context "context only attribute as ML code")
+  Attrib.setup \<^binding>\<open>ML_map_context\<close>
+    (parse_map_context >> (K #> Thm.declaration_attribute)) "context only attribute as ML code")
 
 end

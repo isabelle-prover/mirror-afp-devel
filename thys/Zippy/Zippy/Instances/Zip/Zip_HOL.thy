@@ -103,9 +103,8 @@ declare [[zip_init_gc \<open>
     fun init _ focus z = Tac.cons_action_cluster Util.exn (ACMeta.no_descr id) [(focus, data)] z
       >>= AC.opt (K z) Up3.morph
   in (id, init) end\<close>]]
-declare [[zip_parse \<open>(@{binding blast}, Scan.depend (fn context =>
-  Zip.Blast.parse_attribute
-  >> (fn attr => (ML_Attribute_Util.attribute_map_context attr context, ()))))\<close>]]
+declare [[zip_parse \<open>(@{binding blast},
+  Scan.lift Zip.Blast.parse_map_context :|-- Parse_Util.map_context)\<close>]]
 
 subsubsection \<open>Substitution\<close>
 

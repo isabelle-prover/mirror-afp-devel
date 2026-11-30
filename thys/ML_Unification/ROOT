@@ -12,7 +12,6 @@ session ML_Unification = HOL +
     "Logger"
     "Logger/Data_Structures"
     "ML_Utils"
-    "ML_Utils/Attributes"
     "ML_Utils/Conversions"
     "ML_Utils/Costs_Priorities"
     "ML_Utils/Functor_Instances"

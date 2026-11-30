@@ -43,6 +43,8 @@ sig
   val parens' : 'a context_parser -> 'a context_parser
   val bracks' : 'a context_parser -> 'a context_parser
 
+  val map_context : (Context.generic -> Context.generic) -> unit context_parser
+
   val nonempty_list : ('b -> string) -> ('a, 'b, 'c list) istate -> ('a, 'b, 'c list) istate
   val distinct_list : ('a * 'a -> bool) -> ('a list -> 'c -> string) -> ('b, 'c, 'a list) istate ->
     ('b, 'c, 'a list) istate
@@ -115,6 +117,8 @@ fun enclose l r scan = Parse.$$$ l |-- scan --| Parse.$$$ r
 fun enclose' l r scan = Scan.lift (Parse.$$$ l) |-- scan --| Scan.lift (Parse.$$$ r)
 fun parens' scan = enclose' "(" ")" scan
 fun bracks' scan = enclose' "[" "]" scan
+
+fun map_context f = Scan.depend (fn context => Scan.succeed (f context, ()))
 
 fun nonempty_list msg_of = filter (not o null) (K (fail msg_of))
 fun distinct_list eq msg_of = filter (not o has_duplicates eq) (fail o msg_of)

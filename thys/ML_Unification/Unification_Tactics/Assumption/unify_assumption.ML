@@ -58,8 +58,7 @@ sig
   val binding : binding
 
   val parse_arg_entries : Unify_Assumption_Args.args context_parser
-  val attribute : Unify_Assumption_Args.args -> attribute
-  val parse_attribute : attribute context_parser
+  val parse_map_context : (Context.generic -> Context.generic) context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 
   val parse_method : (Proof.context -> Method.method) context_parser
@@ -104,18 +103,15 @@ val parse_arg_entries =
       (Scan.lift (Parse.$$$ ":")) parse_value
   in PA.parse_entries_required' Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
 
-fun attribute entries = Thm.declaration_attribute (K (map_args (PA.merge_entries entries)))
-
-val parse_attribute = parse_arg_entries >> attribute
+val parse_map_context = parse_arg_entries >> (PA.merge_entries #> map_args)
+val parse_attribute = parse_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_attribute = Attrib.local_setup binding
   (Parse.!!!! parse_attribute) o
   the_default ("configure unify-assumption data " ^ enclose "(" ")" FI.long_name)
 
-val parse_method =
-  Parse_Util.option' (Parse.!!!! parse_attribute)
-  >> (fn opt_attr =>
-    the_default I (Option.map ML_Attribute_Util.attribute_map_ctxt opt_attr)
+val parse_method = Parse_Util.option' (Parse.!!!! parse_map_context)
+  >> (fn opt_map_context => General_Util.fold_opt Context.proof_map opt_map_context
     #> SIMPLE_METHOD' o unify_assumption_tac)
 
 val setup_method = Method.local_setup binding parse_method o

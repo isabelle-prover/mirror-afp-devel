@@ -52,8 +52,7 @@ sig
 
   val binding : Binding.binding
   val parse_arg_entries : Extended_Blast_Data_Args.args parser
-  val attribute : Extended_Blast_Data_Args.args -> attribute
-  val parse_attribute : attribute parser
+  val parse_map_context : (Context.generic -> Context.generic) parser
   val setup_attribute : string option -> local_theory -> local_theory
 end
 
@@ -104,10 +103,8 @@ val parse_arg_entries =
     val parse_entry = Parse_Key_Value.parse_entry_cut PA.parse_key (Parse.$$$ ":") parse_value
   in PA.parse_entries_required Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
 
-fun attribute entries = let val update = map_args (PA.merge_entries entries)
-  in Thm.declaration_attribute (Library.K update) end
-
-val parse_attribute = parse_arg_entries >> attribute
+val parse_map_context = parse_arg_entries >> (PA.merge_entries #> map_args)
+val parse_attribute = parse_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_attribute = Attrib.local_setup binding
   (Parse.!!! parse_attribute |> Scan.lift) o

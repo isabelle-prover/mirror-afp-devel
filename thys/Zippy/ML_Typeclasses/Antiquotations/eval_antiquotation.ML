@@ -52,8 +52,7 @@ sig
   val binding : binding
 
   val parse_arg_entries : Eval_Antiquotation_Args.args context_parser
-  val attribute : Eval_Antiquotation_Args.args -> attribute
-  val parse_attribute : attribute context_parser
+  val parse_map_context : (Context.generic -> Context.generic) context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 
   val setup_antiquotation : theory -> theory
@@ -95,9 +94,8 @@ val parse_arg_entries =
     val default_entries = PA.empty_entries ()
   in PA.parse_entries_required' Scan.repeat1 true required_keys parse_entry default_entries end
 
-fun attribute entries = Thm.declaration_attribute (K (map_args (PA.merge_entries entries)))
-
-val parse_attribute = parse_arg_entries >> attribute
+val parse_map_context = parse_arg_entries >> (PA.merge_entries #> map_args)
+val parse_attribute = parse_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure eval antiquotation data " ^ enclose "(" ")" FI.long_name)

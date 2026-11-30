@@ -128,17 +128,13 @@ sig
       @{AllT_args} PResults.presultsq) Zippy_Instance_UResolve_Data_Args.PAA.entries
 
     val insert : data -> Context.generic -> Context.generic
-    val insert_declaration_attribute : add_args -> thm -> Context.generic -> Context.generic
-    val insert_declaration_attribute_context_defaults : add_args -> thm -> Context.generic ->
-      Context.generic
+    val insert_args : add_args -> Context.generic -> Context.generic
 
     type del_args = (thm, thm * Data.term_value -> bool)
       Zippy_Instance_UResolve_Data_Args.PDA.entries
 
     val delete : del_args -> Context.generic -> Context.generic
-    val delete_declaration_attribute : del_args -> thm -> Context.generic -> Context.generic
-    val delete_declaration_attribute_context_defaults : del_args -> thm -> Context.generic ->
-      Context.generic
+    val delete_args : del_args -> Context.generic -> Context.generic
 
     val binding : Binding.binding
     val mk_meta_tag : Tac_AAM.mk_meta ML_Code_Util.value_tag
@@ -149,21 +145,23 @@ sig
     val presultsq_tag : @{AllT_args} PResults.presultsq ML_Code_Util.value_tag
     val del_select_tag : (thm * Data.term_value -> bool) ML_Code_Util.value_tag
 
-    val parse_add_arg_entries_attribute : add_args context_parser
-    val add_attribute : add_args -> attribute
+    val parse_add_arg_entries_no_rule : add_args context_parser
 
-    val parse_del_arg_entries_attribute : del_args context_parser
-    val del_attribute : del_args -> attribute
+    val parse_del_arg_entries_no_rule : del_args context_parser
 
     val parse_config_arg_entries : config context_parser
-    val config_attribute : config -> attribute
 
+    val entries_declaration :
+      (add_args, del_args, config) Zippy_Instance_UResolve_Data_Args.PM.entries ->
+      thm -> Context.generic -> Context.generic
+    val parse_declaration : (thm -> Context.generic -> Context.generic) context_parser
     val parse_attribute : attribute context_parser
     val setup_attribute : (string, string) Either.either -> local_theory -> local_theory
 
-    val parse_add_context_update : unit context_parser
-    val parse_del_context_update : unit context_parser
-    val parse_config_context_update : unit context_parser
+    val parse_add_map_context : (Context.generic -> Context.generic) context_parser
+    val parse_del_map_context : (Context.generic -> Context.generic) context_parser
+    val parse_config_map_context : (Context.generic -> Context.generic) context_parser
+    val parse_entry_map_context : (Context.generic -> Context.generic) context_parser
     val parse_entry_context_update : unit context_parser
     val parse_context_update : unit context_parser
 
@@ -234,7 +232,6 @@ functor Zippy_Instance_UResolve_Data(
   ) : ZIPPY_INSTANCE_URESOLVE_DATA =
 struct
 open Z
-structure AU = ML_Attribute_Util
 structure MCU = ML_Code_Util
 structure PU = Parse_Util
 structure SShow = SpecCheck_Show
@@ -346,14 +343,6 @@ fun insert data context =
     else Data.insert (key_of_thm thm, data) context
   end
 
-fun insert_declaration_attribute args thm context =
-  let val updates = HCGD.mk_updates_default num_new_goals thm (PAA.get_default_update args)
-    (PAA.get_updates args) (Context.proof_of context)
-  in
-    PAA.map_updates (K updates) args |> PAA.map_rule_safe (K (SOME thm))
-    |> PD_entries_from_PAA_entries |> (fn data => insert data context)
-  end
-
 fun add_args_context_defaults args = get_config
   #> (fn cargs => [PAA.norms (PDC.get_norms cargs),
     PAA.unifier (PDC.get_unifier cargs),
@@ -365,29 +354,29 @@ fun add_args_context_defaults args = get_config
   #> PAA.entries_from_entry_list
   #> PAA.merge_entries args
 
-fun insert_declaration_attribute_context_defaults args thm context =
-  insert_declaration_attribute (add_args_context_defaults args context) thm context
+fun insert_args args context =
+  let
+    val args = add_args_context_defaults args context
+    val updates = HCGD.mk_updates_default num_new_goals (PAA.get_rule args)
+      (PAA.get_default_update args) (PAA.get_updates args) (Context.proof_of context)
+  in
+    PAA.map_updates (K updates) args |> PD_entries_from_PAA_entries
+    |> (fn data => insert data context)
+  end
 
 type del_args = (thm, thm * Data.term_value -> bool) PDA.entries
 
 fun delete args = let val thm = PDA.get_rule args
   in Data.delete (key_of_thm thm, curry (PDA.get_select args) thm) end
 
-fun delete_declaration_attribute args thm = PDA.map_rule_safe (K (SOME thm)) args |> delete
-
 fun del_args_context_defaults args = get_config
   #> (fn cargs => [PDA.select (PDC.get_del_select cargs)])
   #> PDA.entries_from_entry_list
   #> PDA.merge_entries args
 
-fun delete_declaration_attribute_context_defaults args thm context =
-  delete_declaration_attribute (del_args_context_defaults args context) thm context
+fun delete_args args context = delete (del_args_context_defaults args context) context
 
 val binding = Binding.make (FI.id, FI.pos)
-
-fun gen_parse_key keys key_to_string key_from_string except = Parse_Key_Value.parse_key
-  (keys |> subtract (op =) except |> map key_to_string)
-  (Option.composePartial (Option.filter (member (op =) except #> not), key_from_string))
 
 val mk_meta_tag = MCU.value_tag (FI.struct_op "mk_meta_tag")
 val empty_action_tag = MCU.value_tag (FI.struct_op "empty_action_tag")
@@ -420,37 +409,31 @@ val parse_add_arg_entry_attribute =
       (PAA.get_unifier parsers) (PAA.get_mk_meta parsers) (PAA.get_empty_action parsers)
       (PAA.get_default_update parsers) (PAA.get_updates parsers) (PAA.get_mk_cud parsers)
       (PAA.get_presultsq parsers)
-    val parse_key = gen_parse_key PAA.keys PAA.key_to_string PAA.key_from_string
+    val parse_key = Parse_Key_Value.parse_key_except PAA.key_to_string PAA.keys PAA.key_from_string
       (map PAA.key [PAA.rule])
   in
     Parse_Key_Value.parse_entry_cut' (Scan.lift parse_key) (Scan.lift (Parse.$$$ ":"))
       parse_value
   end
 
-val parse_add_arg_entries_attribute =
+val parse_add_arg_entries_no_rule =
   PAA.parse_entries_required' Scan.repeat true [] parse_add_arg_entry_attribute
   (PAA.entries_from_entry_list [PAA.updates []])
-
-fun add_attribute args =
-  Thm.declaration_attribute (insert_declaration_attribute_context_defaults args)
 
 val parse_del_arg_entry_attribute =
   let
     val parsers = del_arg_parsers
     val parse_value = PDA.parse_entry Scan.fail (PDA.get_select parsers)
-    val parse_key = gen_parse_key PDA.keys PDA.key_to_string PDA.key_from_string
+    val parse_key = Parse_Key_Value.parse_key_except PDA.key_to_string PDA.keys PDA.key_from_string
       (map PDA.key [PDA.rule])
   in
     Parse_Key_Value.parse_entry_cut' (Scan.lift parse_key) (Scan.lift (Parse.$$$ ":"))
       parse_value
   end
 
-val parse_del_arg_entries_attribute =
+val parse_del_arg_entries_no_rule =
   PDA.parse_entries_required' Scan.repeat true [] parse_del_arg_entry_attribute
   (PDA.empty_entries ())
-
-fun del_attribute args =
-  Thm.declaration_attribute (delete_declaration_attribute_context_defaults args)
 
 val parse_config_arg_entries =
   let
@@ -463,25 +446,37 @@ val parse_config_arg_entries =
     val default_entries = PDC.empty_entries ()
   in PDC.parse_entries_required' Scan.repeat1 true [] parse_entry default_entries end
 
-fun config_attribute entries =
-  Thm.declaration_attribute (K (map_config (PDC.merge_entries entries)))
-
 val parse_entries =
   let
-    val parse_value = PM.parse_entry parse_add_arg_entries_attribute
-      parse_del_arg_entries_attribute parse_config_arg_entries
+    val parse_value = PM.parse_entry parse_add_arg_entries_no_rule
+      parse_del_arg_entries_no_rule parse_config_arg_entries
     val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift PM.parse_key)
       (K (Scan.succeed "")) parse_value
-  in PM.parse_entries_required' Parse.and_list1' true [] parse_entry (PM.empty_entries ()) end
+  in
+    PM.parse_entries_required' Parse.and_list1' true [] parse_entry (PM.empty_entries ())
+    || parse_add_arg_entries_no_rule >> (PM.add #> single #> PM.entries_from_entry_list)
+  end
 
-fun attribute entries = AU.then_attributes (map_filter I [
-    Option.map config_attribute (PM.get_config_safe entries),
-    Option.map del_attribute (PM.get_del_safe entries),
-    Option.map add_attribute (PM.get_add_safe entries)
-  ])
+fun add_declaration args thm = insert_args (PAA.map_rule_safe (K (SOME thm)) args)
+fun del_declaration args thm = delete_args (PDA.map_rule_safe (K (SOME thm)) args)
 
-val parse_attribute = parse_entries >> attribute
-  || parse_add_arg_entries_attribute >> add_attribute
+fun dummy_map_context entries context =
+  let fun err what = error (what ^ " " ^ FI.long_name ^ " data requires a non-dummy theorem.")
+  in
+    if is_some (PM.get_del_safe entries) then err "Deleting"
+    else if is_some (PM.get_add_safe entries) then err "Adding"
+    else General_Util.fold_opt (PDC.merge_entries #> map_config) (PM.get_config_safe entries)
+      context
+  end
+
+fun entries_declaration entries thm =
+  General_Util.fold_opt (PDC.merge_entries #> map_config) (PM.get_config_safe entries)
+  #> General_Util.fold_opt (fn args => del_declaration args thm) (PM.get_del_safe entries)
+  #> General_Util.fold_opt (fn args => add_declaration args thm) (PM.get_add_safe entries)
+
+val parse_declaration = parse_entries >> entries_declaration
+val parse_attribute = parse_entries >> (fn entries =>
+  Thm_Util.declaration_attribute_dummy (dummy_map_context entries) (entries_declaration entries))
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   (Either.cases I (fn what => "configure " ^ what ^ " data " ^ enclose "(" ")" FI.long_name))
@@ -492,26 +487,21 @@ val parse_rules =
   |> PU.nonempty_list (K "List of theorems must not be empty.")
 
 local
-  fun run_attr attr = curry (swap #> AU.apply_attribute attr #> fst)
-  fun gen_add_del_attr_context_update parse_entries attr =
-    parse_rules -- parse_entries
-    :|-- (fn (thms, entries) => Scan.depend (fn context =>
-      fold (run_attr (attr entries)) thms context
-      |> rpair () |> Scan.succeed))
+  fun gen_add_del_map_context parse_entries declaration =
+    parse_rules -- parse_entries >> (fn (thms, args) => fold (declaration args) thms)
 in
-val parse_add_context_update =
-  gen_add_del_attr_context_update parse_add_arg_entries_attribute add_attribute
-val parse_del_context_update =
-  gen_add_del_attr_context_update parse_del_arg_entries_attribute del_attribute
-val parse_config_context_update = parse_config_arg_entries
-  :|-- (fn entries => Scan.depend (AU.attribute_map_context (config_attribute entries)
-    #> rpair () #> Scan.succeed))
+val parse_add_map_context =
+  gen_add_del_map_context parse_add_arg_entries_no_rule add_declaration
+val parse_del_map_context =
+  gen_add_del_map_context parse_del_arg_entries_no_rule del_declaration
+val parse_config_map_context = parse_config_arg_entries >> (PDC.merge_entries #> map_config)
 end
 
-val parse_entry_context_update =
+val parse_entry_map_context =
   Scan.optional (Scan.lift PM.parse_key) (PM.key PM.add)
-  :|-- (fn PM.add _ => parse_add_context_update | PM.del _ => parse_del_context_update
-    | PM.config _ => parse_config_context_update)
+  :|-- (fn PM.add _ => parse_add_map_context | PM.del _ => parse_del_map_context
+    | PM.config _ => parse_config_map_context)
+val parse_entry_context_update = parse_entry_map_context :|-- PU.map_context
 val parse_context_update = Parse.and_list1' parse_entry_context_update >> K ()
 
 (* action data *)

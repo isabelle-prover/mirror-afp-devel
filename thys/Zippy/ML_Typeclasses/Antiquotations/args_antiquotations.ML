@@ -120,8 +120,7 @@ sig
   val arg_binding : binding
 
   val parse_args_entries : Args_Antiquotations_Args.args_args context_parser
-  val args_attribute : Args_Antiquotations_Args.args_args -> attribute
-  val parse_args_attribute : attribute context_parser
+  val parse_args_map_context : (Context.generic -> Context.generic) context_parser
   val setup_args_attribute : string option -> local_theory -> local_theory
 
   val parse_args_antiquotation : (Proof.context -> string) context_parser
@@ -197,17 +196,16 @@ val parse_args_entries =
     val default_entries = PAS.empty_entries ()
   in PAS.parse_entries_required' Scan.repeat1 true [] parse_entry default_entries end
 
-fun args_attribute entries = Thm.declaration_attribute (K (map_data (PAS.merge_entries entries)))
-
-val parse_args_attribute = parse_args_entries >> args_attribute
+val parse_args_map_context = parse_args_entries >> (PAS.merge_entries #> map_data)
+val parse_args_attribute = parse_args_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_args_attribute = Attrib.local_setup args_binding (Parse.!!!! parse_args_attribute) o
   the_default ("configure args antiquotation data " ^ enclose "(" ")" FI.long_name)
 
 val parse_args_antiquotation =
-  (parse_args_attribute |> PU.option')
-  >> (fn opt_attr =>
-    the_default I (Option.map ML_Attribute_Util.attribute_map_ctxt opt_attr)
+  (parse_args_map_context |> PU.option')
+  >> (fn opt_map_context =>
+    General_Util.fold_opt Context.proof_map opt_map_context
     #> mk_args_code)
 
 val setup_args_antiquotation = ML_Antiquotation.declaration args_binding parse_args_antiquotation
@@ -223,16 +221,12 @@ val parse_arg_config_entries =
     val default_entries = PACA.empty_entries ()
   in PACA.parse_entries_required' Scan.repeat1 true [] parse_entry default_entries end
 
-fun arg_config_attribute entries=
-  Thm.declaration_attribute (K (map_data (PAS.merge_entries (PAA_entries_from_PACA_entries entries))))
-
-val parse_arg_config_attribute = parse_arg_config_entries >> arg_config_attribute
-
 val parse_arg_antiquotation =
   PAA.get_n AAA.arg_arg_parsers
-  -- (parse_arg_config_attribute |> Parse.!!!! |> PU.option')
-  >> (fn (n, opt_attr) =>
-    the_default I (Option.map ML_Attribute_Util.attribute_map_ctxt opt_attr)
+  -- (parse_arg_config_entries |> Parse.!!!! |> PU.option')
+  >> (fn (n, opt_entries) =>
+    General_Util.fold_opt (PAA_entries_from_PACA_entries #> PAS.merge_entries #> map_data
+      #> Context.proof_map) opt_entries
     #> mk_arg_code n)
 
 val setup_arg_antiquotation = ML_Antiquotation.declaration arg_binding parse_arg_antiquotation

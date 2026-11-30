@@ -34,9 +34,9 @@ sig
   val key_tag : key ML_Code_Util.value_tag
   val add_arg_parser : (key * value) list context_parser
   val del_arg_parser : key list context_parser
-  val add_attribute : (key * value) list -> attribute
-  val del_attribute : key list -> attribute
-  val parse_attribute : attribute context_parser
+  val entries_map_context : ((key * value) list, key list) PM.entries ->
+    Context.generic -> Context.generic
+  val parse_map_context : (Context.generic -> Context.generic) context_parser
   val setup_attribute : (string, string) Either.either -> local_theory -> local_theory
 end
 
@@ -115,9 +115,6 @@ val key_tag = ML_Code_Util.value_tag (FI.struct_op "key_tag")
 val add_arg_parser = PU.ML_value key_value_tag (K "data to add must not be empty") |> Scan.repeat1
 val del_arg_parser = PU.ML_value key_tag (K "key to delete must not be empty") |> Scan.repeat1
 
-fun add_attribute kvs = Thm.declaration_attribute (K (fold insert kvs))
-fun del_attribute keys = Thm.declaration_attribute (K (fold delete keys))
-
 val parse_entries =
   let
     val parse_value = PM.parse_entry add_arg_parser del_arg_parser
@@ -126,13 +123,11 @@ val parse_entries =
     val default_entries = PM.empty_entries ()
   in PM.parse_entries_required' Parse.and_list1' true [] parse_entry default_entries end
 
-fun attribute entries = ML_Attribute_Util.then_attributes (map_filter I [
-    Option.map del_attribute (PM.get_del_safe entries),
-    Option.map add_attribute (PM.get_add_safe entries)
-  ])
+fun entries_map_context entries = fold delete (these (PM.get_del_safe entries))
+  #> fold insert (these (PM.get_add_safe entries))
 
-val parse_attribute = parse_entries >> attribute
-  || add_arg_parser >> add_attribute
+val parse_map_context = parse_entries >> entries_map_context || add_arg_parser >> fold insert
+val parse_attribute = parse_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   (Either.cases I (fn what => "configure " ^ what ^ " data " ^ enclose "(" ")" FI.long_name))

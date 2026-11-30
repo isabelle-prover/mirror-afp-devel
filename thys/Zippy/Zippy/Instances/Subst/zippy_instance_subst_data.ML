@@ -76,7 +76,7 @@ local
   open Zippy_Instance_Subst_Data_Args
   structure PMD = Zippy_Instance_Hom_Changed_Goals_Data_Args.PM
   val parse_mode_opt_default = Scan.optional (Args.parens (Parse.!!! PM.parse_key)) (PM.key PM.concl)
-  fun gen_parse_attribute asm concl = Scan.lift parse_mode_opt_default
+  fun gen_parse asm concl = Scan.lift parse_mode_opt_default
     :|-- (fn PM.asm _ => asm | PM.concl _ => concl)
   fun gen_setup_attribute binding what parse_attribute =
     Attrib.local_setup binding (Parse.!!!! parse_attribute) o
@@ -85,7 +85,8 @@ local
     let val parse = Scan.lift parse_mode_opt_default :|-- (fn PM.asm _ => asm | PM.concl _ => concl)
     in Parse.and_list1' parse >> K () end
 in
-val parse_attribute = gen_parse_attribute Asm.parse_attribute Concl.parse_attribute
+val parse_declaration = gen_parse Asm.parse_declaration Concl.parse_declaration
+val parse_attribute = gen_parse Asm.parse_attribute Concl.parse_attribute
 
 val binding = Binding.make (FI.id, FI.pos)
 val setup_attribute = gen_setup_attribute binding "subst" parse_attribute

@@ -162,7 +162,8 @@ end
 \<close>
 local_setup\<open>Zip.Context_Parsers.setup_attribute NONE\<close>
 local_setup\<open>Zip.Run.Data.setup_attribute NONE\<close>
-declare [[zip_parse add: \<open>(@{binding run}, Zip.Run.Data.parse_context_update)\<close>]]
+declare [[zip_parse add: \<open>(@{binding run},
+  Zip.Run.Data.parse_map_context :|-- Parse_Util.map_context)\<close>]]
 
 subsubsection \<open>Method\<close>
 

@@ -39,9 +39,9 @@ sig
   val term_selector_tag : (term * (term_value -> bool)) ML_Code_Util.value_tag
   val add_arg_parser : term_value list context_parser
   val del_arg_parser : (term * (term_value -> bool)) list context_parser
-  val add_attribute : term_value list -> attribute
-  val del_attribute : (term * (term_value -> bool)) list -> attribute
-  val parse_attribute : attribute context_parser
+  val entries_map_context : (term_value list, (term * (term_value -> bool)) list) PM.entries ->
+    Context.generic -> Context.generic
+  val parse_map_context : (Context.generic -> Context.generic) context_parser
   val setup_attribute : (string, string) Either.either -> local_theory -> local_theory
 end
 
@@ -144,9 +144,6 @@ val del_arg_parser = gen_arg_parser
   (PU.ML_value selector_tag (K "selector for deletion must not be empty"))
   (PU.ML_value term_selector_tag (K "data for deletion must not be empty"))
 
-fun add_attribute term_values = Thm.declaration_attribute (K (fold insert term_values))
-fun del_attribute term_selectors = Thm.declaration_attribute (K (fold delete term_selectors))
-
 val parse_entries =
   let
     val parse_value = PM.parse_entry add_arg_parser del_arg_parser
@@ -155,13 +152,11 @@ val parse_entries =
     val default_entries = PM.empty_entries ()
   in PM.parse_entries_required' Parse.and_list1' true [] parse_entry default_entries end
 
-fun attribute entries = ML_Attribute_Util.then_attributes (map_filter I [
-    Option.map del_attribute (PM.get_del_safe entries),
-    Option.map add_attribute (PM.get_add_safe entries)
-  ])
+fun entries_map_context entries = fold delete (these (PM.get_del_safe entries))
+  #> fold insert (these (PM.get_add_safe entries))
 
-val parse_attribute = parse_entries >> attribute
-  || add_arg_parser >> add_attribute
+val parse_map_context = parse_entries >> entries_map_context || add_arg_parser >> fold insert
+val parse_attribute = parse_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   (Either.cases I (fn what => "configure " ^ what ^ " data " ^ enclose "(" ")" FI.long_name))

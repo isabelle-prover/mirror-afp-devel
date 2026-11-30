@@ -20,6 +20,7 @@ sig
 
   val pretty_keys : ('k -> string) -> 'k list -> Pretty.T
   val parse_key : string list -> (string -> 'k option) -> 'k parser
+  val parse_key_except : ('k -> string) -> 'k list -> (string -> 'k option) -> 'k list -> 'k parser
 
   val has_required_keys : ('k * ('k, 'v) entry -> bool) -> 'k list -> ('k, 'v) entries -> bool
 
@@ -67,6 +68,13 @@ fun parse_key names key_from_string =
           let val _ = Token.assign (SOME (Token.Literal (false, Markup.quasi_keyword))) tok
           in Scan.succeed key end)
   in Parse.group (K pretty_keys) parse_key end
+
+fun parse_key_except key_to_string keys key_from_string except =
+  let val except = map key_to_string except
+  in
+    parse_key (subtract (op =) except (map key_to_string keys))
+      (Option.composePartial (key_from_string, Option.filter (not o member (op =) except)))
+  end
 
 fun eq_key_entry eq_key (rn, (xn, _)) = eq_key (rn, xn)
 

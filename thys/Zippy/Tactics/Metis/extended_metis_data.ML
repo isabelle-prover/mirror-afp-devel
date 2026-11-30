@@ -70,8 +70,7 @@ sig
 
   val binding : Binding.binding
   val parse_arg_entries : Extended_Metis_Data_Args.args context_parser
-  val attribute : Extended_Metis_Data_Args.args -> attribute
-  val parse_attribute : attribute context_parser
+  val parse_map_context : (Context.generic -> Context.generic) context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 end
 
@@ -96,10 +95,10 @@ structure Data = Generic_Data(
 
 fun map_runs_thms f = PA.map_runs_safe (Option.map (map (apsnd (map f))))
 fun get_args context = Data.get context |> map_runs_thms (Thm.transfer'' context)
-val map_args = Data.map
+fun map_args f = Data.map (f #> map_runs_thms Thm.trim_context)
 
 val get_runs = PA.get_runs o get_args
-fun map_runs f = map_args (PA.map_runs f #> map_runs_thms Thm.trim_context)
+val map_runs = map_args o PA.map_runs
 
 val get_timeout = PA.get_timeout o Data.get
 val map_timeout = map_args o PA.map_timeout
@@ -125,12 +124,9 @@ val parse_arg_entries =
       (Scan.lift (Parse.$$$ ":")) parse_value
   in PA.parse_entries_required' Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
 
-fun attribute entries =
-  let val update = map_args (PA.merge_entries (map_runs_thms Thm.trim_context entries))
-  in Thm.declaration_attribute (Library.K update) end
-
-val parse_attribute = parse_arg_entries >> attribute
-  || PA.get_runs EBDA.arg_parsers >> (fn runs => Thm.declaration_attribute (K (map_runs (K runs))))
+val parse_map_context = parse_arg_entries >> (PA.merge_entries #> map_args)
+  || PA.get_runs EBDA.arg_parsers >> (K #> map_runs)
+val parse_attribute = parse_map_context >> (K #> Thm.declaration_attribute)
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure extended metis data " ^ enclose "(" ")" FI.long_name)

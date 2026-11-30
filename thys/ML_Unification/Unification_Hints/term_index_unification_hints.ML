@@ -166,9 +166,6 @@ sig
   val binding : binding
 
   val parse_add_arg_entries : Prio.prio Term_Index_Unification_Hints_Args.PAA.entries context_parser
-  val add_attribute : Prio.prio Term_Index_Unification_Hints_Args.PAA.entries -> attribute
-
-  val del_attribute : attribute
 
   val retrieval_tag : (term_index * term_index -> Unification_Hints_Base.hint_retrieval)
     ML_Code_Util.value_tag
@@ -179,8 +176,11 @@ sig
     Term_Index_Unification_Hints_Args.PCA.entries
   val parse_config_arg_entries :
     term_index Term_Index_Unification_Hints_Args.config_args context_parser
-  val config_attribute : term_index Term_Index_Unification_Hints_Args.config_args -> attribute
 
+  val entries_declaration : (Prio.prio Term_Index_Unification_Hints_Args.PAA.entries, unit,
+    term_index Term_Index_Unification_Hints_Args.config_args)
+    Term_Index_Unification_Hints_Args.PM.entries -> thm -> Context.generic -> Context.generic
+  val parse_declaration : (thm -> Context.generic -> Context.generic) context_parser
   val parse_attribute : attribute context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 end
@@ -201,7 +201,6 @@ structure TUHP = Prio
 structure PAA = TUHA.PAA
 structure PCA = TUHA.PCA
 structure PM = TUHA.PM
-structure AU = ML_Attribute_Util
 
 structure FI = Functor_Instance(A.FI)
 structure TI = A.TI
@@ -405,11 +404,7 @@ val parse_add_arg_entries =
       (Scan.lift (Parse.$$$ ":")) parse_value
   in PAA.parse_entries_required' Scan.repeat true [] parse_entry default_add_arg_entries end
 
-fun add_attribute entries =
-  let fun update thm = add_hint_prio (thm, PAA.get_prio entries)
-  in Thm.declaration_attribute update end
-
-val del_attribute = Thm.declaration_attribute del_hint
+fun add_declaration entries thm = add_hint_prio (thm, PAA.get_prio entries)
 
 val retrieval_tag = ML_Code_Util.value_tag (FI.struct_op "retrieval_tag")
 
@@ -433,15 +428,10 @@ val parse_config_arg_entries =
     val default_entries = PCA.empty_entries ()
   in PCA.parse_entries_required' Scan.repeat1 true [] parse_entry default_entries end
 
-fun config_attribute entries =
-  let fun map_attribute map x = Thm.declaration_attribute (K (map (K x)))
-  in
-    AU.then_attributes (UH.attribute (TUHA.UHA_PA_entries_from_PCA_entries entries) ::
-      map_filter I [
-        Option.map (map_attribute map_retrieval) (PCA.get_retrieval_safe entries),
-        Option.map (map_attribute map_hint_preprocessor) (PCA.get_hint_preprocessor_safe entries)
-      ])
-  end
+fun config_map_context entries =
+  UH.map_args (UHA.PA.merge_entries (TUHA.UHA_PA_entries_from_PCA_entries entries))
+  #> General_Util.fold_opt (K #> map_retrieval) (PCA.get_retrieval_safe entries)
+  #> General_Util.fold_opt (K #> map_hint_preprocessor) (PCA.get_hint_preprocessor_safe entries)
 
 val parse_entries =
   let
@@ -450,16 +440,27 @@ val parse_entries =
     val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift PM.parse_key)
       (K (Scan.lift (Scan.succeed ""))) parse_value
     val default_entries = PM.empty_entries ()
-  in PM.parse_entries_required' Parse.and_list1' true [] parse_entry default_entries end
+  in
+    PM.parse_entries_required' Parse.and_list1' true [] parse_entry default_entries
+    || parse_add_arg_entries >> (PM.add #> single #> PM.entries_from_entry_list)
+  end
 
-fun attribute entries = AU.then_attributes (map_filter I [
-    Option.map config_attribute (PM.get_config_safe entries),
-    Option.map (K del_attribute) (PM.get_del_safe entries),
-    Option.map add_attribute (PM.get_add_safe entries)
-  ])
+fun dummy_map_context entries context =
+  let fun err what = error (what ^ " " ^ FI.long_name ^ " data requires a non-dummy theorem.")
+  in
+    if is_some (PM.get_del_safe entries) then err "Deleting"
+    else if is_some (PM.get_add_safe entries) then err "Adding"
+    else General_Util.fold_opt config_map_context (PM.get_config_safe entries) context
+  end
 
-val parse_attribute = parse_entries >> attribute
-  || parse_add_arg_entries >> add_attribute
+fun entries_declaration entries thm =
+  General_Util.fold_opt config_map_context (PM.get_config_safe entries)
+  #> General_Util.fold_opt (K (del_hint thm)) (PM.get_del_safe entries)
+  #> General_Util.fold_opt (fn entries => add_declaration entries thm) (PM.get_add_safe entries)
+
+val parse_declaration = parse_entries >> entries_declaration
+val parse_attribute = parse_entries >> (fn entries =>
+  Thm_Util.declaration_attribute_dummy (dummy_map_context entries) (entries_declaration entries))
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure unification hints data " ^ enclose "(" ")" FI.long_name)

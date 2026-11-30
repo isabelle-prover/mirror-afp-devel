@@ -30,6 +30,9 @@ sig
 
   val protect : thm -> thm
   val make_elim : Proof.context -> thm -> thm
+
+  val declaration_attribute_dummy : (Context.generic -> Context.generic) ->
+    (thm -> Context.generic -> Context.generic) -> attribute
 end
 
 structure Thm_Util : THM_UTIL =
@@ -90,5 +93,8 @@ theorems without a context*)
 fun make_elim ctxt thm =
   let val resolve = Thm.biresolution (SOME ctxt) false [(false, thm)] |> HEADGOAL #> Seq.hd
   in zero_var_indexes (resolve revcut_rl) end
+
+fun declaration_attribute_dummy map_context declaration =
+  Thm.declaration_attribute (fn thm => if Thm.is_dummy thm then map_context else declaration thm)
 
 end
