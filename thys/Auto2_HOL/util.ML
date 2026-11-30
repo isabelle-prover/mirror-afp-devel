@@ -550,7 +550,7 @@ fun to_internal_vars ctxt (vars, body) =
                        |> map Free
       val subst = vars ~~ vars'
     in
-      (vars', subst_atomic subst body)
+      (vars', Term_Subst.subst_atomic (Terms.make subst) body)
     end
 
 fun rename_abs_term vars t =

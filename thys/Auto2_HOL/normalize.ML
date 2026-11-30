@@ -304,6 +304,6 @@ fun meta_use_vardefs th =
     end
 
 fun def_subst pairs t =
-    fold (fn p => Term.subst_atomic [p]) pairs t
+    fold (Term_Subst.subst_atomic o Terms.make1) pairs t
 
 end  (* structure Normalizer. *)
