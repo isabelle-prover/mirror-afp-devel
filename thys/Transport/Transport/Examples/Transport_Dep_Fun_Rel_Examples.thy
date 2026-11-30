@@ -19,7 +19,8 @@ context
     transport_rel_if.partial_equivalence_rel_equivalence_if_iff_if_partial_equivalence_rel_equivalence
       [rotated, per_intro]
     transport_Dep_Fun_Rel_no_dep_fun.partial_equivalence_rel_equivalenceI
-      [ML_Krattr \<open>Drule.rearrange_prems [1] #> Drule.rearrange_prems [2]\<close>, per_intro]
+      [ML_attr \<open>Thm.rule_attribute []
+        (K (Drule.rearrange_prems [1] #> Drule.rearrange_prems [2]))\<close>, per_intro]
 begin
 
 interpretation transport L R l r for L R l r .

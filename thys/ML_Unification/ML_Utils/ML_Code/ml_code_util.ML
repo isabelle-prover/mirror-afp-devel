@@ -36,9 +36,12 @@ sig
   type 'a value_tag
   (*the string must be the ML name of the resulting value_tag*)
   val value_tag : string -> 'a value_tag
-  val put_value : 'a value_tag -> 'a -> Context.generic -> Context.generic
-  (*evaluates code of the tag's type*)
-  val eval_value : 'a value_tag -> code * Position.T -> Context.generic -> 'a
+  val put_value : 'a value_tag -> (morphism -> 'a) -> Context.generic -> Context.generic
+  (*evaluates code of the tag's type with "morphism" bound*)
+  val eval_value : 'a value_tag -> code * Position.T -> Context.generic -> morphism -> 'a
+  (*Evaluates code of the next token and stores the value in the token. Reparsing the token returns
+  the stored value with "morphism" bound to the token's morphism.*)
+  val parse_value : 'a value_tag -> 'a context_parser
 end
 
 structure ML_Code_Util : ML_CODE_UTIL =
@@ -72,7 +75,7 @@ fun record delim = map (fn (v, t) => v @ delim @ t)
 
 fun eval_map_context (code, pos) = ML_Context.expression pos (read "Context.>>" @ atomic code)
 
-datatype 'a value_tag = Value_Tag of string * 'a Universal.tag
+datatype 'a value_tag = Value_Tag of string * (morphism -> 'a) Universal.tag
 fun value_tag name = Value_Tag (name, Universal.tag ())
 
 structure Value_Data = Generic_Data(
@@ -83,9 +86,26 @@ structure Value_Data = Generic_Data(
 
 fun put_value (Value_Tag (_, tag)) = Value_Data.put o SOME o Universal.tagInject tag
 
-fun eval_value (Value_Tag (name, tag)) (code, pos) context =
-  Value_Data.put NONE context
-  |> eval_map_context (read ("ML_Code_Util.put_value " ^ name) @ atomic code, pos)
-  |> Value_Data.get |> the |> Universal.tagProject tag
+fun get_value (Value_Tag (_, tag)) = Value_Data.get #> Option.mapPartial (fn x =>
+  if Universal.tagIs tag x then SOME (Universal.tagProject tag x) else NONE)
+
+fun eval_value (vtag as Value_Tag (name, _)) (code, pos) context =
+  eval_map_context (read ("ML_Code_Util.put_value " ^ name) @
+    atomic (read "fn morphism : Morphism.morphism =>" @ atomic code), pos) context
+  |> get_value vtag |> the
+
+fun parse_value vtag =
+  let
+    fun entity f = Morphism.entity (fn phi => put_value vtag (K (f phi)))
+    fun value_of context decl = Morphism.form decl context |> get_value vtag
+      |> Option.map Morphism.form_entity
+  in
+    Scan.peek (fn context => Scan.some (fn tok => (case Token.get_value tok of
+          SOME (Token.Declaration decl) => value_of context decl
+        | _ => NONE))
+      || Scan.ahead Parse.not_eof -- parse_code >> (fn (tok, code) => Token.evaluate
+        (entity #> Token.Declaration) (K (eval_value vtag (code, Token.pos_of tok) context)) tok
+        |> Morphism.form_entity))
+  end
 
 end

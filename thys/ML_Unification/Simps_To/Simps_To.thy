@@ -3,7 +3,7 @@ section \<open>Simps To\<close>
 theory Simps_To
   imports
     ML_Unifiers_Base
-    Setup_Result_Commands
+    Setup_Result_Command
 begin
 
 paragraph \<open>Summary\<close>

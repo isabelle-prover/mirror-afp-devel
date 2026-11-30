@@ -33,13 +33,15 @@ sig
   val delete : term * (term_value -> bool) -> Context.generic -> Context.generic
 
   val binding : Binding.binding
-  val add_arg_parser : (string * ML_Code_Util.code, ML_Code_Util.code) Either.either list parser
-  val del_arg_parser : (string * ML_Code_Util.code, ML_Code_Util.code) Either.either list parser
-  val add_attribute : (string * ML_Code_Util.code, ML_Code_Util.code) Either.either list
-    * Position.T -> attribute
-  val del_attribute : (string * ML_Code_Util.code, ML_Code_Util.code) Either.either list
-    * Position.T -> attribute
-  val parse_attribute : attribute parser
+  val value_tag : value ML_Code_Util.value_tag
+  val term_value_tag : term_value ML_Code_Util.value_tag
+  val selector_tag : (term_value -> bool) ML_Code_Util.value_tag
+  val term_selector_tag : (term * (term_value -> bool)) ML_Code_Util.value_tag
+  val add_arg_parser : term_value list context_parser
+  val del_arg_parser : (term * (term_value -> bool)) list context_parser
+  val add_attribute : term_value list -> attribute
+  val del_attribute : (term * (term_value -> bool)) list -> attribute
+  val parse_attribute : attribute context_parser
   val setup_attribute : (string, string) Either.either -> local_theory -> local_theory
 end
 
@@ -127,42 +129,40 @@ fun delete (t, select) context = map_index (fn ti =>
 
 val binding = Binding.make (FI.id, FI.pos)
 
-fun gen_arg_parser value_msg data_msg =
-  (Args.parens (Parse.term --| Parse.$$$ "," -- PU.nonempty_code (K value_msg)) >> Either.Left
-  || PU.nonempty_code (K data_msg) >> Either.Right)
+val value_tag = MCU.value_tag (FI.struct_op "value_tag")
+val term_value_tag = MCU.value_tag (FI.struct_op "term_value_tag")
+val selector_tag = MCU.value_tag (FI.struct_op "selector_tag")
+val term_selector_tag = MCU.value_tag (FI.struct_op "term_selector_tag")
+
+fun gen_arg_parser parse_value parse_term_value =
+  (PU.parens' (PU.term_pattern --| Scan.lift (Parse.$$$ ",") -- parse_value) || parse_term_value)
   |> Scan.repeat1
-val add_arg_parser =
-  gen_arg_parser "value to add must not be empty" "data to add must not be empty"
-val del_arg_parser =
-  gen_arg_parser "selector for deletion must not be empty" "data for deletion must not be empty"
+val add_arg_parser = gen_arg_parser
+  (PU.ML_value value_tag (K "value to add must not be empty"))
+  (PU.ML_value term_value_tag (K "data to add must not be empty"))
+val del_arg_parser = gen_arg_parser
+  (PU.ML_value selector_tag (K "selector for deletion must not be empty"))
+  (PU.ML_value term_selector_tag (K "data for deletion must not be empty"))
 
-fun prepare_term context =
-  Proof_Context.read_term_pattern (Context.proof_of context) #> ML_Syntax.print_term #> MCU.read
-
-fun gen_attribute op_name (data, pos) (x as (context, _)) =
-  let
-    val args_code = map (Either.cases (fn (t, c) => MCU.tuple [prepare_term context t, c]) I) data
-    val code = MCU.read "fold" @ FI.code_struct_op op_name @ MCU.list args_code
-  in ML_Attribute.run_map_context (code, pos) x end
-val add_attribute = gen_attribute "insert"
-val del_attribute = gen_attribute "delete"
+fun add_attribute term_values = Thm.declaration_attribute (K (fold insert term_values))
+fun del_attribute term_selectors = Thm.declaration_attribute (K (fold delete term_selectors))
 
 val parse_entries =
   let
     val parse_value = PM.parse_entry add_arg_parser del_arg_parser
-    val parse_entry = Parse_Key_Value.parse_entry_cut PM.parse_key (Parse.$$$ ":") parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift PM.parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
     val default_entries = PM.empty_entries ()
-  in PM.parse_entries_required Parse.and_list1 true [] parse_entry default_entries end
+  in PM.parse_entries_required' Parse.and_list1' true [] parse_entry default_entries end
 
-fun attribute (entries, pos) = ML_Attribute_Util.then_attributes (map_filter I [
-    Option.map (del_attribute o rpair pos) (PM.get_del_safe entries),
-    Option.map (add_attribute o rpair pos) (PM.get_add_safe entries)
+fun attribute entries = ML_Attribute_Util.then_attributes (map_filter I [
+    Option.map del_attribute (PM.get_del_safe entries),
+    Option.map add_attribute (PM.get_add_safe entries)
   ])
 
-val parse_attribute = PU.position parse_entries >> attribute
-  || PU.position add_arg_parser >> add_attribute
+val parse_attribute = parse_entries >> attribute
+  || add_arg_parser >> add_attribute
 
-val setup_attribute = Attrib.local_setup binding
-  (Parse.!!! parse_attribute |> Scan.lift) o
+val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   (Either.cases I (fn what => "configure " ^ what ^ " data " ^ enclose "(" ")" FI.long_name))
 end

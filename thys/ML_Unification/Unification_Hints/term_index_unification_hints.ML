@@ -50,9 +50,9 @@ sig
     Unification_Base.unifier, 'ti * 'ti -> Unification_Hints_Base.hint_retrieval,
     Unification_Hints_Base.hint_preprocessor) PCA.entries
 
+  val hint_preprocessor_tag : Unification_Hints_Base.hint_preprocessor ML_Code_Util.value_tag
+
   val add_arg_parsers : (Prio.prio context_parser) PAA.entries
-  val config_arg_parsers : (ML_Code_Util.code parser, ML_Code_Util.code parser,
-    ML_Code_Util.code parser, ML_Code_Util.code parser, ML_Code_Util.code parser) PCA.entries
 end
 
 structure Term_Index_Unification_Hints_Args : TERM_INDEX_UNIFICATION_HINTS_ARGS =
@@ -113,17 +113,10 @@ fun mk_retrieval_sym_pair retrieve = mk_retrieval (retrieve_sym (retrieve_pair r
 type 'ti config_args = (UB.unifier, UB.norms, UB.unifier, 'ti * 'ti -> UHB.hint_retrieval,
   UHB.hint_preprocessor) PCA.entries
 
-val add_arg_parsers = {
-    prio = SOME Prio.parse
-  }
+val hint_preprocessor_tag = ML_Code_Util.value_tag
+  \<^unchecked_name>\<open>Term_Index_Unification_Hints_Args.hint_preprocessor_tag\<close>
 
-val config_arg_parsers = {
-    concl_unifier = UHA.PA.get_concl_unifier_safe UHA.arg_parsers,
-    norms = UHA.PA.get_norms_safe UHA.arg_parsers,
-    prems_unifier = UHA.PA.get_prems_unifier_safe UHA.arg_parsers,
-    retrieval = SOME (Parse_Util.nonempty_code (K "retrieval function must not be empty")),
-    hint_preprocessor = SOME (Parse_Util.nonempty_code (K "hint preprocessor must not be empty"))
-  }
+val add_arg_parsers = {prio = SOME Prio.parse}
 
 end
 
@@ -177,12 +170,16 @@ sig
 
   val del_attribute : attribute
 
-  val parse_config_arg_entries : (ML_Code_Util.code, ML_Code_Util.code, ML_Code_Util.code,
-    ML_Code_Util.code, ML_Code_Util.code) Term_Index_Unification_Hints_Args.PCA.entries parser
-  val config_attribute : (ML_Code_Util.code, ML_Code_Util.code, ML_Code_Util.code,
-      ML_Code_Util.code, ML_Code_Util.code) Term_Index_Unification_Hints_Args.PCA.entries
-      * Position.T ->
-    attribute
+  val retrieval_tag : (term_index * term_index -> Unification_Hints_Base.hint_retrieval)
+    ML_Code_Util.value_tag
+  val config_arg_parsers : (Unification_Base.unifier context_parser,
+    Unification_Base.norms context_parser, Unification_Base.unifier context_parser,
+    (term_index * term_index -> Unification_Hints_Base.hint_retrieval) context_parser,
+    Unification_Hints_Base.hint_preprocessor context_parser)
+    Term_Index_Unification_Hints_Args.PCA.entries
+  val parse_config_arg_entries :
+    term_index Term_Index_Unification_Hints_Args.config_args context_parser
+  val config_attribute : term_index Term_Index_Unification_Hints_Args.config_args -> attribute
 
   val parse_attribute : attribute context_parser
   val setup_attribute : string option -> local_theory -> local_theory
@@ -198,6 +195,7 @@ functor Term_Index_Unification_Hints(A :
 struct
 
 structure UHB = Unification_Hints_Base
+structure UHA = Unification_Hints_Args
 structure TUHA = Term_Index_Unification_Hints_Args
 structure TUHP = Prio
 structure PAA = TUHA.PAA
@@ -208,8 +206,6 @@ structure AU = ML_Attribute_Util
 structure FI = Functor_Instance(A.FI)
 structure TI = A.TI
 
-structure MCU = ML_Code_Util
-structure PU = Parse_Util
 
 val logger = Logger.setup_new_logger Unification_Hints_Base.logger FI.name
 
@@ -415,44 +411,54 @@ fun add_attribute entries =
 
 val del_attribute = Thm.declaration_attribute del_hint
 
+val retrieval_tag = ML_Code_Util.value_tag (FI.struct_op "retrieval_tag")
+
+val config_arg_parsers = {
+    concl_unifier = UHA.PA.get_concl_unifier_safe UHA.arg_parsers,
+    norms = UHA.PA.get_norms_safe UHA.arg_parsers,
+    prems_unifier = UHA.PA.get_prems_unifier_safe UHA.arg_parsers,
+    retrieval = SOME (Parse_Util.ML_value retrieval_tag
+      (K "retrieval function must not be empty")),
+    hint_preprocessor = SOME (Parse_Util.ML_value TUHA.hint_preprocessor_tag
+      (K "hint preprocessor must not be empty"))
+  }
+
 val parse_config_arg_entries =
   let
-    val parsers = TUHA.config_arg_parsers
+    val parsers = config_arg_parsers
     val parse_value = PCA.parse_entry (PCA.get_concl_unifier parsers) (PCA.get_norms parsers)
       (PCA.get_prems_unifier parsers) (PCA.get_retrieval parsers) (PCA.get_hint_preprocessor parsers)
-    val parse_entry = Parse_Key_Value.parse_entry_cut PCA.parse_key (Parse.$$$ ":") parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift PCA.parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
     val default_entries = PCA.empty_entries ()
-  in PCA.parse_entries_required Scan.repeat1 true [] parse_entry default_entries end
+  in PCA.parse_entries_required' Scan.repeat1 true [] parse_entry default_entries end
 
-fun config_attribute (entries, pos) =
-  let
-    fun map_attribute op_name c =
-      (FI.code_struct_op op_name @ MCU.atomic (MCU.read "K" @ MCU.atomic c), pos)
-      |> ML_Attribute.run_map_context
+fun config_attribute entries =
+  let fun map_attribute map x = Thm.declaration_attribute (K (map (K x)))
   in
-    AU.then_attributes (UH.attribute (TUHA.UHA_PA_entries_from_PCA_entries entries, pos) ::
+    AU.then_attributes (UH.attribute (TUHA.UHA_PA_entries_from_PCA_entries entries) ::
       map_filter I [
-        Option.map (map_attribute "map_retrieval") (PCA.get_retrieval_safe entries),
-        Option.map (map_attribute "map_hint_preprocessor") (PCA.get_hint_preprocessor_safe entries)
+        Option.map (map_attribute map_retrieval) (PCA.get_retrieval_safe entries),
+        Option.map (map_attribute map_hint_preprocessor) (PCA.get_hint_preprocessor_safe entries)
       ])
   end
 
 val parse_entries =
   let
     val parse_value = PM.parse_entry parse_add_arg_entries (Scan.succeed ())
-      (Scan.lift parse_config_arg_entries)
+      parse_config_arg_entries
     val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift PM.parse_key)
       (K (Scan.lift (Scan.succeed ""))) parse_value
     val default_entries = PM.empty_entries ()
   in PM.parse_entries_required' Parse.and_list1' true [] parse_entry default_entries end
 
-fun attribute (entries, pos) = AU.then_attributes (map_filter I [
-    Option.map (config_attribute o rpair pos) (PM.get_config_safe entries),
+fun attribute entries = AU.then_attributes (map_filter I [
+    Option.map config_attribute (PM.get_config_safe entries),
     Option.map (K del_attribute) (PM.get_del_safe entries),
     Option.map add_attribute (PM.get_add_safe entries)
   ])
 
-val parse_attribute = PU.position' parse_entries >> attribute
+val parse_attribute = parse_entries >> attribute
   || parse_add_arg_entries >> add_attribute
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o

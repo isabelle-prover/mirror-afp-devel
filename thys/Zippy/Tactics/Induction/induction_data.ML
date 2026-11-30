@@ -39,26 +39,10 @@ sig
 
   type config = (bool, Cases_Data_Args.match) PDC.entries
 
-  val data_parsers : (unit context_parser -> (Induction_Tactic_Base.def_inst option list,
-      (term * term list) option list, ML_Code_Util.code option list)
-      Cases_Data_Args.PIM.entry context_parser,
-    thm context_parser,
-    unit context_parser ->
-      ((string * typ) list, term list * term list, ML_Code_Util.code)
-        Cases_Data_Args.PIM.entry context_parser,
-    unit context_parser -> taking context_parser,
+  val data_parsers : (unit context_parser -> insts context_parser, thm context_parser,
+    unit context_parser -> arbitrary context_parser, unit context_parser -> taking context_parser,
     bool parser, unit context_parser -> thm list context_parser,
-    ML_Code_Util.code parser) PD.entries
-
-  val print_def_insts : Induction_Tactic_Base.def_inst option list -> string
-  val print_arbitrary_fix : (string * typ) list -> string
-  val print_arbitrary_pat : term list * term list -> string
-
-  val code_insts : (Induction_Tactic_Base.def_inst option list, (term * term list) option list,
-      ML_Code_Util.code option list) Cases_Data_Args.PIM.entry -> ML_Code_Util.code
-  val code_arbitrary : ((string * typ) list, term list * term list, ML_Code_Util.code)
-      Cases_Data_Args.PIM.entry -> ML_Code_Util.code
-  val code_taking : taking -> ML_Code_Util.code
+    Cases_Data_Args.match context_parser) PD.entries
 end
 
 structure Induction_Data_Args : INDUCTION_DATA_ARGS =
@@ -67,7 +51,6 @@ struct
 structure PU = Parse_Util
 structure PIM = Cases_Data_Args.PIM
 structure Show = SpecCheck_Show
-structure MCU = ML_Code_Util
 structure CDA = Cases_Data_Args
 structure IHB = Induction_Tactic_Base
 
@@ -188,12 +171,14 @@ fun parse_insts unless =
     in case \<^if_none>\<open>PIM.key PIM.fix\<close> opt_key of
       PIM.fix _ => repeat_unless parse_def_inst >> PIM.fix
     | PIM.pat _ => repeat_unless CDA.parse_inst_pat >> PIM.pat
-    | PIM.pred _ => repeat_unless (Scan.lift CDA.parse_inst_pred) >> PIM.pred
+    | PIM.pred _ => repeat_unless CDA.parse_inst_pred >> PIM.pred
     end)
 
-(* (string * typ) list, term list * term list, term -> bool *)
-val parse_free = PU.term
-  :|-- (fn t => Parse.!!!! (Scan.depend (fn context => Scan.succeed (context, Term.dest_Free t)
+(*terms of closed tokens may have been transformed by a morphism and are dropped if they are no
+longer free variables*)
+val parse_free = Scan.lift Args.internal_term >> try Term.dest_Free
+  || PU.term :|-- (fn t => Parse.!!!! (Scan.depend (fn context =>
+    Scan.succeed (context, SOME (Term.dest_Free t))
     handle TERM _ => PU.fail (fn _ => Pretty.block [
         Pretty.str "Expected a free variable but got ", Show.term (Context.proof_of context) t
       ] |> Pretty.string_of))))
@@ -208,9 +193,10 @@ fun parse_arbitrary unless =
     let fun repeat_unless parse = (if is_none opt_key then Scan.repeat else Scan.repeat1)
       (Scan.unless unless parse)
     in case \<^if_none>\<open>PIM.key PIM.fix\<close> opt_key of
-      PIM.fix _ => repeat_unless parse_free >> PIM.fix
+      PIM.fix _ => repeat_unless parse_free >> (map_filter I #> PIM.fix)
     | PIM.pat _ => parse_arbitrary_patterns repeat_unless >> PIM.pat
-    | PIM.pred _ => Scan.lift (ML_Code_Util.parse_code >> PIM.pred)
+    | PIM.pred _ =>
+        ML_Code_Util.parse_value CDA.inst_pred_tag >> PIM.pred
     end)
 
 val data_parsers = {
@@ -221,23 +207,8 @@ val data_parsers = {
   simp = SOME PU.bool,
   facts = SOME (fn unless => Scan.repeats (Scan.unless unless PU.multi_thm)
     |> PU.nonempty_list (K "must provide at least one fact")),
-  match = SOME (PU.nonempty_code (K "match selector must not be empty"))
+  match = SOME (PU.ML_value CDA.match_tag (K "match selector must not be empty"))
 }
-
-local open ML_Syntax
-in
-val print_def_insts = print_list (print_option IHB.print_def_inst)
-val print_arbitrary_fix = print_list (print_pair print_string print_typ)
-val print_arbitrary_pat = let val print_pat = print_list print_term
-  in print_pair print_pat print_pat end
-end
-
-val code_insts = CDA.code_PIM_entry (print_def_insts #> MCU.read) (CDA.print_insts_pat #> MCU.read)
-  CDA.code_insts_pred
-val code_arbitrary = CDA.code_PIM_entry (print_arbitrary_fix #> MCU.read)
-  (print_arbitrary_pat #> MCU.read)
-  I
-val code_taking = CDA.print_insts_fix #> MCU.read
 end
 
 signature INDUCTION_DATA_ARGS_TACTIC =
@@ -318,36 +289,19 @@ sig
     Context.generic -> Context.generic
 
   val binding : Binding.binding
-  val parse_arg_entries_attribute : ((Induction_Tactic_Base.def_inst option list,
-      (term * term list) option list, ML_Code_Util.code option list) Cases_Data_Args.PIM.entry,
-    thm, ((string * typ) list, term list * term list, ML_Code_Util.code) Cases_Data_Args.PIM.entry,
-    Induction_Data_Args.taking, bool, thm list, ML_Code_Util.code)
-    Induction_Data_Args.PD.entries context_parser
+  val parse_arg_entries_attribute : Induction_Data_Args.data context_parser
 
-  structure Facts_Data_Internal : GENERIC_DATA
+  val add_attribute : Induction_Data_Args.data -> attribute
+  val del_attribute : Induction_Data_Args.data -> attribute
 
-  val add_attribute : ((Induction_Tactic_Base.def_inst option list,
-        (term * term list) option list, ML_Code_Util.code option list) Cases_Data_Args.PIM.entry,
-      thm, ((string * typ) list, term list * term list, ML_Code_Util.code) Cases_Data_Args.PIM.entry,
-      Induction_Data_Args.taking, bool, thm list, ML_Code_Util.code)
-      Induction_Data_Args.PD.entries * Position.T -> attribute
-  val del_attribute : ((Induction_Tactic_Base.def_inst option list,
-        (term * term list) option list, ML_Code_Util.code option list) Cases_Data_Args.PIM.entry,
-      thm, ((string * typ) list, term list * term list, ML_Code_Util.code) Cases_Data_Args.PIM.entry,
-      Induction_Data_Args.taking, bool, thm list, ML_Code_Util.code)
-      Induction_Data_Args.PD.entries * Position.T -> attribute
-
-  val parse_config_arg_entries : (bool, ML_Code_Util.code) Induction_Data_Args.PDC.entries parser
-  val config_attribute : ((bool, ML_Code_Util.code) Induction_Data_Args.PDC.entries * Position.T) ->
-    attribute
+  val parse_config_arg_entries : Induction_Data_Args.config context_parser
+  val config_attribute : Induction_Data_Args.config -> attribute
 
   val parse_attribute : attribute context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 
-  val parse_arg_entries : ((Induction_Tactic_Base.def_inst option list,
-      (term * term list) option list, ML_Code_Util.code option list) Cases_Data_Args.PIM.entry,
-    thm, ((string * typ) list, term list * term list, ML_Code_Util.code) Cases_Data_Args.PIM.entry,
-    Induction_Data_Args.taking, bool, thm list, ML_Code_Util.code)
+  val parse_arg_entries : (Induction_Data_Args.insts, thm, Induction_Data_Args.arbitrary,
+    Induction_Data_Args.taking, bool, thm list, Cases_Data_Args.match)
     Induction_Data_Args.PD.entries context_parser
   val parse_add_context_update : unit context_parser
   val parse_del_context_update : unit context_parser
@@ -368,7 +322,6 @@ structure FI = Functor_Instance(FI)
 
 open Induction_Data_Args
 structure AU = ML_Attribute_Util
-structure MCU = ML_Code_Util
 structure PU = Parse_Util
 structure PIM = Cases_Data_Args.PIM
 
@@ -421,12 +374,12 @@ val delete_declaration_attribute_context_defaults = with_context_defaults delete
 
 val binding = Binding.make (FI.id, FI.pos)
 
-val filter_arg_entries =
+fun filter_arg_entries scan =
   let
     fun filter entries = case (PD.get_insts entries, PD.get_match_safe entries) of
       (PIM.pat _, SOME _) => false | _ => true
     val filter_msg = "Match must only be passed when using patterns for instantiations."
-  in PU.filter filter (K (PU.fail (K filter_msg))) end
+  in PU.filter filter (K (PU.fail (K filter_msg))) scan end
 
 fun gen_parse_key except = Parse_Key_Value.parse_key
   (PD.keys |> subtract (op =) except |> map PD.key_to_string)
@@ -441,7 +394,7 @@ fun gen_parse_arg_entries parse_rule =
       (if parse_rule then PD.get_rule parsers else Scan.fail)
       (PD.get_arbitrary parsers key_delim_ahead) (PD.get_taking parsers key_delim_ahead)
       (Scan.lift (PD.get_simp parsers)) (PD.get_facts parsers key_delim_ahead)
-      (Scan.lift (PD.get_match parsers))
+      (PD.get_match parsers)
     val parse_key = gen_parse_key (PD.key PD.insts :: (if parse_rule then [] else [PD.key PD.rule]))
     val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift parse_key)
       (Scan.lift (Parse.$$$ ":")) parse_value
@@ -453,86 +406,42 @@ fun gen_parse_arg_entries parse_rule =
     >> (fn (insts, entries) => PD.map_insts_safe (K (SOME insts)) entries)
     |> filter_arg_entries
   end
-val parse_arg_entries_attribute = gen_parse_arg_entries false
+val parse_arg_entries_attribute = gen_parse_arg_entries false >> PD.map_rule_safe (K NONE)
 val parse_arg_entries = gen_parse_arg_entries true
 
-fun Args_substructure_op substructure operation =
-  MCU.flat_read ["Induction_Data_Args.", substructure, ".", operation]
-
-structure Facts_Data_Internal = Generic_Data(
-  type T = thm list
-  val empty = []
-  val merge = fst)
-
-val code_bool = Value.print_bool #> MCU.read
-
-fun gen_attribute operation (entries, pos) (context, thm) =
-  let
-    val code_PD_op = Args_substructure_op "PD"
-    val code_from_key = code_PD_op o PD.key_to_string
-    val context = Facts_Data_Internal.put (PD.get_facts entries) context
-    fun code_from_entry (PD.simp b) = code_bool b
-      | code_from_entry (PD.insts insts) = code_insts insts
-      | code_from_entry (PD.arbitrary arbitrary) = code_arbitrary arbitrary
-      | code_from_entry (PD.taking taking) = code_taking taking
-      | code_from_entry (PD.facts _) = FI.code_struct_op \<^unchecked_name>\<open>Facts_Data_Internal.get\<close>
-      | code_from_entry (PD.match c) = c
-      | code_from_entry (PD.rule _) = error "rule may not be passed to induction attribute"
-    val code_entries = PD.key_entry_entries_from_entries entries
-      |> map (fn (k, v) => code_from_key k @ MCU.atomic (code_from_entry v))
-      |> MCU.list
-    val code =
-      let val (thm, context, get_facts) = @{apply 3} MCU.internal_name ("thm", "context", "get_facts")
-      in
-        MCU.reads ["fn", thm, "=> fn", context, "=>"] @ FI.code_struct_op operation @
-          MCU.atomic (code_PD_op "entries_from_entry_list" @ code_entries @
-            MCU.read "|>" @ code_PD_op "map_facts" @
-              MCU.atomic (MCU.reads ["fn", get_facts, "=>", get_facts, context])) @
-          MCU.reads [thm, context]
-      end
-  in ML_Attribute.run_declaration_attribute (code, pos) (context, thm) end
-
-val add_attribute = gen_attribute "insert_declaration_attribute_context_defaults"
-val del_attribute = gen_attribute "delete_declaration_attribute_context_defaults"
+fun add_attribute data =
+  Thm.declaration_attribute (insert_declaration_attribute_context_defaults data)
+fun del_attribute data =
+  Thm.declaration_attribute (delete_declaration_attribute_context_defaults data)
 
 val parse_config_arg_entries =
   let
     val parsers = PDC_entries_from_PD_entries data_parsers
-    val parse_value = PDC.parse_entry (PDC.get_simp parsers) (PDC.get_match parsers)
-    val parse_entry = Parse_Key_Value.parse_entry_cut PDC.parse_key (Parse.$$$ ":") parse_value
+    val parse_value = PDC.parse_entry (Scan.lift (PDC.get_simp parsers)) (PDC.get_match parsers)
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift PDC.parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
     val default_entries = PDC.empty_entries ()
-  in PDC.parse_entries_required Scan.repeat1 true [] parse_entry default_entries end
+  in PDC.parse_entries_required' Scan.repeat1 true [] parse_entry default_entries end
 
-fun config_attribute (entries, pos) =
-  let
-    val code_PDC_op = Args_substructure_op "PDC"
-    val code_from_key = code_PDC_op o PDC.key_to_string
-    fun code_from_entry (PDC.simp b) = code_bool b
-      | code_from_entry (PDC.match c) = c
-    val code_entries = PDC.key_entry_entries_from_entries entries
-      |> map (fn (k, v) => code_from_key k @ MCU.atomic (code_from_entry v))
-      |> MCU.list
-    val code =
-      FI.code_struct_op "map_config" @ MCU.atomic (code_PDC_op "merge_entries" @
-      MCU.atomic (code_PDC_op "entries_from_entry_list" @ code_entries))
-  in ML_Attribute.run_map_context (code, pos) end
+fun config_attribute entries =
+  Thm.declaration_attribute (K (map_config (PDC.merge_entries entries)))
 
 val parse_entries =
   let
     val parse_value = PM.parse_entry parse_arg_entries_attribute parse_arg_entries_attribute
-      (Scan.lift parse_config_arg_entries)
+      parse_config_arg_entries
     val parse_entry = Parse_Key_Value.parse_entry' (Scan.lift PM.parse_key) (K (Scan.succeed ""))
       parse_value
   in PM.parse_entries_required' Parse.and_list1' true [] parse_entry (PM.empty_entries ()) end
 
-fun attribute (entries, pos) = AU.then_attributes (map_filter I [
-    Option.map (config_attribute o rpair pos) (PM.get_config_safe entries),
-    Option.map (del_attribute o rpair pos) (PM.get_del_safe entries),
-    Option.map (add_attribute o rpair pos) (PM.get_add_safe entries)
+fun attribute entries = AU.then_attributes (map_filter I [
+    Option.map config_attribute (PM.get_config_safe entries),
+    Option.map del_attribute (PM.get_del_safe entries),
+    Option.map add_attribute (PM.get_add_safe entries)
   ])
 
-val parse_attribute = PU.position' parse_entries >> attribute
-  || PU.position' parse_arg_entries_attribute >> add_attribute
+val parse_attribute = parse_entries >> attribute
+  || parse_arg_entries_attribute >> add_attribute
 
 val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure induction data " ^ enclose "(" ")" FI.long_name)
@@ -542,14 +451,15 @@ local
       NONE => AU.attribute_map_context attr context
     | SOME thm => AU.apply_attribute attr (context, thm) |> fst)
     |> rpair () |> Scan.succeed
-  fun gen_add_del_attr_context_update attr = PU.position' parse_arg_entries
-    :|-- (fn (entries, pos) => Scan.depend (fn context => run_attr
-      (attr (PD.map_rule_safe (K NONE) entries, pos)) (context, PD.get_rule_safe entries)))
+  fun gen_add_del_attr_context_update attr = parse_arg_entries
+    :|-- (fn entries => Scan.depend (fn context => run_attr
+      (attr (PD.map_rule_safe (K NONE) entries)) (context, PD.get_rule_safe entries)))
 in
 val parse_add_context_update = gen_add_del_attr_context_update add_attribute
 val parse_del_context_update = gen_add_del_attr_context_update del_attribute
-val parse_config_context_update = Scan.lift (PU.position parse_config_arg_entries)
-  :|-- (fn parsed => Scan.depend (fn context => run_attr (config_attribute parsed) (context, NONE)))
+val parse_config_context_update = parse_config_arg_entries
+  :|-- (fn entries =>
+    Scan.depend (fn context => run_attr (config_attribute entries) (context, NONE)))
 end
 
 val parse_entry_context_update =

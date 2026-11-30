@@ -94,13 +94,14 @@ structure Data = Generic_Data(
   val empty = init_args
   val merge = fst)
 
-val get_args = Data.get
+fun map_runs_thms f = PA.map_runs_safe (Option.map (map (apsnd (map f))))
+fun get_args context = Data.get context |> map_runs_thms (Thm.transfer'' context)
 val map_args = Data.map
 
 val get_runs = PA.get_runs o get_args
-val map_runs = map_args o PA.map_runs
+fun map_runs f = map_args (PA.map_runs f #> map_runs_thms Thm.trim_context)
 
-val get_timeout = PA.get_timeout o get_args
+val get_timeout = PA.get_timeout o Data.get
 val map_timeout = map_args o PA.map_timeout
 
 fun f_timeout ctxt i state n time = (@{log Logger.WARN} ctxt (fn _ => Pretty.breaks [
@@ -124,7 +125,8 @@ val parse_arg_entries =
       (Scan.lift (Parse.$$$ ":")) parse_value
   in PA.parse_entries_required' Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
 
-fun attribute entries = let val update = map_args (PA.merge_entries entries)
+fun attribute entries =
+  let val update = map_args (PA.merge_entries (map_runs_thms Thm.trim_context entries))
   in Thm.declaration_attribute (Library.K update) end
 
 val parse_attribute = parse_arg_entries >> attribute

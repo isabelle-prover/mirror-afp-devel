@@ -88,14 +88,13 @@ structure FResolve = FResolve.UResolve_Data
 local open Zippy_Instance_Resolves_Data_Args
   val parse_mode_opt_default = Scan.optional (Args.parens (Parse.!!! PM.parse_key)) (PM.key PM.r)
 in
-val parse_attribute = parse_mode_opt_default
+val parse_attribute = Scan.lift parse_mode_opt_default
   :|-- (fn PM.r _ => Resolve.parse_attribute | PM.e _ => EResolve.parse_attribute
     | PM.d _ => DResolve.parse_attribute | PM.f _ => FResolve.parse_attribute)
 
 val binding = Binding.make (FI.id, FI.pos)
 
-val setup_attribute = Attrib.local_setup binding
-  (Parse.!!! parse_attribute |> Scan.lift) o
+val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   Either.cases I (fn what => "configure " ^ what ^ " data " ^ enclose "(" ")" FI.long_name)
 
 val parse_method =

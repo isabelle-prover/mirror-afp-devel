@@ -6,20 +6,11 @@
 signature ZIPPY_RUN_DATA_ARGS =
 sig
   structure PA : PARSE_ZIPPY_RUN_DATA_ARGS
-  val parsers : (ML_Code_Util.code parser, ML_Code_Util.code parser, ML_Code_Util.code parser)
-    PA.entries
 end
 
 structure Zippy_Run_Data_Args : ZIPPY_RUN_DATA_ARGS =
 struct
-structure PU = Parse_Util
-
 @{parse_entries (struct) PA [init, exec, post]}
-
-val parsers = {
-  init = SOME (PU.nonempty_code (K "initialisation function must not be empty")),
-  exec = SOME (PU.nonempty_code (K "execution function must not be empty")),
-  post = SOME (PU.nonempty_code (K "postprocessing function must not be empty"))}
 end
 
 signature ZIPPY_RUN_DATA =
@@ -59,11 +50,14 @@ sig
   val tac : exec_config -> state -> tactic
 
   val binding : Binding.binding
-  val parse_arg_entries : (ML_Code_Util.code, ML_Code_Util.code, ML_Code_Util.code)
-    Zippy_Run_Data_Args.PA.entries parser
-  val attribute : (ML_Code_Util.code, ML_Code_Util.code, ML_Code_Util.code)
-    Zippy_Run_Data_Args.PA.entries * Position.T -> attribute
-  val parse_attribute : attribute parser
+  val init_tag : (@{ParaT_args} Zippy_Thm_State.state, container1) morph ML_Code_Util.value_tag
+  val exec_tag : (exec_config -> (@{ParaT_args} container1, Zippy_Thm_State.state Seq.seq) morph)
+    ML_Code_Util.value_tag
+  val post_tag : (Zippy_Thm_State.state -> (@{ParaT_args} Zippy_Thm_State.state Seq.seq) emorph)
+    ML_Code_Util.value_tag
+  val parse_arg_entries : data context_parser
+  val attribute : data -> attribute
+  val parse_attribute : attribute context_parser
   val setup_attribute : string option -> local_theory -> local_theory
   val parse_context_update : unit context_parser
 end
@@ -90,6 +84,7 @@ structure FI = Functor_Instance(FI)
 structure ZRDA = Zippy_Run_Data_Args
 structure PA = ZRDA.PA
 structure MCU = ML_Code_Util
+structure PU = Parse_Util
 
 type container1 = @{AllT_args} Z.Z1.ZM.container
 type exec_config = exec_config
@@ -126,36 +121,28 @@ fun tac exec_config s = exec exec_config #> Seq_From_Monad.seq_from_monad s
 
 val binding = Binding.make (FI.id, FI.pos)
 
+val init_tag = MCU.value_tag (FI.struct_op "init_tag")
+val exec_tag = MCU.value_tag (FI.struct_op "exec_tag")
+val post_tag = MCU.value_tag (FI.struct_op "post_tag")
+
 val parse_arg_entries =
   let
-    val parsers = ZRDA.parsers
-    val parse_value = PA.parse_entry (PA.get_init parsers) (PA.get_exec parsers) (PA.get_post parsers)
-    val parse_entry = Parse_Key_Value.parse_entry_cut PA.parse_key (Parse.$$$ ":") parse_value
-  in PA.parse_entries_required Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
+    val parse_value = PA.parse_entry
+      (PU.ML_value init_tag (K "initialisation function must not be empty"))
+      (PU.ML_value exec_tag (K "execution function must not be empty"))
+      (PU.ML_value post_tag (K "postprocessing function must not be empty"))
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift PA.parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
+  in PA.parse_entries_required' Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
 
-fun attribute (entries, pos) =
-  let
-    fun struct_op operation = FI.struct_op operation |> MCU.read
-    fun code_PA_op operation = MCU.read ("Zippy_Run_Data_Args.PA." ^ operation)
-    val code_from_key = code_PA_op o PA.key_to_string
-    fun code_from_entry (PA.init c) = c
-      | code_from_entry (PA.exec c) = c
-      | code_from_entry (PA.post c) = c
-    val code_entries = PA.key_entry_entries_from_entries entries
-      |> List.map (fn (k, v) => code_from_key k @ MCU.atomic (code_from_entry v))
-      |> MCU.list
-    val code =
-      struct_op "map_data" @ MCU.atomic (code_PA_op "merge_entries" @
-      MCU.atomic (code_PA_op "entries_from_entry_list" @ code_entries))
-  in ML_Attribute.run_map_context (code, pos) end
+fun attribute entries = Thm.declaration_attribute (K (map_data (PA.merge_entries entries)))
 
-val parse_attribute = Parse_Util.position parse_arg_entries >> attribute
+val parse_attribute = parse_arg_entries >> attribute
 
-val setup_attribute = Attrib.local_setup binding
-  (Parse.!!! parse_attribute |> Scan.lift) o
+val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure run data " ^ enclose "(" ")" FI.long_name)
 
-val parse_context_update = Scan.lift parse_attribute
+val parse_context_update = parse_attribute
   :|-- (fn attr => Scan.depend (fn context =>
     Scan.succeed (ML_Attribute_Util.attribute_map_context attr context, ())))
 end

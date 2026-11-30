@@ -76,10 +76,10 @@ local
   open Zippy_Instance_Subst_Data_Args
   structure PMD = Zippy_Instance_Hom_Changed_Goals_Data_Args.PM
   val parse_mode_opt_default = Scan.optional (Args.parens (Parse.!!! PM.parse_key)) (PM.key PM.concl)
-  fun gen_parse_attribute asm concl = parse_mode_opt_default
+  fun gen_parse_attribute asm concl = Scan.lift parse_mode_opt_default
     :|-- (fn PM.asm _ => asm | PM.concl _ => concl)
-  fun gen_setup_attribute binding what parse_attribute = Attrib.local_setup binding
-    (Parse.!!! parse_attribute |> Scan.lift) o
+  fun gen_setup_attribute binding what parse_attribute =
+    Attrib.local_setup binding (Parse.!!!! parse_attribute) o
     the_default ("configure " ^ what ^ " data " ^ enclose "(" ")" FI.long_name)
   fun gen_parse_method asm concl =
     let val parse = Scan.lift parse_mode_opt_default :|-- (fn PM.asm _ => asm | PM.concl _ => concl)

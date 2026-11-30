@@ -20,7 +20,8 @@ sig
   val unify_fact_tac : args -> Proof.context -> int -> tactic
   val unify_fact_config_args_tac : config_args -> thm list -> Proof.context -> int -> tactic
 
-  val arg_parsers : (ML_Code_Util.code parser, ML_Code_Util.code parser,
+  val arg_parsers : (Unification_Base.norms context_parser,
+    Unification_Base.unifier context_parser,
     'a context_parser -> thm list context_parser) PA.entries
 end
 
@@ -74,10 +75,9 @@ sig
 
   val binding : binding
 
-  val parse_arg_entries : (ML_Code_Util.code, ML_Code_Util.code) Unify_Fact_Args.PCA.entries parser
-  val attribute : (ML_Code_Util.code, ML_Code_Util.code) Unify_Fact_Args.PCA.entries * Position.T ->
-    attribute
-  val parse_attribute : attribute parser
+  val parse_arg_entries : Unify_Fact_Args.config_args context_parser
+  val attribute : Unify_Fact_Args.config_args -> attribute
+  val parse_attribute : attribute context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 
   val parse_method : (Proof.context -> Method.method) context_parser
@@ -96,7 +96,6 @@ structure PCA = UFA.PCA
 structure PA = UFA.PA
 
 structure FI = Functor_Instance(A.FI)
-structure MCU = ML_Code_Util
 
 structure Data = Generic_Data(
   type T = UFA.config_args
@@ -123,32 +122,23 @@ val parse_arg_entry =
   let
     val parsers = UFA.arg_parsers |> UFA.PCA_entries_from_PA_entries
     val parse_value = PCA.parse_entry (PCA.get_norms parsers) (PCA.get_unifier parsers)
-  in Parse_Key_Value.parse_entry_cut PCA.parse_key (Parse.$$$ ":") parse_value end
+  in Parse_Key_Value.parse_entry_cut' (Scan.lift PCA.parse_key) (Scan.lift (Parse.$$$ ":"))
+    parse_value
+  end
 val parse_arg_entries =
-  PCA.parse_entries_required Scan.repeat1 true [] parse_arg_entry (PCA.empty_entries ())
+  PCA.parse_entries_required' Scan.repeat1 true [] parse_arg_entry (PCA.empty_entries ())
 
-fun attribute (entries, pos) =
-  let
-    fun code_PCA_op operation = MCU.flat_read ["Unify_Fact_Args.PCA.", operation]
-    val code_from_key = code_PCA_op o PCA.key_to_string
-    fun code_from_entry (PCA.norms c) = MCU.atomic c
-      | code_from_entry (PCA.unifier c) = MCU.atomic c
-    val code_entries = PCA.key_entry_entries_from_entries entries
-      |> map (fn (k, v) => code_from_key k @ code_from_entry v)
-      |> MCU.list
-    val code = FI.code_struct_op "map_config_args" @ MCU.atomic (code_PCA_op "merge_entries" @
-      MCU.atomic (code_PCA_op "entries_from_entry_list" @ code_entries))
-  in ML_Attribute.run_map_context (code, pos) end
+fun attribute entries =
+  Thm.declaration_attribute (K (map_config_args (PCA.merge_entries entries)))
 
-val parse_attribute = (parse_arg_entries |> Parse_Util.position) >> attribute
+val parse_attribute = parse_arg_entries >> attribute
 
-val setup_attribute = Attrib.local_setup binding
-  (Parse.!!! parse_attribute |> Scan.lift) o
+val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure unify-fact data " ^ enclose "(" ")" FI.long_name)
 
 val parse_method =
   PA.get_facts UFA.arg_parsers key_delim_ahead
-  -- (parse_attribute |> Parse.!!! |> Parse_Util.option |> Scan.lift)
+  -- (parse_attribute |> Parse.!!!! |> Parse_Util.option')
   >> (fn (facts, opt_attr) =>
     the_default I (Option.map ML_Attribute_Util.attribute_map_ctxt opt_attr)
     #> Method_Util.METHOD_CONTEXT' (append facts #> unify_fact_tac))

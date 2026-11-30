@@ -14,8 +14,8 @@ sig
 
   val try_hints : args -> Unification_Hints_Base.hint_retrieval -> Unification_Base.unifier
 
-  val arg_parsers : (ML_Code_Util.code parser, ML_Code_Util.code parser, ML_Code_Util.code parser)
-    PA.entries
+  val arg_parsers : (Unification_Base.unifier context_parser,
+    Unification_Base.norms context_parser, Unification_Base.unifier context_parser) PA.entries
 end
 
 structure Unification_Hints_Args : UNIFICATION_HINTS_ARGS =
@@ -61,8 +61,7 @@ sig
 
   val try_hints : Unification_Hints_Base.hint_retrieval -> Unification_Base.unifier
 
-  val attribute : (ML_Code_Util.code, ML_Code_Util.code, ML_Code_Util.code)
-    Unification_Hints_Args.PA.entries * Position.T -> attribute
+  val attribute : Unification_Hints_Args.args -> attribute
 end
 
 functor Unification_Hints_Functor(A :
@@ -75,7 +74,6 @@ struct
 structure UHA = Unification_Hints_Args
 structure PA = UHA.PA
 structure FI = Functor_Instance(A.FI)
-structure MCU = ML_Code_Util
 
 structure Data = Generic_Data(
   type T = UHA.args
@@ -97,19 +95,6 @@ val map_prems_unifier = map_args o PA.map_prems_unifier
 fun try_hints retrieval binders ctxt  =
   UHA.try_hints (get_args (Context.Proof ctxt)) retrieval binders ctxt
 
-fun attribute (entries, pos) =
-  let
-    fun code_PA_op operation = MCU.flat_read ["Unification_Hints_Args.PA.", operation]
-    val code_from_key = code_PA_op o PA.key_to_string
-    fun code_from_entry (PA.concl_unifier c) = c
-      | code_from_entry (PA.norms c) = c
-      | code_from_entry (PA.prems_unifier c) = c
-    val code_entries = PA.key_entry_entries_from_entries entries
-      |> map (fn (k, v) => code_from_key k @ MCU.atomic (code_from_entry v))
-      |> MCU.list
-    val code =
-      FI.code_struct_op "map_args" @ MCU.atomic (code_PA_op "merge_entries" @
-      MCU.atomic (code_PA_op "entries_from_entry_list" @ code_entries))
-  in ML_Attribute.run_map_context (code, pos) end
+fun attribute entries = Thm.declaration_attribute (K (map_args (PA.merge_entries entries)))
 
 end

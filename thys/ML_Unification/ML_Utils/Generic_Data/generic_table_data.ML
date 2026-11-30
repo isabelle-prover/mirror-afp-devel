@@ -30,11 +30,13 @@ sig
   val delete : key -> Context.generic -> Context.generic
 
   val binding : Binding.binding
-  val add_arg_parser : ML_Code_Util.code list parser
-  val del_arg_parser : ML_Code_Util.code list parser
-  val add_attribute : ML_Code_Util.code list * Position.T -> attribute
-  val del_attribute : ML_Code_Util.code list * Position.T -> attribute
-  val parse_attribute : attribute parser
+  val key_value_tag : (key * value) ML_Code_Util.value_tag
+  val key_tag : key ML_Code_Util.value_tag
+  val add_arg_parser : (key * value) list context_parser
+  val del_arg_parser : key list context_parser
+  val add_attribute : (key * value) list -> attribute
+  val del_attribute : key list -> attribute
+  val parse_attribute : attribute context_parser
   val setup_attribute : (string, string) Either.either -> local_theory -> local_theory
 end
 
@@ -53,7 +55,6 @@ struct
 open A
 structure FI = Functor_Instance(A.FI)
 structure Show = SpecCheck_Show_Base
-structure MCU = ML_Code_Util
 structure PU = Parse_Util
 
 val logger = Logger.setup_new_logger parent_logger FI.name
@@ -108,31 +109,31 @@ fun delete key context = map_table (fn table =>
 
 val binding = Binding.make (FI.id, FI.pos)
 
-val add_arg_parser = PU.nonempty_code (K "data to add must not be empty") |> Scan.repeat1
-val del_arg_parser = PU.nonempty_code (K "key to delete must not be empty") |> Scan.repeat1
+val key_value_tag = ML_Code_Util.value_tag (FI.struct_op "key_value_tag")
+val key_tag = ML_Code_Util.value_tag (FI.struct_op "key_tag")
 
-fun gen_attribute op_name (data, pos) =
-  let val code = MCU.read "fold" @ FI.code_struct_op op_name @ MCU.list data
-  in ML_Attribute.run_map_context (code, pos) end
-val add_attribute = gen_attribute "insert"
-val del_attribute = gen_attribute "delete"
+val add_arg_parser = PU.ML_value key_value_tag (K "data to add must not be empty") |> Scan.repeat1
+val del_arg_parser = PU.ML_value key_tag (K "key to delete must not be empty") |> Scan.repeat1
+
+fun add_attribute kvs = Thm.declaration_attribute (K (fold insert kvs))
+fun del_attribute keys = Thm.declaration_attribute (K (fold delete keys))
 
 val parse_entries =
   let
     val parse_value = PM.parse_entry add_arg_parser del_arg_parser
-    val parse_entry = Parse_Key_Value.parse_entry_cut PM.parse_key (Parse.$$$ ":") parse_value
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift PM.parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
     val default_entries = PM.empty_entries ()
-  in PM.parse_entries_required Parse.and_list1 true [] parse_entry default_entries end
+  in PM.parse_entries_required' Parse.and_list1' true [] parse_entry default_entries end
 
-fun attribute (entries, pos) = ML_Attribute_Util.then_attributes (map_filter I [
-    Option.map (del_attribute o rpair pos) (PM.get_del_safe entries),
-    Option.map (add_attribute o rpair pos) (PM.get_add_safe entries)
+fun attribute entries = ML_Attribute_Util.then_attributes (map_filter I [
+    Option.map del_attribute (PM.get_del_safe entries),
+    Option.map add_attribute (PM.get_add_safe entries)
   ])
 
-val parse_attribute = PU.position parse_entries >> attribute
-  || PU.position add_arg_parser >> add_attribute
+val parse_attribute = parse_entries >> attribute
+  || add_arg_parser >> add_attribute
 
-val setup_attribute = Attrib.local_setup binding
-  (Parse.!!! parse_attribute |> Scan.lift) o
+val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   (Either.cases I (fn what => "configure " ^ what ^ " data " ^ enclose "(" ")" FI.long_name))
 end

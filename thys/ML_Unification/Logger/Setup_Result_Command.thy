@@ -1,13 +1,12 @@
 \<^marker>\<open>creator "Kevin Kappelmann"\<close>
-subsection \<open>Setup Result Commands\<close>
-theory Setup_Result_Commands
+subsection \<open>Setup Result Command\<close>
+theory Setup_Result_Command
   imports Pure
   keywords "setup_result" :: thy_decl
-  and "local_setup_result" :: thy_decl
 begin
 
 paragraph \<open>Summary\<close>
-text \<open>Setup and local setup with result commands\<close>
+text \<open>Setup with result command\<close>
 ML\<open>
   let
     fun setup_result (name, (source, pos)) =
@@ -19,11 +18,7 @@ ML\<open>
   in
     Outer_Syntax.command \<^command_keyword>\<open>setup_result\<close>
       "ML setup with result for global theory"
-      (parse >> (setup_result #> Context.theory_map #> Toplevel.theory));
-    Outer_Syntax.local_theory \<^command_keyword>\<open>local_setup_result\<close>
-      "ML setup with result for local theory"
-      (parse >> (setup_result #> K #>
-        Local_Theory.declaration {pos = \<^here>, syntax = false, pervasive = false}))
+      (parse >> (setup_result #> Context.theory_map #> Toplevel.theory))
   end
 \<close>
 

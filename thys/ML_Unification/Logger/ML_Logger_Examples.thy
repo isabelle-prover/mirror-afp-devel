@@ -4,7 +4,7 @@ theory ML_Logger_Examples
   imports
     ML_Attributes
     ML_Logger
-    Setup_Result_Commands
+    Setup_Result_Command
 begin
 
 text \<open>First some simple, barebone logging: print some information.\<close>
@@ -87,22 +87,27 @@ text \<open>One can also use different output channels (e.g. files) and hide/sho
 logging information. Ctrl+click on below values and explore.\<close>
 ML_command\<open>Logger.set_output; Logger.set_show_logger; Logging_Antiquotation.show_log_pos\<close>
 
-text \<open>To set up (local) loggers outside ML environments,
-@{theory ML_Unification.Setup_Result_Commands} contains two commands,
-@{command setup_result} and @{command local_setup_result}.\<close>
-experiment
-begin
-local_setup_result local_logger = \<open>Logger.new_logger Logger.root "Local"\<close>
+text \<open>To set up loggers outside ML environments,
+@{theory ML_Unification.Setup_Result_Command} contains the command @{command setup_result}.\<close>
+setup_result some_logger = \<open>Logger.new_logger Logger.root "Some_Logger"\<close>
 
-ML_command\<open>@{log Logger.INFO local_logger} @{context} (K "Hello local world")\<close>
+text \<open>Note that loggers are global ML values. Their configuration, however, can be changed locally
+by declarations:\<close>
+locale foo
+begin
+declare [[ML_map_context \<open>Logger.set_log_level some_logger Logger.OFF\<close>]]
+text \<open>The following is not shown:\<close>
+ML_command\<open>@{log Logger.INFO some_logger} @{context} (K "Hello local world")\<close>
 end
 
-text \<open>\<open>local_logger\<close> is no longer available. The follow thus does not work:\<close>
-\<comment> \<open>ML_command\<open>@{log Logger.INFO local_logger} @{context} (K "Hello local world")\<close>\<close>
-
-text \<open>Let us create another logger in the global context.\<close>
-setup_result some_logger = \<open>Logger.new_logger Logger.root "Some_Logger"\<close>
+text \<open>The following is shown:\<close>
 ML_command\<open>@{log Logger.INFO some_logger} @{context} (K "Hello world")\<close>
+
+context foo
+begin
+text \<open>The following is not shown:\<close>
+ML_command\<open>@{log Logger.INFO some_logger} @{context} (K "Hello local world")\<close>
+end
 
 text \<open>Let us delete it again.\<close>
 declare [[ML_map_context \<open>Logger.delete_logger some_logger\<close>]]

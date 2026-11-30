@@ -12,7 +12,8 @@ sig
   type args = (Unification_Base.norms, Unification_Base.unifier) PA.entries
   val unify_assumption_tac : args -> Proof.context -> int -> tactic
 
-  val arg_parsers : (ML_Code_Util.code parser, ML_Code_Util.code parser) PA.entries
+  val arg_parsers : (Unification_Base.norms context_parser,
+    Unification_Base.unifier context_parser) PA.entries
 end
 
 structure Unify_Assumption_Args : UNIFY_ASSUMPTION_ARGS =
@@ -56,11 +57,9 @@ sig
 
   val binding : binding
 
-  val parse_arg_entries : (ML_Code_Util.code, ML_Code_Util.code) Unify_Assumption_Args.PA.entries
-    parser
-  val attribute : (ML_Code_Util.code, ML_Code_Util.code) Unify_Assumption_Args.PA.entries *
-    Position.T -> attribute
-  val parse_attribute : attribute parser
+  val parse_arg_entries : Unify_Assumption_Args.args context_parser
+  val attribute : Unify_Assumption_Args.args -> attribute
+  val parse_attribute : attribute context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 
   val parse_method : (Proof.context -> Method.method) context_parser
@@ -78,7 +77,6 @@ structure UAA = Unify_Assumption_Args
 structure PA = UAA.PA
 
 structure FI = Functor_Instance(A.FI)
-structure MCU = ML_Code_Util
 
 structure Data = Generic_Data(
   type T = UAA.args
@@ -102,34 +100,23 @@ val parse_arg_entries =
   let
     val parse_value = PA.parse_entry (PA.get_norms UAA.arg_parsers)
       (PA.get_unifier UAA.arg_parsers)
-    val parse_entry = Parse_Key_Value.parse_entry_cut PA.parse_key (Parse.$$$ ":") parse_value
-  in PA.parse_entries_required Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
+    val parse_entry = Parse_Key_Value.parse_entry_cut' (Scan.lift PA.parse_key)
+      (Scan.lift (Parse.$$$ ":")) parse_value
+  in PA.parse_entries_required' Scan.repeat1 true [] parse_entry (PA.empty_entries ()) end
 
-fun attribute (entries, pos) =
-  let
-    fun code_PA_op operation = MCU.flat_read ["Unify_Assumption_Args.PA.", operation]
-    val code_from_key = code_PA_op o PA.key_to_string
-    fun code_from_entry (PA.norms c) = MCU.atomic c
-      | code_from_entry (PA.unifier c) = MCU.atomic c
-    val code_entries = PA.key_entry_entries_from_entries entries
-      |> map (fn (k, v) => code_from_key k @ code_from_entry v)
-      |> MCU.list
-    val code = FI.code_struct_op "map_args" @ MCU.atomic (code_PA_op "merge_entries" @
-      MCU.atomic (code_PA_op "entries_from_entry_list" @ code_entries))
-  in ML_Attribute.run_map_context (code, pos) end
+fun attribute entries = Thm.declaration_attribute (K (map_args (PA.merge_entries entries)))
 
-val parse_attribute = (parse_arg_entries |> Parse_Util.position) >> attribute
+val parse_attribute = parse_arg_entries >> attribute
 
 val setup_attribute = Attrib.local_setup binding
-  (Parse.!!! parse_attribute |> Scan.lift) o
+  (Parse.!!!! parse_attribute) o
   the_default ("configure unify-assumption data " ^ enclose "(" ")" FI.long_name)
 
 val parse_method =
-  Parse_Util.option (Parse.!!! parse_attribute)
+  Parse_Util.option' (Parse.!!!! parse_attribute)
   >> (fn opt_attr =>
     the_default I (Option.map ML_Attribute_Util.attribute_map_ctxt opt_attr)
     #> SIMPLE_METHOD' o unify_assumption_tac)
-  |> Scan.lift
 
 val setup_method = Method.local_setup binding parse_method o
   the_default ("solve first subgoal by assumption; with adjustable unifier " ^

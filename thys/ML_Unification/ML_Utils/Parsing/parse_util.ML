@@ -38,7 +38,10 @@ sig
   val filter_cut' : ('a -> bool) -> ('a -> Context.generic * Token.T list -> string) ->
     'a context_parser -> 'a context_parser
 
+  val enclose : string -> string -> 'a parser -> 'a parser
+  val enclose' : string -> string -> 'a context_parser -> 'a context_parser
   val parens' : 'a context_parser -> 'a context_parser
+  val bracks' : 'a context_parser -> 'a context_parser
 
   val nonempty_list : ('b -> string) -> ('a, 'b, 'c list) istate -> ('a, 'b, 'c list) istate
   val distinct_list : ('a * 'a -> bool) -> ('a list -> 'c -> string) -> ('b, 'c, 'a list) istate ->
@@ -108,7 +111,10 @@ fun gen_filter_cut abort p msg_of = filter p (abort o msg_of)
 fun filter_cut p = gen_filter_cut abort p
 fun filter_cut' p = gen_filter_cut abort' p
 
-fun parens' scan = Scan.lift (Parse.$$$ "(") |-- scan --| Scan.lift (Parse.$$$ ")")
+fun enclose l r scan = Parse.$$$ l |-- scan --| Parse.$$$ r
+fun enclose' l r scan = Scan.lift (Parse.$$$ l) |-- scan --| Scan.lift (Parse.$$$ r)
+fun parens' scan = enclose' "(" ")" scan
+fun bracks' scan = enclose' "[" "]" scan
 
 fun nonempty_list msg_of = filter (not o null) (K (fail msg_of))
 fun distinct_list eq msg_of = filter (not o has_duplicates eq) (fail o msg_of)
@@ -141,16 +147,14 @@ fun multi_thm x = Attrib.multi_thm x handle ERROR m => abort' (K m) x
 val thms = Scan.repeats multi_thm
 fun nonempty_thms msg_of = nonempty_list msg_of thms
 
-fun ML_value tag empty_msg_of =
-  (Scan.lift (nonempty_code empty_msg_of) -- Args.context |> position')
-  >> (fn ((code, ctxt), pos) => ML_Code_Util.eval_value tag (code, pos) (Context.Proof ctxt))
+fun ML_value tag empty_msg_of = Scan.lift (Scan.ahead (nonempty_code empty_msg_of))
+  |-- ML_Code_Util.parse_value tag
 
-val internal_int_tag : int ML_Code_Util.value_tag =
-  ML_Code_Util.value_tag \<^unchecked_name>\<open>Parse_Util.internal_int_tag\<close>
+val internal_int_tag = ML_Code_Util.value_tag \<^unchecked_name>\<open>Parse_Util.internal_int_tag\<close>
 fun ML_int empty_msg_of = Scan.lift Parse.int || ML_value internal_int_tag empty_msg_of
 
-val internal_string_tag : string ML_Code_Util.value_tag =
-  ML_Code_Util.value_tag \<^unchecked_name>\<open>Parse_Util.internal_string_tag\<close>
-fun ML_string empty_msg_of = Scan.lift Parse.string || ML_value internal_string_tag empty_msg_of
+val internal_string_tag = ML_Code_Util.value_tag \<^unchecked_name>\<open>Parse_Util.internal_string_tag\<close>
+fun ML_string empty_msg_of =
+  Scan.lift Parse.string || ML_value internal_string_tag empty_msg_of
 
 end

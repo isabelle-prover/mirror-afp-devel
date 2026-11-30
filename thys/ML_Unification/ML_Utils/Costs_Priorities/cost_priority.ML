@@ -201,25 +201,23 @@ end
 structure Cost :
   sig
     include COST
-    val internal_tag : cost ML_Code_Util.value_tag
+    val cost_tag : cost ML_Code_Util.value_tag
     val parse : cost context_parser
   end =
 struct
 open Cost_Prio.Cost
-val internal_tag : cost ML_Code_Util.value_tag =
-  ML_Code_Util.value_tag \<^unchecked_name>\<open>Cost.internal_tag\<close>
-val parse = Parse_Util.ML_value internal_tag (K "cost may not be empty")
+val cost_tag = ML_Code_Util.value_tag \<^unchecked_name>\<open>Cost.cost_tag\<close>
+val parse = Parse_Util.ML_value cost_tag (K "cost may not be empty")
 end
 
 structure Prio :
   sig
     include PRIO
-    val internal_tag : prio ML_Code_Util.value_tag
+    val prio_tag : prio ML_Code_Util.value_tag
     val parse : prio context_parser
   end =
 struct
 open Cost_Prio.Prio
-val internal_tag : prio ML_Code_Util.value_tag =
-  ML_Code_Util.value_tag \<^unchecked_name>\<open>Prio.internal_tag\<close>
-val parse = Parse_Util.ML_value internal_tag (K "prio may not be empty")
+val prio_tag = ML_Code_Util.value_tag \<^unchecked_name>\<open>Prio.prio_tag\<close>
+val parse = Parse_Util.ML_value prio_tag (K "prio may not be empty")
 end

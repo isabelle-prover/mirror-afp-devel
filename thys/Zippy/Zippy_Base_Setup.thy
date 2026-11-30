@@ -3,7 +3,7 @@ chapter \<open>Zippy\<close>
 theory Zippy_Base_Setup
   imports
     ML_Unification.ML_Logger
-    ML_Unification.Setup_Result_Commands
+    ML_Unification.Setup_Result_Command
 begin
 
 paragraph \<open>Summary\<close>

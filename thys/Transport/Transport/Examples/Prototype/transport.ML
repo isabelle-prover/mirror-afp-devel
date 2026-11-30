@@ -280,7 +280,7 @@ fun setup_proof ((((binding, opt_yT, mixfix), params), unfolds), whitebox) lthy 
     (*type of transported term*)
     val yT = Option.map (Syntax.read_typ ctxt) opt_yT |> the_default dummyT
     (*theorems to unfold*)
-    val unfolds = map (Proof_Context.get_fact ctxt o fst) unfolds |> flat
+    val unfolds = Attrib.eval_thms ctxt unfolds
     (*term to transport*)
     val cx =
       (**read term**)

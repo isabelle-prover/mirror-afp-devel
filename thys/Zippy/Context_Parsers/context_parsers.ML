@@ -28,13 +28,13 @@ sig
   val delete : Parsers_Data.key -> Context.generic -> Context.generic
 
   val binding : Binding.binding
-  val add_arg_parser : ML_Code_Util.code list parser
-  val del_arg_parser : ML_Code_Util.code list parser
-  val default_arg_parser : ML_Code_Util.code option parser
-  val add_attribute : ML_Code_Util.code list * Position.T -> attribute
-  val del_attribute : ML_Code_Util.code list * Position.T -> attribute
-  val default_attribute : ML_Code_Util.code option * Position.T -> attribute
-  val parse_attribute : attribute parser
+  val add_arg_parser : (Parsers_Data.key * Parsers_Data.value) list context_parser
+  val del_arg_parser : Parsers_Data.key list context_parser
+  val default_arg_parser : Parsers_Data.key option context_parser
+  val add_attribute : (Parsers_Data.key * Parsers_Data.value) list -> attribute
+  val del_attribute : Parsers_Data.key list -> attribute
+  val default_attribute : Parsers_Data.key option -> attribute
+  val parse_attribute : attribute context_parser
   val setup_attribute : string option -> local_theory -> local_theory
 
   val parsers_separator : string
@@ -53,7 +53,6 @@ val logger = Logger.setup_new_logger parent_logger "Context_Parsers"
 
 structure FI =  Functor_Instance(FI)
 structure Id = Identifier
-structure MCU = ML_Code_Util
 structure PU = Parse_Util
 structure PKV = Parse_Key_Value
 structure Show = SpecCheck_Show_Base
@@ -110,42 +109,31 @@ val binding = Binding.make (FI.id, FI.pos)
 
 val add_arg_parser = Parsers_Data.add_arg_parser
 val del_arg_parser = Parsers_Data.del_arg_parser
-val default_arg_parser = PU.option (PU.nonempty_code (K "default key must not be empty"))
+val default_arg_parser =
+  PU.option' (PU.ML_value Parsers_Data.key_tag (K "default key must not be empty"))
 
-fun add_attribute (data, pos) =
-  let val code = MCU.read "fold" @ FI.code_struct_op "insert" @ MCU.list data
-  in ML_Attribute.run_map_context (code, pos) end
-
-fun del_attribute (data, pos) =
-  let val code = MCU.read "fold" @ FI.code_struct_op "delete" @ MCU.list data
-  in ML_Attribute.run_map_context (code, pos) end
-
-fun default_attribute (default, pos) =
-  let
-    val default = case default of
-        NONE => MCU.read "NONE"
-      | SOME key => MCU.read "SOME" @ MCU.atomic key
-    val code = FI.code_struct_op "map_default" @ MCU.atomic (MCU.read "fn _ =>" @ default)
-  in ML_Attribute.run_map_context (code, pos) end
+fun add_attribute key_values = Thm.declaration_attribute (K (fold insert key_values))
+fun del_attribute keys = Thm.declaration_attribute (K (fold delete keys))
+fun default_attribute default = Thm.declaration_attribute (K (map_default (K default)))
 
 val parse_entries =
   let
     val parse_value = PA.parse_entry add_arg_parser del_arg_parser default_arg_parser
-    val parse_entry = PKV.parse_entry_cut PA.parse_key (Parse.$$$ ":") parse_value
+    val parse_entry = PKV.parse_entry_cut' (Scan.lift PA.parse_key) (Scan.lift (Parse.$$$ ":"))
+      parse_value
     val default_entries = PA.empty_entries ()
-  in PA.parse_entries_required Parse.and_list1 true [] parse_entry default_entries end
+  in PA.parse_entries_required' Parse.and_list1' true [] parse_entry default_entries end
 
-fun attribute (entries, pos) = ML_Attribute_Util.then_attributes (map_filter I [
-    Option.map (del_attribute o rpair pos) (PA.get_del_safe entries),
-    Option.map (add_attribute o rpair pos) (PA.get_add_safe entries),
-    Option.map (default_attribute o rpair pos) (PA.get_default_safe entries)
+fun attribute entries = ML_Attribute_Util.then_attributes (map_filter I [
+    Option.map del_attribute (PA.get_del_safe entries),
+    Option.map add_attribute (PA.get_add_safe entries),
+    Option.map default_attribute (PA.get_default_safe entries)
   ])
 
-val parse_attribute = PU.position parse_entries >> attribute
-  || PU.position add_arg_parser >> add_attribute
+val parse_attribute = parse_entries >> attribute
+  || add_arg_parser >> add_attribute
 
-val setup_attribute = Attrib.local_setup binding
-  (Parse.!!! parse_attribute |> Scan.lift) o
+val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure context parsers data " ^ enclose "(" ")" FI.long_name)
 
 fun parse_key keys table = PKV.parse_key keys

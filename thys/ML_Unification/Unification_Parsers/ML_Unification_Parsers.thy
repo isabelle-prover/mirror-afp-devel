@@ -3,6 +3,7 @@ section \<open>Unification Parsers\<close>
 theory ML_Unification_Parsers
   imports
     ML_Parsing_Utils
+    ML_Unification_Base
 begin
 
 paragraph \<open>Summary\<close>
