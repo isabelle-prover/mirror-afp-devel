@@ -321,7 +321,7 @@ fun prove_strong_inductive pred_names rule_names avoids raw_induct intrs ctxt =
 
     val (intr_prems, intr_concls) = intrs
       |> map Thm.prop_of
-      |> map2 subst_Vars intr_vars_substs
+      |> map2 Misc_Legacy.subst_Vars intr_vars_substs
       |> map Logic.strip_horn
       |> split_list
 

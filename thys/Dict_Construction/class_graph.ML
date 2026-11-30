@@ -279,7 +279,7 @@ fun mk_node class info super_evs lthy =
       ||> `Local_Theory.end_nested
 
     val phi = Proof_Context.export_morphism lthy lthy'
-    fun cert typ = subst_TVars [(("'a", 0), typ)] (Morphism.term phi raw_cert)
+    fun cert typ = Misc_Legacy.subst_TVars [(("'a", 0), typ)] (Morphism.term phi raw_cert)
     val cert_def = Morphism.thm phi raw_cert_def
     val edges = pre_edges phi
     val param_dests' = map (Morphism.thm phi) param_dests

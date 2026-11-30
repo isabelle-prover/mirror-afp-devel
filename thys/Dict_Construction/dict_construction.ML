@@ -637,7 +637,7 @@ and term dict_context consts term lthy =
               val (_, targ) = the (Vartab.lookup subst ("'a", 0))
               val (dict, lthy') = obtain_dict dict_context consts targ class lthy
             in
-              (subst_TVars [(("'a", 0), targ)] selector $ dict, lthy')
+              (Misc_Legacy.subst_TVars [(("'a", 0), targ)] selector $ dict, lthy')
             end
         | SOME (name', Fun {dicts = dicts, typ = typ', new_typ, ...}) =>
             let
@@ -646,7 +646,7 @@ and term dict_context consts term lthy =
               fun lookup tparam = the (AList.lookup (op =) subst (tparam, 0))
               val (dicts, lthy') =
                 fold_map (uncurry (obtain_dict dict_context consts o lookup)) (map fst dicts) lthy
-              val typ = typ_subst_TVars subst (Logic.varifyT_global new_typ)
+              val typ = Misc_Legacy.typ_subst_TVars subst (Logic.varifyT_global new_typ)
               val head =
                 case Symtab.lookup (#constants (Definitions.get (Context.Proof lthy))) name of
                   NONE => Free (name', typ)

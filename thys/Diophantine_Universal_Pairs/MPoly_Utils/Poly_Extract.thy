@@ -295,7 +295,7 @@ val _ =
             in termtype <> @{typ "int"} end) 
           full_substitution
 
-        val applied_input_def_value = subst_Vars substitution input_def_value_with_closed_ints;
+        val applied_input_def_value = Misc_Legacy.subst_Vars substitution input_def_value_with_closed_ints;
 
         val (vars, input_def_value_content) = strip_abs applied_input_def_value;
 

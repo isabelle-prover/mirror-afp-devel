@@ -492,16 +492,16 @@ ML \<open>
     fun anorm_typ ty = let
       val instT = Term.add_tvarsT ty []
       |> map_index (fn (i,(n,s)) => (n,TVar (("t"^string_of_int i,0),s)))
-      val ty = Term.typ_subst_TVars instT ty;
+      val ty = Misc_Legacy.typ_subst_TVars instT ty;
     in ty end;
 
     fun anorm_term t = let
       val instT = Term.add_tvars t []
       |> map_index (fn (i,(n,s)) => (n,TVar (("t"^string_of_int i,0),s)))
-      val t = Term.subst_TVars instT t;
+      val t = Misc_Legacy.subst_TVars instT t;
       val inst = Term.add_vars t []
       |> map_index (fn (i,(n,s)) => (n,Var (("v"^string_of_int i,0),s)))
-      val t = Term.subst_Vars inst t;
+      val t = Misc_Legacy.subst_Vars inst t;
     in t end;
 
     fun import_cterms is_open cts ctxt = let

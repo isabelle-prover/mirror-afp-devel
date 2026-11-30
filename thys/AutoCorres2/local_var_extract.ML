@@ -215,7 +215,7 @@ fun extract_pair_of_globals pat ctxt prog_info term =
           ^ (Utils.term_to_string ctxt term)); NONE)
     else
       (* recombine with pat *)
-      SOME (subst_vars ([(vstateT, fastype_of (globals_getter $ dummy_t))], [(vf, t)]) pat)
+      SOME (Misc_Legacy.subst_vars ([(vstateT, fastype_of (globals_getter $ dummy_t))], [(vf, t)]) pat)
   end
 
 local
