@@ -430,7 +430,7 @@ fun replace_disj_vars ctxt (vars, disjs) =
                        |> map Free
       val subst = vars ~~ vars'
     in
-      (vars', map (subst_atomic subst) disjs)
+      (vars', map (Term_Subst.subst_atomic (Terms.make subst)) disjs)
     end
 
 (* Matching for all-disj propositions *)

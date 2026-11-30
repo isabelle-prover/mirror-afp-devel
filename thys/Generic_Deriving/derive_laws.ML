@@ -90,7 +90,7 @@ let
   val class_law_inst =
     HOLogic.mk_Trueprop (list_comb (class_law_const_dummy, ops))
     |> singleton (Type_Infer_Context.infer_types ctxt)
-    |> (fn t => subst_TVars ([(Term.add_tvar_names t [] |> hd,T)]) t )
+    |> (fn t => Term_Subst.instantiate (TVars.make1 (Term.add_tvars t [] |> hd,T), Vars.empty) t)
 
   val transfer_thm_inst = (hd transfer_thms) OF [iso_thm,equivalence_thm]
   

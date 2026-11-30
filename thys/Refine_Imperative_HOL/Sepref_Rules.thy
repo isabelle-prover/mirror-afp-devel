@@ -1520,7 +1520,7 @@ begin
     
         val substs = map (fn (x,_,t) => (x,t)) pvars
     
-        val t' = subst_Vars substs t  
+        val t' = Misc_Legacy.subst_Vars substs t  
     
         fun mk_asm (x,T,_) = let
           val t = Var (x,T)

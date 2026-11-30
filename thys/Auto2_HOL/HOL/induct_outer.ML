@@ -430,7 +430,7 @@ fun retrieve_pat ind_vars t =
           let val (x, T) = Term.dest_Free t in Var ((x,0), T) end
       val pat_vars = map free_to_var vars
       val args = C |> UtilLogic.dest_Trueprop |> Util.dest_args
-                   |> map (Term.subst_atomic (vars ~~ pat_vars))
+                   |> map (Term_Subst.subst_atomic (Terms.make (vars ~~ pat_vars)))
     in
       HOLogic.mk_tuple (map UtilBase.mk_eq (ind_vars ~~ args))
     end

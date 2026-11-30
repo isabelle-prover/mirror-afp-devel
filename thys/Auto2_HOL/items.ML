@@ -113,7 +113,7 @@ fun obtain_variant_frees (ctxt, ritems) =
  *)
 fun instantiate subst ritem =
     let
-      val subst_fun = Term.subst_atomic (map (apply2 Thm.term_of) subst)
+      val subst_fun = Term_Subst.subst_atomic (Terms.make (map (apply2 Thm.term_of) subst))
     in
       case ritem of
           Handler (vars, t, ex_th) =>

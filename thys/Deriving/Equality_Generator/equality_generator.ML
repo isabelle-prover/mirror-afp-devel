@@ -154,7 +154,7 @@ fun generate_equalitys_from_bnf_fp tyco lthy =
     val dep_tycos = fold (add_used_tycos lthy) tycos []
 
     val XTys = Bnf_Access.bnf_types lthy tycos
-    val inst_types = typ_subst_atomic (XTys ~~ Ts)
+    val inst_types = Term_Subst.subst_atomicT (Types.make (XTys ~~ Ts))
     val cTys = map (map (map inst_types)) (Bnf_Access.constr_argument_types lthy tycos)
 
     val map_simps = Bnf_Access.map_simps lthy tycos

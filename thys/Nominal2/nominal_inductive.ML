@@ -314,14 +314,13 @@ fun prove_strong_inductive pred_names rule_names avoids raw_induct intrs ctxt =
     val params = map (fn (x, _, _) => x) ind_prems
     val param_trms = (map o map) Free params
 
-    val intr_vars_tys = map (fn t => rev (Term.add_vars (Thm.prop_of t) [])) intrs
-    val intr_vars = (map o map) fst intr_vars_tys
-    val intr_vars_substs = map2 (curry (op ~~)) intr_vars param_trms
-    val intr_cvars = (map o map) (Thm.cterm_of ctxt o Var) intr_vars_tys
+    val intr_vars = map (fn t => rev (Term.add_vars (Thm.prop_of t) [])) intrs
+    val intr_vars_substs = map2 (Vars.make oo curry (op ~~)) intr_vars param_trms
+    val intr_cvars = (map o map) (Thm.cterm_of ctxt o Var) intr_vars
 
     val (intr_prems, intr_concls) = intrs
       |> map Thm.prop_of
-      |> map2 subst_Vars intr_vars_substs
+      |> map2 (fn inst => fn t => Term_Subst.instantiate (TVars.empty, inst) t) intr_vars_substs
       |> map Logic.strip_horn
       |> split_list
 

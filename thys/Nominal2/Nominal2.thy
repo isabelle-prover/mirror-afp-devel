@@ -165,8 +165,8 @@ let
     |> map dest_TFree
   val raw_schematic_ty_args = (snd o dest_Type o #T o hd) raw_fp_sugars
   val typ_subst = raw_schematic_ty_args ~~ map TFree raw_ty_args
-  val freezeT = Term.typ_subst_atomic typ_subst
-  val freeze = Term.subst_atomic_types typ_subst
+  val freezeT = Term_Subst.subst_atomicT (Types.make typ_subst)
+  val freeze = Term_Subst.subst_atomic_types (Types.make typ_subst)
   val raw_tys = map (freezeT o #T) raw_fp_sugars
 
   val raw_cns_info = all_dtyp_constrs_types descr

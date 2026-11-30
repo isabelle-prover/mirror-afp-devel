@@ -18,7 +18,7 @@ struct
 structure Show = SpecCheck_Show
 
 type top_meta_vars = Vars.set
-fun pretty ctxt = Vars.list_set #> Show.list (Var #> Show.term ctxt)
+fun pretty ctxt = Vars.list #> Show.list (Var #> Show.term ctxt)
 fun init parent_top_meta_vars state =
   if Vars.is_empty parent_top_meta_vars orelse not (Zippy_Thm_State.has_meta_vars state)
   then Vars.empty

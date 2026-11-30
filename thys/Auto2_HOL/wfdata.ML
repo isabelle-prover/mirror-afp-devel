@@ -143,7 +143,7 @@ fun convert_wellform ctxt (id', eq_th) (id, th) =
 
             (* Check the result is in the right form. *)
             val subst' = pat_args ~~ map Thm.term_of cargs2
-            val prop' = Term.subst_atomic subst' data_pat
+            val prop' = Term_Subst.subst_atomic (Terms.make subst') data_pat
             val _ = assert (Basic_UtilLogic.prop_of' th' aconv prop')
                            "convert_wellform: invalid output."
           in

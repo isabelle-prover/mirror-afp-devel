@@ -548,7 +548,7 @@ fun instance consts tyco class lthy =
           lthy
 
         val tparams' = map (TFree o rpair @{sort type} o fst) tparams
-        val typ_inst = (TFree ("'a", [class]), Type (tyco, tparams'))
+        val typ_inst = TFrees.make1 (("'a", [class]), Type (tyco, tparams'))
 
         fun mk_field (field, typ) =
           let
@@ -564,7 +564,7 @@ fun instance consts tyco class lthy =
                   error ("cyclic dependency: " ^ param ^ " not yet defined in the definition of " ^ tyco ^ " :: " ^ class)
             | SOME _ => ()
           in
-            term dict_context consts (Const (param, typ_subst_atomic [typ_inst] typ))
+            term dict_context consts (Const (param, Term_Subst.instantiateT_frees typ_inst typ))
            end
 
         val (fields, lthy) = fold_map mk_field params lthy
@@ -637,7 +637,7 @@ and term dict_context consts term lthy =
               val (_, targ) = the (Vartab.lookup subst ("'a", 0))
               val (dict, lthy') = obtain_dict dict_context consts targ class lthy
             in
-              (subst_TVars [(("'a", 0), targ)] selector $ dict, lthy')
+              (Misc_Legacy.subst_TVars [(("'a", 0), targ)] selector $ dict, lthy')
             end
         | SOME (name', Fun {dicts = dicts, typ = typ', new_typ, ...}) =>
             let
@@ -646,7 +646,7 @@ and term dict_context consts term lthy =
               fun lookup tparam = the (AList.lookup (op =) subst (tparam, 0))
               val (dicts, lthy') =
                 fold_map (uncurry (obtain_dict dict_context consts o lookup)) (map fst dicts) lthy
-              val typ = typ_subst_TVars subst (Logic.varifyT_global new_typ)
+              val typ = Misc_Legacy.typ_subst_TVars subst (Logic.varifyT_global new_typ)
               val head =
                 case Symtab.lookup (#constants (Definitions.get (Context.Proof lthy))) name of
                   NONE => Free (name', typ)

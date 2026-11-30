@@ -187,7 +187,7 @@ fun inductive_thm thy (imp_list : (term list * term list) list) ind_thm sort ind
 fun typ_subst_for_sort thy info sort =
   let
     val spec = BNF_LFP_Compat.the_spec thy (#descr info |> hd |> (fn (_,(dty_name,_,_)) => dty_name))
-    val typ_subst = Term.typ_subst_atomic (spec |> fst |> map (fn (n,s) => (TFree (n,s), TFree (n,sort))))
+    val typ_subst = Term_Subst.subst_atomicT (spec |> fst |> map (fn (n,s) => (TFree (n,s), TFree (n,sort))) |> Types.make)
   in typ_subst end
 
 fun typ_and_vs_of_typname thy typ_name sort =

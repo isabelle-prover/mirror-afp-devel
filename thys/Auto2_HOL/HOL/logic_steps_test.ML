@@ -102,7 +102,7 @@ val test_disj_prop_match =
                           Syntax.read_term ctxt str2)
             val (var_u, us) = Auto2_Setup.Logic_ProofSteps.strip_all_disj u
             val var_u' = map free_to_var var_u
-            val us' = map (subst_atomic (var_u ~~ var_u')) us
+            val us' = map (Term_Subst.subst_atomic (Terms.make (var_u ~~ var_u'))) us
             val (cvar_u, cus) = (map Term.dest_Var var_u', map (Thm.cterm_of ctxt) us')
             val (var_t, ts) = (Auto2_Setup.Logic_ProofSteps.strip_all_disj t) |> Auto2_Setup.Logic_ProofSteps.replace_disj_vars ctxt
             val res = Auto2_Setup.Logic_ProofSteps.disj_prop_match ctxt ([], fo_init) (t, (var_t, ts), (cvar_u, cus))
@@ -172,7 +172,7 @@ val test_disj_prop_no_match =
                           Syntax.read_term ctxt str2)
             val (var_u, us) = Auto2_Setup.Logic_ProofSteps.strip_all_disj u
             val var_u' = map free_to_var var_u
-            val us' = map (subst_atomic (var_u ~~ var_u')) us
+            val us' = map (Term_Subst.subst_atomic (Terms.make (var_u ~~ var_u'))) us
             val (cvar_u, cus) = (map Term.dest_Var var_u', map (Thm.cterm_of ctxt) us')
             val (var_t, ts) = (Auto2_Setup.Logic_ProofSteps.strip_all_disj t) |> Auto2_Setup.Logic_ProofSteps.replace_disj_vars ctxt
             val res = Auto2_Setup.Logic_ProofSteps.disj_prop_match ctxt ([], fo_init) (t, (var_t, ts), (cvar_u, cus))

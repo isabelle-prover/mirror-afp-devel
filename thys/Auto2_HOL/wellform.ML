@@ -71,7 +71,7 @@ fun lookup_wellform_data thy t =
                    val vars' = map (Envir.subst_term_types tyinst) vars
                    fun subst_fun req =
                        req |> Envir.subst_term_types tyinst
-                           |> Term.subst_atomic (vars' ~~ args)
+                           |> Term_Subst.subst_atomic (Terms.make (vars' ~~ args))
                  in
                    distinct (op aconv) (map subst_fun reqs)
                  end
@@ -120,7 +120,7 @@ fun lookup_wellform_pattern thy (t, wf_t) =
                    val vars' = map (Envir.subst_term_types tyinst) vars
                    fun subst_fun t =
                        t |> Envir.subst_term_types tyinst
-                         |> Term.subst_atomic (vars' ~~ args)
+                         |> Term_Subst.subst_atomic (Terms.make (vars' ~~ args))
                    val reqs' = filter (fn req => wf_t aconv subst_fun req) reqs
                  in
                    case reqs' of
