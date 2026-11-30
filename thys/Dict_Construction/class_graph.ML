@@ -186,12 +186,12 @@ fun mk_node class info super_evs lthy =
     val params = #params info
       |> map (fn (name', ftyp) =>
         let
-          val ftyp' = typ_subst_atomic [(TFree ("'a", [class]), @{typ 'a})] ftyp
+          val ftyp' = Term_Subst.instantiateT_frees (TFrees.make1 (("'a", [class]), @{typ 'a})) ftyp
           val field_name = mangle name' ^ "__field"
           val field = mk_field field_name ftyp'
           fun sel tvar' =
             Const (Long_Name.append qname field_name,
-                   typ_subst_atomic [(tvar, tvar')] (typ --> ftyp'))
+                   Term_Subst.subst_atomicT (Types.make1 (tvar, tvar')) (typ --> ftyp'))
         in (field, (name', sel)) end)
     val (fields, selectors) = split_list params
 
@@ -211,7 +211,7 @@ fun mk_node class info super_evs lthy =
 
     fun make typ' =
       Const (Long_Name.append qname "Dict",
-        typ_subst_atomic [(tvar, typ')] (map #2 all_fields ---> typ))
+        Term_Subst.subst_atomicT (Types.make1 (tvar, typ')) (map #2 all_fields ---> typ))
 
     val cert_name = name ^ "__cert"
     val cert_binding = Binding.name cert_name

@@ -373,7 +373,7 @@ fun mk_term_skeleton maxidx t =
   let
     val consts = Term.add_consts t []
     val (vars, _) = fold_map (uncurry Term_Util.fresh_var o apfst Long_Name.base_name) consts maxidx
-    val t' = Term.subst_atomic (map2 (pair o Const) consts vars) t
+    val t' = Term_Subst.subst_atomic (Terms.make (map2 (pair o Const) consts vars)) t
   in t' end
 
 fun instantiate_skeleton_tac ctxt =
