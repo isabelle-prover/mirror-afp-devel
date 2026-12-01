@@ -195,9 +195,10 @@ fun dp_correct_cmd lthy =
     val goal_pat = consistentDP $ dpT'_curried
     val goal_prop = Syntax.check_term lthy (HOLogic.mk_Trueprop goal_pat)
 
-    val tuple_pat = type_of dpT' |> strip_type |> fst |> length
-      |> Name.invent_list [] "a"
-      |> map (fn s => Var ((s, 0), TVar ((s, 0), @{sort type})))
+    val tuple_len = type_of dpT' |> strip_type |> fst |> length
+    val tuple_pat =
+      map2 (fn a => fn b => Var ((a, 0), TVar ((b, 0), @{sort type})))
+        (Name.invent_global "a" tuple_len) (Name.invent_global_types tuple_len)
       |> HOLogic.mk_tuple
       |> Thm.cterm_of lthy
 
