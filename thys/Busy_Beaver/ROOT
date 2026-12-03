@@ -1,10 +1,9 @@
 chapter AFP
 
-session Busy_Beaver = HOL +
+session Busy_Beaver = Universal_Turing_Machine +
   options [timeout = 300]
   sessions
     "HOL-Library"
-    Universal_Turing_Machine
   theories
     Busy_Beaver_Base
     Turing_Busy_Beaver
