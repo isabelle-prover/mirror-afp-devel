@@ -26,7 +26,7 @@ val all_thys = collect [] (Theory.parents_of root_thy) []
 fun local_axioms_of t =
   let
     val nm       = short_of t
-    val ax_names = Name_Space.dest_table (Theory.axiom_table t) |> map #1
+    val ax_names = Theory.all_axioms_of t |> map #1
     val locals   = List.filter (fn a => String.isPrefix (nm ^ ".") a) ax_names
   in (nm, locals) end
 
