@@ -207,7 +207,7 @@ proof (rule wf_subset[of "inv_image (hull_rel O Tree_wf) rep_Tree\<^sub>p"])
     by (metis Tree_wf_eqvt' wf_Tree_wf wf_hull_rel_relcomp wf_inv_image)
 next
   show "Tree_wf\<^sub>p \<subseteq> inv_image (hull_rel O Tree_wf) rep_Tree\<^sub>p"
-  proof (standard, case_tac "x", clarify)
+  proof (rule subrelI)
     fix a\<^sub>p b\<^sub>p :: "('d, 'e, 'f) Tree\<^sub>p"
     assume "(a\<^sub>p, b\<^sub>p) \<in> Tree_wf\<^sub>p"
     then obtain a b where 1: "a\<^sub>p = abs_Tree\<^sub>p a" and 2: "b\<^sub>p = abs_Tree\<^sub>p b" and 3: "(a,b) \<in> Tree_wf"

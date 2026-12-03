@@ -762,7 +762,9 @@ begin
   notation S_satisfies (infix \<open>\<turnstile>\<^sub>S\<close> 70)
 
   interpretation S_transform: indexed_weak_nominal_ts "S_action.Act \<tau>" "(\<turnstile>\<^sub>S)" "(\<rightarrow>\<^sub>S)"
-    by unfold_locales (fact S_satisfies_eqvt, fact S_transition_eqvt, simp add: tau_eqvt, fact card_idx_perm, fact card_idx_state, fact card_idx_nat)
+    by unfold_locales
+      (auto simp add: S_transition_eqvt tau_eqvt card_idx_perm card_idx_state card_idx_nat
+        dest: S_satisfies_eqvt)
 
   notation S_transform.valid (infix \<open>\<Turnstile>\<^sub>S\<close> 70)
   notation S_transform.weakly_bisimilar (infix \<open>\<approx>\<cdot>\<^sub>S\<close> 100)
