@@ -609,7 +609,7 @@ proof -
     using add_scale_img'[of "g2 a" "g1 a"] by blast
   then have left_eq: "?D_left_edge = ?left_edge ` {0..1}"
     unfolding twoCisTypeI(10)
-    by(auto simp add: subset_iff image_def set_eq_iff Semiring_Normalization.comm_semiring_1_class.semiring_normalization_rules(7))
+    by (force simp: image_def mult.commute set_eq_iff)
   then have cont_on_left: "continuous_on (path_image ?left_edge) F"
     using field_cont_on_left_edge_image path_image_def
     by (metis left_eq field_cont_on_left_edge_image path_image_def)
@@ -622,7 +622,7 @@ proof -
     using add_scale_img'[of "g2 b" "g1 b"] by blast
   then have right_eq: "?D_right_edge = ?right_edge ` {0..1}"
     unfolding twoCisTypeI(8) 
-    by(auto simp add: subset_iff image_def set_eq_iff Semiring_Normalization.comm_semiring_1_class.semiring_normalization_rules(7))
+    by (force simp: image_def mult.commute set_eq_iff)
   then have cont_on_right:
     "continuous_on (path_image ?right_edge) F"
     using field_cont_on_left_edge_image path_image_def

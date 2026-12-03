@@ -625,9 +625,9 @@ proof
     have "sum (pr (all_edges W)) \<Omega> = 1"
       using \<Omega>_def sum_pr_1 \<open>finite W\<close> finite_all_edges by blast
     with pr01 show "emeasure M (space M) = 1" 
-      unfolding M_def
-      by (metis fin_\<Omega> prob_space.emeasure_space_1 prob_space_point_measure zero_le
-       ennreal_1 linorder_not_less nle_le sum_ennreal)
+      using fin_\<Omega> prob_space.axioms[OF prob_space_point_measure]
+      unfolding M_def prob_space_axioms_def
+      by (metis ennreal_1 less_le_not_le sum_ennreal zero_le)
   qed
   \<comment>\<open>the event to avoid: monochromatic cliques, given @{term "K \<subseteq> W"};
       we are considering edges over the entire graph @{term W}\<close>
@@ -729,6 +729,7 @@ proof
   ultimately have "P.prob (Reds \<union> Blues) < 1"
     using measure_Un_le \<open>Blues \<in> P.events\<close> \<open>Reds \<in> P.events\<close> n
     by fastforce
+   \<comment> \<open>therefore a contradicting Ramsey-graph exists\<close>
   with P.prob_space Uev sets_eq obtain F where F: "F \<in> \<Omega> - (Reds \<union> Blues)"
     unfolding Reds_def Blues_def space_eq
     by (smt (verit, del_insts) Pow_iff Un_subset_iff equalityI Diff_iff subset_iff)
