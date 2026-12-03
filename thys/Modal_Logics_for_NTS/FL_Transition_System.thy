@@ -162,7 +162,13 @@ begin
   lemma FL_bisimilar_simulation_step:
     assumes "P \<sim>\<cdot>[F] Q" and "f \<in>\<^sub>f\<^sub>s F" and "bn \<alpha> \<sharp>* (\<langle>f\<rangle>Q, F, f)" and "\<langle>f\<rangle>P \<rightarrow> \<langle>\<alpha>,P'\<rangle>"
     obtains Q' where "\<langle>f\<rangle>Q \<rightarrow> \<langle>\<alpha>,Q'\<rangle>" and "P' \<sim>\<cdot>[L (\<alpha>,F,f)] Q'"
-  using assms by (metis (poly_guards_query) FL_bisimilar_is_L_bisimulation is_L_bisimulation_def)
+  proof -
+    from FL_bisimilar_is_L_bisimulation and assms
+      have "\<exists>Q'. \<langle>f\<rangle>Q \<rightarrow> \<langle>\<alpha>,Q'\<rangle> \<and> P' \<sim>\<cdot>[L (\<alpha>,F,f)] Q'"
+      unfolding is_L_bisimulation_def by blast
+    then show ?thesis
+      using that by blast
+  qed
 
   lemma FL_bisimilar_transp: "transp (FL_bisimilar F)"
   proof (rule transpI)
