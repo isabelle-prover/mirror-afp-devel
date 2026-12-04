@@ -376,7 +376,7 @@ text \<open>
 The following corresponds to Theorems 4.7 and 4.8:
 \<close>
 
-sublocale calculus Bot Inf "(\<Turnstile>)" Red_I Red_F
+sublocale calc?: calculus Bot Inf "(\<Turnstile>)" Red_I Red_F
   by (unfold_locales, fact Red_I_to_Inf, fact Red_F_Bot, fact Red_F_of_subset,
       fact Red_I_of_subset, fact Red_F_of_Red_F_subset, fact Red_I_of_Red_F_subset,
       fact Red_I_of_Inf_to_N)
@@ -553,7 +553,7 @@ locale calculus_with_standard_inference_redundancy = calculus Bot Inf "(\<Turnst
       (\<exists>DD\<subseteq>N. DD \<union> set (side_prems_of \<iota>) \<Turnstile> {concl_of \<iota>} \<and> (\<forall>C\<in>DD. C \<prec> main_prem_of \<iota>))"
 
 sublocale calculus_with_finitary_standard_redundancy \<subseteq>
-  calculus_with_standard_inference_redundancy Bot Inf "(\<Turnstile>)" Red_I Red_F
+  std_inf_red?: calculus_with_standard_inference_redundancy Bot Inf "(\<Turnstile>)" Red_I Red_F
   using Inf_has_prem
   by (unfold_locales) (auto simp: Red_I_def redundant_infer_def)
 

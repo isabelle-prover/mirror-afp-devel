@@ -62,17 +62,20 @@ locale consequence_relation_family =
     q_cons_rel: "\<forall>q \<in> Q. consequence_relation Bot (entails_q q)"
 begin
 
-lemma bot_not_empty: "Bot \<noteq> {}"
-  using Q_nonempty consequence_relation.bot_not_empty consequence_relation_family.q_cons_rel
-    consequence_relation_family_axioms by blast
-
 definition entails :: "'f set \<Rightarrow> 'f set \<Rightarrow> bool" (infix \<open>\<Turnstile>Q\<close> 50) where
   "N1 \<Turnstile>Q N2 \<longleftrightarrow> (\<forall>q \<in> Q. entails_q q N1 N2)"
 
 (* lem:intersection-of-conseq-rel *)
 lemma intersect_cons_rel_family: "consequence_relation Bot entails"
-  unfolding consequence_relation_def entails_def
-  by (intro conjI bot_not_empty) (metis consequence_relation_def q_cons_rel)+
+proof -
+  have "Bot \<noteq> {}"
+    using Q_nonempty consequence_relation.bot_not_empty consequence_relation_family.q_cons_rel
+      consequence_relation_family_axioms by blast
+
+  show ?thesis
+    unfolding consequence_relation_def entails_def
+    by (intro conjI \<open>Bot \<noteq> {}\<close>) (metis consequence_relation_def q_cons_rel)+
+qed
 
 end
 
@@ -119,7 +122,7 @@ locale inference_system_family =
     Q :: "'q set" and
     Inf_q :: "'q \<Rightarrow> 'f inference set"
   assumes
-    Q_nonempty: "Q \<noteq> {}"
+    "Q \<noteq> {}"
 begin
 
 definition Inf_from_q :: "'q \<Rightarrow> 'f set \<Rightarrow> 'f inference set" where

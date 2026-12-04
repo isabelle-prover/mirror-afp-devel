@@ -536,7 +536,7 @@ locale lifting_intersection_data = inference_system Inf_F +
     \<G>_I_q :: "'q \<Rightarrow> 'f inference \<Rightarrow> 'g inference set option" and
     Prec_F_g :: "'g \<Rightarrow> 'f \<Rightarrow> 'f \<Rightarrow> bool"
   assumes
-    standard_lifting_family:
+    standard_lifting_data_family:
       "\<forall>q \<in> Q. tiebreaker_lifting_data Bot_F Inf_F Bot_G (entails_q q) (Inf_G_q q) (Red_I_q q)
          (Red_F_q q) (\<G>_F_q q) (\<G>_I_q q) Prec_F_g"
 begin
@@ -566,7 +566,7 @@ proof -
   interpret wf_lift:
     tiebreaker_lifting_data Bot_F Inf_F Bot_G "entails_q q" "Inf_G_q q" "Red_I_q q"
       "Red_F_q q" "\<G>_F_q q" "\<G>_I_q q" Prec_F_g
-    using standard_lifting_family q_in by metis
+    using standard_lifting_data_family q_in by metis
   have "Red_I_\<G>_q q = wf_lift.Red_I_\<G>"
     unfolding Red_I_\<G>_q_def wf_lift.Red_I_\<G>_def by blast
   moreover have "Red_F_\<G>_q q = wf_lift.Red_F_\<G>"
@@ -583,7 +583,7 @@ proof -
   interpret wf_lift:
     tiebreaker_lifting_data Bot_F Inf_F Bot_G "entails_q q" "Inf_G_q q" "Red_I_q q"
       "Red_F_q q" "\<G>_F_q q" "\<G>_I_q q" Prec_F_g
-    using standard_lifting_family q_in by metis
+    using standard_lifting_data_family q_in by metis
   have "Red_I_\<G>_q q = wf_lift.Red_I_\<G>"
     unfolding Red_I_\<G>_q_def wf_lift.Red_I_\<G>_def by blast
   moreover have "Red_F_\<G>_empty_q q = wf_lift.empty_ord.Red_F_\<G>"
@@ -608,7 +608,7 @@ next
 
   interpret lift: tiebreaker_lifting_data Bot_F Inf_F Bot_G "entails_q qi" "Inf_G_q qi"
     "Red_I_q qi" "Red_F_q qi" "\<G>_F_q qi" "\<G>_I_q qi" Prec_F_g
-    using qi_in by (metis standard_lifting_family)
+    using qi_in by (metis standard_lifting_data_family)
 
   show "consequence_relation Bot_F (entails_\<G>_q qi)"
     by (rule lift.herbrand.consequence_relation_axioms)
@@ -736,7 +736,7 @@ proof (standard, clarify)
     using q_in herbrand.sat_int_to_sat_q sat_n by simp
   interpret q_data: tiebreaker_lifting_data Bot_F Inf_F Bot_G "entails_q q" "Inf_G_q q"
     "Red_I_q q" "Red_F_q q" "\<G>_F_q q" "\<G>_I_q q" Prec_F_g
-    using standard_lifting_family q_in by blast
+    using standard_lifting_data_family q_in by blast
   interpret lifted_q_calc: standard_lifting_with_entailment Bot_F Inf_F Bot_G "Inf_G_q q"
     "entails_q q" "Red_I_q q" "Red_F_q q" "\<G>_F_q q" "\<G>_I_q q" "entails_\<G>_q q"
     by unfold_locales simp
