@@ -209,11 +209,10 @@ qed
 
 end
 
-locale untyped_complete_calculus =
+locale_ext untyped_complete_calculus =
   untyped_calculus +
-  typed: statically_complete_calculus where
-    Inf = typed_inferences and Bot = typed_bottom and entails = typed_entails and
-    Red_I = typed_Red_I and Red_F = typed_Red_F +
+  typed: statically_complete_calculus
+  via typed: calculus +
   assumes typed_Red_I_if_Red_I:
     "\<And>\<iota> N. \<iota> \<in> typed_inferences \<Longrightarrow> set (prems_of \<iota>) \<subseteq> range (Pair \<V>) \<Longrightarrow>
       remove_types \<iota> \<in> Red_I N \<Longrightarrow> \<iota> \<in> typed_Red_I (Pair \<V> ` N)"

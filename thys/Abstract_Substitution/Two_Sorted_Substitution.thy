@@ -11,13 +11,11 @@ text \<open>Each sort of a @{locale two_sorted_semidirect_prod} has its own vari
   its substitutions, and its own updates. The substitutions of the first sort leave the variables
   of the second sort unchanged.\<close>
 
-locale two_sorted_variable_substitution =
+locale_ext two_sorted_variable_substitution =
   two_sorted_semidirect_prod where
     first_comp = first_comp and second_comp = second_comp and first_apply = first_apply and
     second_apply = second_apply +
-  first: variable_generated_action where
-    apply_subst = first_apply_subst and id_subst = first_id and subst = first_apply and
-    guard = True and comp_subst = first_comp +
+  first: variable_generated_action where apply_subst = first_apply_subst and guard = True +
   second: variable_generated_action where
     apply_subst = second_apply_subst and id_subst = second_id and subst = second_apply and
     guard = True and comp_subst = second_comp
@@ -27,7 +25,8 @@ locale two_sorted_variable_substitution =
     first_apply :: "'a \<Rightarrow> 'b \<Rightarrow> 'a" and
     second_apply :: "'a' \<Rightarrow> 'b' \<Rightarrow> 'a'" and
     first_apply_subst :: "'v \<Rightarrow> 'b \<Rightarrow> 'a" and
-    second_apply_subst :: "'w \<Rightarrow> 'b' \<Rightarrow> 'a'" +
+    second_apply_subst :: "'w \<Rightarrow> 'b' \<Rightarrow> 'a'"
+  via first: right_unital_action +
   assumes
     lifted_apply_id_subst [simp]:
       "\<And>y f. lifted_apply (second_apply_subst y second_id) f = second_apply_subst y second_id"

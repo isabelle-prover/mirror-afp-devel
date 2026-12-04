@@ -14,23 +14,14 @@ text \<open>Typed clauses over any atoms whose base has inhabited types, renamin
   two clauses merge into one ground instance of the clauses renamed apart, and the ground
   instances of an inference ground its renamed premises and its conclusion.\<close>
 
-locale groundable_typed_clause =
+locale_ext groundable_typed_clause =
   typed_clause where sub_is_welltyped = sub_is_welltyped +
   clause_grounding_lifting +
-  base: typed_environment_transport where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    welltyped = base_welltyped +
-  base: witnessed_typed_substitution where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    welltyped = base_welltyped +
-  base: typed_merged_grounding where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    welltyped = base_welltyped +
-  base: valid_renamed_updates where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground +
-  base: typed_renaming_apart where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    welltyped = base_welltyped +
+  base: typed_environment_transport +
+  base: witnessed_typed_substitution +
+  base: typed_merged_grounding +
+  base: valid_renamed_updates +
+  base: typed_renaming_apart +
   clause: typed_ground_instances where
     subst = clause.subst and vars = clause.vars and is_ground = clause.is_ground and
     is_welltyped = clause.is_welltyped +
@@ -43,6 +34,7 @@ locale groundable_typed_clause =
     subst = clause.subst and vars = clause.vars and is_ground = clause.is_ground and
     is_welltyped = clause.is_welltyped
   for sub_is_welltyped :: "('v \<rightharpoonup> 'ty) \<Rightarrow> 'a \<Rightarrow> bool"
+  via base: base_typed_substitution
 begin
 
 named_notation type_preserving_on_dependencies: clause.type_preserving_on_dependencies

@@ -119,17 +119,10 @@ section \<open>The terms of the term nodes\<close>
 text \<open>The view of the terms is the identity on terms, with the contexts of
   \<^theory>\<open>First_Order_Terms.Subterm_and_Context\<close>. Ground terms and first-order terms share it.\<close>
 
-locale term_context_view =
-  sorted_free_term_context_substitution where
-    apply_arrow = fun_apply and id_arrow = id and comp_arrow = "(\<circ>>)" and
-    node_to_set = set_term_node and map_node = term_node_map and
-    term_sort = "const ()" and node_sort = "const ()" and
-    var_sort = "const ()" and Node = "case_term_node Fun" and
-    node_shape = node_shape and node_args = node_args and node_update = node_update and
-    plug = plug and node_frame = node_frame and frame_index = frame_index and
-    hole_sort = "const ()" and frame_sort = "const ()" and
-    frame_to_set = set_term_frame and map_frame = term_frame_map
+locale_ext term_context_view =
+  sorted_free_term_context_substitution where var_sort = "const ()" and Node = "case_term_node Fun"
   for Fun :: "'f \<Rightarrow> 't list \<Rightarrow> 't"
+  via registered term_node_functor: natural_framed_node_functor
 begin
 
 lemma context_subst_eq: "context.encoded_map c \<sigma> = map (map_term_frame (subst_arrow \<sigma>)) c"
@@ -152,19 +145,10 @@ text \<open>The base of the first-order terms. A term type supplies its structur
   and unifiers, the grounding of its nodes, and the ground contexts of its ground terms; the locale
   proves the grounding of the frames and of the contexts.\<close>
 
-locale term_base =
+locale_ext term_base =
   term_context_view where Fun = Fun +
-  sorted_free_term_update where
-    apply_arrow = fun_apply and id_arrow = id and comp_arrow = "(\<circ>>)" and
-    node_to_set = set_term_node and map_node = term_node_map and
-    term_sort = "const ()" and node_sort = "const ()" and
-    var_sort = "const ()" and Node = "case_term_node Fun" +
-  sorted_free_term_unification where
-    apply_arrow = fun_apply and id_arrow = id and comp_arrow = "(\<circ>>)" and
-    node_to_set = set_term_node and map_node = term_node_map and
-    term_sort = "const ()" and node_sort = "const ()" and
-    var_sort = "const ()" and Node = "case_term_node Fun" and
-    node_shape = node_shape and node_args = node_args +
+  sorted_free_term_update where var_sort = "const ()" and Node = "case_term_node Fun" +
+  sorted_free_term_unification where var_sort = "const ()" and Node = "case_term_node Fun" +
   node_grounding where
     Node = "case_term_node Fun" and ground_Node = "case_term_node GFun" and
     to_ground = to_ground and from_ground = from_ground and
@@ -181,6 +165,7 @@ locale term_base =
     GFun :: "'f \<Rightarrow> 't\<^sub>G list \<Rightarrow> 't\<^sub>G" and
     to_ground :: "'t \<Rightarrow> 't\<^sub>G" and
     from_ground :: "'t\<^sub>G \<Rightarrow> 't"
+  via registered term_node_functor: rigid_node_functor
 begin
 
 sublocale_ext sorted_free_term_node_grounding where ground_node_to_set = set_term_node

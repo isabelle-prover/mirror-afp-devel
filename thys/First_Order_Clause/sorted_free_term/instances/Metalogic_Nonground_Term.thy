@@ -143,14 +143,8 @@ next
     by (cases x; cases u; auto)+
 qed (use has_vars_ml_out in auto)
 
-interpretation ml: sorted_free_term_update where
-  apply_arrow = ml_apply_arrow and id_arrow = ml_id_arrow and comp_arrow = ml_comp_arrow and
-  node_to_set = ml_node_to_set and map_node = ml_node_map and
-  term_sort = ml_expr_sort and node_sort = ml_node_sort and
-  return = ml_return and Node = ml_Node and out = ml_out and var_sort = ml_var_sort and
-  subst_arrow = ml_subst_term and
-  apply_subst = ml_apply and comp_subst = ml_comp and id_subst = ml_id and
-  subst_update = ml_update
+interpretation_ext ml: sorted_free_term_update where subst_update = ml_update
+  via registered sorted_free_term
 proof unfold_locales
   fix x y :: ml_var and u :: ml_expr and \<sigma> :: ml_subst
 

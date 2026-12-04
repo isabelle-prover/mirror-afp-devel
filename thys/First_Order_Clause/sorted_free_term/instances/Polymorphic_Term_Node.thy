@@ -432,12 +432,9 @@ qed (auto simp: term_view_context_iff actxt_of_pterm_frames_def pterm_frames_of_
 
 end
 
-locale pterm_node_grounding =
+locale_ext pterm_node_grounding =
   sorted_free_term_functions where
-    apply_arrow = endomap_pair.apply and id_arrow = endomap_pair.id and
-    comp_arrow = endomap_pair.comp and node_to_set = pterm_node.to_set and
-    map_node = pterm_node.map and term_sort = pterm_sort.sort and
-    node_sort = pterm_sort.sort and var_sort = pterm_sort.sort and Node = Node +
+    term_sort = pterm_sort.sort and var_sort = pterm_sort.sort and Node = Node +
   node_grounding where
     Node = Node and
     to_ground = "map_sum type_to_ground term_to_ground" and
@@ -454,6 +451,7 @@ locale pterm_node_grounding =
     term_to_ground :: "'t \<Rightarrow> 't\<^sub>G" and
     type_from_ground :: "'ty\<^sub>G \<Rightarrow> 'ty" and
     term_from_ground :: "'t\<^sub>G \<Rightarrow> 't"
+  via registered pterm_node: sorted_node_functor
 begin
 
 sublocale_ext sorted_free_term_node_grounding where ground_node_to_set = pterm_node.to_set
@@ -626,21 +624,10 @@ text \<open>The base of the polymorphic terms, with the terms as the view. A ter
   contexts of its ground terms; the locale proves the grounding of the frames and of the contexts.
   The types are a second view, with their grounding only.\<close>
 
-locale pterm_base =
+locale_ext pterm_base =
   pterm_context_view where TFun = TFun and PFun = PFun +
-  sorted_free_term_update where
-    apply_arrow = endomap_pair.apply and id_arrow = endomap_pair.id and
-    comp_arrow = endomap_pair.comp and node_to_set = pterm_node.to_set and
-    map_node = pterm_node.map and term_sort = pterm_sort.sort and
-    node_sort = pterm_sort.sort and var_sort = pterm_sort.sort and
-    Node = "pnode_expr TFun PFun" +
-  sorted_free_term_unification where
-    apply_arrow = endomap_pair.apply and id_arrow = endomap_pair.id and
-    comp_arrow = endomap_pair.comp and node_to_set = pterm_node.to_set and
-    map_node = pterm_node.map and term_sort = pterm_sort.sort and
-    node_sort = pterm_sort.sort and var_sort = pterm_sort.sort and
-    Node = "pnode_expr TFun PFun" and
-    node_shape = pterm_node.node_shape and node_args = pterm_node.node_args +
+  sorted_free_term_update where var_sort = pterm_sort.sort and Node = "pnode_expr TFun PFun" +
+  sorted_free_term_unification where var_sort = pterm_sort.sort and Node = "pnode_expr TFun PFun" +
   pterm_node_grounding where
     Node = "pnode_expr TFun PFun" and ground_Node = "pnode_expr TGFun PGFun" and
     type_to_ground = type_to_ground and term_to_ground = term_to_ground and
@@ -662,6 +649,7 @@ locale pterm_base =
     term_to_ground :: "'t \<Rightarrow> 't\<^sub>G" and
     type_from_ground :: "'ty\<^sub>G \<Rightarrow> 'ty" and
     term_from_ground :: "'t\<^sub>G \<Rightarrow> 't"
+  via registered pterm_node: rigid_node_functor
 begin
 
 sublocale_ext sorted_free_term_context_grounding

@@ -3,12 +3,12 @@ theory Endomap_Natural_Functor
     Natural_Functor
 begin
 
-locale endomap_natural_functor =
-  natural_functor where
-    comp = "(\<circ>>)" and id = id and "apply" = fun_apply and map = "fun_map map" and to_set = to_set
+locale_ext endomap_natural_functor =
+  natural_functor where map = "fun_map map" and to_set = to_set
   for
     map :: "('a \<Rightarrow> 'a) \<Rightarrow> 'b \<Rightarrow> 'b" and
     to_set :: "'b \<Rightarrow> 'a set"
+  via registered fun_action: right_monoid_action \<mapsto> elements: right_monoid_action
 begin
 
 declare map_comp[symmetric, simp] map_id[unfolded id_def, simp]
@@ -54,16 +54,13 @@ global_interpretation fun_conversion: conditional_right_monoid_action_conversion
   for is_convertible
   by unfold_locales auto
 
-locale conditional_endomap_natural_functor_conversion =
+locale_ext conditional_endomap_natural_functor_conversion =
   endomap_natural_functor +
   functor': endomap_natural_functor where map = map' and to_set = to_set' +
   conditional_natural_functor_conversion where
-    comp = "(\<circ>>)" and id = id and "apply" = fun_apply and
-    comp' = "(\<circ>>)" and id' = id and apply' = fun_apply and
-    apply_to = fun_apply and apply_from = fun_apply and
-    comp_to_from = "(\<circ>>)" and comp_from_to = "(\<circ>>)" and
-    comp_a_to = "(\<circ>>)" and comp_to_b = "(\<circ>>)" and
-    comp_b_from = "(\<circ>>)" and comp_from_a = "(\<circ>>)" and
+    comp = "(\<circ>>)" and id = id and "apply" = fun_apply and apply_to = fun_apply and
+    apply_from = fun_apply and comp_to_from = "(\<circ>>)" and comp_from_to = "(\<circ>>)" and
+    comp_a_to = "(\<circ>>)" and comp_to_b = "(\<circ>>)" and comp_b_from = "(\<circ>>)" and comp_from_a = "(\<circ>>)" and
     map = "fun_map map" and map' = "fun_map map'" and to_set' = to_set' and
     map_to = "fun_map map_to" and map_from = "fun_map map_from"
   for
@@ -71,6 +68,7 @@ locale conditional_endomap_natural_functor_conversion =
     to_set' :: "'b' \<Rightarrow> 'a' set" and
     map_to :: "('a \<Rightarrow> 'a') \<Rightarrow> 'b \<Rightarrow> 'b'" and
     map_from :: "('a' \<Rightarrow> 'a) \<Rightarrow> 'b' \<Rightarrow> 'b"
+  via registered fun_action: right_monoid_action \<mapsto> functor'.elements: right_monoid_action
 
 locale endomap_natural_functor_conversion =
   conditional_endomap_natural_functor_conversion where

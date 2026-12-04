@@ -4,18 +4,18 @@ theory Node_Functor
     Sorted_Free_Term_Notation
 begin
 
-locale sorted_node_functor =
+locale_ext sorted_node_functor =
   natural_functor where
     map = map_node and to_set = node_to_set and
     "apply" = apply_arrow and id = id_arrow and comp = comp_arrow +
-  sorted_right_monoid_action where
-    sort = node_sort and "apply" = map_node and id = id_arrow and comp = comp_arrow +
+  sorted_right_monoid_action where sort = node_sort +
   finite_to_set where to_set = node_to_set
   for
     node_to_set :: "'node \<Rightarrow> 't set" and
     map_node :: "'node \<Rightarrow> 'arrow \<Rightarrow> 'node" and
     node_sort :: "'node \<Rightarrow> 'sort" and
     apply_arrow id_arrow comp_arrow
+  via right_monoid_action
 
 text \<open>Lambek's lemma (J. Lambek, A fixpoint theorem for complete categories, Math. Z. 103 (1968),
   Lemma 2.2) states that a terminal object \<open>A \<rightarrow> T(A)\<close> of his category \<open>(1, T)\<close>, a final coalgebra in

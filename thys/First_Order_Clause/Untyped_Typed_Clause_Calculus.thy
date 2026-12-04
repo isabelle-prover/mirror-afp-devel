@@ -8,12 +8,11 @@ begin
 
 section \<open>Typed clauses of a single type\<close>
 
-locale single_typed_clause =
+locale_ext single_typed_clause =
   groundable_typed_clause where sub_is_welltyped = sub_is_welltyped +
-  base: base_single_typed_substitution where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    welltyped = base_welltyped
-  for sub_is_welltyped :: "('v \<rightharpoonup> 'ty) \<Rightarrow> 'a \<Rightarrow> bool" +
+  base: base_single_typed_substitution
+  for sub_is_welltyped :: "('v \<rightharpoonup> 'ty) \<Rightarrow> 'a \<Rightarrow> bool"
+  via base: base_typed_substitution +
   assumes sub_is_welltyped_the_type_env: "\<And>a. sub_is_welltyped base.the_type_env a"
 begin
 

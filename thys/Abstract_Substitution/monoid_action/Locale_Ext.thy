@@ -28,8 +28,8 @@ text \<open>\<open>locale_ext\<close>, \<open>sublocale_ext\<close> and \<open>i
 
   A target parameter is resolved in order by its own instantiation (positional or \<open>where\<close>), the
   anchors, and a same-named fixed variable of the source context (enclosing locale parameters or
-  \<open>context fixes\<close>; \<open>for\<close> variables require an explicit instantiation, as in \<open>locale\<close>). Targets
-  sharing a source context share anchored bindings by parameter name, while explicit instantiations
+  \<open>context fixes\<close>; \<open>for\<close> variables require an explicit instantiation, as in \<open>locale\<close>). Imports
+  under the same qualifier share anchored bindings by parameter name, while explicit instantiations
   stay local to their own import.\<close>
 
 ML \<open>
@@ -212,32 +212,32 @@ fun the_registration ctxt registered qual (qs, name) =
     | _ => error ("Several instances " ^ print_anchor ctxt (qs, name) ^ " in " ^ place))
   end;
 
-(*the terms the anchors give the parameters of target, each with the anchor it comes from: a
-  parameter standing at a position of the instance an anchor stands for among the instances of
-  target gets the term at that position of the context's instance, which lookup gives; also the
-  anchors used*)
+(*the terms the anchors give the parameters of target, each with the index of its anchor in the
+  via clause and the anchor it comes from: a parameter standing at a position of the instance an
+  anchor stands for among the instances of target gets the term at that position of the context's
+  instance, which lookup gives; also the anchors used*)
 fun anchor_bindings ctxt target_insts lookup target anchors =
   let
     val params = map (#1 o #1) (Locale.params_of (Proof_Context.theory_of ctxt) target);
     val place = Locale.extern ctxt target;
-    fun bind (anchor as (context_anchor, _)) (env, used) =
+    fun bind (i, anchor as (context_anchor, _)) (env, used) =
       (case target_instance ctxt place target_insts anchor of
         NONE => (env, used)
       | SOME ts =>
           let
             val source = "the anchor " ^ print_mapped_anchor ctxt anchor;
             fun add (Free (x, _), u) env =
-                  if member (op =) params x then (x, (u, source)) :: env else env
+                  if member (op =) params x then (x, ((u, i), source)) :: env else env
               | add _ env = env;
           in (fold add (ts ~~ lookup context_anchor) env, anchor :: used) end);
-  in fold bind anchors ([], []) end;
+  in fold bind (map_index I anchors) ([], []) end;
 
 (*one binding by parameter name; a name that gets two different terms is an error*)
 fun merge_bindings ctxt bindings =
-  fold (fn (x, (u, source)) => fn env =>
+  fold (fn (x, ((u, i), source)) => fn env =>
     (case AList.lookup (op =) env x of
-      NONE => (x, (u, source)) :: env
-    | SOME (u', source') =>
+      NONE => (x, ((u, i), source)) :: env
+    | SOME ((u', _), source') =>
         if same_instance u u' then env
         else
           error (cat_lines ["Different terms for parameter " ^ quote x ^ ":",
@@ -274,22 +274,18 @@ fun import_types offset =
 (* sources of the anchors *)
 
 (*where the anchors of an import are found and how their terms enter the expression: lookup gives
-  the terms of an anchor for the qualifier of the import, the imports of a group share the
-  anchors' terms by parameter name, and export prepares a term for the expression with the type
-  inference parameters from offset on*)
-type source =
-  {lookup: string -> string list * string -> term list, group: string -> string,
-    export: int -> term -> term};
+  the terms of an anchor for the qualifier of the import, and export prepares a term for the
+  expression with the type inference parameters from offset on*)
+type source = {lookup: string -> string list * string -> term list, export: int -> term -> term};
 
 (*the instances reachable from an instance of the context, the same for every import*)
 fun context_source ctxt deps inst export : source =
   let val insts = instances (Proof_Context.theory_of ctxt) deps inst
-  in {lookup = K (the_instance ctxt "the context" insts), group = K "", export = export} end;
+  in {lookup = K (the_instance ctxt "the context" insts), export = export} end;
 
-(*the registrations under the qualifier of each import, which groups the imports*)
+(*the registrations under the qualifier of each import*)
 fun registered_source ctxt fors anchors : source =
-  {lookup = the_registration ctxt (registered_instances ctxt fors anchors), group = I,
-    export = flexible};
+  {lookup = the_registration ctxt (registered_instances ctxt fors anchors), export = flexible};
 
 
 (* imports *)
@@ -333,19 +329,17 @@ type instance = string * ((string * bool) * (string * term) list);
 (*an anchor checked: its qualifiers and locale, and the qualifiers in the inheriting locales*)
 type checked_anchor = (string list * string) * string list option;
 
-(*an inheriting import: its locale and prefix, its explicit pairs (parsed and checked), the terms
-  the anchors give its parameters and the anchors it has*)
+(*an inheriting import: the import as written, the terms the anchors give its parameters, each
+  with the index of its anchor and the anchor it comes from, and the anchors it has*)
 type import =
-  {target: string, prefix: string * bool, explicit: (string * (term * term)) list,
-    anchored: (string * (term * string)) list, used: checked_anchor list};
+  {stated: stated, anchored: (string * ((term * int) * string)) list, used: checked_anchor list};
 
-fun prepare_import ctxt walk lookup anchors ({target, prefix, pairs, ...} : stated) : import =
+fun prepare_import ctxt walk lookup anchors (stated as {target, prefix, ...} : stated) : import =
   let
-    val explicit = map (read_pair ctxt) pairs;
     val (anchored, used) = anchor_bindings ctxt (walk target) (lookup (#1 prefix)) target anchors;
-  in
-    {target = target, prefix = prefix, explicit = explicit, anchored = anchored, used = used}
-  end;
+  in {stated = stated, anchored = anchored, used = used} end;
+
+fun qualifier ({stated = {prefix = (qual, _), ...}, ...} : import) = qual;
 
 fun check_anchors_used kind ctxt anchors (imports : import list) =
   anchors |> List.app (fn anchor =>
@@ -353,34 +347,40 @@ fun check_anchors_used kind ctxt anchors (imports : import list) =
     else
       error (kind ^ ": no inheriting locale has an instance " ^ print_mapped_anchor ctxt anchor));
 
-(*the terms that the anchors give the imports of one group, shared by parameter name, which export
-  prepares with the type inference parameters from offset on; also the anchored terms as they are,
-  for the redundancy warning. The where pairs of an import stay its own*)
+(*the terms that the anchors give the imports under one qualifier, shared by parameter name; export
+  prepares each with the type inference parameters from the offset of its anchor on. Also the
+  anchored terms as they are, for the redundancy warning. The where pairs of an import stay its
+  own*)
 fun binding_of ctxt export offset (members : import list) =
-  let val anchored = merge_bindings ctxt (maps #anchored members)
-  in (map (fn (x, (u, _)) => (x, export offset u)) anchored, map (apsnd #1) anchored) end;
-
-(*the bindings of the groups: the type inference parameters of a group come after those of the
-  expression, the base, and of the groups before*)
-fun group_bindings ctxt ({group, export, ...} : source) base (imports : import list) =
-  let
-    val keys = distinct (op =) (map (fn {prefix = (qual, _), ...} => group qual) imports);
-    val stride =
-      1 + fold (fn {anchored, ...} =>
-        fold (fn (_, (u, _)) => fn i => Int.max (i, Term.maxidx_of_term u)) anchored) imports ~1;
-    fun members key = filter (fn {prefix = (qual, _), ...} => group qual = key) imports;
-  in
-    keys |> map_index (fn (k, key) =>
-      (key, binding_of ctxt export (base + stride * k) (members key)))
+  let val anchored = merge_bindings ctxt (maps #anchored members) in
+    (map (fn (x, ((u, i), _)) => (x, export (offset i) u)) anchored,
+      map (fn (x, ((u, _), _)) => (x, u)) anchored)
   end;
 
-(*the parameters of target without a pair of its own: those the anchors give, those same-named
-  fixed names give, and those nothing gives. An anchor that gives a parameter the same-named fixed
-  name leaves it to that name: the expression has it as a parameter, as in locale*)
-fun parameter_sources thy is_fixed ({target, explicit, ...} : import) shared =
+(*the bindings by qualifier. Each anchor has its own type inference parameters under each
+  qualifier, after those of the expression, the base, and of the anchors before: the terms of one
+  anchor keep the types they share, and those of different anchors are linked only through the
+  parameters of the imports, as the expression links its pairs*)
+fun group_bindings ctxt export base n_anchors (imports : import list) =
+  let
+    val quals = distinct (op =) (map qualifier imports);
+    val stride =
+      1 + fold (fn {anchored, ...} =>
+        fold (fn (_, ((u, _), _)) => fn i => Int.max (i, Term.maxidx_of_term u)) anchored)
+        imports ~1;
+    fun offset k i = base + stride * (k * n_anchors + i);
+    fun members qual = filter (fn import => qualifier import = qual) imports;
+  in
+    quals |> map_index (fn (k, qual) => (qual, binding_of ctxt export (offset k) (members qual)))
+  end;
+
+(*the parameters of target without a pair of its own (own): those the anchors give, those
+  same-named fixed names give, and those nothing gives. An anchor that gives a parameter the
+  same-named fixed name leaves it to that name: the expression has it as a parameter, as in
+  locale*)
+fun parameter_sources thy is_fixed target own shared =
   let
     val params = map (#1 o #1) (Locale.params_of thy target);
-    val own = map #1 explicit;
     fun by_name_term x (Free (y, _)) = x = y andalso is_fixed x
       | by_name_term _ _ = false;
     val inherited =
@@ -418,28 +418,42 @@ fun redundancy_warning ctxt is_fixed target explicit anchored =
         ": the anchors or the context give these as given: " ^ commas redundant)
   end;
 
-fun report_line ctxt target explicit inherited by_name unbound =
+fun report_line ctxt target pairs inherited by_name unbound =
   Locale.extern ctxt target ^ ": " ^
     string_of_int (length inherited) ^ " inherited, " ^
     string_of_int (length by_name) ^ " by name, " ^
-    string_of_int (length explicit) ^ " given" ^
+    string_of_int (length pairs) ^ " given" ^
     (if null unbound then "" else "; new: " ^ commas unbound);
 
-(*the report line and the instance*)
-fun finish kind ctxt is_fixed strict (shared, anchored) (import as {target, prefix, explicit, ...}) =
+(*an instance to read: its locale and prefix, its pairs as written, the terms it is given
+  otherwise, and the anchored terms of its qualifier, which the redundancy warning compares with
+  its pairs*)
+type entry =
+  {target: string, prefix: string * bool, written: (string * string) list,
+    given: (string * term) list, anchored: (string * term) list};
+
+(*an instance as an entry with nothing to read*)
+fun made_entry ((target, (prefix, pairs)) : instance) : entry =
+  {target = target, prefix = prefix, written = [], given = pairs, anchored = []};
+
+(*the report line and the instance to read*)
+fun finish kind ctxt is_fixed strict (shared, anchored)
+    ({stated = {target, prefix, pairs, ...}, ...} : import) =
   let
     val (inherited, by_name, unbound) =
-      parameter_sources (Proof_Context.theory_of ctxt) is_fixed import shared;
+      parameter_sources (Proof_Context.theory_of ctxt) is_fixed target (map #1 pairs) shared;
     val _ = unbound_check kind ctxt strict target unbound;
-    val _ = redundancy_warning ctxt is_fixed target explicit anchored;
-    val pairs = map (apsnd #1) explicit @ inherited;
-  in (report_line ctxt target explicit inherited by_name unbound, (target, (prefix, pairs))) end;
+  in
+    (report_line ctxt target pairs inherited by_name unbound,
+      {target = target, prefix = prefix, written = pairs, given = inherited, anchored = anchored})
+  end;
 
-(*the inheriting instances: the source gives the anchors' terms for each import; base: the number
-  of instances of the expression; is_fixed: the names that same-named parameters match, the fixed
-  variables of the context but not the for variables, which a parameter only takes from a pair
-  (left open, it clashes with a same-named for variable); strict: a parameter left over is an
-  error, else it becomes a parameter of the new locale*)
+(*the inheriting instances to read: the source gives the anchors' terms for each import; base: the
+  number of instances of the expression; is_fixed: the names that same-named parameters match, the
+  fixed variables of the context but not the for variables, which a parameter only takes from a
+  pair (left open, it clashes with a same-named for variable); strict: a parameter left over is an
+  error, else it becomes a parameter of the new locale. Imports under the same qualifier share the
+  anchored terms by parameter name*)
 fun prepare_instances kind ctxt deps (source : source) base is_fixed strict anchors
     (stated : stated list) =
   let
@@ -450,9 +464,8 @@ fun prepare_instances kind ctxt deps (source : source) base is_fixed strict anch
     fun walk target = the (AList.lookup (op =) walks target);
     val imports = map (prepare_import ctxt walk (#lookup source) anchors) stated;
     val _ = check_anchors_used kind ctxt anchors imports;
-    val bindings = group_bindings ctxt source base imports;
-    fun binding ({prefix = (qual, _), ...} : import) =
-      the (AList.lookup (op =) bindings (#group source qual));
+    val bindings = group_bindings ctxt (#export source) base (length anchors) imports;
+    fun binding import = the (AList.lookup (op =) bindings (qualifier import));
   in map (fn import => finish kind ctxt is_fixed strict (binding import) import) imports end;
 
 fun expression_instance ((target, (prefix, pairs)) : instance) eqns =
@@ -498,53 +511,70 @@ fun instance_morphism ctxt i (loc, (qual, mandatory)) given =
       Morphism.binding_morphism "Locale_Ext" (Binding.prefix mandatory qual), ctxt')
   end;
 
-(*the instances activated in turn, as Expression.prep_full_context_statement (not exported)
-  activates them to read the rewrites: the i-th instance as the i-th of the expression, its
-  rewrites parsed with it activated, and the next instance with the earlier ones activated with
-  their rewrites; also the context with all instances activated if result, else activation stops
-  after the last rewrites. Activation is invisible, as the expression activates again*)
-fun read_instances ctxt result (insts : instance list) raw_rewritess =
+(*the instances read in turn, as Expression.prep_full_context_statement (not exported) reads
+  them: the i-th entry, counted from first, as the i-th instance of the expression, its pairs
+  parsed with the earlier instances activated with their rewrites, whose notation and declarations
+  they may use, and its rewrites parsed with it activated too. Each instance comes with its pairs
+  as parsed and checked, and its rewrites. Also the context with all instances activated if
+  result, else activation stops before the last pairs or rewrites are read. Activation is
+  invisible, as the expression activates again*)
+fun read_instances ctxt first result (entries : entry list) raw_rewritess =
   let
     fun abs_def ctxt' =
       Thm.cterm_of ctxt' #> Assumption.assume ctxt' #> Local_Defs.abs_def_rule ctxt' #> Thm.prop_of;
+    fun reads ({written, ...} : entry, raw_rewrites) =
+      not (null written) orelse not (null raw_rewrites);
     fun read _ ctxt' [] = ([], ctxt')
-      | read i ctxt' (((target, (prefix, pairs)), raw_rewrites) :: rest) =
-          let val next = result orelse exists (not o null o #2) rest in
-            if null raw_rewrites andalso not next then (replicate (length rest + 1) [], ctxt')
-            else
-              let
-                val (inst_morph, ctxt2) = instance_morphism ctxt' i (target, prefix) pairs;
-                val (eqns, morph) =
-                  if null raw_rewrites then ([], inst_morph)
-                  else
-                    let
-                      val eqns_ctxt =
-                        Locale.activate_declarations (target, inst_morph) ctxt2
-                          handle ERROR msg =>
-                            (Locale.tracing ctxt (msg ^
-                              "\nFalling back to reading rewrites clause before activation.");
-                              ctxt2);
-                      val read_ctxt = Context_Position.restore_visible ctxt eqns_ctxt;
-                      val attrss =
-                        map (apsnd (map (Attrib.check_src (Context_Position.restore_visible ctxt
-                          ctxt'))) o fst) raw_rewrites;
-                      val eqns = map (Syntax.parse_prop read_ctxt o snd) raw_rewrites;
-                      val rewrite_morph =
-                        Syntax.check_props eqns_ctxt eqns
-                        |> map (abs_def eqns_ctxt)
-                        |> Variable.export_terms eqns_ctxt ctxt'
-                        |> Element.eq_term_morphism ctxt'
-                        |> Morphism.default;
-                    in (attrss ~~ eqns, inst_morph $> rewrite_morph) end;
-                val (eqnss, ctxt'') =
-                  if next then read (i + 1) (Locale.activate_declarations (target, morph) ctxt') rest
-                  else (replicate (length rest) [], ctxt');
-              in (eqns :: eqnss, ctxt'') end
-          end;
+      | read i ctxt' (({target, prefix, written, given, ...} : entry, raw_rewrites) :: rest) =
+          let
+            val explicit = map (read_pair (Context_Position.restore_visible ctxt ctxt')) written;
+            val pairs = map (apsnd #1) explicit @ given;
+            val next = result orelse exists reads rest;
+            val (eqns, ctxt'') =
+              if null raw_rewrites andalso not next then ([], ctxt')
+              else
+                let
+                  val (inst_morph, ctxt2) = instance_morphism ctxt' i (target, prefix) pairs;
+                  val (eqns, morph) =
+                    if null raw_rewrites then ([], inst_morph)
+                    else
+                      let
+                        val eqns_ctxt =
+                          Locale.activate_declarations (target, inst_morph) ctxt2
+                            handle ERROR msg =>
+                              (Locale.tracing ctxt (msg ^
+                                "\nFalling back to reading rewrites clause before activation.");
+                                ctxt2);
+                        val read_ctxt = Context_Position.restore_visible ctxt eqns_ctxt;
+                        val attrss =
+                          map (apsnd (map (Attrib.check_src (Context_Position.restore_visible ctxt
+                            ctxt'))) o fst) raw_rewrites;
+                        val eqns = map (Syntax.parse_prop read_ctxt o snd) raw_rewrites;
+                        val rewrite_morph =
+                          Syntax.check_props eqns_ctxt eqns
+                          |> map (abs_def eqns_ctxt)
+                          |> Variable.export_terms eqns_ctxt ctxt'
+                          |> Element.eq_term_morphism ctxt'
+                          |> Morphism.default;
+                      in (attrss ~~ eqns, inst_morph $> rewrite_morph) end;
+                in
+                  (eqns, if next then Locale.activate_declarations (target, morph) ctxt' else ctxt')
+                end;
+            val (results, ctxt''') = read (i + 1) ctxt'' rest;
+          in ((((target, (prefix, pairs)), explicit), eqns) :: results, ctxt''') end;
   in
-    read 0 (Context_Position.set_visible false ctxt) (insts ~~ raw_rewritess)
+    read first (Context_Position.set_visible false ctxt) (entries ~~ raw_rewritess)
     ||> Context_Position.restore_visible ctxt
   end;
+
+(*the instances read, with the redundancy warning for each, and their rewrites*)
+fun read_imports ctxt is_fixed first result (entries : entry list) raw_rewritess =
+  let
+    val (read, ctxt') = read_instances ctxt first result entries raw_rewritess;
+    val _ =
+      map2 (fn {target, anchored, ...} => fn ((_, explicit), _) =>
+        redundancy_warning ctxt is_fixed target explicit anchored) entries read;
+  in ((map (#1 o #1) read, map #2 read), ctxt') end;
 
 (*the defines parsed in the context of the instances, each after the earlier ones are defined, as
   Interpretation.augment_with_defs (not exported) defines them*)
@@ -584,7 +614,7 @@ fun element_context ctxt raw_fixes (insts : instance list) =
       |> filter_out (member (op =) fors o #1)
       |> map (fn (x, mx) => (Binding.name x, NONE, mx));
     val ctxt' = #2 (Proof_Context.add_fixes_cmd (implicit @ raw_fixes) ctxt);
-  in #2 (read_instances ctxt' true insts (map (K []) insts)) end;
+  in #2 (read_instances ctxt' 0 true (map made_entry insts) (map (K []) insts)) end;
 
 (*the elements parsed in turn, as Expression.prep_full_context_statement (not exported) parses
   them: the variables of an element declared before it is parsed. The attributes are checked, as
@@ -641,11 +671,12 @@ fun prepare_expression kind (via as (registered, raw_anchors)) (raw_insts, raw_f
       (case (Named_Target.locale_of lthy, registered) of
         (SOME loc, NONE) => context_source ctxt deps (loc, Morphism.identity) locale_types
       | _ => registered_source ctxt fors anchors);
-    val (messages, insts) =
+    val (messages, entries) =
       split_list
         (prepare_instances kind ctxt deps source (length stated) is_fixed true anchors stated);
     val _ = write_report lthy messages;
-    val (eqnss, defs_ctxt) = read_instances ctxt defines insts (map #rewrites stated);
+    val ((insts, eqnss), defs_ctxt) =
+      read_imports ctxt is_fixed 0 defines entries (map #rewrites stated);
   in ((map2 expression_instance insts eqnss, read_fixes lthy raw_fixes), defs_ctxt) end;
 
 fun sublocale_ext_cmd via raw_expr raw_defs lthy =
@@ -678,62 +709,52 @@ fun import_morphism thy (loc, (qual, mandatory)) given =
     else morph $> Morphism.binding_morphism "Locale_Ext" (Binding.prefix mandatory qual)
   end;
 
-(*the first import as the context of the anchors: the import, the context for reading the pairs
-  of the later imports, the instance of the first import, the names that same-named parameters
-  match and the later imports. As in locale, the pairs are read with the for variables and the
-  parameters the pairs of the imports leave open, those of later imports by name only, and the
-  later imports read theirs with the declarations of the first import. Its pairs are checked
-  together against the types of its parameters as the expression checks its first import; type
-  variables left open become schematic, so that they stay apart from those of the first import
-  where the terms are inherited*)
-fun first_import_context ctxt fors (stated : stated list) =
+(*the context in which locale reads the pairs of its imports: the parameters that the pairs of
+  the imports leave open fixed with their syntax, as the expression fixes its parameters; the for
+  variables are fixed already*)
+fun pairs_context ctxt fors (stated : stated list) =
   let
     val thy = Proof_Context.theory_of ctxt;
+    fun left_open ({target, pairs, ...} : stated) =
+      Locale.params_of thy target |> filter_out (AList.defined (op =) pairs o #1 o #1);
+    val fixes =
+      distinct (fn (((x, _), _), ((y, _), _)) => x = y) (maps left_open stated)
+      |> filter_out (member (op =) fors o #1 o #1)
+      |> map (fn ((x, _), mx) => (Binding.name x, NONE, mx));
+  in #2 (Proof_Context.add_fixes fixes ctxt) end;
+
+(*the first import as the context of the anchors, read in the context of the pairs: the import,
+  the instance of the first import, the names that same-named parameters match and the later
+  imports. Its pairs are checked together against the types of its parameters as the expression
+  checks its first import; type variables left open become schematic, so that they stay apart
+  from those of the first import where the terms are inherited*)
+fun first_import_context read_ctxt fors (stated : stated list) =
+  let
+    val thy = Proof_Context.theory_of read_ctxt;
     val ({target = loc, prefix = (qual, mandatory), pairs, ...}, rest) =
       (case stated of
         first :: (rest as _ :: _) => (first, rest)
       | _ => error "locale_ext: needs an import to inherit from and one that inherits");
-    val first_open = Locale.params_of thy loc |> filter_out (AList.defined (op =) pairs o #1 o #1);
-    fun left_open ({target, pairs, ...} : stated) =
-      Locale.params_of thy target |> map (#1 o #1) |> filter_out (AList.defined (op =) pairs);
-    val later_open =
-      distinct (op =) (maps left_open rest) |> subtract (op =) (fors @ map (#1 o #1) first_open);
-    val read_ctxt =
-      ctxt
-      |> Proof_Context.add_fixes
-        (map (fn ((x, _), mx) => (Binding.name x, NONE, mx)) first_open @
-          map (fn x => (Binding.name x, NONE, NoSyn)) later_open)
-      |> #2;
     val parsed = map (apsnd (Syntax.parse_term read_ctxt)) pairs;
     val param_types = map #1 (Locale.params_of thy loc);
     fun constrain (x, t) =
       (case AList.lookup (op =) param_types x of
         SOME T => Type.constraint (Type_Infer.paramify_vars (Logic.varifyT_global T)) t
-      | NONE => error ("locale_ext: " ^ quote x ^ " is no parameter of " ^ Locale.extern ctxt loc));
+      | NONE =>
+          error ("locale_ext: " ^ quote x ^ " is no parameter of " ^ Locale.extern read_ctxt loc));
     val checked =
       Syntax.check_terms read_ctxt (map constrain parsed) |> Variable.polymorphic read_ctxt;
     val morph = import_morphism thy (loc, (qual, mandatory)) (map #1 parsed ~~ checked);
     val fixed =
       subtract (op =) fors (fold Term.add_free_names (Locale.instance_of thy loc morph) []);
-    val later_ctxt =
-      if forall (null o #pairs) rest then read_ctxt
-      else
-        let
-          val (inst_morph, ctxt') =
-            instance_morphism read_ctxt 0 (loc, (qual, mandatory)) parsed
-        in
-          ctxt'
-          |> Context_Position.set_visible false
-          |> Locale.activate_declarations (loc, inst_morph)
-          |> Context_Position.restore_visible read_ctxt
-        end;
-  in ((loc, ((qual, mandatory), parsed)), later_ctxt, (loc, morph), fixed, rest) end;
+  in ((loc, ((qual, mandatory), parsed)), (loc, morph), fixed, rest) end;
 
 (*without registered, the first import is the context of the anchors and all later imports
   inherit; with registered, all imports inherit from the registrations. As in locale, the bundles
-  are included first. The elements are parsed once, in the context of the instances, and checked
-  by the expression; notes, which refer to facts of the imports and earlier elements, are read by
-  the expression before*)
+  are included first, and the pairs of an import are read with the open parameters and the
+  earlier imports. The elements are parsed once, in the context of the instances, and checked by
+  the expression; notes, which refer to facts of the imports and earlier elements, are read by the
+  expression before*)
 fun locale_ext_cmd binding raw_includes (raw_insts, raw_fixes) (via as (registered, raw_anchors))
     raw_elems thy =
   let
@@ -749,16 +770,20 @@ fun locale_ext_cmd binding raw_includes (raw_insts, raw_fixes) (via as (register
     val fors = map (Binding.name_of o #1) raw_fixes;
     val anchors = map (check_anchor ctxt) raw_anchors;
     val stated = map (check_import ctxt) raw_insts;
-    val (first, read_ctxt, source, fixed, inheriting) =
-      if is_some registered then ([], ctxt, registered_source ctxt fors anchors, [], stated)
+    val read_ctxt = pairs_context ctxt fors stated;
+    val (first, source, fixed, inheriting) =
+      if is_some registered then ([], registered_source ctxt fors anchors, [], stated)
       else
-        let val (import, read_ctxt, inst, fixed, rest) = first_import_context ctxt fors stated
-        in ([import], read_ctxt, context_source ctxt deps inst import_types, fixed, rest) end;
-    val (messages, insts) =
+        let val (import, inst, fixed, rest) = first_import_context read_ctxt fors stated
+        in ([made_entry import], context_source ctxt deps inst import_types, fixed, rest) end;
+    val is_fixed = member (op =) fixed;
+    val (messages, entries) =
       split_list (prepare_instances "locale_ext" read_ctxt deps source
-        (length first + length inheriting) (member (op =) fixed) false anchors inheriting);
+        (length first + length inheriting) is_fixed false anchors inheriting);
     val _ = write_report ctxt0 messages;
-    val instances = first @ insts;
+    val all_entries = first @ entries;
+    val ((instances, _), _) =
+      read_imports read_ctxt is_fixed 0 false all_entries (map (K []) all_entries);
     val expression = (map (fn inst => expression_instance inst []) instances,
       read_fixes ctxt1 raw_fixes);
     val elems =

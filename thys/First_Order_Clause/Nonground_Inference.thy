@@ -59,12 +59,11 @@ end
 
 text \<open>The variables of an inference are the variables of its clauses.\<close>
 
-locale inference_substitution_action_lifting =
+locale_ext inference_substitution_action_lifting =
   inference_substitution_lifting +
   clause_substitution_action_lifting +
-  inference: substitution_action_lifting where
-    subst = inference.subst and to_set = set_inference and
-    sub_subst = clause.subst and sub_is_ground = clause.is_ground and sub_vars = clause.vars
+  inference: substitution_action_lifting where sub_vars = clause.vars
+  via inference: abstract_substitution_lifting \<mapsto> abstract_substitution_lifting
 begin
 
 lemma vars_inference [simp]:

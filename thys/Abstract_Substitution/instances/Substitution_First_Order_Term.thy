@@ -36,10 +36,9 @@ locale_ext term_properties =
   vars_subst_update
   via base_substitution
 
-global_interpretation "term": term_properties where
-  comp_subst = "(\<circ>\<^sub>s)" and id_subst = Var and subst = "(\<cdot>)" and subst_update = fun_upd and
-  apply_subst = apply_subst and vars = vars_term and to_ground = gterm_of_term and
-  from_ground = term_of_gterm and is_ground = is_ground
+interpretation_ext "term": term_properties where
+  subst_update = fun_upd and to_ground = gterm_of_term and from_ground = term_of_gterm
+  via registered base_substitution
 proof unfold_locales
   fix \<rho> :: "('f, 'v) subst" and t
 
@@ -179,10 +178,9 @@ subsection \<open>Updates of sets of variables\<close>
 
 text \<open>Substitutions are functions, so they update arbitrary sets of variables.\<close>
 
-global_interpretation "term": generic_subst_updates where
-  comp_subst = "(\<circ>\<^sub>s)" and id_subst = Var and subst = "(\<cdot>)" and subst_update = fun_upd and
-  apply_subst = apply_subst and vars = vars_term and is_ground = is_ground and
-  is_valid_update = "\<lambda>_ _. True" and subst_updates = "\<lambda>\<sigma> X f x. if x \<in> X then f x else \<sigma> x"
+interpretation_ext "term": generic_subst_updates where
+  subst_updates = "\<lambda>\<sigma> X f x. if x \<in> X then f x else \<sigma> x"
+  via registered generic_subst_update
   by unfold_locales simp_all
 
 
@@ -190,9 +188,8 @@ subsection \<open>Interpretations for IMGUs\<close>
 
 text \<open>We could also use @{locale base_variables_in_base_imgu}, but would then require infinite
   variables.\<close>
-global_interpretation "term": range_vars_subset_if_is_imgu where
-  comp_subst = "(\<circ>\<^sub>s)" and id_subst = Var and subst = "(\<cdot>)" and apply_subst = apply_subst and
-  vars = vars_term and is_ground = is_ground
+interpretation_ext "term": range_vars_subset_if_is_imgu
+  via registered base_substitution
 proof unfold_locales
   fix \<mu> :: "('f, 'v) subst" and EE
 
@@ -215,8 +212,8 @@ proof unfold_locales
     by simp
 qed
 
-global_interpretation "term": exists_imgu where
-  comp_subst = "(\<circ>\<^sub>s)" and id_subst = Var and subst = "(\<cdot>)" and is_ground = is_ground
+interpretation_ext "term": exists_imgu
+  via registered abstract_substitution
 proof unfold_locales
   fix \<upsilon> :: "('f, 'v) subst" and t t'
   assume unifier: "t \<cdot> \<upsilon> = t' \<cdot> \<upsilon>"

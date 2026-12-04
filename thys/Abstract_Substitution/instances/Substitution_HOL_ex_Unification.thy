@@ -39,11 +39,8 @@ qed simp
 
 subsection \<open>Substitution Properties\<close>
 
-global_interpretation "term": create_renaming where
-  comp_subst = subst_comp and id_subst = subst_id and subst = subst and vars = vars_of and
-  apply_subst = apply_subst and
-  subst_update = subst_update' and
-  base_subst = subst and base_is_ground = is_ground and is_ground = is_ground
+interpretation_ext "term": create_renaming where subst_update = subst_update'
+  via registered based_variable_substitution, substitution
 proof unfold_locales
   fix \<sigma> x and update :: "'v trm"
 
@@ -79,9 +76,8 @@ next
     by transfer (simp add: subst_eq_def agreement)
 qed simp
 
-global_interpretation "term": finite_vars where
-  comp_subst = subst_comp and id_subst = subst_id and subst = subst and vars = vars_of and
-  is_ground = is_ground
+interpretation_ext "term": finite_vars
+  via registered substitution_action
   by unfold_locales auto
 
 global_interpretation "term": vars_subst where
@@ -193,9 +189,8 @@ proof (unfold_locales; transfer)
     by fastforce
 qed (auto simp: infinite_UNIV)
 
-global_interpretation "term": exists_imgu where
-  comp_subst = subst_comp and id_subst = subst_id and subst = subst and
-  is_ground = is_ground
+interpretation_ext "term": exists_imgu
+  via registered abstract_substitution
 proof unfold_locales
   fix \<upsilon> and t t' :: "'v trm"
   assume "t \<cdot> \<upsilon> = t' \<cdot> \<upsilon>"

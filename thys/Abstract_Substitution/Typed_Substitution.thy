@@ -1017,12 +1017,11 @@ locale view_independent_types =
 text \<open>Then updating a substitution at a variable of the view with an expression of the variable's
   type preserves the types.\<close>
 
-locale view_independent_typed_subst_update =
+locale_ext view_independent_typed_subst_update =
   view_independent_types +
   subst_update_view +
-  base: typed_subst_update where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    welltyped = base_welltyped
+  base: typed_subst_update
+  via base: base_typed_substitution
 begin
 
 lemma type_preserving_on_subst_update:
@@ -1065,17 +1064,16 @@ locale welltyped_retyping =
 text \<open>Groundings extend to further variables, if every variable of a ground type has a ground
   instance of its type. The instance is a valid update of the variable.\<close>
 
-locale witnessed_typed_substitution =
+locale_ext witnessed_typed_substitution =
   typed_subst_update +
   acyclic_dependencies +
   finite_dependency_closure +
   type_vars_subset +
   finite_vars +
-  type: vars_grounded_iff_is_grounding where
-    subst = type_subst and vars = type_vars and is_ground = type_is_ground and
-    base_is_ground = is_ground +
+  type: vars_grounded_iff_is_grounding where base_is_ground = is_ground +
   base_welltyped_weakening +
-  welltyped_retyping +
+  welltyped_retyping
+  via type: substitution +
   assumes types_inhabited:
     "\<And>\<V> x \<tau>. exists_nonground \<Longrightarrow> \<V> \<turnstile> x \<cdot>v id_subst : \<tau> \<Longrightarrow> type_is_ground \<tau> \<Longrightarrow>
       \<exists>\<gamma>. is_ground (x \<cdot>v \<gamma>) \<and> \<V> \<turnstile> x \<cdot>v \<gamma> : \<tau>"
@@ -1632,15 +1630,14 @@ text \<open>Along an inference the environment changes: premises are renamed apa
   are merged, and the typed IMGU substitutes the types. Dependency closures and type-preserving
   groundings follow these changes.\<close>
 
-locale typed_environment_transport =
+locale_ext typed_environment_transport =
   base_welltyped_weakening +
   base_welltyped_renaming +
   welltyped_id_subst +
   is_renaming_imp +
   vars_id_subst +
-  type: vars_subst where
-    subst = type_subst and vars = type_vars and is_ground = type_is_ground and
-    base_subst = subst and base_vars = vars and base_is_ground = is_ground
+  type: vars_subst where subst = type_subst and vars = type_vars and is_ground = type_is_ground
+  via base_substitution
 begin
 
 lemma welltyped_id_subst_if_type:
@@ -1936,24 +1933,16 @@ text \<open>Expressions over a typed base with inhabited types. A typed ground i
   under a type-preserving substitution is a typed ground instance of the expression, and a typed
   ground instance of one expression extends to further expressions.\<close>
 
-locale typed_ground_instances =
+locale_ext typed_ground_instances =
   is_welltyped_vars +
   vars_subst +
   subst_eq +
   finite_vars +
-  base: typed_environment_transport where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    welltyped = base_welltyped +
-  base: witnessed_typed_substitution where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    welltyped = base_welltyped +
-  base: base_welltyped_vars where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    welltyped = base_welltyped +
-  base: generic_base_typed_subst_stability where
-    subst = base_subst and is_ground = base_is_ground and welltyped = base_welltyped and
-    type_preserving_on_dependencies = base.type_preserving_on_dependencies and
-    type_subst_env = base.type_subst_env
+  base: typed_environment_transport +
+  base: witnessed_typed_substitution +
+  base: base_welltyped_vars +
+  base: generic_base_typed_subst_stability
+  via base: base_typed_substitution, base: generic_typed_abstract_substitution
 begin
 
 text \<open>A type-preserving substitution maps the dependencies of variables to variables that the

@@ -266,14 +266,9 @@ lemma lframe_to_set_map_lterm_frame:
   "lframe_to_set (map_lterm_frame h frame) = apsnd h ` lframe_to_set frame"
   by (cases frame) force
 
-locale lterm_frame_context =
-  sorted_free_term_context where
-    apply_arrow = lapply_arrow and id_arrow = lid_arrow and comp_arrow = lcomp_arrow and
-    node_to_set = lnode_to_set and map_node = lnode_map and
-    term_sort = level and node_sort = lnode_level and
-    node_shape = lshape and node_args = largs and node_update = lnode_update and
-    plug = lplug and node_frame = lnode_frame and frame_index = lframe_index and
-    hole_sort = lhole_level and frame_sort = lframe_level
+locale_ext lterm_frame_context =
+  sorted_free_term_context
+  via registered lterm_node_functor: framed_node_functor
 begin
 
 sublocale_ext stratified_free_term_context where sort_less = "(>)"
@@ -418,11 +413,8 @@ qed (simp_all add: lterm_frames_of_lctxt_def lctxt_apply_def)
 
 end
 
-locale lterm_node_grounding =
-  sorted_free_term_functions where
-    apply_arrow = lapply_arrow and id_arrow = lid_arrow and comp_arrow = lcomp_arrow and
-    node_to_set = lnode_to_set and map_node = lnode_map and
-    term_sort = level and node_sort = lnode_level and var_sort = level and Node = Node +
+locale_ext lterm_node_grounding =
+  sorted_free_term_functions where term_sort = level and var_sort = level and Node = Node +
   node_grounding where
     Node = Node and to_ground = "apsnd term_to_ground" and
     from_ground = "apsnd term_from_ground" and
@@ -432,6 +424,7 @@ locale lterm_node_grounding =
     Node :: "('f, 'u) lterm_node \<Rightarrow> nat \<times> 'u" and
     term_to_ground :: "'u \<Rightarrow> 'u\<^sub>G" and
     term_from_ground :: "'u\<^sub>G \<Rightarrow> 'u"
+  via registered lterm_node_functor.node: sorted_node_functor
 begin
 
 sublocale_ext sorted_free_term_node_grounding where ground_node_to_set = lnode_to_set
@@ -605,14 +598,11 @@ end
 text \<open>The base of the ground levelled terms: their substitutions, updates and unifiers do nothing,
   and the terms are their own grounding.\<close>
 
-locale lterm_ground_base =
+locale_ext lterm_ground_base =
   sorted_free_ground_term where
-    apply_arrow = lapply_arrow and id_arrow = lid_arrow and comp_arrow = lcomp_arrow and
-    node_to_set = lnode_to_set and map_node = lnode_map and
-    term_sort = level and node_sort = lnode_level and
-    var_sort = "level :: nat \<times> unit \<Rightarrow> nat" and
-    Node = "lnode_expr LFun"
-  for LFun :: "'f \<Rightarrow> (nat \<times> 'u) list \<Rightarrow> 'u" +
+    term_sort = level and var_sort = "level :: nat \<times> unit \<Rightarrow> nat" and Node = "lnode_expr LFun"
+  for LFun :: "'f \<Rightarrow> (nat \<times> 'u) list \<Rightarrow> 'u"
+  via registered lterm_node_functor.node: sorted_node_functor +
   fixes l :: nat
 begin
 

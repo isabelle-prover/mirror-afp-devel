@@ -235,28 +235,8 @@ next
     by (simp only: map_sum.simps term_node.case pterm_term_node.case)
 qed
 
-sublocale pterm: sorted_free_term_tf1_welltyped_signature where
-  apply_arrow = endomap_pair.apply and
-  id_arrow = endomap_pair.id and
-  comp_arrow = endomap_pair.comp and
-  node_to_set = pterm_node.to_set and
-  map_node = pterm_node.map and
-  term_sort = pterm_sort.sort and
-  node_sort = pterm_sort.sort and
-  return = pexpr_return and
-  Node = pexpr_Node and
-  out = pexpr_out and
-  var_sort = pterm_sort.sort and
-  apply_subst = pterm.apply_subst and
-  subst_arrow = pterm.arrow and
-  comp_subst = pterm.comp and
-  id_subst = pterm.id and
-  node_shape = pterm_node.node_shape and
-  node_args = pterm_node.node_args and
-  subst_of = "pterm.subst_update pterm.id" and
-  type_sort = pterm_type_sort and
-  \<F> = pterm_kinds and
-  decl = pterm_decl
+sublocale_ext pterm: sorted_free_term_tf1_welltyped_signature
+  via pterm: sorted_free_term_tf1_type_system
 proof unfold_locales
   fix sh and ps :: "(('tyv + 'v :: infinite) \<times> (kind + ('tyf, 'tyv, 'f, 'v) pexpr)) list" and As B
   assume "pterm_decl sh = Some (ps, As, B)"
@@ -287,27 +267,8 @@ proof unfold_locales
     by blast
 qed
 
-sublocale pterm: sorted_free_term_welltyped_signature where
-  apply_arrow = endomap_pair.apply and
-  id_arrow = endomap_pair.id and
-  comp_arrow = endomap_pair.comp and
-  node_to_set = pterm_node.to_set and
-  map_node = pterm_node.map and
-  term_sort = pterm_sort.sort and
-  node_sort = pterm_sort.sort and
-  return = pexpr_return and
-  Node = pexpr_Node and
-  out = pexpr_out and
-  var_sort = pterm_sort.sort and
-  apply_subst = pterm.apply_subst and
-  subst_arrow = pterm.arrow and
-  comp_subst = pterm.comp and
-  id_subst = pterm.id and
-  node_shape = pterm_node.node_shape and
-  node_args = pterm_node.node_args and
-  subst_of = "pterm.subst_update pterm.id" and
-  type_sort = pterm_type_sort and
-  sig = "pi_sig pterm_kinds (tf1_decl pterm_decl)"
+sublocale_ext pterm: sorted_free_term_welltyped_signature
+  via pterm: sorted_free_term_welltyped_declarations, pterm: sorted_free_term_unification
   by unfold_locales (fact wfp_pterm_type_sort)
 
 lemma welltyped_type_iff:

@@ -655,13 +655,12 @@ locale vars_id_subst =
   base_substitution +
   assumes vars_id_subst: "\<And>x. exists_nonground \<Longrightarrow> vars (x \<cdot>v id_subst) = {x}"
 
-locale vars_subst =
+locale_ext vars_subst =
   based_substitution +
   is_ground_iff +
-  base: vars_id_subst where
-    vars = base_vars and subst = base_subst and is_ground = base_is_ground +
-  base: is_ground_iff where
-    vars = base_vars and subst = base_subst and is_ground = base_is_ground +
+  base: vars_id_subst +
+  base: is_ground_iff
+  via base: base_substitution +
   assumes vars_subst: "\<And>e \<sigma>. vars (e \<cdot> \<sigma>) = \<Union> (base_vars ` var_subst \<sigma> ` vars e)"
 begin
 
@@ -1352,11 +1351,10 @@ text \<open>The updates of the base carry over to the viewed expressions. The va
   expressions are the variables whose base expression is viewable, e.g.\ the variables of the
   viewed sort. Exactly these variables can be updated with viewed expressions.\<close>
 
-locale subst_update_view =
+locale_ext subst_update_view =
   based_substitution_all_vars_view +
-  base: generic_ground_subst_update where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    base_subst = base_subst and base_vars = base_vars and base_is_ground = base_is_ground +
+  base: generic_ground_subst_update
+  via base: based_substitution \<mapsto> based_substitution +
   assumes is_valid_update_from_view_iff:
     "\<And>x e. exists_nonground \<Longrightarrow> is_valid_update x (from_view e) \<longleftrightarrow> is_viewable (x \<cdot>v id_subst)"
 begin

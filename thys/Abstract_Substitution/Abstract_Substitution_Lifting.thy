@@ -6,18 +6,17 @@ theory Abstract_Substitution_Lifting
     Substitution_Operation
 begin
 
-locale abstract_substitution_lifting =
+locale_ext abstract_substitution_lifting =
   sub: abstract_substitution where
     subst = sub_subst and is_ground = sub_is_ground +
-  natural_functor where
-    map = subst and to_set = to_set and comp = comp_subst and
-    id = id_subst and "apply" = sub_subst +
+  natural_functor where map = subst and to_set = to_set +
   nonempty_to_set where to_set = to_set
   for
     sub_subst :: "'sub \<Rightarrow> 'subst \<Rightarrow> 'sub" (infixl \<open>\<cdot>\<^sub>s\<close> 69) and
     sub_is_ground :: "'sub \<Rightarrow> bool" and
     subst :: "'expr \<Rightarrow> 'subst \<Rightarrow> 'expr" (infixl \<open>\<cdot>\<close> 69) and
     to_set :: "'expr \<Rightarrow> 'sub set"
+  via sub.comp_subst: right_monoid_action \<mapsto> elements: right_monoid_action
 begin
 
 lemma subst_in_to_set_subst [intro]:

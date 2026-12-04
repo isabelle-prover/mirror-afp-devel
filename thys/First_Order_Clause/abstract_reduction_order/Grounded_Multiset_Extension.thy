@@ -48,31 +48,19 @@ sublocale maximal_element where less = "(\<prec>)"
 
 end
 
-locale grounded_multiset_extension =
+locale_ext grounded_multiset_extension =
   grounding_lifting where
     id_subst = "id_subst :: 'subst" and to_set = "to_set :: 'expr \<Rightarrow> 'sub set" and
     ground_to_set = ground_to_set and sub_subst = sub_subst +
   substitution_multiset_extension where to_mset = to_mset +
-    ground: conditional_natural_functor_conversion_to_multiset where
-    comp = comp_subst and id = id_subst and "apply" = sub_subst and
-    map = subst and to_set = to_set and to_mset = to_mset and
-    comp' = comp_subst and id' = id_subst and apply' = sub_ground_subst and
-    map' = ground_subst and to_set' = ground_to_set and to_mset' = ground_to_mset and
-    map_to = subst_to_ground and map_from = subst_from_ground and
-    apply_to = sub_subst_to_ground and apply_from = sub_subst_from_ground and
-    comp_to_from = comp_subst and comp_from_to = comp_subst and
-    comp_a_to = comp_subst and comp_to_b = comp_subst and
-    comp_b_from = comp_subst and comp_from_a = comp_subst and
-    element_is_convertible = sub_is_ground and is_convertible = is_ground +
-  sub: grounded_order where
-    less = "(\<prec>)" and subst = sub_subst and is_ground = sub_is_ground and
-    to_ground = sub_to_ground and from_ground = sub_from_ground and
-    subst_to_ground = sub_subst_to_ground and subst_from_ground = sub_subst_from_ground and
-    ground_subst = sub_ground_subst
+  ground: conditional_natural_functor_conversion_to_multiset where
+    to_mset = to_mset and to_mset' = ground_to_mset +
+  sub: grounded_order
   for
     to_mset :: "'expr \<Rightarrow> 'sub multiset" and
     ground_to_set :: "'expr\<^sub>G \<Rightarrow> 'sub\<^sub>G set" and
     ground_to_mset :: "'expr\<^sub>G \<Rightarrow> 'sub\<^sub>G multiset"
+  via ground: conditional_natural_functor_conversion, sub: generic_grounding
 begin
 
 lemmas to_mset_from_ground =

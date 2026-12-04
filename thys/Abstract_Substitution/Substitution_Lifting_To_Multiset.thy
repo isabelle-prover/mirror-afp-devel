@@ -52,31 +52,18 @@ end
 
 subsection \<open>Composed liftings\<close>
 
-locale grounding_lifting_composition_to_multiset =
+locale_ext grounding_lifting_composition_to_multiset =
   grounding_lifting_composition +
   sub: conditional_natural_functor_conversion_to_multiset where
-    comp = comp_subst and id = id_subst and "apply" = sub_sub_subst and
-    map = sub_subst and to_set = sub_to_set and to_mset = sub_to_mset and
-    comp' = comp_subst and id' = id_subst and apply' = sub_sub_ground_subst and
-    map' = sub_ground_subst and to_set' = sub_ground_to_set and to_mset' = sub_ground_to_mset and
+    "apply" = sub_sub_subst and map = sub_subst and to_set = sub_to_set and
+    to_mset = sub_to_mset and apply' = sub_sub_ground_subst and map' = sub_ground_subst and
+    to_set' = sub_ground_to_set and to_mset' = sub_ground_to_mset and
     map_to = sub_subst_to_ground and map_from = sub_subst_from_ground and
     apply_to = sub_sub_subst_to_ground and apply_from = sub_sub_subst_from_ground and
-    comp_to_from = comp_subst and comp_from_to = comp_subst and
-    comp_a_to = comp_subst and comp_to_b = comp_subst and
-    comp_b_from = comp_subst and comp_from_a = comp_subst and
     element_is_convertible = sub_sub_is_ground and is_convertible = sub.is_ground +
-  conditional_natural_functor_conversion_to_multiset where
-    comp = comp_subst and id = id_subst and "apply" = sub_subst and
-    map = subst and to_set = to_set and
-    comp' = comp_subst and id' = id_subst and apply' = sub_ground_subst and
-    map' = ground_subst and to_set' = ground_to_set and to_mset' = ground_to_mset and
-    map_to = subst_to_ground and map_from = subst_from_ground and
-    apply_to = sub_subst_to_ground and apply_from = sub_subst_from_ground and
-    comp_to_from = comp_subst and comp_from_to = comp_subst and
-    comp_a_to = comp_subst and comp_to_b = comp_subst and
-    comp_b_from = comp_subst and comp_from_a = comp_subst and
-    element_is_convertible = sub.is_ground and is_convertible = is_ground
+  conditional_natural_functor_conversion_to_multiset where to_mset' = ground_to_mset
   for sub_to_mset sub_ground_to_mset ground_to_mset
+  via ground: conditional_natural_functor_conversion
 begin
 
 sublocale_ext conditional_natural_functor_conversion_to_multiset_composition where

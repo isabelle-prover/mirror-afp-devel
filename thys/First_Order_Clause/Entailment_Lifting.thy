@@ -5,19 +5,18 @@ begin
 
 section \<open>Lifting entailment through a functor\<close>
 
-locale entailment_lifting =
+locale_ext entailment_lifting =
   generic_ground_subst_update_lifting where
     sub_subst = sub_subst and sub_vars = sub_vars and sub_is_ground = sub_is_ground and
     subst = subst +
-  sub: symmetric_entailment_congruence where
-    subst = sub_subst and vars = sub_vars and is_ground = sub_is_ground and
-    entails_def = sub_entails
+  sub: symmetric_entailment_congruence where entails_def = sub_entails
   for
     sub_subst :: "'sub \<Rightarrow> 'subst \<Rightarrow> 'sub" (infixl \<open>\<cdot>\<^sub>s\<close> 69) and
     sub_vars :: "'sub \<Rightarrow> 'v set" and
     sub_is_ground :: "'sub \<Rightarrow> bool" and
     subst :: "'expr \<Rightarrow> 'subst \<Rightarrow> 'expr" (infixl \<open>\<cdot>\<close> 69) and
-    sub_entails (\<open>(\<Turnstile>\<^sub>s _)\<close> [50] 50) +
+    sub_entails (\<open>(\<Turnstile>\<^sub>s _)\<close> [50] 50)
+  via sub: generic_ground_subst_update +
   fixes
     is_negated :: "'expr \<Rightarrow> bool" and
     empty :: bool and

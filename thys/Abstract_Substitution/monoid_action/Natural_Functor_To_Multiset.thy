@@ -55,9 +55,9 @@ global_interpretation multiset_functor: natural_magma_with_empty where
   to_set = set_mset and plus = "(+)" and wrap = "\<lambda>l. {#l#}" and add = add_mset and empty = "{#}"
   by unfold_locales simp_all
 
-global_interpretation multiset_functor: natural_magma_functor where
-  map = "fun_map image_mset" and to_set = set_mset and plus = "(+)" and wrap = "\<lambda>l. {#l#}" and
-  add = add_mset and comp = "(\<circ>>)" and id = id and "apply" = fun_apply
+interpretation_ext multiset_functor: natural_magma_functor where
+  map = "fun_map image_mset" and comp = "(\<circ>>)" and id = id and "apply" = fun_apply
+  via registered natural_magma
   by unfold_locales (simp_all add: multiset.map_comp cong: image_mset_cong)
 
 global_interpretation id_natural_functor_multiset: natural_functor_to_multiset where
@@ -65,15 +65,13 @@ global_interpretation id_natural_functor_multiset: natural_functor_to_multiset w
   map = "fun_map image_mset" and to_set = set_mset and to_mset = "\<lambda>x. x"
   by unfold_locales (simp_all add: multiset.map_comp cong: image_mset_cong)
 
-global_interpretation id_natural_functor_multiset: natural_functor_conversion_to_multiset where
-  comp = "(\<circ>>)" and comp_to_from = "(\<circ>>)" and comp_from_to = "(\<circ>>)" and comp' = "(\<circ>>)" and
-  comp_a_to = "(\<circ>>)" and comp_to_b = "(\<circ>>)" and comp_b_from = "(\<circ>>)" and
-  comp_from_a = "(\<circ>>)" and id = id and id' = id and
-  "apply" = fun_apply and apply_from = fun_apply and apply_to = fun_apply and apply' = fun_apply and
-  map = "fun_map image_mset" and map' = "fun_map image_mset" and
-  map_to = "fun_map image_mset" and map_from = "fun_map image_mset" and
-  to_set = set_mset and to_set' = set_mset and
-  to_mset = "\<lambda>x. x" and to_mset' = "\<lambda>x. x"
+interpretation_ext id_natural_functor_multiset: natural_functor_conversion_to_multiset where
+  comp_to_from = "(\<circ>>)" and comp_from_to = "(\<circ>>)" and comp_a_to = "(\<circ>>)" and comp_to_b = "(\<circ>>)" and
+  comp_b_from = "(\<circ>>)" and comp_from_a = "(\<circ>>)" and apply_from = fun_apply and
+  apply_to = fun_apply and map_to = "fun_map image_mset" and map_from = "fun_map image_mset"
+  via registered
+    natural_functor_to_multiset,
+    natural_functor_to_multiset \<mapsto> functor': natural_functor_to_multiset
   by unfold_locales (simp_all add: multiset.map_comp cong: image_mset_cong)
 
 natural_functor_interpretations multiset
@@ -109,22 +107,19 @@ qed
 
 end
 
-locale conditional_natural_functor_conversion_to_multiset_composition =
+locale_ext conditional_natural_functor_conversion_to_multiset_composition =
   conditional_natural_functor_conversion_composition +
   sub: conditional_natural_functor_conversion_to_multiset where
-    map = sub_map and to_set = sub_to_set and to_mset = sub_to_mset and
-    map' = sub_map' and to_set' = sub_to_set' and to_mset' = sub_to_mset' and
-    map_to = sub_map_to and map_from = sub_map_from and
-    element_is_convertible = sub_element_is_convertible and
-    is_convertible = sub_is_convertible +
+    map = sub_map and to_set = sub_to_set and to_mset = sub_to_mset and map' = sub_map' and
+    to_set' = sub_to_set' and to_mset' = sub_to_mset' and map_to = sub_map_to and
+    map_from = sub_map_from and is_convertible = sub_is_convertible +
   conditional_natural_functor_conversion_to_multiset where
-    "apply" = sub_map and apply' = sub_map' and
-    apply_to = sub_map_to and apply_from = sub_map_from and
-    map = map and to_set = to_set and
-    map' = map' and to_set' = to_set' and
-    map_to = map_to and map_from = map_from and
-    element_is_convertible = sub_is_convertible
+    "apply" = sub_map and apply' = sub_map' and apply_to = sub_map_to and
+    apply_from = sub_map_from and element_is_convertible = sub_is_convertible
   for sub_to_mset sub_to_mset'
+  via
+    sub.elements: conditional_right_monoid_action_conversion \<mapsto>
+      elements: conditional_right_monoid_action_conversion
 begin
 
 sublocale natural_functor_to_multiset_composition

@@ -8,13 +8,13 @@ begin
 
 section \<open>Multi-Sorted Abstract Substitutions\<close>
 
-locale sorted_abstract_substitution =
+locale_ext sorted_abstract_substitution =
   abstract_substitution where subst = subst +
-  sorted_right_monoid_action where
-    comp = comp_subst and id = id_subst and "apply" = subst and sort = expr_sort
+  sorted_right_monoid_action where sort = expr_sort
   for
     subst :: "'expr \<Rightarrow> 'subst \<Rightarrow> 'expr" (infixl \<open>\<cdot>\<close> 69) and
     expr_sort :: "'expr \<Rightarrow> 'sort"
+  via comp_subst: right_monoid_action
 begin
 
 lemmas sort_subst = sort_apply
@@ -65,12 +65,11 @@ interpretation single_sorted: sorted_abstract_substitution where
   for the_sort :: 'sort
   by unfold_locales simp
 
-interpretation single_sorted: generic_abstract_substitution_sort_view where
-  expr_sort = "const the_sort" and
-  to_view = id and from_view = id and view_sort = the_sort and
+interpretation_ext single_sorted: generic_abstract_substitution_sort_view where
   view_subst = subst and view_is_ground = is_ground and
   subst_to_view = subst and subst_from_view = subst
   for the_sort :: 'sort
+  via registered sort_view
   by unfold_locales simp_all
 
 lemmas single_sorted_abstract_substitution_witnesses =
@@ -252,14 +251,11 @@ interpretation single_sorted: sorted_generic_grounding where
   for the_sort :: 'sort
   by unfold_locales
 
-interpretation single_sorted: sorted_generic_abstract_substitution_grounding_view where
+interpretation_ext single_sorted: sorted_generic_abstract_substitution_grounding_view where
   expr_sort = "const the_sort" and ground_sort = "const the_sort" and to_view = id and
-  from_view = id and view_sort = the_sort and
-  view_subst = subst and view_is_ground = is_ground and view_to_ground = to_ground and
-  view_from_ground = from_ground and
-  view_subst_to_ground = subst_to_ground and view_subst_from_ground = subst_from_ground and
-  subst_to_view = subst and subst_from_view = subst and ground_view_subst = ground_subst
+  from_view = id and view_sort = the_sort and subst_to_view = subst and subst_from_view = subst
   for the_sort :: 'sort
+  via generic_grounding \<mapsto> view: generic_grounding
   by unfold_locales
 
 lemmas single_sorted_grounding_witnesses =

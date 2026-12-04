@@ -51,10 +51,11 @@ end
 locale subst_update_lifting = generic_subst_update_lifting where
   is_valid_update = "\<lambda>_ _. True"
 
-locale renaming_variables_lifting =
+locale_ext renaming_variables_lifting =
   substitution_lifting +
   is_renaming_imp_lifting +
-  sub: renaming_variables where vars = sub_vars and subst = sub_subst and is_ground = sub_is_ground
+  sub: renaming_variables
+  via sub: substitution
 begin
 
 sublocale renaming_variables where is_ground = is_ground and vars = vars
@@ -75,11 +76,11 @@ sublocale is_grounding_if_vars_grounded where is_ground = is_ground and vars = v
 
 end
 
-locale based_substitution_lifting =
+locale_ext based_substitution_lifting =
   substitution_lifting +
-  sub: based_substitution where
-    vars = sub_vars and subst = sub_subst and is_ground = sub_is_ground +
+  sub: based_substitution +
   based_substitution_action_lifting
+  via sub: substitution \<mapsto> substitution
 begin
 
 sublocale based_substitution where vars = vars and is_ground = is_ground
@@ -87,11 +88,11 @@ sublocale based_substitution where vars = vars and is_ground = is_ground
 
 end
 
-locale generic_ground_subst_update_lifting =
+locale_ext generic_ground_subst_update_lifting =
   based_substitution_lifting +
   generic_subst_update_lifting +
-  sub: generic_ground_subst_update where
-  vars = sub_vars and subst = sub_subst and is_ground = sub_is_ground
+  sub: generic_ground_subst_update
+  via sub: based_substitution \<mapsto> based_substitution
 begin
 
 sublocale generic_ground_subst_update where vars = vars and is_ground = is_ground
@@ -100,10 +101,11 @@ sublocale generic_ground_subst_update where vars = vars and is_ground = is_groun
 
 end
 
-locale vars_subst_lifting =
+locale_ext vars_subst_lifting =
   based_substitution_lifting +
   is_ground_iff_lifting +
-  sub: vars_subst where vars = sub_vars and subst = sub_subst and is_ground = sub_is_ground
+  sub: vars_subst
+  via sub: based_substitution \<mapsto> based_substitution
 begin
 
 sublocale vars_subst where vars = vars and is_ground = is_ground

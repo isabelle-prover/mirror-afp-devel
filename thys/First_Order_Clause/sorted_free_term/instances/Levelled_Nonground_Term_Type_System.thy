@@ -646,28 +646,8 @@ proof unfold_locales
     by (elim lterm_decl_SomeE) simp
 qed
 
-sublocale lterm: sorted_free_term_ranked_signature where
-  apply_arrow = lapply_arrow and
-  id_arrow = lid_arrow and
-  comp_arrow = lcomp_arrow and
-  node_to_set = lnode_to_set and
-  map_node = lnode_map and
-  term_sort = level and
-  node_sort = lnode_level and
-  return = lexpr_return and
-  Node = lexpr_Node and
-  out = lexpr_out and
-  var_sort = level and
-  apply_subst = lapply and
-  subst_arrow = lterm_subst and
-  comp_subst = lcomp and
-  id_subst = lid and
-  node_shape = lshape and
-  node_args = largs and
-  subst_of = "lupdate lid" and
-  type_sort = lterm_type_sort and
-  sig = "pi_sig (\<lambda>_ _. None) lterm_decl" and
-  rank = id
+sublocale_ext lterm: sorted_free_term_ranked_signature where rank = id
+  via lterm: sorted_free_term_welltyped_declarations, lterm: sorted_free_term_unification
 proof unfold_locales
   fix s s'
   assume "lterm_type_sort s = Some s'"

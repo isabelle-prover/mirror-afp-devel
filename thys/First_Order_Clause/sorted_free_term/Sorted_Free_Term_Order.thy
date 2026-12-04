@@ -255,11 +255,7 @@ next
     by (rule in_inv_imagep)
 qed
 
-sublocale view: ground_wellfounded_order where
-  subst = view_subst and is_ground = view_is_ground and
-  to_ground = view_to_ground and from_ground = view_from_ground and
-  subst_to_ground = view.subst_to_ground and subst_from_ground = view.subst_from_ground and
-  ground_subst = const and less = view_less and less\<^sub>G = view_less\<^sub>G
+sublocale_ext view: ground_wellfounded_order via view: grounded_order
   by unfold_locales
 
 end

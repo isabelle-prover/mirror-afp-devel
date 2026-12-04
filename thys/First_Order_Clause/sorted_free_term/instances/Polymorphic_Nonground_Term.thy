@@ -107,23 +107,11 @@ lemma pterm_lifted_apply_simps [simp]:
   using pterm.lifted_apply_return[of x \<sigma>] pterm.lifted_apply_Node[of "Term_Node f \<tau>s ts" \<sigma>]
   by simp_all
 
-interpretation pterm: pterm_base where
-  return = pexpr_return and
-  TFun = Fun and
-  PFun = PFun and
-  out = pexpr_out and
-  apply_subst = pterm.apply_subst and
-  subst_arrow = pterm.arrow and
-  comp_subst = pterm.comp and
-  id_subst = pterm.id and
-  subst_update = pterm.subst_update and
-  subst_of = "pterm.subst_update pterm.id" and
-  TGFun = GFun and
-  PGFun = PGFun and
-  type_to_ground = gterm_of_term and
-  term_to_ground = pgterm_of_pterm and
-  type_from_ground = term_of_gterm and
-  term_from_ground = pterm_of_pgterm
+interpretation_ext pterm: pterm_base where
+  TFun = Fun and PFun = PFun and TGFun = GFun and PGFun = PGFun and
+  type_to_ground = gterm_of_term and term_to_ground = pgterm_of_pterm and
+  type_from_ground = term_of_gterm and term_from_ground = pterm_of_pgterm
+  via registered sorted_free_term_update, sorted_free_term_unification
 proof unfold_locales
 
   show

@@ -38,22 +38,16 @@ sublocale equations: endomap_abstract_substitution_lifting where
   to_set = set
   by unfold_locales (auto intro: list.set_intros(1))
 
-sublocale
-  equations: vars_subst_lifting where
-    sub_subst = equation.subst and sub_is_ground = equation.is_ground and
-    sub_vars = equation.vars and subst = equations.subst and to_set = set and
-    base_subst = subst and base_is_ground = is_ground and base_vars = all_vars +
-  equations: finite_vars_lifting where
-    sub_subst = equation.subst and sub_is_ground = equation.is_ground and
-    sub_vars = equation.vars and subst = equations.subst and to_set = set +
+sublocale_ext
+  equations: vars_subst_lifting +
+  equations: finite_vars_lifting +
   equations: natural_magma_functor_substitution_action_lifting where
-    sub_subst = equation.subst and sub_is_ground = equation.is_ground and
-    sub_vars = equation.vars and subst = equations.subst and to_set = set and
     plus = "(@)" and wrap = "\<lambda>x. [x]" and add = "(#)" +
   equations: natural_magma_with_empty_substitution_action_lifting where
-    sub_subst = equation.subst and sub_is_ground = equation.is_ground and
-    sub_vars = equation.vars and subst = equations.subst and to_set = set and
     plus = "(@)" and wrap = "\<lambda>x. [x]" and add = "(#)" and empty = "[]"
+  via
+    equations: abstract_substitution_lifting,
+    equation: based_substitution \<mapsto> sub: based_substitution
   by unfold_locales (simp_all add: equations.subst_def)
 
 end

@@ -119,11 +119,9 @@ qed
 
 end
 
-locale two_sorted_rigid_node_functor =
+locale_ext two_sorted_rigid_node_functor =
   two_sorted_node_functor +
   first_node: rigid_node_functor where
-    apply_arrow = fun_apply and id_arrow = id and comp_arrow = "(\<circ>>)" and
-    node_to_set = left_node_to_set and map_node = left_map_node and node_sort = "const ()" and
     node_shape = left_node_shape and node_args = left_node_args and term_sort = "const ()" +
   second_node: rigid_node_functor where
     apply_arrow = endomap_pair.apply and id_arrow = endomap_pair.id and
@@ -132,6 +130,7 @@ locale two_sorted_rigid_node_functor =
     node_sort = "const second" and
     node_shape = right_node_shape and node_args = right_node_args and term_sort = sort
   for left_node_shape left_node_args right_node_shape right_node_args
+  via first_node: sorted_node_functor
 begin
 
 primrec node_shape where
@@ -181,13 +180,9 @@ qed
 
 end
 
-locale two_sorted_positioned_node_functor =
+locale_ext two_sorted_positioned_node_functor =
   two_sorted_rigid_node_functor +
-  first_node: positioned_node_functor where
-    apply_arrow = fun_apply and id_arrow = id and comp_arrow = "(\<circ>>)" and
-    node_to_set = left_node_to_set and map_node = left_map_node and node_sort = "const ()" and
-    node_shape = left_node_shape and node_args = left_node_args and term_sort = "const ()" and
-    node_update = left_node_update +
+  first_node: positioned_node_functor where node_update = left_node_update +
   second_node: positioned_node_functor where
     apply_arrow = endomap_pair.apply and id_arrow = endomap_pair.id and
     comp_arrow = endomap_pair.comp and
@@ -196,6 +191,7 @@ locale two_sorted_positioned_node_functor =
     node_shape = right_node_shape and node_args = right_node_args and term_sort = sort and
     node_update = right_node_update
   for left_node_update right_node_update
+  via first_node: rigid_node_functor
 begin
 
 primrec node_update where
@@ -216,14 +212,11 @@ qed
 
 end
 
-locale two_sorted_framed_node_functor =
+locale_ext two_sorted_framed_node_functor =
   two_sorted_positioned_node_functor +
   first_node: framed_node_functor where
-    apply_arrow = fun_apply and id_arrow = id and comp_arrow = "(\<circ>>)" and
-    node_to_set = left_node_to_set and map_node = left_map_node and node_sort = "const ()" and
-    node_shape = left_node_shape and node_args = left_node_args and term_sort = "const ()" and
-    node_update = left_node_update and plug = left_plug and node_frame = left_node_frame and
-    frame_index = left_frame_index and hole_sort = "const ()" and frame_sort = "const ()" +
+    plug = left_plug and node_frame = left_node_frame and frame_index = left_frame_index and
+    hole_sort = "const ()" and frame_sort = "const ()" +
   second_node: framed_node_functor where
     apply_arrow = endomap_pair.apply and id_arrow = endomap_pair.id and
     comp_arrow = endomap_pair.comp and
@@ -234,6 +227,7 @@ locale two_sorted_framed_node_functor =
     frame_index = right_frame_index and hole_sort = right_hole_sort and frame_sort = "const second"
   for left_plug left_node_frame left_frame_index right_plug right_node_frame right_frame_index
     right_hole_sort
+  via first_node: positioned_node_functor
 begin
 
 primrec plug where
@@ -285,14 +279,9 @@ qed
 
 end
 
-locale two_sorted_natural_framed_node_functor =
+locale_ext two_sorted_natural_framed_node_functor =
   two_sorted_framed_node_functor +
   first_node: natural_framed_node_functor where
-    apply_arrow = fun_apply and id_arrow = id and comp_arrow = "(\<circ>>)" and
-    node_to_set = left_node_to_set and map_node = left_map_node and node_sort = "const ()" and
-    node_shape = left_node_shape and node_args = left_node_args and term_sort = "const ()" and
-    node_update = left_node_update and plug = left_plug and node_frame = left_node_frame and
-    frame_index = left_frame_index and hole_sort = "const ()" and frame_sort = "const ()" and
     frame_to_set = left_frame_to_set and map_frame = left_map_frame +
   second_node: natural_framed_node_functor where
     apply_arrow = endomap_pair.apply and id_arrow = endomap_pair.id and
@@ -306,6 +295,7 @@ locale two_sorted_natural_framed_node_functor =
     map_frame = right_map_frame +
   right_frame: nonempty_to_set where to_set = right_frame_to_set
   for left_frame_to_set left_map_frame right_frame_to_set right_map_frame
+  via first_node: framed_node_functor
 begin
 
 primrec frame_to_set where

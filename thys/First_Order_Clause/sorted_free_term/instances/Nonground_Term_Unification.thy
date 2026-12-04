@@ -36,12 +36,8 @@ text \<open>The equations of the terms are interpreted only for the proofs below
 context
 begin
 
-interpretation "term": sorted_free_term_equations where
-  apply_arrow = fun_apply and id_arrow = id and comp_arrow = "(\<circ>>)" and
-  node_to_set = set_term_node and map_node = term_node_map and term_sort = "const ()" and
-  node_sort = "const ()" and var_sort = "const ()" and return = Var and
-  Node = "case_term_node Fun" and out = term_out and apply_subst = fun_apply and
-  subst_arrow = "\<lambda>\<sigma> t. t \<cdot> \<sigma>" and comp_subst = "(\<odot>)" and id_subst = Var
+interpretation_ext "term": sorted_free_term_equations
+  via registered sorted_free_term
   by unfold_locales
 
 lemma term_equations_subst: "term.equations.subst E \<sigma> = subst_list \<sigma> E"

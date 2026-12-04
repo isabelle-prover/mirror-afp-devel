@@ -12,21 +12,19 @@ text \<open>If the atoms have a size that substitutions do not decrease, so have
   and the strict generalization of clauses is well-founded. So it can serve as the tiebreaker of a
   calculus on the ground instances of the clauses.\<close>
 
-locale clause_generalization =
+locale_ext clause_generalization =
   clause_grounding_lifting where sub_to_ground = sub_to_ground +
   clause_substitution_action_lifting +
   literal.sub: generalization_size where
     subst = sub_subst and vars = sub_vars and is_ground = sub_is_ground and
     expr_size = sub_expr_size +
-  clause: vars_subst where
-    subst = clause.subst and vars = clause.vars and is_ground = clause.is_ground +
-  clause: finite_vars where
-    subst = clause.subst and vars = clause.vars and is_ground = clause.is_ground +
-  clause: generic_subst_update_eq where
-    subst = clause.subst and vars = clause.vars and is_ground = clause.is_ground
+  clause: vars_subst where vars = clause.vars +
+  clause: finite_vars where vars = clause.vars +
+  clause: generic_subst_update_eq where vars = clause.vars
   for
     sub_to_ground :: "'a \<Rightarrow> 'a\<^sub>G" and
     sub_expr_size
+  via clause: abstract_substitution \<mapsto> abstract_substitution
 begin
 
 sublocale_ext literal: generalization_size_lifting

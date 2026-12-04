@@ -39,19 +39,16 @@ interpretation single_sorted: sorted_substitution where
   all_vars = vars for the_sort :: 'sort
   by unfold_locales
 
-interpretation single_sorted: substitution_sort_view where
-  vars = "single_sort_vars the_sort" and
-  var_sort = "const the_sort" and
-  expr_sort = "const the_sort" and
-  base_sort = "const the_sort" and
-  to_view = id and from_view = id and
-  to_var = id and from_var = id and
+interpretation_ext single_sorted: substitution_sort_view where
   to_base = id and from_base = id and
-  view_sort = the_sort and
   view_subst = subst and view_apply_subst = apply_subst and
   subst_to_view = subst and subst_from_view = subst and
-  view_is_ground = is_ground and sort_vars = vars and
-  all_vars = vars for the_sort :: 'sort
+  view_is_ground = is_ground and sort_vars = vars
+  for the_sort :: 'sort
+  via registered
+    sorted_substitution,
+    sort_view \<mapsto> view: sort_view,
+    sort_view \<mapsto> var_view: sort_view
   by unfold_locales
 
 lemmas single_sorted_substitution_witnesses =
@@ -78,17 +75,16 @@ end
 context base_substitution
 begin
 
-interpretation single_sorted: base_substitution_sort_view where
+interpretation_ext single_sorted: base_substitution_sort_view where
   vars = "single_sort_vars the_sort" and
-  var_sort = "const the_sort" and
-  expr_sort = "const the_sort" and
-  to_view = id and from_view = id and
-  to_var = id and from_var = id and
-  view_sort = the_sort and
   view_subst = subst and view_apply_subst = apply_subst and
   subst_to_view = subst and subst_from_view = subst and
   view_is_ground = is_ground and sort_vars = vars and
-  all_vars = vars for the_sort :: 'sort
+  all_vars = vars
+  for the_sort :: 'sort
+  via registered
+    sort_view \<mapsto> view: sort_view,
+    sort_view \<mapsto> var_view: sort_view
   by unfold_locales
 
 lemmas base_substitution_sort_view_const = single_sorted.base_substitution_sort_view_axioms
@@ -97,21 +93,19 @@ end
 
 declare base_substitution.base_substitution_sort_view_const [locale_witness]
 
-locale based_substitution_sort_view =
+locale_ext based_substitution_sort_view =
   based_substitution where
     apply_subst = apply_subst and vars = all_vars and base_vars = base_all_vars +
   substitution_sort_view +
   base: base_substitution_sort_view where
-    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
-    expr_sort = base_sort and
-    apply_subst = apply_subst and
-    view_subst = base_view_subst and sort_vars = base_sort_vars and
-    view_is_ground = base_view_is_ground and
+    vars = base_vars and expr_sort = base_sort and view_subst = base_view_subst and
+    sort_vars = base_sort_vars and view_is_ground = base_view_is_ground and
     subst_to_view = base_subst_to_view and subst_from_view = base_subst_from_view and
-    to_view = to_base and from_view = from_base and all_vars = base_all_vars
+    to_view = to_base and from_view = from_base
   for
     base_all_vars base_view_subst base_view_is_ground base_vars base_sort_vars
     base_subst_to_view base_subst_from_view
+  via base: base_substitution \<mapsto> base_substitution
 begin
 
 sublocale_ext view: based_substitution
@@ -126,13 +120,8 @@ end
 context based_substitution
 begin
 
-interpretation single_sorted: based_substitution_sort_view where
+interpretation_ext single_sorted: based_substitution_sort_view where
   vars = "single_sort_vars the_sort" and
-  var_sort = "const the_sort" and
-  expr_sort = "const the_sort" and
-  to_view = id and from_view = id and
-  to_var = id and from_var = id and
-  view_sort = the_sort and
   view_subst = subst and view_apply_subst = apply_subst and
   subst_to_view = subst and subst_from_view = subst and
   view_is_ground = is_ground and sort_vars = vars and
@@ -140,11 +129,12 @@ interpretation single_sorted: based_substitution_sort_view where
   base_vars = "base.single_sort_vars the_sort" and
   base_view_subst = base_subst and
   base_subst_to_view = base_subst and base_subst_from_view = base_subst and
-  base_view_is_ground = base_is_ground and base_sort_vars = base_vars and
-  base_sort = "const the_sort" and
-  from_base = id and to_base = id
+  base_view_is_ground = base_is_ground and base_sort_vars = base_vars
   for the_sort :: 'sort
-  using base_exists_nonground_iff_exists_nonground
+  via registered
+    sort_view \<mapsto> view: sort_view,
+    sort_view \<mapsto> var_view: sort_view,
+    sort_view \<mapsto> base.view: sort_view
   by unfold_locales (auto simp: base.is_ground_imp split: if_splits)
 
 lemmas based_substitution_sort_view_const = single_sorted.based_substitution_sort_view_axioms
@@ -180,11 +170,11 @@ text \<open>With one sort, the expressions are the identity view of themselves.\
 context base_substitution
 begin
 
-interpretation single_sorted: based_substitution_all_vars_view where
+interpretation_ext single_sorted: based_substitution_all_vars_view where
   base_subst = subst and base_vars = vars and base_is_ground = is_ground and
-  to_view = id and from_view = id and subst_to_view = subst and subst_from_view = subst and
-  is_viewable = "single_sort_viewable the_sort"
+  subst_to_view = subst and subst_from_view = subst
   for the_sort :: 'sort
+  via registered view
   by unfold_locales simp
 
 lemmas based_substitution_all_vars_view_const =
@@ -651,17 +641,15 @@ interpretation single_sorted: sorted_subst_update where
   base_sort = "const the_sort" for the_sort :: 'sort
   by unfold_locales simp_all
 
-interpretation single_sorted: substitution_sort_view_update where
-  var_sort = "const the_sort" and expr_sort = "const the_sort" and
-  base_sort = "const the_sort" and view_sort = the_sort and
-  to_var = id and from_var = id and
-  to_view = id and from_view = id and
-  to_base = id and from_base = id and
-  view_subst = subst and view_apply_subst = apply_subst and
-  subst_to_view = subst and subst_from_view = subst and
-  view_is_ground = is_ground and
-  vars = "single_sort_vars the_sort" and all_vars = vars and sort_vars = vars
+interpretation_ext single_sorted: substitution_sort_view_update where
+  subst_to_view = subst and subst_from_view = subst and vars = "single_sort_vars the_sort"
   for the_sort :: 'sort
+  via registered
+    sorted_subst_update,
+    generic_subst_update \<mapsto> view: generic_subst_update,
+    sort_view \<mapsto> view: sort_view,
+    sort_view \<mapsto> var_view: sort_view,
+    view \<mapsto> base_view: view
   by unfold_locales
 
 lemmas single_sorted_subst_update_witnesses =
@@ -759,17 +747,12 @@ end
 context base_ground_subst_update
 begin
 
-interpretation single_sorted: base_ground_subst_update_sort_view where
-  vars = "single_sort_vars the_sort" and
-  var_sort = "const the_sort" and
-  expr_sort = "const the_sort" and
-  to_view = id and from_view = id and
-  to_var = id and from_var = id and
-  view_sort = the_sort and
-  view_subst = subst and view_apply_subst = apply_subst and
-  subst_to_view = subst and subst_from_view = subst and
-  view_is_ground = is_ground and sort_vars = vars and
-  all_vars = vars for the_sort :: 'sort
+interpretation_ext single_sorted: base_ground_subst_update_sort_view where
+  vars = "single_sort_vars the_sort" and view_subst = subst and view_apply_subst = apply_subst and
+  subst_to_view = subst and subst_from_view = subst and view_is_ground = is_ground and
+  sort_vars = vars and all_vars = vars
+  for the_sort :: 'sort
+  via registered sort_view \<mapsto> view: sort_view, sort_view \<mapsto> var_view: sort_view
   by unfold_locales simp_all
 
 lemmas base_ground_subst_update_sort_view_const =
@@ -782,23 +765,18 @@ declare base_ground_subst_update.base_ground_subst_update_sort_view_const [local
 context ground_subst_update
 begin
 
-interpretation single_sorted: ground_subst_update_sort_view where
-  vars = "single_sort_vars the_sort" and
-  var_sort = "const the_sort" and
-  expr_sort = "const the_sort" and
-  to_view = id and from_view = id and
-  to_var = id and from_var = id and
-  view_sort = the_sort and
-  view_subst = subst and view_apply_subst = apply_subst and
-  subst_to_view = subst and subst_from_view = subst and
-  view_is_ground = is_ground and sort_vars = vars and
-  all_vars = vars and
-  base_vars = "base.single_sort_vars the_sort" and base_sort = "const the_sort" and
-  to_base = id and from_base = id and
+interpretation_ext single_sorted: ground_subst_update_sort_view where
+  vars = "single_sort_vars the_sort" and view_subst = subst and view_apply_subst = apply_subst and
+  subst_to_view = subst and subst_from_view = subst and view_is_ground = is_ground and
+  sort_vars = vars and all_vars = vars and base_vars = "base.single_sort_vars the_sort" and
   base_view_subst = base_subst and base_view_is_ground = base_is_ground and
   base_subst_to_view = base_subst and base_subst_from_view = base_subst and
   base_all_vars = base_vars and base_sort_vars = base_vars
   for the_sort :: 'sort
+  via registered
+    sort_view \<mapsto> view: sort_view,
+    sort_view \<mapsto> var_view: sort_view,
+    sort_view \<mapsto> base.view: sort_view
   by unfold_locales simp_all
 
 lemmas ground_subst_update_sort_view_const =

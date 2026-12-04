@@ -73,11 +73,11 @@ lemma to_fset_is_ground_subst:
 
 end
 
-locale based_substitution_action_lifting =
+locale_ext based_substitution_action_lifting =
   substitution_action_lifting +
   based_abstract_substitution_lifting +
-  sub: based_substitution_action where
-  subst = sub_subst and vars = sub_vars and is_ground = sub_is_ground
+  sub: based_substitution_action
+  via sub: substitution_action \<mapsto> substitution_action
 begin
 
 sublocale based_substitution_action where vars = vars and is_ground = is_ground

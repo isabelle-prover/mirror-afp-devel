@@ -15,14 +15,8 @@ text \<open>Types of \<^theory>\<open>Metalogic_ProofChecker.Core\<close> have t
   typed by their \<^typ>\<open>Core.typ\<close>. Using a dedicated datatype rather than \<^typ>\<open>unit\<close> prevents the simplifier
   from rewriting the identity on kinds inside the type substitution.\<close>
 
-interpretation ml: sorted_free_term_types where
-  apply_arrow = ml_apply_arrow and id_arrow = ml_id_arrow and comp_arrow = ml_comp_arrow and
-  node_to_set = ml_node_to_set and map_node = ml_node_map and
-  term_sort = ml_expr_sort and node_sort = ml_node_sort and
-  return = ml_return and Node = ml_Node and out = ml_out and var_sort = ml_var_sort and
-  subst_arrow = ml_subst_term and
-  apply_subst = ml_apply and comp_subst = ml_comp and id_subst = ml_id and
-  node_shape = ml_node_shape and node_args = ml_args
+interpretation_ext ml: sorted_free_term_types
+  via registered rigid_sorted_free_term
   by unfold_locales
 
 fun ml_sig ::
@@ -61,15 +55,9 @@ locale metalogic_type_system =
   fixes \<Sigma> :: Core.signature
 begin
 
-sublocale ml: sorted_free_term_type_system where
-  apply_arrow = ml_apply_arrow and id_arrow = ml_id_arrow and comp_arrow = ml_comp_arrow and
-  node_to_set = ml_node_to_set and map_node = ml_node_map and
-  term_sort = ml_expr_sort and node_sort = ml_node_sort and
-  return = ml_return and Node = ml_Node and out = ml_out and var_sort = ml_var_sort and
-  subst_arrow = ml_subst_term and
-  apply_subst = ml_apply and comp_subst = ml_comp and id_subst = ml_id and
-  node_shape = ml_node_shape and node_args = ml_args and
+sublocale_ext ml: sorted_free_term_type_system where
   type_sort = ml_type_sort and sig = "ml_sig \<Sigma>"
+  via registered sorted_free_term_types
 proof unfold_locales
   fix sh xs As B i
   assume "(xs, As, B) \<in> ml_sig \<Sigma> sh" "i < length As"
@@ -102,16 +90,8 @@ next
     by (cases sh) (auto split: if_splits option.splits)
 qed
 
-sublocale ml: sorted_free_term_typed_update where
-  apply_arrow = ml_apply_arrow and id_arrow = ml_id_arrow and comp_arrow = ml_comp_arrow and
-  node_to_set = ml_node_to_set and map_node = ml_node_map and
-  term_sort = ml_expr_sort and node_sort = ml_node_sort and
-  return = ml_return and Node = ml_Node and out = ml_out and var_sort = ml_var_sort and
-  subst_arrow = ml_subst_term and
-  apply_subst = ml_apply and comp_subst = ml_comp and id_subst = ml_id and
-  node_shape = ml_node_shape and node_args = ml_args and
-  subst_update = ml_update and
-  type_sort = ml_type_sort and sig = "ml_sig \<Sigma>"
+sublocale_ext ml: sorted_free_term_typed_update where subst_update = ml_update
+  via ml: sorted_free_term_type_system
   by unfold_locales
 
 lemma declares_iff:
@@ -154,16 +134,8 @@ lemma is_welltyped_type_iff:
   "ml.is_welltyped \<V> (Inl T) \<longleftrightarrow> wf_type \<Sigma> T"
   by (simp add: welltyped_type_iff)
 
-sublocale ml: sorted_free_term_welltyped_signature where
-  apply_arrow = ml_apply_arrow and id_arrow = ml_id_arrow and comp_arrow = ml_comp_arrow and
-  node_to_set = ml_node_to_set and map_node = ml_node_map and
-  term_sort = ml_expr_sort and node_sort = ml_node_sort and
-  return = ml_return and Node = ml_Node and out = ml_out and var_sort = ml_var_sort and
-  subst_arrow = ml_subst_term and
-  apply_subst = ml_apply and comp_subst = ml_comp and id_subst = ml_id and
-  node_shape = ml_node_shape and node_args = ml_args and
-  subst_of = "ml_update ml_id" and
-  type_sort = ml_type_sort and sig = "ml_sig \<Sigma>"
+sublocale_ext ml: sorted_free_term_welltyped_signature where subst_of = "ml_update ml_id"
+  via ml: sorted_free_term_type_system
 proof unfold_locales
   fix sh xs As b
   assume "(xs, As, Inr b) \<in> ml_sig \<Sigma> sh"

@@ -920,20 +920,16 @@ sublocale generic_grounding where
 
 end
 
-locale generic_abstract_substitution_grounding_view =
+locale_ext generic_abstract_substitution_grounding_view =
   generic_grounding +
   generic_abstract_substitution_view +
   view.ground: arrow_view where
-    id = id_subst and id' = id_subst and to_arrow = id_subst and from_arrow = id_subst and
-    comp = comp_subst and comp' = comp_subst and
-    comp_to_from = comp_subst and comp_from_to = comp_subst and comp_a_to = comp_subst and
-    comp_to_b = comp_subst and comp_b_from = comp_subst and comp_from_a = comp_subst and
     "apply" = view_subst and apply_to = view_subst_to_ground and
-    apply_from = view_subst_from_ground and
-    apply' = ground_view_subst and to = view_to_ground and "from" = view_from_ground and
-    is_viewable = view_is_ground
+    apply_from = view_subst_from_ground and apply' = ground_view_subst and to = view_to_ground and
+    "from" = view_from_ground and is_viewable = view_is_ground
   for
     view_subst_to_ground view_subst_from_ground view_to_ground view_from_ground ground_view_subst
+  via arrow_view \<mapsto> arrow_view
 begin
 
 sublocale_ext view_conversion where

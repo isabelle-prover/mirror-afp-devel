@@ -115,16 +115,15 @@ interpretation single_sorted: sorted_substitution_action where
   all_vars = vars for the_sort :: 'sort
   by unfold_locales (auto simp: is_ground_imp)
 
-interpretation single_sorted: substitution_action_sort_view where
-  var_sort = "const the_sort" and expr_sort = "const the_sort" and
-  view_sort = the_sort and
-  to_var = id and from_var = id and
-  to_view = id and from_view = id and
+interpretation_ext single_sorted: substitution_action_sort_view where
   view_subst = subst and sort_vars = vars and
   view_is_ground = is_ground and
-  subst_to_view = subst and subst_from_view = subst and
-  vars = "single_sort_vars the_sort" and all_vars = vars
+  subst_to_view = subst and subst_from_view = subst
   for the_sort :: 'sort
+  via registered
+    sorted_substitution_action,
+    sort_view \<mapsto> view: sort_view,
+    sort_view \<mapsto> var_view: sort_view
   by unfold_locales simp_all
 
 lemmas single_sorted_substitution_action_witnesses =

@@ -9,18 +9,16 @@ text \<open>Single-sorted terms are their own base: they view themselves through
   substitution of the terms is the one of the base, and every update is sorted. An instance binds
   the other operations of the view to the names of its term package.\<close>
 
-locale single_sorted_ordered_resolution_clause =
+locale_ext single_sorted_ordered_resolution_clause =
   ordered_resolution_clause_generalization where
-    subst = base_subst and from_view = id and to_view = id and
-    is_viewable = "single_sort_viewable the_sort" and
-    is_valid_update = "single_sort_update the_sort"
+    subst = base_subst and is_valid_update = "single_sort_update the_sort"
   for the_sort
+  via registered single_sorted: view \<mapsto> term.base.view: view
 
-locale single_sorted_ordered_resolution_calculus =
+locale_ext single_sorted_ordered_resolution_calculus =
   ordered_resolution_calculus_select_by where
-    subst = base_subst and from_view = id and to_view = id and
-    is_viewable = "single_sort_viewable the_sort" and
-    is_valid_update = "single_sort_update the_sort"
+    subst = base_subst and is_valid_update = "single_sort_update the_sort"
   for the_sort
+  via registered single_sorted: view \<mapsto> term.base.view: view
 
 end

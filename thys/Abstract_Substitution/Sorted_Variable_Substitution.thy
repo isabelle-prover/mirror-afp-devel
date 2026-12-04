@@ -111,16 +111,16 @@ interpretation single_sorted: sorted_variable_substitution where
   for the_sort :: 'sort
   by unfold_locales simp
 
-interpretation single_sorted: variable_substitution_sort_view where
-  var_sort = "const the_sort" and expr_sort = "const the_sort" and
-  view_sort = the_sort and base_sort = "const the_sort" and
-  to_var = id and from_var = id and
-  to_view = id and from_view = id and
+interpretation_ext single_sorted: variable_substitution_sort_view where
   to_base = id and from_base = id and
   view_subst = subst and view_apply_subst = apply_subst and
   view_is_ground = is_ground and
   subst_to_view = subst and subst_from_view = subst
   for the_sort :: 'sort
+  via registered
+    sort_view \<mapsto> view: sort_view,
+    sort_view \<mapsto> var_view: sort_view,
+    sorted_variable_substitution
   by unfold_locales simp_all
 
 lemmas single_sorted_variable_substitution_witnesses =
@@ -148,15 +148,14 @@ end
 context base_variable_substitution
 begin
 
-interpretation single_sorted: base_variable_substitution_sort_view where
-  var_sort = "const the_sort" and expr_sort = "const the_sort" and
-  view_sort = the_sort and
-  to_var = id and from_var = id and
-  to_view = id and from_view = id and
+interpretation_ext single_sorted: base_variable_substitution_sort_view where
   view_subst = subst and view_apply_subst = apply_subst and
   view_is_ground = is_ground and
   subst_to_view = subst and subst_from_view = subst
   for the_sort :: 'sort
+  via registered
+    sort_view \<mapsto> view: sort_view,
+    sort_view \<mapsto> var_view: sort_view
   by unfold_locales
 
 lemmas base_variable_substitution_sort_view_const =

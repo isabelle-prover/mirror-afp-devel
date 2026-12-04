@@ -545,11 +545,7 @@ proof -
           apart_view imgu_view)
 qed
 
-sublocale view: nonground_critical_pairs where
-  subst = "(\<cdot>t)" and vars = sort_vars and apply_subst = view_apply_subst and
-  is_ground = view_is_ground and apply_context = view_apply_context and hole = view_hole and
-  compose_context = view_compose_context and context_subst = view_context.encoded_map and
-  context_is_ground = view_context_is_ground
+sublocale_ext view: nonground_critical_pairs via view: nonground_term_rewrite_system
 proof unfold_locales
   fix R
 

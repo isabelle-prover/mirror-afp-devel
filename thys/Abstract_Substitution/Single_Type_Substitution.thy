@@ -5,13 +5,13 @@ begin
 
 section \<open>Expressions of a single type\<close>
 
-locale base_single_typed_substitution =
+locale_ext base_single_typed_substitution =
   base_typed_substitution +
   vars_id_subst +
   welltyped_id_subst +
-  variables_in_base_imgu where
-    base_subst = subst and base_is_ground = is_ground and base_vars = vars +
-  exists_imgu +
+  variables_in_base_imgu +
+  exists_imgu
+  via based_substitution_action +
   fixes the_type
   assumes
     welltyped_the_type: "\<And>\<V> e. \<forall>x \<in> vars e. \<V> x = Some the_type \<Longrightarrow> \<V> \<turnstile> e : the_type" and
