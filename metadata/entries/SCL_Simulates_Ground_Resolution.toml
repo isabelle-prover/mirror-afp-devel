@@ -18,6 +18,7 @@ email = "desharnais_email"
 desharnais = "desharnais_email"
 
 [history]
+2026-11-27 = "Replaced the local copy of ground ordered resolution with the ground calculus of Typed_Ordered_Resolution."
 
 [extra]
 

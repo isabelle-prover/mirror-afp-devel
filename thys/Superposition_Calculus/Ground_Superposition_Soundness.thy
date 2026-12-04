@@ -1,179 +1,104 @@
 theory Ground_Superposition_Soundness
-  imports Ground_Superposition
+  imports
+    Ground_Superposition
+    First_Order_Clause.Ground_Congruence
 begin
 
-lemma (in ground_superposition_calculus) soundness_ground_superposition:
-  assumes
-    step: "superposition P1 P2 C"
-  shows "G_entails {P1, P2} {C}"
-  using step
-proof (cases P1 P2 C rule: superposition.cases)
-  case (superpositionI L\<^sub>1 P\<^sub>1' L\<^sub>2 P\<^sub>2' \<P> s t s' t')
 
-  show ?thesis
-    unfolding G_entails_def true_clss_singleton
-    unfolding true_clss_insert
-  proof (intro allI impI, elim conjE)
-    fix I :: "'t rel"
-    let ?I' = "(\<lambda>(t\<^sub>1, t). Upair t\<^sub>1 t) ` I"
-    assume "refl I" and "trans I" and "sym I" and "compatible_with_context I" and
-      "?I' \<TTurnstile> P1" and "?I' \<TTurnstile> P2"
-    then obtain K1 K2 where
-      "K1 \<in># P1" and "?I' \<TTurnstile>l K1" and "K2 \<in># P2" and "?I' \<TTurnstile>l K2"
-      by (auto simp: true_cls_def)
+section \<open>Soundness\<close>
 
-    show "?I' \<TTurnstile> C"
-    proof (cases "K2 = \<P> (Upair s\<langle>t\<rangle> s')")
-      case K1_def: True
-      hence "?I' \<TTurnstile>l \<P> (Upair s\<langle>t\<rangle> s')"
-        using \<open>?I' \<TTurnstile>l K2\<close> by simp
+context ground_superposition_calculus
+begin
 
-      show ?thesis
-      proof (cases "K1 = Pos (Upair t t')")
-        case K2_def: True
-        hence "(t, t') \<in> I"
-          using \<open>?I' \<TTurnstile>l K1\<close> true_lit_uprod_iff_true_lit_prod[OF \<open>sym I\<close>] by simp
+text \<open>The conclusions of the rules follow from their premises independently of the side
+  conditions. An interpretation is a congruence on the ground terms. Replacing the left-hand side
+  of a true equation by its right-hand side in a context keeps the truth of a literal.\<close>
 
-        have ?thesis if "\<P> = Pos"
-        proof -
-          from that have "(s\<langle>t\<rangle>, s') \<in> I"
-            using \<open>?I' \<TTurnstile>l K2\<close> K1_def true_lit_uprod_iff_true_lit_prod[OF \<open>sym I\<close>] by simp
-          hence "(s\<langle>t'\<rangle>, s') \<in> I"
-            using \<open>(t, t') \<in> I\<close>
-            using \<open>compatible_with_context I\<close> \<open>refl I\<close> \<open>sym I\<close> \<open>trans I\<close>
-            by (metis compatible_with_contextD[of I t' t s] symE[of I t t']
-                transE[of I "s\<langle>t'\<rangle>" "s\<langle>t\<rangle>" s'])
-          hence "?I' \<TTurnstile>l s\<langle>t'\<rangle> \<approx> s'"
-            by blast
-          thus ?thesis
-            unfolding superpositionI that
-            by simp
-        qed
+lemma superposition_entails:
+  assumes "\<P> \<in> {Pos, Neg}"
+  shows
+    "G_entails
+      {add_mset (t \<approx> t') D, add_mset (\<P> (Upair c\<langle>t\<rangle> t\<^sub>1)) E}
+      {add_mset (\<P> (Upair c\<langle>t'\<rangle> t\<^sub>1)) (E + D)}"
+  unfolding G_entails_def true_clss_singleton
+  unfolding true_clss_insert
+proof (intro allI impI, elim conjE)
+  fix I :: "'t rel"
+  assume
+    "trans I" "sym I" "compatible_with_context I" and
+    D_is_true: "upair ` I \<TTurnstile> add_mset (t \<approx> t') D" and
+    E_is_true: "upair ` I \<TTurnstile> add_mset (\<P> (Upair c\<langle>t\<rangle> t\<^sub>1)) E"
 
-        moreover have ?thesis if "\<P> = Neg"
-        proof -
-          from that have "(s\<langle>t\<rangle>, s') \<notin> I"
-            using \<open>?I' \<TTurnstile>l K2\<close> K1_def true_lit_uprod_iff_true_lit_prod[OF \<open>sym I\<close>] by simp
-          hence "(s\<langle>t'\<rangle>, s') \<notin> I"
-            using \<open>(t, t') \<in> I\<close>
-            using \<open>compatible_with_context I\<close> \<open>trans I\<close>
-            by (metis compatible_with_contextD transD)
-          hence "?I' \<TTurnstile>l Neg (Upair s\<langle>t'\<rangle> s')"
-            by (meson \<open>sym I\<close> true_lit_simps(2) true_lit_uprod_iff_true_lit_prod(2))
-          thus ?thesis
-            unfolding superpositionI that by simp
-        qed
+  interpret ground_congruence where I = I
+    by unfold_locales fact+
 
-        ultimately show ?thesis
-          using \<open>\<P> \<in> {Pos, Neg}\<close> by auto
-      next
-        case False
-        hence "K1 \<in># P\<^sub>2'"
-          using \<open>K1 \<in># P1\<close>
-          unfolding superpositionI by simp
-        hence "?I' \<TTurnstile> P\<^sub>2'"
-          using \<open>?I' \<TTurnstile>l K1\<close> by blast
-        thus ?thesis
-          unfolding superpositionI by simp
-      qed
-    next
-      case False
-      hence "K2 \<in># P\<^sub>1'"
-        using \<open>K2 \<in># P2\<close>
-        unfolding superpositionI by simp
-      hence "?I' \<TTurnstile> P\<^sub>1'"
-        using \<open>?I' \<TTurnstile>l K2\<close> by blast
-      thus ?thesis
-        unfolding superpositionI by simp
-    qed
+  show "upair ` I \<TTurnstile> add_mset (\<P> (Upair c\<langle>t'\<rangle> t\<^sub>1)) (E + D)"
+  proof (cases "upair ` I \<TTurnstile> D \<or> upair ` I \<TTurnstile> E")
+    case True
+
+    then show ?thesis
+      by auto
+  next
+    case False
+
+    then have "Upair t t' \<in> upair ` I" and "upair ` I \<TTurnstile>l \<P> (Upair c\<langle>t\<rangle> t\<^sub>1)"
+      using D_is_true E_is_true
+      by auto
+
+    then have "upair ` I \<TTurnstile>l \<P> (Upair c\<langle>t'\<rangle> t\<^sub>1)"
+      using symmetric_literal_context_congruence assms
+      by (metis insertE singletonD)
+
+    then show ?thesis
+      by simp
   qed
 qed
 
-lemma (in ground_superposition_calculus) soundness_ground_eq_resolution:
-  assumes step: "eq_resolution P C"
-  shows "G_entails {P} {C}"
-  using step
-proof (cases P C rule: eq_resolution.cases)
-  case (eq_resolutionI L D' t)
-  show ?thesis
-    unfolding G_entails_def true_clss_singleton
-  proof (intro allI impI)
-    fix I :: "'t rel"
-    assume "refl I" and "(\<lambda>(t\<^sub>1, t\<^sub>2). Upair t\<^sub>1 t\<^sub>2) ` I \<TTurnstile> P"
-    then obtain K where "K \<in># P" and "(\<lambda>(t\<^sub>1, t\<^sub>2). Upair t\<^sub>1 t\<^sub>2) ` I \<TTurnstile>l K"
-      by (auto simp: true_cls_def)
-    hence "K \<noteq> L"
-      by (metis \<open>refl I\<close> eq_resolutionI(2) pair_imageI reflD true_lit_simps(2))
-    hence "K \<in># C"
-      using \<open>K \<in># P\<close> \<open>P = add_mset L D'\<close> \<open>C = D'\<close> by simp
-    thus "(\<lambda>(t\<^sub>1, t\<^sub>2). Upair t\<^sub>1 t\<^sub>2) ` I \<TTurnstile> C"
-      using \<open>(\<lambda>(t\<^sub>1, t\<^sub>2). Upair t\<^sub>1 t\<^sub>2) ` I \<TTurnstile>l K\<close> by blast
-  qed
-qed
+text \<open>A literal \<open>t !\<approx> t\<close> is false in every reflexive interpretation.\<close>
 
-lemma (in ground_superposition_calculus) soundness_ground_eq_factoring:
-  assumes step: "eq_factoring P C"
-  shows "G_entails {P} {C}"
-  using step
-proof (cases P C rule: eq_factoring.cases)
-  case (eq_factoringI L\<^sub>1 L\<^sub>2 P' t t' t'')
-  show ?thesis
-    unfolding G_entails_def true_clss_singleton
-  proof (intro allI impI)
-    fix I :: "'t rel"
-    let ?I' = "(\<lambda>(t\<^sub>1, t). Upair t\<^sub>1 t) ` I"
-    assume "trans I" and "sym I" and "?I' \<TTurnstile> P"
-    then obtain K where
-      "K \<in># P" and "?I' \<TTurnstile>l K"
-      by (auto simp: true_cls_def)
+lemma eq_resolution_entails: "G_entails {add_mset (t !\<approx> t) D} {D}"
+  unfolding G_entails_def true_clss_singleton
+  by (auto dest: reflD)
 
-    show "?I' \<TTurnstile> C"
-    proof (cases "K = L\<^sub>1 \<or> K = L\<^sub>2")
-      case True
-      hence "I \<TTurnstile>l Pos (t, t') \<or> I \<TTurnstile>l Pos (t, t'')"
-        unfolding eq_factoringI
-        using \<open>?I' \<TTurnstile>l K\<close> true_lit_uprod_iff_true_lit_prod[OF \<open>sym I\<close>] by metis
-      hence "I \<TTurnstile>l Pos (t, t'') \<or> I \<TTurnstile>l Neg (t', t'')"
-      proof (elim disjE)
-        assume "I \<TTurnstile>l Pos (t, t')"
-        then show ?thesis
-          unfolding true_lit_simps
-          by (metis \<open>trans I\<close> transD)
-      next
-        assume "I \<TTurnstile>l Pos (t, t'')"
-        then show ?thesis
-          by simp
-      qed
-      hence "?I' \<TTurnstile>l Pos (Upair t t'') \<or> ?I' \<TTurnstile>l Neg (Upair t' t'')"
-        unfolding true_lit_uprod_iff_true_lit_prod[OF \<open>sym I\<close>] .
-      thus ?thesis
-        unfolding eq_factoringI
-        by (metis true_cls_add_mset)
-    next
-      case False
-      hence "K \<in># P'"
-        using \<open>K \<in># P\<close>
-        unfolding eq_factoringI
-        by auto
-      hence "K \<in># C"
-        by (simp add: eq_factoringI(1,2,7))
-      thus ?thesis
-        using \<open>(\<lambda>(t\<^sub>1, t). Upair t\<^sub>1 t) ` I \<TTurnstile>l K\<close> by blast
-    qed
-  qed
-qed
+text \<open>If \<open>t \<approx> t'\<close> is true in a transitive interpretation, then \<open>t' !\<approx> t''\<close> or \<open>t \<approx> t''\<close> is
+  true.\<close>
 
-sublocale ground_superposition_calculus \<subseteq> sound_inference_system where
-  Inf = G_Inf and
-  Bot = G_Bot and
-  entails = G_entails
+lemma eq_factoring_entails:
+  "G_entails
+    {add_mset (t \<approx> t') (add_mset (t \<approx> t'') D)}
+    {add_mset (t' !\<approx> t'') (add_mset (t \<approx> t'') D)}"
+  unfolding G_entails_def true_clss_singleton
+  by (auto dest: transD)
+
+lemma soundness_ground_superposition:
+  assumes "superposition D E C"
+  shows "G_entails {D, E} {C}"
+  using assms
+  by cases (simp add: superposition_entails)
+
+lemma soundness_ground_eq_resolution:
+  assumes "eq_resolution D C"
+  shows "G_entails {D} {C}"
+  using assms
+  by cases (simp add: eq_resolution_entails)
+
+lemma soundness_ground_eq_factoring:
+  assumes "eq_factoring D C"
+  shows "G_entails {D} {C}"
+  using assms
+  by cases (simp add: eq_factoring_entails)
+
+sublocale sound_inference_system where
+  Inf = G_Inf and Bot = G_Bot and entails = G_entails
 proof unfold_locales
-  show "\<And>\<iota>. \<iota> \<in> G_Inf \<Longrightarrow> G_entails (set (prems_of \<iota>)) {concl_of \<iota>}"
+
+  show "G_entails (set (prems_of \<iota>)) {concl_of \<iota>}" if "\<iota> \<in> G_Inf" for \<iota>
+    using that soundness_ground_superposition soundness_ground_eq_resolution
+      soundness_ground_eq_factoring
     unfolding G_Inf_def
-    using soundness_ground_superposition
-    using soundness_ground_eq_resolution
-    using soundness_ground_eq_factoring
-    by (auto simp: G_entails_def)
+    by auto
 qed
+
+end
 
 end

@@ -7,18 +7,18 @@ section \<open>Function for full factorization\<close>
 context simulation_SCLFOL_ground_ordered_resolution begin
 
 definition efac :: "'f gterm clause \<Rightarrow> 'f gterm clause" where
-  "efac C = (THE C'. ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C''))"
+  "efac C = (THE C'. ord_res.factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.factoring C' C''))"
 
 text \<open>The function \<^const>\<open>efac\<close> performs exhaustive factorization of its input clause.\<close>
 
 lemma ex1_efac_eq_factoring_chain:
-  "\<exists>!C'. efac C = C' \<and> ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C'')"
+  "\<exists>!C'. efac C = C' \<and> ord_res.factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.factoring C' C'')"
 proof -
-  have "right_unique (\<lambda>x y. ord_res.ground_factoring\<^sup>*\<^sup>* x y \<and> (\<nexists>z. ord_res.ground_factoring y z))"
+  have "right_unique (\<lambda>x y. ord_res.factoring\<^sup>*\<^sup>* x y \<and> (\<nexists>z. ord_res.factoring y z))"
     using ord_res.unique_ground_factoring right_unique_terminating_rtranclp right_unique_iff_Uniq
     by blast
 
-  moreover obtain C' where "ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C'')"
+  moreover obtain C' where "ord_res.factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.factoring C' C'')"
     using ex_terminating_rtranclp[OF ord_res.termination_ground_factoring]
     by metis
 
@@ -26,11 +26,11 @@ proof -
     by (simp add: efac_def right_unique_def the_equality)
 
   then show ?thesis
-    using \<open>ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C'')\<close> by blast
+    using \<open>ord_res.factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.factoring C' C'')\<close> by blast
 qed
 
 lemma efac_eq_disj:
-  "efac C = C \<or> (\<exists>!C'. efac C = C' \<and> ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C''))"
+  "efac C = C \<or> (\<exists>!C'. efac C = C' \<and> ord_res.factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.factoring C' C''))"
   using ex1_efac_eq_factoring_chain
   by (metis is_pos_def)
 
@@ -39,17 +39,22 @@ lemma member_mset_if_count_eq_Suc: "count X x = Suc n \<Longrightarrow> x \<in>#
 
 lemmas member_fsetE = mset_add
 
-lemma ord_res_ground_factoring_iff: "ord_res.ground_factoring C C' \<longleftrightarrow>
-  (\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and> (\<exists>n. count C (Pos A) = Suc (Suc n) \<and> C' = C - {#Pos A#}))"
+lemma ord_res_ground_factoring_iff: "ord_res.factoring C C' \<longleftrightarrow>
+  (\<exists>A. ord_res.is_maximal (Pos A) C \<and> (\<exists>n. count C (Pos A) = Suc (Suc n) \<and> C' = C - {#Pos A#}))"
 proof (rule iffI)
-  assume "ord_res.ground_factoring C C'"
-  thus "\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and> (\<exists>n. count C (Pos A) = Suc (Suc n) \<and> C' = C - {#Pos A#})"
-  proof (cases C C' rule: ord_res.ground_factoring.cases)
-    case (ground_factoringI A P')
+  assume "ord_res.factoring C C'"
+  thus "\<exists>A. ord_res.is_maximal (Pos A) C \<and> (\<exists>n. count C (Pos A) = Suc (Suc n) \<and> C' = C - {#Pos A#})"
+  proof (cases C C' rule: ord_res.factoring.cases)
+    case (factoringI L P' A)
+    hence
+      "ord_res.is_maximal (Pos A) C" and
+      "C = add_mset (Pos A) (add_mset (Pos A) P')" and
+      "C' = add_mset (Pos A) P'"
+      by simp_all
     show ?thesis
     proof (intro exI conjI)
-      show "ord_res.is_maximal_lit (Pos A) C"
-        using \<open>ord_res.is_maximal_lit (Pos A) C\<close> .
+      show "ord_res.is_maximal (Pos A) C"
+        using \<open>ord_res.is_maximal (Pos A) C\<close> .
     next
       show "count C (Pos A) = Suc (Suc (count P' (Pos A)))"
         unfolding \<open>C = add_mset (Pos A) (add_mset (Pos A) P')\<close> by simp
@@ -59,10 +64,10 @@ proof (rule iffI)
     qed
   qed
 next
-  assume "\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and>
+  assume "\<exists>A. ord_res.is_maximal (Pos A) C \<and>
     (\<exists>n. count C (Pos A) = Suc (Suc n) \<and> C' = C - {#Pos A#})"
   then obtain A n where
-    "ord_res.is_maximal_lit (Pos A) C" and
+    "ord_res.is_maximal (Pos A) C" and
     "count C (Pos A) = Suc (Suc n)" and
     "C' = C - {#Pos A#}"
     by metis
@@ -78,13 +83,13 @@ next
   then obtain C''' where "C'' = add_mset (Pos A) C'''"
     by (auto elim: member_fsetE)
 
-  show "ord_res.ground_factoring C C'"
-  proof (rule ord_res.ground_factoringI)
+  show "ord_res.factoring C C'"
+  proof (rule ord_res.factoringI)
     show "C = add_mset (Pos A) (add_mset (Pos A) C''')"
       using \<open>C = add_mset (Pos A) C''\<close> \<open>C'' = add_mset (Pos A) C'''\<close> by metis
   next
-    show "ord_res.is_maximal_lit (Pos A) C"
-      using \<open>ord_res.is_maximal_lit (Pos A) C\<close> .
+    show "ord_res.is_maximal (Pos A) C"
+      using \<open>ord_res.is_maximal (Pos A) C\<close> .
   next
     show "C' = add_mset (Pos A) C'''"
       using \<open>C' = C - {#Pos A#}\<close> \<open>C = add_mset (Pos A) C''\<close> \<open>C'' = add_mset (Pos A) C'''\<close> by simp
@@ -92,17 +97,17 @@ next
 qed
 
 lemma tranclp_ord_res_ground_factoring_iff:
-  "ord_res.ground_factoring\<^sup>+\<^sup>+ C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C'') \<longleftrightarrow>
-  (\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and> (\<exists>n. count C (Pos A) = Suc (Suc n) \<and>
+  "ord_res.factoring\<^sup>+\<^sup>+ C C' \<and> (\<nexists>C''. ord_res.factoring C' C'') \<longleftrightarrow>
+  (\<exists>A. ord_res.is_maximal (Pos A) C \<and> (\<exists>n. count C (Pos A) = Suc (Suc n) \<and>
     C' = C - replicate_mset (Suc n) (Pos A)))"
 proof (intro iffI; elim exE conjE)
-  assume "ord_res.ground_factoring\<^sup>+\<^sup>+ C C'" and "(\<nexists>C''. ord_res.ground_factoring C' C'')"
-  then show "\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and> (\<exists>n. count C (Pos A) = Suc (Suc n) \<and>
+  assume "ord_res.factoring\<^sup>+\<^sup>+ C C'" and "(\<nexists>C''. ord_res.factoring C' C'')"
+  then show "\<exists>A. ord_res.is_maximal (Pos A) C \<and> (\<exists>n. count C (Pos A) = Suc (Suc n) \<and>
     C' = C - replicate_mset (Suc n) (Pos A))"
   proof (induction C rule: converse_tranclp_induct)
     case (base C)
     from base.hyps obtain A n where
-      "ord_res.is_maximal_lit (Pos A) C" and
+      "ord_res.is_maximal (Pos A) C" and
       "count C (Pos A) = Suc (Suc n)" and
       "C' = remove1_mset (Pos A) C"
       unfolding ord_res_ground_factoring_iff by auto
@@ -113,9 +118,10 @@ proof (intro iffI; elim exE conjE)
       then obtain C'' where "C' = add_mset (Pos A) (add_mset (Pos A) C'')"
         by (metis (no_types, lifting) Zero_not_Suc calculation(2,3) count_add_mset count_inI
             diff_Suc_1 insert_DiffM)
-      hence "ord_res.ground_factoring C' (add_mset (Pos A) C'')"
-        using ord_res.ground_factoringI
-        by (metis calculation(1,3) linorder_lit.is_maximal_in_mset_iff more_than_one_mset_mset_diff
+      hence "ord_res.factoring C' (add_mset (Pos A) C'')"
+        using ord_res.factoringI
+        by (metis calculation(1,3) ord_res.literal.order.is_maximal_in_mset_iff
+            more_than_one_mset_mset_diff
             union_single_eq_member)
       with base.prems show False
         by metis
@@ -126,22 +132,23 @@ proof (intro iffI; elim exE conjE)
   next
     case (step C C'')
     from step.IH step.prems obtain A n where
-      "ord_res.is_maximal_lit (Pos A) C''" and
+      "ord_res.is_maximal (Pos A) C''" and
       "count C'' (Pos A) = Suc (Suc n)" and
       "C' = C'' - replicate_mset (Suc n) (Pos A)"
       by metis
 
     from step.hyps(1) obtain A' m where
-      "ord_res.is_maximal_lit (Pos A') C" and
+      "ord_res.is_maximal (Pos A') C" and
       "count C (Pos A') = Suc (Suc m)" and
       "C'' = remove1_mset (Pos A') C"
       unfolding ord_res_ground_factoring_iff by metis
 
     have "A' = A"
-      using \<open>ord_res.is_maximal_lit (Pos A) C''\<close> \<open>ord_res.is_maximal_lit (Pos A') C\<close>
+      using \<open>ord_res.is_maximal (Pos A) C''\<close> \<open>ord_res.is_maximal (Pos A') C\<close>
       by (metis \<open>C'' = remove1_mset (Pos A') C\<close> \<open>count C (Pos A') = Suc (Suc m)\<close>
           add_mset_remove_trivial_eq count_add_mset count_greater_zero_iff diff_Suc_1
-          linorder_lit.antisym_conv3 linorder_lit.is_maximal_in_mset_iff literal.inject(1)
+          ord_res.literal.order.antisym_conv3
+          ord_res.literal.order.is_maximal_in_mset_iff literal.inject(1)
           zero_less_Suc)
 
     have "m = Suc n"
@@ -151,8 +158,8 @@ proof (intro iffI; elim exE conjE)
 
     show ?case
     proof (intro exI conjI)
-      show "ord_res.is_maximal_lit (Pos A) C"
-        using \<open>ord_res.is_maximal_lit (Pos A') C\<close> \<open>A' = A\<close> by metis
+      show "ord_res.is_maximal (Pos A) C"
+        using \<open>ord_res.is_maximal (Pos A') C\<close> \<open>A' = A\<close> by metis
     next
       show "count C (Pos A) = Suc (Suc m)"
         using \<open>count C (Pos A') = Suc (Suc m)\<close> \<open>A' = A\<close> by metis
@@ -164,24 +171,55 @@ proof (intro iffI; elim exE conjE)
     qed
   qed
 next
-  fix A n assume "ord_res.is_maximal_lit (Pos A) C"
+  fix A n assume "ord_res.is_maximal (Pos A) C"
   thus "count C (Pos A) = Suc (Suc n) \<Longrightarrow> C' = C - replicate_mset (Suc n) (Pos A) \<Longrightarrow>
-    ord_res.ground_factoring\<^sup>+\<^sup>+ C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C'')"
+    ord_res.factoring\<^sup>+\<^sup>+ C C' \<and> (\<nexists>C''. ord_res.factoring C' C'')"
   proof (induction n arbitrary: C)
     case 0
-    hence "(ord_res.is_maximal_lit (Pos A) C \<and>
+    hence "(ord_res.is_maximal (Pos A) C \<and>
          (count C (Pos A) = Suc (Suc 0) \<and>
               C' = remove1_mset (Pos A) C))"
       by (metis replicate_mset_0 replicate_mset_Suc)
-    hence "ord_res.ground_factoring C C' \<and> (\<nexists>a. ord_res.ground_factoring C' a)"
+    hence "ord_res.factoring C C' \<and> (\<nexists>a. ord_res.factoring C' a)"
       unfolding ord_res_ground_factoring_iff
-      by (metis Zero_not_Suc add_mset_remove_trivial_eq count_add_mset count_inI
-          linorder_lit.antisym_conv3 linorder_lit.is_maximal_in_mset_iff nat.inject)
+    proof (elim conjE, intro conjI notI)
+      assume
+        "ord_res.is_maximal (Pos A) C" and
+        "count C (Pos A) = Suc (Suc 0)" and
+        "C' = remove1_mset (Pos A) C"
+      then show "\<exists>A. ord_res.is_maximal (Pos A) C \<and>
+        (\<exists>n. count C (Pos A) = Suc (Suc n) \<and> C' = remove1_mset (Pos A) C)"
+        by blast
+    next
+      assume
+        C_max: "ord_res.is_maximal (Pos A) C" and
+        C_count: "count C (Pos A) = Suc (Suc 0)" and
+        C'_def: "C' = remove1_mset (Pos A) C" and
+        "\<exists>a A. ord_res.is_maximal (Pos A) C' \<and>
+          (\<exists>n. count C' (Pos A) = Suc (Suc n) \<and> a = remove1_mset (Pos A) C')"
+      then obtain A' n where
+        C'_max: "ord_res.is_maximal (Pos A') C'" and
+        C'_count: "count C' (Pos A') = Suc (Suc n)"
+        by blast
+
+      have "ord_res.is_maximal (Pos A) C'"
+        using C_max C_count
+        unfolding C'_def ord_res.literal.order.is_maximal_in_mset_iff
+        by (auto simp: in_diff_count dest: in_diffD)
+
+      with C'_max have "Pos A' = Pos A"
+        by (rule Uniq_D[OF ord_res.literal.order.Uniq_is_maximal_in_mset])
+
+      then show False
+        using C'_count C_count
+        unfolding C'_def
+        by simp
+    qed
     thus ?case
       by blast
   next
     case (Suc n)
-    have "ord_res.ground_factoring\<^sup>+\<^sup>+ (C - {#Pos A#}) C' \<and> (\<nexists>a. ord_res.ground_factoring C' a)"
+    have "ord_res.factoring\<^sup>+\<^sup>+ (C - {#Pos A#}) C' \<and> (\<nexists>a. ord_res.factoring C' a)"
     proof (rule Suc.IH)
       show "count (remove1_mset (Pos A) C) (Pos A) = Suc (Suc n)"
         using Suc.prems by simp
@@ -189,16 +227,16 @@ next
       show "C' = remove1_mset (Pos A) C - replicate_mset (Suc n) (Pos A)"
         using Suc.prems by simp
     next
-      show "ord_res.is_maximal_lit (Pos A) (remove1_mset (Pos A) C)"
+      show "ord_res.is_maximal (Pos A) (remove1_mset (Pos A) C)"
         using Suc.prems
         by (smt (verit, ccfv_SIG) Zero_not_Suc add_diff_cancel_left' add_mset_remove_trivial_eq
-            count_add_mset count_inI linorder_lit.is_maximal_in_mset_iff plus_1_eq_Suc)
+            count_add_mset count_inI ord_res.literal.order.is_maximal_in_mset_iff plus_1_eq_Suc)
     qed
 
-    moreover have "ord_res.ground_factoring C (C - {#Pos A#})"
+    moreover have "ord_res.factoring C (C - {#Pos A#})"
       unfolding ord_res_ground_factoring_iff
     proof (intro exI conjI)
-      show "ord_res.is_maximal_lit (Pos A) C"
+      show "ord_res.is_maximal (Pos A) C"
         using Suc.prems by metis
     next
       show "count C (Pos A) = Suc (Suc (Suc n))"
@@ -227,51 +265,51 @@ lemma minus_mset_replicate_mset_eq_add_mset_add_mset_filter_mset:
       multiset_partition replicate_mset_Suc union_mset_add_mset_right)
 
 lemma rtrancl_ground_factoring_iff:
-  shows "ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C'') \<longleftrightarrow>
-  ((\<nexists>A. ord_res.is_maximal_lit (Pos A) C \<and> count C (Pos A) \<ge> 2) \<and> C = C' \<or>
-   (\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and> C' = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#}))"
+  shows "ord_res.factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.factoring C' C'') \<longleftrightarrow>
+  ((\<nexists>A. ord_res.is_maximal (Pos A) C \<and> count C (Pos A) \<ge> 2) \<and> C = C' \<or>
+   (\<exists>A. ord_res.is_maximal (Pos A) C \<and> C' = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#}))"
 proof (intro iffI; elim exE conjE disjE)
-  show "ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<Longrightarrow> \<nexists>C''. ord_res.ground_factoring C' C'' \<Longrightarrow>
-    (\<nexists>A. ord_res.is_maximal_lit (Pos A) C \<and> 2 \<le> count C (Pos A)) \<and> C = C' \<or>
-    (\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and> C' = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#})"
+  show "ord_res.factoring\<^sup>*\<^sup>* C C' \<Longrightarrow> \<nexists>C''. ord_res.factoring C' C'' \<Longrightarrow>
+    (\<nexists>A. ord_res.is_maximal (Pos A) C \<and> 2 \<le> count C (Pos A)) \<and> C = C' \<or>
+    (\<exists>A. ord_res.is_maximal (Pos A) C \<and> C' = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#})"
   proof (induction C rule: converse_rtranclp_induct)
     case base
     thus ?case
       by (metis add_2_eq_Suc le_Suc_ex ord_res_ground_factoring_iff)
   next
     case (step y z)
-    hence "ord_res.ground_factoring\<^sup>+\<^sup>+ y C' \<and> (\<nexists>x. ord_res.ground_factoring C' x)"
+    hence "ord_res.factoring\<^sup>+\<^sup>+ y C' \<and> (\<nexists>x. ord_res.factoring C' x)"
       by simp
     thus ?case
       unfolding tranclp_ord_res_ground_factoring_iff
       by (metis minus_mset_replicate_mset_eq_add_mset_filter_mset)
   qed
 next
-  assume "\<nexists>A. ord_res.is_maximal_lit (Pos A) C \<and> 2 \<le> count C (Pos A)" and "C = C'"
-  thus "ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C'')"
+  assume "\<nexists>A. ord_res.is_maximal (Pos A) C \<and> 2 \<le> count C (Pos A)" and "C = C'"
+  thus "ord_res.factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.factoring C' C'')"
     by (metis One_nat_def Suc_1 Suc_le_eq Suc_le_mono ord_res_ground_factoring_iff
         rtranclp.rtrancl_refl zero_less_Suc)
 next
-  fix A assume "ord_res.is_maximal_lit (Pos A) C"
+  fix A assume "ord_res.is_maximal (Pos A) C"
   then obtain n where "count C (Pos A) = Suc n"
-    by (meson in_countE linorder_lit.is_maximal_in_mset_iff)
-  with \<open>ord_res.is_maximal_lit (Pos A) C\<close> show "C' = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#} \<Longrightarrow>
-    ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C'')"
+    by (meson in_countE ord_res.literal.order.is_maximal_in_mset_iff)
+  with \<open>ord_res.is_maximal (Pos A) C\<close> show "C' = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#} \<Longrightarrow>
+    ord_res.factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.factoring C' C'')"
   proof (induction n arbitrary: C)
     case 0
 
-    have "(\<nexists>a. ord_res.ground_factoring C a)"
+    have "(\<nexists>a. ord_res.factoring C a)"
     proof (intro notI, elim exE)
-      fix D assume "ord_res.ground_factoring C D"
+      fix D assume "ord_res.factoring C D"
       thus False
-      proof (cases rule: ord_res.ground_factoring.cases)
-        case (ground_factoringI A' P')
+      proof (cases rule: ord_res.factoring.cases)
+        case (factoringI L P' A')
         hence "A' = A"
-          using \<open>ord_res.is_maximal_lit (Pos A) C\<close>
-          using linorder_lit.Uniq_is_maximal_in_mset
-          by (metis Uniq_D literal.inject(1))
+          using \<open>ord_res.is_maximal (Pos A) C\<close>
+          using Uniq_D[OF ord_res.literal.order.Uniq_is_maximal_in_mset]
+          by (metis literal.inject(1))
         thus False
-          using \<open>count C (Pos A) = Suc 0\<close> \<open>C = add_mset (Pos A') (add_mset (Pos A') P')\<close> by simp
+          using \<open>count C (Pos A) = Suc 0\<close> factoringI(3, 4) by simp
       qed
     qed
     thus ?case
@@ -286,55 +324,55 @@ next
 qed
 
 lemma efac_spec: "efac C = C \<or>
-  (\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and> efac C = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#})"
+  (\<exists>A. ord_res.is_maximal (Pos A) C \<and> efac C = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#})"
   using efac_eq_disj[of C]
 proof (elim disjE)
   assume "efac C = C"
   thus "efac C = C \<or>
-    (\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and> efac C = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#})"
+    (\<exists>A. ord_res.is_maximal (Pos A) C \<and> efac C = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#})"
     by metis
 next
-  assume "\<exists>!C'. efac C = C' \<and> ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and>
-    (\<nexists>C''. ord_res.ground_factoring C' C'')"
+  assume "\<exists>!C'. efac C = C' \<and> ord_res.factoring\<^sup>*\<^sup>* C C' \<and>
+    (\<nexists>C''. ord_res.factoring C' C'')"
   then obtain C' where
     "efac C = C'" and
-    "ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C'')"
+    "ord_res.factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.factoring C' C'')"
     by metis
   thus "efac C = C \<or>
-    (\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and> efac C = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#})"
+    (\<exists>A. ord_res.is_maximal (Pos A) C \<and> efac C = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#})"
     unfolding rtrancl_ground_factoring_iff
     by metis
 qed
 
 lemma efac_spec_if_pos_lit_is_maximal:
-  assumes L_pos: "is_pos L" and L_max: "ord_res.is_maximal_lit L C"
+  assumes L_pos: "is_pos L" and L_max: "ord_res.is_maximal L C"
   shows "efac C = add_mset L {#K \<in># C. K \<noteq> L#}"
 proof -
   from assms obtain C' where
     "efac C = C'" and
-    "ord_res.ground_factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.ground_factoring C' C'')"
+    "ord_res.factoring\<^sup>*\<^sup>* C C' \<and> (\<nexists>C''. ord_res.factoring C' C'')"
     using ex1_efac_eq_factoring_chain by metis
   thus ?thesis
     unfolding rtrancl_ground_factoring_iff
   proof (elim disjE conjE)
-    assume hyps: "\<nexists>A. ord_res.is_maximal_lit (Pos A) C \<and> 2 \<le> count C (Pos A)" "C = C'"
+    assume hyps: "\<nexists>A. ord_res.is_maximal (Pos A) C \<and> 2 \<le> count C (Pos A)" "C = C'"
     with assms have "count C L = 1"
       by (metis One_nat_def in_countE is_pos_def le_less_linear less_2_cases_iff
-          linorder_lit.is_maximal_in_mset_iff nat_less_le zero_less_Suc)
+          ord_res.literal.order.is_maximal_in_mset_iff nat_less_le zero_less_Suc)
     hence "C = add_mset L {#K \<in># C. K \<noteq> L#}"
       by (metis One_nat_def diff_zero minus_mset_replicate_mset_eq_add_mset_filter_mset
           replicate_mset_0)
     thus "efac C = add_mset L {#K \<in># C. K \<noteq> L#}"
       using \<open>efac C = C'\<close> \<open>C = C'\<close> by argo
   next
-    assume "\<exists>A. ord_res.is_maximal_lit (Pos A) C \<and> C' = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#}"
+    assume "\<exists>A. ord_res.is_maximal (Pos A) C \<and> C' = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#}"
     thus "efac C = add_mset L {#K \<in># C. K \<noteq> L#}"
-      by (metis L_max Uniq_D \<open>efac C = C'\<close> linorder_lit.Uniq_is_maximal_in_mset)
+      by (metis L_max Uniq_D \<open>efac C = C'\<close> ord_res.literal.order.Uniq_is_maximal_in_mset)
   qed
 qed
 
 lemma efac_mempty[simp]: "efac {#} = {#}"
-  by (metis empty_iff linorder_lit.is_maximal_in_mset_iff set_mset_empty efac_spec)
+  by (metis empty_iff ord_res.literal.order.is_maximal_in_mset_iff set_mset_empty efac_spec)
 
 lemma set_mset_efac[simp]: "set_mset (efac C) = set_mset C"
   using efac_spec[of C]
@@ -343,9 +381,9 @@ proof (elim disjE exE conjE)
     by simp
 next
   fix A
-  assume "ord_res.is_maximal_lit (Pos A) C"
+  assume "ord_res.is_maximal (Pos A) C"
   hence "Pos A \<in># C"
-    by (simp add: linorder_lit.is_maximal_in_mset_iff)
+    by (simp add: ord_res.literal.order.is_maximal_in_mset_iff)
 
   assume efac_C_eq: "efac C = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#}"
   show "set_mset (efac C) = set_mset C"
@@ -369,11 +407,11 @@ proof (elim disjE exE conjE)
     by simp
 next
   fix A
-  assume "ord_res.is_maximal_lit (Pos A) C" and
+  assume "ord_res.is_maximal (Pos A) C" and
     efac_C_eq: "efac C = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#}"
   then show "efac C \<subseteq># C"
     by (smt (verit, ccfv_SIG) filter_mset_add_mset insert_DiffM insert_subset_eq_iff
-        linorder_lit.is_maximal_in_mset_iff multiset_filter_subset)
+        ord_res.literal.order.is_maximal_in_mset_iff multiset_filter_subset)
 qed
 
 lemma true_cls_efac_iff[simp]:
@@ -383,33 +421,34 @@ lemma true_cls_efac_iff[simp]:
 
 lemma obtains_positive_greatest_lit_if_efac_not_ident:
   assumes "efac C \<noteq> C"
-  obtains L where "is_pos L" and "linorder_lit.is_greatest_in_mset (efac C) L"
+  obtains L where "is_pos L" and "ord_res.literal.order.is_greatest_in_mset (efac C) L"
 proof -
   from \<open>efac C \<noteq> C\<close> obtain A where
-    Pos_A_maximal: "linorder_lit.is_maximal_in_mset C (Pos A)" and
+    Pos_A_maximal: "ord_res.literal.order.is_maximal_in_mset C (Pos A)" and
     efac_C_eq: "efac C = add_mset (Pos A) {#L \<in># C. L \<noteq> Pos A#}"
     using efac_spec by metis
 
-  assume hyp: "\<And>L. is_pos L \<Longrightarrow> linorder_lit.is_greatest_in_mset (efac C) L \<Longrightarrow> thesis"
+  assume hyp: "\<And>L. is_pos L \<Longrightarrow> ord_res.literal.order.is_greatest_in_mset (efac C) L \<Longrightarrow> thesis"
   show thesis
   proof (rule hyp)
     show "is_pos (Pos A)"
       by simp
   next
-    show "linorder_lit.is_greatest_in_mset(efac C) (Pos A)"
-      unfolding efac_C_eq linorder_lit.is_greatest_in_mset_iff
-      using Pos_A_maximal[unfolded linorder_lit.is_maximal_in_mset_iff]
+    show "ord_res.literal.order.is_greatest_in_mset(efac C) (Pos A)"
+      unfolding efac_C_eq ord_res.literal.order.is_greatest_in_mset_iff
+      using Pos_A_maximal[unfolded ord_res.literal.order.is_maximal_in_mset_iff]
       by auto
   qed
 qed
 
 lemma mempty_in_image_efac_iff[simp]: "{#} \<in> efac ` N \<longleftrightarrow> {#} \<in> N"
-  by (metis empty_iff imageE image_eqI linorder_lit.is_maximal_in_mset_iff set_mset_empty set_mset_efac efac_spec)
+  by (metis empty_iff imageE image_eqI ord_res.literal.order.is_maximal_in_mset_iff set_mset_empty
+      set_mset_efac efac_spec)
 
 lemma greatest_literal_in_efacI:
-  assumes "is_pos L" and C_max_lit: "linorder_lit.is_maximal_in_mset C L"
-  shows "linorder_lit.is_greatest_in_mset (efac C) L"
-  unfolding efac_spec_if_pos_lit_is_maximal[OF assms] linorder_lit.is_greatest_in_mset_iff
+  assumes "is_pos L" and C_max_lit: "ord_res.literal.order.is_maximal_in_mset C L"
+  shows "ord_res.literal.order.is_greatest_in_mset (efac C) L"
+  unfolding efac_spec_if_pos_lit_is_maximal[OF assms] ord_res.literal.order.is_greatest_in_mset_iff
 proof (intro conjI ballI)
   show "L \<in># add_mset L {#K \<in># C. K \<noteq> L#}"
     by simp
@@ -417,29 +456,32 @@ next
   fix y :: "'f gterm literal"
   assume "y \<in># remove1_mset L (add_mset L {#K \<in># C. K \<noteq> L#})"
   then show "y \<prec>\<^sub>l L"
-    using C_max_lit[unfolded linorder_lit.is_maximal_in_mset_iff]
+    using C_max_lit[unfolded ord_res.literal.order.is_maximal_in_mset_iff]
     by  auto
 qed
 
-lemma "linorder_lit.is_maximal_in_mset (efac C) L \<longleftrightarrow> linorder_lit.is_maximal_in_mset C L"
-  by (simp add: linorder_lit.is_maximal_in_mset_iff)
+lemma "ord_res.literal.order.is_maximal_in_mset (efac C) L \<longleftrightarrow>
+  ord_res.literal.order.is_maximal_in_mset C L"
+  by (simp add: ord_res.literal.order.is_maximal_in_mset_iff)
 
 lemma
   assumes "is_pos L"
-  shows "linorder_lit.is_greatest_in_mset (efac C) L \<longleftrightarrow> linorder_lit.is_maximal_in_mset C L"
+  shows "ord_res.literal.order.is_greatest_in_mset (efac C) L \<longleftrightarrow>
+    ord_res.literal.order.is_maximal_in_mset C L"
   by (metis (no_types, opaque_lifting) Uniq_D assms efac_spec greatest_literal_in_efacI
-      linorder_lit.Uniq_is_greatest_in_mset linorder_lit.is_maximal_in_mset_if_is_greatest_in_mset
+      ord_res.literal.order.Uniq_is_greatest_in_mset
+      ord_res.literal.order.is_maximal_in_mset_if_is_greatest_in_mset
       literal.disc(1))
 
 lemma factorizable_if_neq_efac:
   assumes "C \<noteq> efac C"
-  shows "\<exists>C'. ord_res.ground_factoring C C'"
+  shows "\<exists>C'. ord_res.factoring C C'"
   using assms
   by (metis converse_rtranclpE ex1_efac_eq_factoring_chain)
 
 lemma nex_strictly_maximal_pos_lit_if_neq_efac:
   assumes "C \<noteq> efac C"
-  shows "\<nexists>L. is_pos L \<and> ord_res.is_strictly_maximal_lit L C"
+  shows "\<nexists>L. is_pos L \<and> ord_res.literal.order.is_greatest_in_mset C L"
   using assms factorizable_if_neq_efac nex_strictly_maximal_pos_lit_if_factorizable by metis
 
 lemma efac_properties_if_not_ident:
@@ -449,7 +491,9 @@ proof -
   have "efac C \<subseteq># C"
     using efac_subset .
   hence "efac C \<preceq>\<^sub>c C"
-    using subset_implies_reflclp_multp by blast
+    unfolding reflclp_iff ord_res.less\<^sub>c_def
+    using strict_subset_implies_multp subset_mset.le_imp_less_or_eq
+    by blast
   thus "efac C \<prec>\<^sub>c C"
     using \<open>efac C \<noteq> C\<close> by order
 

@@ -1,48 +1,123 @@
 chapter AFP
-session First_Order_Clause = Abstract_Substitution +
-  options [timeout = 900]
+
+session Abstract_Critical_Pairs in abstract_critical_pairs = Abstract_Substitution +
+  options [timeout = 300]
   sessions
-    Abstract_Substitution
-    First_Order_Terms
-    Fresh_Identifiers
-    "HOL-Cardinals"
-    "HOL-Library"
-    Min_Max_Least_Greatest
-    Nested_Multisets_Ordinals
-    "Regular-Sets"
-    Regular_Tree_Relations
-    Saturation_Framework_Extensions
-    Sorted_Terms
-    VeriComp
+    "Abstract-Rewriting"
   theories
     Ground_Critical_Pairs
-    Ground_Term_Typing
+    Nonground_Critical_Pairs
+    Typed_Context
+    HOL_Extra
+  document_files
+    "root.tex"
+
+session Abstract_Reduction_Order in abstract_reduction_order = Abstract_Critical_Pairs +
+  options [timeout = 300]
+  sessions
+    Min_Max_Least_Greatest
+  theories
+    Abstract_Rewriting_Extra
+    Ground_Rewrite_Order
+    Grounded_Reduction_Order
+    Grounded_Multiset_Extension
+    Lexicographic_Extensions
+    Compatible_Preordering
+    Substitution_Stability
+  document_files
+    "root.tex"
+
+session Sorted_Free_Term in sorted_free_term = Abstract_Reduction_Order +
+  options [timeout = 900]
+  sessions
+    "Abstract-Rewriting"
+    First_Order_Terms
+    Knuth_Bendix_Order
+  theories
+    Sorted_Free_Term_Positions
+    Sorted_Free_Term_Rewriting
+    Sorted_Free_Term_Renaming_Apart
+    Sorted_Free_Term_Critical_Pairs
+    Sorted_Free_Term_Context
+    Sorted_Free_Term_Context_Critical_Pairs
+    Sorted_Free_Term_Order
+    Sorted_Free_Term_KBO
+    Sorted_Free_Term_Type_System
+    Sorted_Free_Term_Typed_Unification
+    Sorted_Free_Term_Typed_Substitution
+    Sorted_Free_Term_Typed_Context
+    Sorted_Free_Term_Monomorphic_Type_System
+    Sorted_Free_Term_Pi_Type_System
+    Sorted_Free_Term_TF1_Type_System
+    Sorted_Free_Term_Generalization
+    Sorted_Free_Term_Base
+    Two_Sorted_Free_Term
+  document_files
+    "root.tex"
+
+session Sorted_Free_Term_Instances in "sorted_free_term/instances" = Sorted_Free_Term +
+  options [timeout = 1200]
+  sessions
+    Abstract_Substitution_Instances
+    First_Order_Rewriting
+    First_Order_Terms
+    Fresh_Identifiers
+    Metalogic_ProofChecker
+    Regular_Tree_Relations
+    Sorted_Terms
+  theories
+    Monomorphic_Ground_Term
+    Nonground_Term
+    Nonground_Term_Unification
+    Nonground_Term_KBO
+    Monomorphic_Nonground_Term
+    Polymorphic_Nonground_Term
+    Polymorphic_Nonground_Term_Type_System
+    Levelled_Nonground_Term
+    Levelled_Nonground_Term_Type_System
+    HOL_ex_Nonground_Term
+    HOL_ex_Nonground_Term_Unification
+    Monomorphic_HOL_ex_Nonground_Term
+    Untyped_Term
+    Critical_Pair_Theorem_Sanity
+    Monomorphic_Nonground_Term_Sorted_Terms
+
+    Metalogic_Term_Node
+    Metalogic_Nonground_Term
+    Metalogic_Nonground_Term_Type_System
+    Polymorphic_Nonground_Term_Metalogic
+
+session Sorted_Free_Term_Examples in "sorted_free_term/examples" = Sorted_Free_Term_Instances +
+  options [timeout = 1200]
+  theories
+    Monomorphic_Nonground_Term_Examples
+    Polymorphic_Nonground_Term_Type_System_Examples
+    Levelled_Nonground_Term_Type_System_Examples
+    Monomorphic_HOL_ex_Nonground_Term_Examples
+    Polymorphic_Nonground_Term_Metalogic_Examples
+
+session First_Order_Clause = Abstract_Reduction_Order +
+  options [timeout = 900]
+  sessions
+    Nested_Multisets_Ordinals
+    Ordered_Resolution_Prover
+    Saturation_Framework_Extensions
+  theories
     Grounded_Selection_Function
+    Selection_Function_Select_Max
 
-    Infinite_Variables
     Typed_Tiebreakers
-    Untyped_Calculus
 
-    IsaFoR_KBO
-    IsaFoR_Nonground_Clause
-    IsaFoR_Nonground_Clause_With_Equality
-    
-    IsaFoR_Ground_Term_Compatibility
-    
+    Entailment_Lifting
     Nonground_Entailment
     Nonground_Inference
-    Nonground_Order
-    Nonground_Order_With_Equality
-    Nonground_Typing
-    Nonground_Typing_With_Equality
-
-    Polymorphic_Context
-    Polymorphic_Term
-
-    Monomorphic_Typing
-    Sorted_Terms_Typing
-
-    Typed_Substitution_Example
-    Typed_Substitution_Lifting_Example
+    Untyped_Calculus
+    Equational_Typed_Clause
+    Grounded_Typed_Clause_Calculus
+    Untyped_Typed_Clause_Calculus
+    Grounded_Clause_Order
+    Grounded_Equational_Clause_Order
+    Clause_Generalization
+    Standard_Redundancy_Extra
   document_files
     "root.tex"

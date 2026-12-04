@@ -10,28 +10,28 @@ context simulation_SCLFOL_ground_ordered_resolution begin
 inductive ord_res_1 where
   factoring: "
     is_least_false_clause N C \<Longrightarrow>
-    linorder_lit.is_maximal_in_mset C L \<Longrightarrow>
+    ord_res.literal.order.is_maximal_in_mset C L \<Longrightarrow>
     is_pos L \<Longrightarrow>
-    ord_res.ground_factoring C C' \<Longrightarrow>
+    ord_res.factoring C C' \<Longrightarrow>
     N' = finsert C' N \<Longrightarrow>
     ord_res_1 N N'" |
 
   resolution: "
     is_least_false_clause N C \<Longrightarrow>
-    linorder_lit.is_maximal_in_mset C L \<Longrightarrow>
+    ord_res.literal.order.is_maximal_in_mset C L \<Longrightarrow>
     is_neg L \<Longrightarrow>
     D |\<in>| N \<Longrightarrow>
     D \<prec>\<^sub>c C \<Longrightarrow>
     ord_res.production (fset N) D = {atm_of L} \<Longrightarrow>
-    ord_res.ground_resolution C D CD \<Longrightarrow>
+    ord_res.resolution D C CD \<Longrightarrow>
     N' = finsert CD N \<Longrightarrow>
     ord_res_1 N N'"
 
 lemma
-  assumes "ord_res.ground_resolution C D CD"
+  assumes "ord_res.resolution D C CD"
   shows "D \<prec>\<^sub>c C"
   using assms
-  by (auto simp add: ord_res.ground_resolution.simps)
+  by (auto simp add: ord_res.resolution.simps)
 
 lemma right_unique_ord_res_1: "right_unique ord_res_1"
 proof (rule right_uniqueI)
@@ -54,7 +54,7 @@ proof (rule right_uniqueI)
       from hyps1 hyps2 have "C1 = C2"
         by (meson Uniq_D Uniq_is_least_false_clause)
       with hyps1 hyps2 have "L1 = L2"
-        by (meson Uniq_D linorder_lit.Uniq_is_maximal_in_mset)
+        by (meson Uniq_D ord_res.literal.order.Uniq_is_maximal_in_mset)
       with hyps1 hyps2 have False
         by metis
       thus ?thesis ..
@@ -67,7 +67,7 @@ proof (rule right_uniqueI)
       from hyps1 hyps2 have "C1 = C2"
         by (meson Uniq_D Uniq_is_least_false_clause)
       with hyps1 hyps2 have "L1 = L2"
-        by (meson Uniq_D linorder_lit.Uniq_is_maximal_in_mset)
+        by (meson Uniq_D ord_res.literal.order.Uniq_is_maximal_in_mset)
       with hyps1 hyps2 have False
         by metis
       thus ?thesis ..
@@ -76,7 +76,7 @@ proof (rule right_uniqueI)
       from hyps1 hyps2 have "C1 = C2"
         by (meson Uniq_D Uniq_is_least_false_clause)
       with hyps1 hyps2 have "L1 = L2"
-        by (meson Uniq_D linorder_lit.Uniq_is_maximal_in_mset)
+        by (meson Uniq_D ord_res.literal.order.Uniq_is_maximal_in_mset)
       with hyps1 hyps2 have "D1 = D2"
         by (metis (mono_tags) Uniq_D ord_res.Uniq_production_eq_singleton)
       with hyps1 hyps2 have "CD1 = CD2"
@@ -109,22 +109,24 @@ proof unfold_locales
       case hyps: (factoring C L C')
       from hyps \<open>{#} |\<in>| N\<close> have "C = {#}"
         unfolding is_least_false_clause_def
-        by (metis (no_types, lifting) emptyE ffmember_filter linorder_cls.dual_order.strict_trans
-            linorder_cls.is_least_in_fset_iff linorder_cls.less_irrefl
-            ord_res.multp_if_all_left_smaller set_mset_empty true_cls_empty)
+        by (metis (no_types, lifting) emptyE ffmember_filter
+            ord_res.clause.order.dual_order.strict_trans
+            ord_res.clause.order.is_least_in_fset_iff ord_res.clause.order.less_irrefl
+            ord_res.multp_if_all_left_smaller ord_res.less\<^sub>c_def set_mset_empty true_cls_empty)
       moreover from hyps have "L \<in># C"
-        using linorder_lit.is_maximal_in_mset_iff by blast
+        using ord_res.literal.order.is_maximal_in_mset_iff by blast
       ultimately show False
         by simp
     next
       case hyps: (resolution C L D CD)
       from hyps \<open>{#} |\<in>| N\<close> have "C = {#}"
         unfolding is_least_false_clause_def
-        by (metis (no_types, lifting) emptyE ffmember_filter linorder_cls.dual_order.strict_trans
-            linorder_cls.is_least_in_fset_iff linorder_cls.less_irrefl
-            ord_res.multp_if_all_left_smaller set_mset_empty true_cls_empty)
+        by (metis (no_types, lifting) emptyE ffmember_filter
+            ord_res.clause.order.dual_order.strict_trans
+            ord_res.clause.order.is_least_in_fset_iff ord_res.clause.order.less_irrefl
+            ord_res.multp_if_all_left_smaller ord_res.less\<^sub>c_def set_mset_empty true_cls_empty)
       moreover from hyps have "L \<in># C"
-        using linorder_lit.is_maximal_in_mset_iff by blast
+        using ord_res.literal.order.is_maximal_in_mset_iff by blast
       ultimately show False
         by simp
     qed
@@ -138,12 +140,12 @@ proof unfold_locales
       case (factoring C L C')
       with \<open>\<not> ex_false_clause (fset N)\<close> show False
         unfolding ex_false_clause_def is_least_false_clause_def
-        using linorder_cls.is_least_in_fset_iff by force
+        using ord_res.clause.order.is_least_in_fset_iff by force
     next
       case (resolution C L D CD)
       with \<open>\<not> ex_false_clause (fset N)\<close> show False
         unfolding ex_false_clause_def is_least_false_clause_def
-        using linorder_cls.is_least_in_fset_iff by force
+        using ord_res.clause.order.is_least_in_fset_iff by force
     qed
     thus "finished ord_res_1 N"
       unfolding finished_def by metis
@@ -168,38 +170,38 @@ proof -
 
   hence "C \<noteq> {#}"
     using \<open>{#} |\<notin>| N\<close>
-    unfolding is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+    unfolding is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
     by metis
 
-  then obtain L where C_max: "linorder_lit.is_maximal_in_mset C L"
-    using linorder_lit.ex_maximal_in_mset by metis
+  then obtain L where C_max: "ord_res.literal.order.is_maximal_in_mset C L"
+    using ord_res.literal.order.ex_maximal_in_mset by metis
 
   show ?thesis
   proof (cases L)
     case (Pos A)
 
-    hence "\<not> linorder_lit.is_greatest_in_mset C L"
+    hence "\<not> ord_res.literal.order.is_greatest_in_mset C L"
       using pos_lit_not_greatest_if_maximal_in_least_false_clause
       using C_least_false is_least_false_clause_def by blast
 
-    then obtain C' where "ord_res.ground_factoring C C'"
+    then obtain C' where "ord_res.factoring C C'"
       using ex_ground_factoringI C_max Pos by metis
 
     thus ?thesis
       using ord_res_1.factoring
-      by (metis \<open>is_least_false_clause N C\<close> is_pos_def ord_res.ground_factoring.cases)
+      by (metis \<open>is_least_false_clause N C\<close> is_pos_def ord_res.factoring.cases)
   next
     case (Neg A)
     then obtain D where
       "D |\<in>| N" and
       "D \<prec>\<^sub>c C" and
-      "ord_res.is_strictly_maximal_lit (Pos A) D" and
+      "ord_res.literal.order.is_greatest_in_mset D (Pos A)" and
       "ord_res.production (fset N) D = {A}"
       using bex_smaller_productive_clause_if_least_false_clause_has_negative_max_lit
       using C_least_false C_max by metis
 
     moreover then obtain CD where
-      "ord_res.ground_resolution C D CD"
+      "ord_res.resolution D C CD"
       using ex_ground_resolutionI C_max Neg by metis
 
     ultimately show ?thesis

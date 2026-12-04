@@ -40,7 +40,7 @@ lemma atms_of_cls_iefac[simp]:
 lemma iefac_le:
   fixes \<F> :: "'f gclause fset" and C :: "'f gclause"
   shows "iefac \<F> C \<preceq>\<^sub>c C"
-  by (metis efac_subset iefac_def reflclp_iff subset_implies_reflclp_multp)
+  using efac_subset iefac_def ord_res.lesseq_cls_if_subset_mset by auto
 
 lemma true_cls_iefac_iff[simp]:
   fixes \<I> :: "'f gterm set" and \<F> :: "'f gclause fset" and C :: "'f gclause"
@@ -119,7 +119,7 @@ proof (intro ballI allI)
     by (metis fimage_iff)
   hence "efac C \<noteq> C"
     by (metis iefac_def)
-  hence "\<nexists>L. is_pos L \<and> ord_res.is_strictly_maximal_lit L C"
+  hence "\<nexists>L. is_pos L \<and> ord_res.literal.order.is_greatest_in_mset C L"
     using nex_strictly_maximal_pos_lit_if_neq_efac by metis
   thus "ord_res.production U C = {}"
     using unproductive_if_nex_strictly_maximal_pos_lit by metis
@@ -241,15 +241,15 @@ lemma clause_almost_almost_definedI:
   fixes \<Gamma> D K
   assumes
     D_in: "D |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)" and
-    D_max_lit: "ord_res.is_maximal_lit K D" and
+    D_max_lit: "ord_res.is_maximal K D" and
     no_undef_atm: "\<not> (\<exists>A|\<in>|atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r). A \<prec>\<^sub>t atm_of K \<and> A |\<notin>| trail_atms \<Gamma>)"
   shows "trail_defined_cls \<Gamma> {#L \<in># D. L \<noteq> K \<and> L \<noteq> - K#}"
   unfolding trail_defined_cls_def
 proof (intro ballI)
   have "K \<in># D" and lit_in_D_le_K: "\<And>L. L \<in># D \<Longrightarrow> L \<preceq>\<^sub>l K"
     using D_max_lit
-    unfolding atomize_imp atomize_all atomize_conj linorder_lit.is_maximal_in_mset_iff
-    using linorder_lit.leI by blast
+    unfolding atomize_imp atomize_all atomize_conj ord_res.literal.order.is_maximal_in_mset_iff
+    using ord_res.literal.order.leI by blast
 
   fix L :: "'f gterm literal"
   assume "L \<in># {#L \<in># D. L \<noteq> K \<and> L \<noteq> - K#}"
@@ -275,7 +275,7 @@ lemma clause_almost_definedI:
   fixes \<Gamma> D K
   assumes
     D_in: "D |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)" and
-    D_max_lit: "ord_res.is_maximal_lit K D" and
+    D_max_lit: "ord_res.is_maximal K D" and
     no_undef_atm: "\<not> (\<exists>A|\<in>|atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r). A \<prec>\<^sub>t atm_of K \<and> A |\<notin>| trail_atms \<Gamma>)" and
     K_defined: "trail_defined_lit \<Gamma> K"
   shows "trail_defined_cls \<Gamma> {#Ka \<in># D. Ka \<noteq> K#}"
@@ -304,7 +304,7 @@ proof (rule notI)
 
   ultimately have "trail_true_cls \<Gamma> (iefac \<F> (eres D E))"
     using clauses_lt_E_true[rule_format, of "iefac \<F> (eres D E)"]
-    by (simp add: iefac_def linorder_lit.is_maximal_in_mset_iff)
+    by (simp add: iefac_def ord_res.literal.order.is_maximal_in_mset_iff)
 
   hence "trail_true_cls \<Gamma> (eres D E)"
     unfolding trail_true_cls_def
@@ -317,15 +317,15 @@ qed
 
 lemma no_undefined_atom_le_max_lit_of_false_clause:
   assumes
-    \<Gamma>_lower_set: "linorder_trm.is_lower_fset (trail_atms \<Gamma>) (atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r))" and
+    \<Gamma>_lower_set: "ord_res.term.order.is_lower_fset (trail_atms \<Gamma>) (atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r))" and
     D_in: "D |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)" and
     D_false: "trail_false_cls \<Gamma> D" and
-    D_max_lit: "linorder_lit.is_maximal_in_mset D L"
+    D_max_lit: "ord_res.literal.order.is_maximal_in_mset D L"
   shows "\<not> (\<exists>A|\<in>|atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r). A \<preceq>\<^sub>t atm_of L \<and> A |\<notin>| trail_atms \<Gamma>)"
 proof -
   have "trail_false_lit \<Gamma> L"
     using D_false D_max_lit
-    unfolding trail_false_cls_def linorder_lit.is_maximal_in_mset_iff by simp
+    unfolding trail_false_cls_def ord_res.literal.order.is_maximal_in_mset_iff by simp
 
   hence "trail_defined_lit \<Gamma> L"
     unfolding trail_false_lit_def trail_defined_lit_def by argo
@@ -335,13 +335,13 @@ proof -
 
   thus ?thesis
     using \<Gamma>_lower_set
-    using linorder_trm.not_in_lower_setI by blast
+    using ord_res.term.order.not_in_lower_setI by blast
 qed
 
 lemma trail_defined_if_no_undef_atom_le_max_lit:
   assumes
     C_in: "C |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)" and
-    C_max_lit: "linorder_lit.is_maximal_in_mset C K" and
+    C_max_lit: "ord_res.literal.order.is_maximal_in_mset C K" and
     no_undef_atom_le_K:
       "\<not> (\<exists>A|\<in>|atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r). A \<preceq>\<^sub>t atm_of K \<and> A |\<notin>| trail_atms \<Gamma>)"
   shows "trail_defined_cls \<Gamma> C"
@@ -349,8 +349,8 @@ proof -
 
   have "\<And>x. x \<in># C \<Longrightarrow> atm_of x \<preceq>\<^sub>t atm_of K"
     using C_in C_max_lit
-    unfolding linorder_lit.is_maximal_in_mset_iff
-    by (metis linorder_trm.le_cases linorder_trm.le_less_linear literal.exhaust_sel
+    unfolding ord_res.literal.order.is_maximal_in_mset_iff
+    by (metis ord_res.term.order.le_cases ord_res.term.order.le_less_linear literal.exhaust_sel
         ord_res.less_lit_simps(1) ord_res.less_lit_simps(2) ord_res.less_lit_simps(3)
         ord_res.less_lit_simps(4))
 
@@ -365,19 +365,29 @@ qed
 
 lemma no_undef_atom_le_max_lit_if_lt_false_clause:
   assumes
-    \<Gamma>_lower_set: "linorder_trm.is_lower_fset (trail_atms \<Gamma>) (atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r))" and
+    \<Gamma>_lower_set: "ord_res.term.order.is_lower_fset (trail_atms \<Gamma>) (atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r))" and
     D_in: "D |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)" and
     D_false: "trail_false_cls \<Gamma> D" and
-    D_max_lit: "linorder_lit.is_maximal_in_mset D L" and
+    D_max_lit: "ord_res.literal.order.is_maximal_in_mset D L" and
     C_in: "C |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)" and
-    C_max_lit: "linorder_lit.is_maximal_in_mset C K" and
+    C_max_lit: "ord_res.literal.order.is_maximal_in_mset C K" and
     C_lt: "C \<prec>\<^sub>c D"
   shows "\<not> (\<exists>A|\<in>|atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r). A \<preceq>\<^sub>t atm_of K \<and> A |\<notin>| trail_atms \<Gamma>)"
 proof -
   have "K \<preceq>\<^sub>l L"
-    using C_lt C_max_lit D_max_lit
-    using linorder_cls.less_imp_not_less linorder_lit.multp_if_maximal_less_that_maximal
-      linorder_lit.nle_le by blast
+  proof (rule ccontr)
+    assume "\<not> K \<preceq>\<^sub>l L"
+
+    hence "L \<prec>\<^sub>l K"
+      by order
+
+    hence "D \<prec>\<^sub>c C"
+      unfolding ord_res.less\<^sub>c_def
+      by (rule ord_res.literal.order.multp_if_maximal_less_that_maximal[OF D_max_lit C_max_lit])
+
+    thus False
+      using C_lt by order
+  qed
 
   hence "atm_of K \<preceq>\<^sub>t atm_of L"
     by (cases K; cases L) simp_all

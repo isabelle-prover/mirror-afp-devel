@@ -13,7 +13,7 @@ inductive ord_res_4 where
   factoring: "
     NN = iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r) \<Longrightarrow>
     is_least_false_clause NN C \<Longrightarrow>
-    linorder_lit.is_maximal_in_mset C L \<Longrightarrow>
+    ord_res.literal.order.is_maximal_in_mset C L \<Longrightarrow>
     is_pos L \<Longrightarrow>
     \<F>' = finsert C \<F> \<Longrightarrow>
     ord_res_4 N (U\<^sub>e\<^sub>r, \<F>) (U\<^sub>e\<^sub>r, \<F>')" |
@@ -21,7 +21,7 @@ inductive ord_res_4 where
   resolution: "
     NN = iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r) \<Longrightarrow>
     is_least_false_clause NN C \<Longrightarrow>
-    linorder_lit.is_maximal_in_mset C L \<Longrightarrow>
+    ord_res.literal.order.is_maximal_in_mset C L \<Longrightarrow>
     is_neg L \<Longrightarrow>
     D |\<in>| NN \<Longrightarrow>
     D \<prec>\<^sub>c C \<Longrightarrow>
@@ -53,9 +53,10 @@ proof unfold_locales
     assume "{#} |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)"
     hence "is_least_false_clause (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)) {#}"
       using is_least_false_clause_mempty by metis
-    hence "\<nexists>C L. is_least_false_clause (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)) C \<and> linorder_lit.is_maximal_in_mset C L"
+    hence "\<nexists>C L. is_least_false_clause (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)) C \<and>
+      ord_res.literal.order.is_maximal_in_mset C L"
       by (metis Uniq_D Uniq_is_least_false_clause bot_fset.rep_eq fBex_fempty
-          linorder_lit.is_maximal_in_mset_iff set_mset_empty)
+          ord_res.literal.order.is_maximal_in_mset_iff set_mset_empty)
     hence "\<nexists>x. ord_res_4 N (U\<^sub>e\<^sub>r, \<F>) x"
       by (auto simp: S4_def elim: ord_res_4.cases)
     thus ?thesis
@@ -64,8 +65,8 @@ proof unfold_locales
     assume "\<not> ex_false_clause (fset (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)))"
     hence "\<nexists>C. is_least_false_clause (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)) C"
       unfolding ex_false_clause_def is_least_false_clause_def
-      by (metis (no_types, lifting) linorder_cls.is_least_in_fset_ffilterD(1)
-          linorder_cls.is_least_in_fset_ffilterD(2))
+      by (metis (no_types, lifting) ord_res.clause.order.is_least_in_fset_ffilterD(1)
+          ord_res.clause.order.is_least_in_fset_ffilterD(2))
     hence "\<nexists>x. ord_res_4 N (U\<^sub>e\<^sub>r, \<F>) x"
       by (auto simp: S4_def elim: ord_res_4.cases)
     thus ?thesis
@@ -90,7 +91,8 @@ proof (rule right_uniqueI)
     next
       case (resolution NN2 \<F>2 U\<^sub>e\<^sub>r2 C2 L2 D2 U\<^sub>e\<^sub>r2')
       with hyps1 have False
-        by (metis Pair_inject Uniq_is_least_false_clause linorder_lit.Uniq_is_maximal_in_mset
+        by (metis Pair_inject Uniq_is_least_false_clause
+            ord_res.literal.order.Uniq_is_maximal_in_mset
           the1_equality')
       thus ?thesis ..
     qed
@@ -101,15 +103,16 @@ proof (rule right_uniqueI)
     proof (cases N s s'' rule: ord_res_4.cases)
       case (factoring NN \<F> U\<^sub>e\<^sub>r C L \<F>')
       with hyps1 have False
-        by (metis Pair_inject Uniq_is_least_false_clause linorder_lit.Uniq_is_maximal_in_mset
+        by (metis Pair_inject Uniq_is_least_false_clause
+            ord_res.literal.order.Uniq_is_maximal_in_mset
           the1_equality')
       thus ?thesis ..
     next
       case (resolution NN \<F> U\<^sub>e\<^sub>r C L D U\<^sub>e\<^sub>r')
       with hyps1 show ?thesis
         by (metis (mono_tags, lifting) Uniq_D Uniq_is_least_false_clause
-          ord_res.less_trm_iff_less_cls_if_mem_production insertI1 linorder_cls.neq_iff
-          linorder_lit.Uniq_is_maximal_in_mset prod.inject)
+          ord_res.less_trm_iff_less_cls_if_mem_production insertI1 ord_res.clause.order.neq_iff
+          ord_res.literal.order.Uniq_is_maximal_in_mset prod.inject)
     qed
   qed
 qed
@@ -139,11 +142,11 @@ proof -
 
   hence "C \<noteq> {#}"
     using \<open>{#} |\<notin>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)\<close>
-    unfolding is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+    unfolding is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
     by metis
 
-  then obtain L where C_max: "linorder_lit.is_maximal_in_mset C L"
-    using linorder_lit.ex_maximal_in_mset by metis
+  then obtain L where C_max: "ord_res.literal.order.is_maximal_in_mset C L"
+    using ord_res.literal.order.ex_maximal_in_mset by metis
 
   show ?thesis
   proof (cases L)
@@ -156,7 +159,7 @@ proof -
     then obtain D where
       "D |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)" and
       "D \<prec>\<^sub>c C" and
-      "ord_res.is_strictly_maximal_lit (Pos A) D" and
+      "ord_res.literal.order.is_greatest_in_mset D (Pos A)" and
       "ord_res.production (fset (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r))) D = {A}"
       using bex_smaller_productive_clause_if_least_false_clause_has_negative_max_lit
       using C_least_false C_max by metis

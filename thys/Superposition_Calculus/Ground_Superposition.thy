@@ -1,62 +1,83 @@
 theory Ground_Superposition
   imports
-    Ground_Term_Context
-    First_Order_Clause.Ground_Order_With_Equality
+    Abstract_Critical_Pairs.Ground_Critical_Pairs
+    Abstract_Reduction_Order.Reduction_Order
+    First_Order_Clause.Clause_Order
     First_Order_Clause.Selection_Function
-
-    First_Order_Clause.Ground_Term_Rewrite_System
     First_Order_Clause.Uprod_Literal_Functor
 begin
 
+
 section \<open>Superposition Calculus\<close>
 
+
+subsection \<open>Orders\<close>
+
+text \<open>The terms are ordered by a total simplification order. Literals are compared as the
+  multisets of their terms in the encoding of Bachmair and Ganzinger, and clauses as the
+  multisets of their literals.\<close>
+
+locale ground_superposition_order =
+  term.order: total_simplification_order where less\<^sub>t = less\<^sub>t +
+  clause_order where less\<^sub>t = less\<^sub>t and literal_to_mset = uprod_literal_to_mset
+  for less\<^sub>t :: "'t \<Rightarrow> 't \<Rightarrow> bool"
+
+
+subsection \<open>Calculus\<close>
+
+text \<open>The rewrite systems over the ground terms satisfy the critical pair theorem.\<close>
+
 locale ground_superposition_calculus =
-  ground_term_context where apply_context = apply_context +
-  context_compatible_ground_order where less\<^sub>t = less\<^sub>t and apply_context = apply_context +
-  selection_function select 
-for
-  apply_context :: "'c \<Rightarrow> 't \<Rightarrow> 't" and
-  less\<^sub>t :: "'t \<Rightarrow> 't \<Rightarrow> bool" and
-  select :: "'t clause \<Rightarrow> 't clause"
+  ground_critical_pairs where apply_context = apply_context +
+  ground_superposition_order where less\<^sub>t = less\<^sub>t and apply_context = apply_context +
+  selection_function select
+  for
+    apply_context :: "'c \<Rightarrow> 't \<Rightarrow> 't" and
+    less\<^sub>t :: "'t \<Rightarrow> 't \<Rightarrow> bool" and
+    select :: "'t clause \<Rightarrow> 't clause"
 begin
+
 
 subsection \<open>Ground Rules\<close>
 
 inductive superposition :: "'t clause \<Rightarrow> 't clause \<Rightarrow> 't clause \<Rightarrow> bool" where
   superpositionI:
-   "E = add_mset L\<^sub>E E' \<Longrightarrow>
-    D = add_mset L\<^sub>D D' \<Longrightarrow>
-    D \<prec>\<^sub>c E \<Longrightarrow>
-    \<P> \<in> {Pos, Neg} \<Longrightarrow>
-    L\<^sub>E = \<P> (Upair \<kappa>\<langle>t\<rangle> u) \<Longrightarrow>
-    L\<^sub>D = t \<approx> t' \<Longrightarrow>
-    u \<prec>\<^sub>t \<kappa>\<langle>t\<rangle> \<Longrightarrow>
-    t' \<prec>\<^sub>t t \<Longrightarrow>
-    (\<P> = Pos \<and> select E = {#} \<and> is_strictly_maximal L\<^sub>E E) \<or>
-    (\<P> = Neg \<and> (select E = {#} \<and> is_maximal L\<^sub>E E \<or> is_maximal L\<^sub>E (select E))) \<Longrightarrow>
-    select D = {#} \<Longrightarrow>
-    is_strictly_maximal L\<^sub>D D \<Longrightarrow>
-    C = add_mset (\<P> (Upair \<kappa>\<langle>t'\<rangle> u)) (E' + D') \<Longrightarrow>
-    superposition D E C"
+    "E = add_mset L\<^sub>E E' \<Longrightarrow>
+      D = add_mset L\<^sub>D D' \<Longrightarrow>
+      L\<^sub>E = \<P> (Upair \<kappa>\<langle>t\<rangle> u) \<Longrightarrow>
+      L\<^sub>D = t \<approx> t' \<Longrightarrow>
+      C = add_mset (\<P> (Upair \<kappa>\<langle>t'\<rangle> u)) (E' + D') \<Longrightarrow>
+      superposition D E C"
+    if
+      "\<P> \<in> {Pos, Neg}"
+      "D \<prec>\<^sub>c E"
+      "(\<P> = Pos \<and> select E = {#} \<and> is_strictly_maximal L\<^sub>E E) \<or>
+        (\<P> = Neg \<and> (select E = {#} \<and> is_maximal L\<^sub>E E \<or> is_maximal L\<^sub>E (select E)))"
+      "select D = {#}"
+      "is_strictly_maximal L\<^sub>D D"
+      "u \<prec>\<^sub>t \<kappa>\<langle>t\<rangle>"
+      "t' \<prec>\<^sub>t t"
 
 inductive eq_resolution :: "'t clause \<Rightarrow> 't clause \<Rightarrow> bool" where
   eq_resolutionI:
-   "D = add_mset L D' \<Longrightarrow>
-    L = t !\<approx> t \<Longrightarrow>
-    select D = {#} \<and> is_maximal L D \<or> is_maximal L (select D) \<Longrightarrow>
-    C = D' \<Longrightarrow>
-    eq_resolution D C"
+    "D = add_mset L D' \<Longrightarrow>
+      L = t !\<approx> t \<Longrightarrow>
+      C = D' \<Longrightarrow>
+      eq_resolution D C"
+    if
+      "select D = {#} \<and> is_maximal L D \<or> is_maximal L (select D)"
 
 inductive eq_factoring :: "'t clause \<Rightarrow> 't clause \<Rightarrow> bool" where
   eq_factoringI:
-   "D = add_mset L\<^sub>1 (add_mset L\<^sub>2 D') \<Longrightarrow>
-    L\<^sub>1 = t \<approx> t' \<Longrightarrow>
-    L\<^sub>2 = t \<approx> t'' \<Longrightarrow>
-    select D = {#} \<Longrightarrow>
-    is_maximal L\<^sub>1 D \<Longrightarrow>
-    t' \<prec>\<^sub>t t \<Longrightarrow>
-    C = add_mset (t' !\<approx> t'') (add_mset (t \<approx> t'') D') \<Longrightarrow>
-    eq_factoring D C"
+    "D = add_mset L\<^sub>1 (add_mset L\<^sub>2 D') \<Longrightarrow>
+      L\<^sub>1 = t \<approx> t' \<Longrightarrow>
+      L\<^sub>2 = t \<approx> t'' \<Longrightarrow>
+      C = add_mset (t' !\<approx> t'') (add_mset (t \<approx> t'') D') \<Longrightarrow>
+      eq_factoring D C"
+    if
+      "select D = {#}"
+      "is_maximal L\<^sub>1 D"
+      "t' \<prec>\<^sub>t t"
 
 abbreviation eq_resolution_inferences where
   "eq_resolution_inferences \<equiv> {Infer [D] C | D C. eq_resolution D C}"
@@ -67,96 +88,106 @@ abbreviation eq_factoring_inferences where
 abbreviation superposition_inferences where
   "superposition_inferences \<equiv> {Infer [D, E] C | D E C. superposition D E C}"
 
+
 subsubsection \<open>Alternative Specification of the Superposition Rule\<close>
 
 inductive superposition' :: "'t clause \<Rightarrow> 't clause \<Rightarrow> 't clause \<Rightarrow> bool" where
-  superposition'I: 
-   "P\<^sub>1 = add_mset L\<^sub>1 P\<^sub>1' \<Longrightarrow>
-    P\<^sub>2 = add_mset L\<^sub>2 P\<^sub>2' \<Longrightarrow>
-    P\<^sub>2 \<prec>\<^sub>c P\<^sub>1 \<Longrightarrow>
-    \<P> \<in> {Pos, Neg} \<Longrightarrow>
-    L\<^sub>1 = \<P> (Upair s\<langle>t\<rangle> s') \<Longrightarrow>
-    L\<^sub>2 = t \<approx> t' \<Longrightarrow>
-    s' \<prec>\<^sub>t s\<langle>t\<rangle> \<Longrightarrow>
-    t' \<prec>\<^sub>t t \<Longrightarrow>
-    (\<P> = Pos \<longrightarrow> select P\<^sub>1 = {#} \<and> is_strictly_maximal L\<^sub>1 P\<^sub>1) \<Longrightarrow>
-    (\<P> = Neg \<longrightarrow> (select P\<^sub>1 = {#} \<and> is_maximal L\<^sub>1 P\<^sub>1 \<or> is_maximal L\<^sub>1 (select P\<^sub>1))) \<Longrightarrow>
-    select P\<^sub>2 = {#} \<Longrightarrow>
-    is_strictly_maximal L\<^sub>2 P\<^sub>2 \<Longrightarrow>
-    C = add_mset (\<P> (Upair s\<langle>t'\<rangle> s')) (P\<^sub>1' + P\<^sub>2') \<Longrightarrow>
-    superposition' P\<^sub>2 P\<^sub>1 C"
+  superposition'I:
+    "P\<^sub>1 = add_mset L\<^sub>1 P\<^sub>1' \<Longrightarrow>
+      P\<^sub>2 = add_mset L\<^sub>2 P\<^sub>2' \<Longrightarrow>
+      L\<^sub>1 = \<P> (Upair s\<langle>t\<rangle> s') \<Longrightarrow>
+      L\<^sub>2 = t \<approx> t' \<Longrightarrow>
+      C = add_mset (\<P> (Upair s\<langle>t'\<rangle> s')) (P\<^sub>1' + P\<^sub>2') \<Longrightarrow>
+      superposition' P\<^sub>2 P\<^sub>1 C"
+    if
+      "\<P> \<in> {Pos, Neg}"
+      "P\<^sub>2 \<prec>\<^sub>c P\<^sub>1"
+      "\<P> = Pos \<longrightarrow> select P\<^sub>1 = {#} \<and> is_strictly_maximal L\<^sub>1 P\<^sub>1"
+      "\<P> = Neg \<longrightarrow> (select P\<^sub>1 = {#} \<and> is_maximal L\<^sub>1 P\<^sub>1 \<or> is_maximal L\<^sub>1 (select P\<^sub>1))"
+      "select P\<^sub>2 = {#}"
+      "is_strictly_maximal L\<^sub>2 P\<^sub>2"
+      "s' \<prec>\<^sub>t s\<langle>t\<rangle>"
+      "t' \<prec>\<^sub>t t"
 
 lemma "superposition' = superposition"
 proof (intro ext iffI)
   fix P1 P2 C
   assume "superposition' P2 P1 C"
-  thus "superposition P2 P1 C"
+
+  then show "superposition P2 P1 C"
   proof (cases P2 P1 C rule: superposition'.cases)
-    case (superposition'I L\<^sub>1 P\<^sub>1' L\<^sub>2 P\<^sub>2' \<P> s t s' t')
-    thus ?thesis
+    case (superposition'I \<P> L\<^sub>1 L\<^sub>2 s' s t t' P\<^sub>1' P\<^sub>2')
+
+    then show ?thesis
       using superpositionI
       by force
   qed
 next
   fix P1 P2 C
   assume "superposition P1 P2 C"
-  thus "superposition' P1 P2 C"
+
+  then show "superposition' P1 P2 C"
   proof (cases P1 P2 C rule: superposition.cases)
-    case (superpositionI L\<^sub>1 P\<^sub>1' L\<^sub>2 P\<^sub>2' \<P> s t s' t')
-    thus ?thesis
+    case (superpositionI \<P> L\<^sub>1 L\<^sub>2 s' s t t' P\<^sub>1' P\<^sub>2')
+
+    then show ?thesis
       using superposition'I
       by auto
   qed
 qed
 
 inductive pos_superposition :: "'t clause \<Rightarrow> 't clause \<Rightarrow> 't clause \<Rightarrow> bool" where
- pos_superpositionI: 
-   "P\<^sub>1 = add_mset L\<^sub>1 P\<^sub>1' \<Longrightarrow>
-    P\<^sub>2 = add_mset L\<^sub>2 P\<^sub>2' \<Longrightarrow>
-    P\<^sub>2 \<prec>\<^sub>c P\<^sub>1 \<Longrightarrow>
-    L\<^sub>1 = s\<langle>t\<rangle> \<approx> s' \<Longrightarrow>
-    L\<^sub>2 = t \<approx> t' \<Longrightarrow>
-    s' \<prec>\<^sub>t s\<langle>t\<rangle> \<Longrightarrow>
-    t' \<prec>\<^sub>t t \<Longrightarrow>
-    select P\<^sub>1 = {#} \<Longrightarrow>
-    is_strictly_maximal L\<^sub>1 P\<^sub>1 \<Longrightarrow>
-    select P\<^sub>2 = {#} \<Longrightarrow>
-    is_strictly_maximal L\<^sub>2 P\<^sub>2 \<Longrightarrow>
-    C = add_mset (s\<langle>t'\<rangle> \<approx> s') (P\<^sub>1' + P\<^sub>2') \<Longrightarrow>
-    pos_superposition P\<^sub>2 P\<^sub>1 C"
+  pos_superpositionI:
+    "P\<^sub>1 = add_mset L\<^sub>1 P\<^sub>1' \<Longrightarrow>
+      P\<^sub>2 = add_mset L\<^sub>2 P\<^sub>2' \<Longrightarrow>
+      L\<^sub>1 = s\<langle>t\<rangle> \<approx> s' \<Longrightarrow>
+      L\<^sub>2 = t \<approx> t' \<Longrightarrow>
+      C = add_mset (s\<langle>t'\<rangle> \<approx> s') (P\<^sub>1' + P\<^sub>2') \<Longrightarrow>
+      pos_superposition P\<^sub>2 P\<^sub>1 C"
+    if
+      "P\<^sub>2 \<prec>\<^sub>c P\<^sub>1"
+      "select P\<^sub>1 = {#}"
+      "is_strictly_maximal L\<^sub>1 P\<^sub>1"
+      "select P\<^sub>2 = {#}"
+      "is_strictly_maximal L\<^sub>2 P\<^sub>2"
+      "s' \<prec>\<^sub>t s\<langle>t\<rangle>"
+      "t' \<prec>\<^sub>t t"
 
 lemma superposition_if_pos_superposition:
   assumes step: "pos_superposition P\<^sub>2 P\<^sub>1 C"
   shows "superposition P\<^sub>2 P\<^sub>1 C"
   using step
 proof (cases P\<^sub>2 P\<^sub>1 C rule: pos_superposition.cases)
-  case (pos_superpositionI L\<^sub>1 P\<^sub>1' L\<^sub>2 P\<^sub>2' s t s' t')
-  thus ?thesis
+  case (pos_superpositionI L\<^sub>1 L\<^sub>2 s' s t t' P\<^sub>1' P\<^sub>2')
+
+  then show ?thesis
     using superpositionI
     by blast
 qed
 
 inductive neg_superposition :: "'t clause \<Rightarrow> 't clause \<Rightarrow> 't clause \<Rightarrow> bool" where
- neg_superpositionI:
-   "P\<^sub>1 = add_mset L\<^sub>1 P\<^sub>1' \<Longrightarrow>
-    P\<^sub>2 = add_mset L\<^sub>2 P\<^sub>2' \<Longrightarrow>
-    P\<^sub>2 \<prec>\<^sub>c P\<^sub>1 \<Longrightarrow>
-    L\<^sub>1 = s\<langle>t\<rangle> !\<approx> s' \<Longrightarrow>
-    L\<^sub>2 = t \<approx> t' \<Longrightarrow>
-    s' \<prec>\<^sub>t s\<langle>t\<rangle> \<Longrightarrow>
-    t' \<prec>\<^sub>t t \<Longrightarrow>
-    select P\<^sub>1 = {#} \<and> is_maximal L\<^sub>1 P\<^sub>1 \<or> is_maximal L\<^sub>1 (select P\<^sub>1) \<Longrightarrow>
-    select P\<^sub>2 = {#} \<Longrightarrow>
-    is_strictly_maximal L\<^sub>2 P\<^sub>2 \<Longrightarrow>
-    C = add_mset (Neg (Upair s\<langle>t'\<rangle> s')) (P\<^sub>1' + P\<^sub>2') \<Longrightarrow>
-    neg_superposition P\<^sub>2 P\<^sub>1 C"
+  neg_superpositionI:
+    "P\<^sub>1 = add_mset L\<^sub>1 P\<^sub>1' \<Longrightarrow>
+      P\<^sub>2 = add_mset L\<^sub>2 P\<^sub>2' \<Longrightarrow>
+      L\<^sub>1 = s\<langle>t\<rangle> !\<approx> s' \<Longrightarrow>
+      L\<^sub>2 = t \<approx> t' \<Longrightarrow>
+      C = add_mset (Neg (Upair s\<langle>t'\<rangle> s')) (P\<^sub>1' + P\<^sub>2') \<Longrightarrow>
+      neg_superposition P\<^sub>2 P\<^sub>1 C"
+    if
+      "P\<^sub>2 \<prec>\<^sub>c P\<^sub>1"
+      "select P\<^sub>1 = {#} \<and> is_maximal L\<^sub>1 P\<^sub>1 \<or> is_maximal L\<^sub>1 (select P\<^sub>1)"
+      "select P\<^sub>2 = {#}"
+      "is_strictly_maximal L\<^sub>2 P\<^sub>2"
+      "s' \<prec>\<^sub>t s\<langle>t\<rangle>"
+      "t' \<prec>\<^sub>t t"
 
 lemma superposition_if_neg_superposition:
   assumes "neg_superposition P\<^sub>2 P\<^sub>1 C"
   shows "superposition P\<^sub>2 P\<^sub>1 C"
   using assms
 proof (cases P\<^sub>2 P\<^sub>1 C rule: neg_superposition.cases)
-  case (neg_superpositionI L\<^sub>1 P\<^sub>1' L\<^sub>2 P\<^sub>2' s t s' t')
+  case (neg_superpositionI L\<^sub>1 L\<^sub>2 s' s t t' P\<^sub>1' P\<^sub>2')
+
   then show ?thesis
     using superpositionI
     by blast
@@ -167,17 +198,20 @@ lemma superposition_iff_pos_or_neg:
     pos_superposition P\<^sub>2 P\<^sub>1 C \<or> neg_superposition P\<^sub>2 P\<^sub>1 C"
 proof (rule iffI)
   assume "superposition P\<^sub>2 P\<^sub>1 C"
-  thus "pos_superposition P\<^sub>2 P\<^sub>1 C \<or> neg_superposition P\<^sub>2 P\<^sub>1 C"
+
+  then show "pos_superposition P\<^sub>2 P\<^sub>1 C \<or> neg_superposition P\<^sub>2 P\<^sub>1 C"
   proof (cases P\<^sub>2 P\<^sub>1 C rule: superposition.cases)
-    case (superpositionI L\<^sub>1 P\<^sub>1' L\<^sub>2 P\<^sub>2' \<P> s t s' t')
+    case (superpositionI \<P> L\<^sub>1 L\<^sub>2 s' s t t' P\<^sub>1' P\<^sub>2')
+
     then show ?thesis
-      using pos_superpositionI[of P\<^sub>1 L\<^sub>1 P\<^sub>1' P\<^sub>2 L\<^sub>2 P\<^sub>2' s t s' t']
-      using neg_superpositionI[of P\<^sub>1 L\<^sub>1 P\<^sub>1' P\<^sub>2 L\<^sub>2 P\<^sub>2' s t s' t']
-      by blast
+      using pos_superpositionI[of P\<^sub>2 P\<^sub>1 L\<^sub>1 L\<^sub>2 s' s t t' P\<^sub>1' P\<^sub>2']
+      using neg_superpositionI[of P\<^sub>2 P\<^sub>1 L\<^sub>1 L\<^sub>2 s' s t t' P\<^sub>1' P\<^sub>2']
+      by auto
   qed
 next
   assume "pos_superposition P\<^sub>2 P\<^sub>1 C \<or> neg_superposition P\<^sub>2 P\<^sub>1 C"
-  thus "superposition P\<^sub>2 P\<^sub>1 C"
+
+  then show "superposition P\<^sub>2 P\<^sub>1 C"
     using
       superposition_if_neg_superposition
       superposition_if_pos_superposition
@@ -187,7 +221,7 @@ qed
 
 subsection \<open>Ground Layer\<close>
 
-sublocale ground_term_rewrite_system
+sublocale context_rewriting
   by unfold_locales
 
 definition G_Inf :: "'t clause inference set" where
@@ -209,7 +243,7 @@ lemma superposition_smaller_conclusion:
   shows "C \<prec>\<^sub>c P2"
   using step
 proof (cases P1 P2 C rule: superposition.cases)
-  case (superpositionI L\<^sub>1 P\<^sub>1' L\<^sub>2 P\<^sub>2' \<P> s t s' t')
+  case (superpositionI \<P> L\<^sub>1 L\<^sub>2 s' s t t' P\<^sub>1' P\<^sub>2')
 
   have "P\<^sub>1' + add_mset (\<P> (Upair s\<langle>t'\<rangle> s')) P\<^sub>2' \<prec>\<^sub>c P\<^sub>1' + {#\<P> (Upair s\<langle>t\<rangle> s')#}"
     unfolding less\<^sub>c_def
@@ -218,11 +252,12 @@ proof (cases P1 P2 C rule: superposition.cases)
 
     moreover have "\<P> (Upair s\<langle>t'\<rangle> s') \<prec>\<^sub>l \<P> (Upair s\<langle>t\<rangle> s')"
     proof -
+
       have  "s\<langle>t'\<rangle> \<prec>\<^sub>t s\<langle>t\<rangle>"
         using \<open>t' \<prec>\<^sub>t t\<close>
         by simp
 
-      hence "multp (\<prec>\<^sub>t) {#s\<langle>t'\<rangle>, s'#} {#s\<langle>t\<rangle>, s'#}"
+      then have "multp (\<prec>\<^sub>t) {#s\<langle>t'\<rangle>, s'#} {#s\<langle>t\<rangle>, s'#}"
         by (simp add: add_mset_commute multp_cancel_add_mset)
 
       have ?thesis if "\<P> = Pos"
@@ -242,43 +277,46 @@ proof (cases P1 P2 C rule: superposition.cases)
 
     moreover have "\<forall>K \<in># P\<^sub>2'. K \<prec>\<^sub>l \<P> (Upair s\<langle>t\<rangle> s')"
     proof -
+
       have "is_strictly_maximal L\<^sub>2 P1"
         using superpositionI
         by argo
 
-      hence "\<forall>K \<in># P\<^sub>2'. \<not> Pos (Upair t t') \<prec>\<^sub>l K \<and> Pos (Upair t t') \<noteq> K"
+      then have "\<forall>K \<in># P\<^sub>2'. \<not> Pos (Upair t t') \<prec>\<^sub>l K \<and> Pos (Upair t t') \<noteq> K"
         unfolding
           is_strictly_maximal_def
           \<open>P1 = add_mset L\<^sub>2 P\<^sub>2'\<close> \<open>L\<^sub>2 = t \<approx> t'\<close>
         by simp
 
-      hence "\<forall>K \<in># P\<^sub>2'. K \<prec>\<^sub>l Pos (Upair t t')"
+      then have "\<forall>K \<in># P\<^sub>2'. K \<prec>\<^sub>l Pos (Upair t t')"
         by auto
 
       have thesis_if_Neg: "Pos (Upair t t') \<prec>\<^sub>l \<P> (Upair s\<langle>t\<rangle> s')"
         if "\<P> = Neg"
       proof -
+
         have "t \<preceq>\<^sub>t s\<langle>t\<rangle>"
           using term.order.less_eq_subterm_property .
 
-        hence "multp (\<prec>\<^sub>t) {#t, t'#} {#s\<langle>t\<rangle>, s', s\<langle>t\<rangle>, s'#}"
+        then have "multp (\<prec>\<^sub>t) {#t, t'#} {#s\<langle>t\<rangle>, s', s\<langle>t\<rangle>, s'#}"
           unfolding reflclp_iff
         proof (elim disjE)
           assume "t \<prec>\<^sub>t s\<langle>t\<rangle>"
 
-          moreover hence "t' \<prec>\<^sub>t s\<langle>t\<rangle>"
-            using superpositionI(8)
+          moreover then have "t' \<prec>\<^sub>t s\<langle>t\<rangle>"
+            using \<open>t' \<prec>\<^sub>t t\<close>
             by order
 
           ultimately show ?thesis
             by (auto intro: one_step_implies_multp[of _ _ _ "{#}", simplified])
         next
           assume "t = s\<langle>t\<rangle>"
-          thus ?thesis
+
+          then show ?thesis
             using \<open>t' \<prec>\<^sub>t t\<close>
             by simp
         qed
-        thus "Pos (Upair t t') \<prec>\<^sub>l \<P> (Upair s\<langle>t\<rangle> s')"
+        then show "Pos (Upair t t') \<prec>\<^sub>l \<P> (Upair s\<langle>t\<rangle> s')"
           using \<open>\<P> = Neg\<close>
           by (simp add: less\<^sub>l_def)
       qed
@@ -288,26 +326,27 @@ proof (cases P1 P2 C rule: superposition.cases)
       proof (cases "s = \<box>")
         case Hole: True
 
-        show ?thesis 
+        show ?thesis
         proof (cases "t' \<preceq>\<^sub>t s'")
           case True
 
-          hence "(multp (\<prec>\<^sub>t))\<^sup>=\<^sup>= {#t, t'#} {#s\<langle>t\<rangle>, s'#}"
+          then have "(multp (\<prec>\<^sub>t))\<^sup>=\<^sup>= {#t, t'#} {#s\<langle>t\<rangle>, s'#}"
             unfolding Hole
             by (simp add: multp_cancel_add_mset)
 
-          thus ?thesis
+          then show ?thesis
             unfolding Hole \<open>\<P> = Pos\<close>
             by (auto simp: less\<^sub>l_def)
         next
           case False
-          hence "s' \<prec>\<^sub>t t'"
+
+          then have "s' \<prec>\<^sub>t t'"
             by order
 
-          hence "multp (\<prec>\<^sub>t) {#s\<langle>t\<rangle>, s'#} {#t, t'#}"
+          then have "multp (\<prec>\<^sub>t) {#s\<langle>t\<rangle>, s'#} {#t, t'#}"
             by (simp add: Hole multp_cancel_add_mset)
 
-          hence "\<P> (Upair s\<langle>t\<rangle> s') \<prec>\<^sub>l Pos (Upair t t')"
+          then have "\<P> (Upair s\<langle>t\<rangle> s') \<prec>\<^sub>l Pos (Upair t t')"
             using \<open>\<P> = Pos\<close>
             by (simp add: less\<^sub>l_def)
 
@@ -319,7 +358,7 @@ proof (cases P1 P2 C rule: superposition.cases)
           ultimately have "\<forall>K \<in># P\<^sub>1'. K \<preceq>\<^sub>l Pos (Upair t t')"
             by auto
 
-          hence "P2 \<prec>\<^sub>c P1"
+          then have "P2 \<prec>\<^sub>c P1"
             using
               \<open>\<P> (Upair s\<langle>t\<rangle> s') \<prec>\<^sub>l Pos (Upair t t')\<close>
               one_step_implies_multp[of P1 P2 "(\<prec>\<^sub>l)" "{#}", simplified]
@@ -329,19 +368,20 @@ proof (cases P1 P2 C rule: superposition.cases)
             unfolding less\<^sub>c_def
             by blast
 
-          hence False
-            using \<open>P1 \<prec>\<^sub>c P2\<close> by order
+          then have False
+            using \<open>P1 \<prec>\<^sub>c P2\<close>
+            by order
 
-          thus ?thesis ..
+          then show ?thesis ..
         qed
       next
         case False
 
-        hence "t \<prec>\<^sub>t s\<langle>t\<rangle>"
+        then have "t \<prec>\<^sub>t s\<langle>t\<rangle>"
           using term.order.subterm_property[of s t]
           by simp
 
-        moreover hence "t' \<prec>\<^sub>t s\<langle>t\<rangle>"
+        moreover then have "t' \<prec>\<^sub>t s\<langle>t\<rangle>"
           using \<open>t' \<prec>\<^sub>t t\<close>
           by order
 
@@ -349,11 +389,11 @@ proof (cases P1 P2 C rule: superposition.cases)
           using one_step_implies_multp[of "{#s\<langle>t\<rangle>, s'#}" "{#t, t'#}" "(\<prec>\<^sub>t)" "{#}"]
           by simp
 
-        hence "Pos (Upair t t') \<prec>\<^sub>l \<P> (Upair s\<langle>t\<rangle> s')"
+        then have "Pos (Upair t t') \<prec>\<^sub>l \<P> (Upair s\<langle>t\<rangle> s')"
           using \<open>\<P> = Pos\<close>
           by (simp add: less\<^sub>l_def)
 
-        thus ?thesis
+        then show ?thesis
           by order
       qed
 
@@ -361,11 +401,12 @@ proof (cases P1 P2 C rule: superposition.cases)
         using \<open>\<P> \<in> {Pos, Neg}\<close>
         by simp
 
-      thus ?thesis
+      then show ?thesis
       proof (elim disjE; intro ballI)
         fix K assume "\<P> = Pos" "K \<in># P\<^sub>2'"
+
         have "K \<prec>\<^sub>l t \<approx> t'"
-          using \<open>\<forall>K\<in>#P\<^sub>2'. K \<prec>\<^sub>l t \<approx> t'\<close> \<open>K \<in># P\<^sub>2'\<close>
+          using \<open>\<forall>K \<in># P\<^sub>2'. K \<prec>\<^sub>l t \<approx> t'\<close> \<open>K \<in># P\<^sub>2'\<close>
           by metis
 
         also have "t \<approx> t' \<preceq>\<^sub>l \<P> (Upair s\<langle>t\<rangle> s')"
@@ -375,7 +416,7 @@ proof (cases P1 P2 C rule: superposition.cases)
             using \<open>\<P> = Pos\<close> superpositionI
             by simp
 
-          thus "is_maximal L\<^sub>1 P2"
+          then show "is_maximal L\<^sub>1 P2"
             by blast
         qed
 
@@ -384,7 +425,7 @@ proof (cases P1 P2 C rule: superposition.cases)
         fix K assume "\<P> = Neg" "K \<in># P\<^sub>2'"
 
         have "K \<prec>\<^sub>l t \<approx> t'"
-          using \<open>\<forall>K\<in>#P\<^sub>2'. K \<prec>\<^sub>l t \<approx> t'\<close> \<open>K \<in># P\<^sub>2'\<close>
+          using \<open>\<forall>K \<in># P\<^sub>2'. K \<prec>\<^sub>l t \<approx> t'\<close> \<open>K \<in># P\<^sub>2'\<close>
           by metis
 
         also have "t \<approx> t' \<prec>\<^sub>l \<P> (Upair s\<langle>t\<rangle> s')"
@@ -402,7 +443,7 @@ proof (cases P1 P2 C rule: superposition.cases)
     unfolding superpositionI ..
 
   moreover have "P2 = P\<^sub>1' + {#\<P> (Upair s\<langle>t\<rangle> s')#}"
-    unfolding superpositionI 
+    unfolding superpositionI
     by simp
 
   ultimately show ?thesis
@@ -415,6 +456,7 @@ lemma ground_eq_resolution_smaller_conclusion:
   using step
 proof (cases P C rule: eq_resolution.cases)
   case (eq_resolutionI L t)
+
   then show ?thesis
     unfolding less\<^sub>c_def
     by (metis add.left_neutral add_single_right_eq_add_mset empty_not_add_mset multi_member_split
@@ -426,22 +468,23 @@ lemma ground_eq_factoring_smaller_conclusion:
   shows "C \<prec>\<^sub>c P"
   using step
 proof (cases P C rule: eq_factoring.cases)
-  case (eq_factoringI L\<^sub>1 L\<^sub>2 P' t t' t'')
+  case (eq_factoringI L\<^sub>1 t' t L\<^sub>2 P' t'')
+
   have "is_maximal L\<^sub>1 P"
     using eq_factoringI
     by simp
 
-  hence "\<forall>K \<in># add_mset (Pos (Upair t t'')) P'. \<not> Pos (Upair t t') \<prec>\<^sub>l K"
+  then have "\<forall>K \<in># add_mset (Pos (Upair t t'')) P'. \<not> Pos (Upair t t') \<prec>\<^sub>l K"
     unfolding eq_factoringI is_maximal_def
     by auto
 
-  hence "\<not> Pos (Upair t t') \<prec>\<^sub>l Pos (Upair t t'')"
+  then have "\<not> Pos (Upair t t') \<prec>\<^sub>l Pos (Upair t t'')"
     by simp
 
-  hence "Pos (Upair t t'') \<preceq>\<^sub>l Pos (Upair t t')"
+  then have "Pos (Upair t t'') \<preceq>\<^sub>l Pos (Upair t t')"
     by order
 
-  hence "t'' \<preceq>\<^sub>t t'"
+  then have "t'' \<preceq>\<^sub>t t'"
     unfolding reflclp_iff
     by (auto simp: less\<^sub>l_def multp_cancel_add_mset)
 
@@ -452,16 +495,17 @@ proof (cases P C rule: eq_factoring.cases)
   moreover have "add_mset (Neg (Upair t' t'')) (add_mset (Pos (Upair t t'')) P') \<prec>\<^sub>c P"
     unfolding eq_factoringI less\<^sub>c_def
   proof (intro one_step_implies_multp[of "{#_#}" "{#_#}", simplified])
+
     have "t'' \<prec>\<^sub>t t"
       using \<open>t' \<prec>\<^sub>t t\<close> \<open>t'' \<preceq>\<^sub>t t'\<close>
       by order
 
-    hence "multp (\<prec>\<^sub>t) {#t', t'', t', t''#} {#t, t'#}"
+    then have "multp (\<prec>\<^sub>t) {#t', t'', t', t''#} {#t, t'#}"
       using one_step_implies_multp[of _ _ _ "{#}", simplified]
       by (metis \<open>t' \<prec>\<^sub>t t\<close> diff_empty id_remove_1_mset_iff_notin insert_iff
           set_mset_add_mset_insert)
 
-    thus "Neg (Upair t' t'') \<prec>\<^sub>l Pos (Upair t t')"
+    then show "Neg (Upair t' t'') \<prec>\<^sub>l Pos (Upair t t')"
       by (simp add: less\<^sub>l_def)
   qed
 
@@ -471,24 +515,29 @@ qed
 
 sublocale consequence_relation where Bot = G_Bot and entails = G_entails
 proof unfold_locales
+
   show "G_Bot \<noteq> {}"
     by simp
 next
+
   show "\<And>B N. B \<in> G_Bot \<Longrightarrow> G_entails {B} N"
     by (simp add: G_entails_def)
 next
+
   show "\<And>N2 N1. N2 \<subseteq> N1 \<Longrightarrow> G_entails N1 N2"
     by (auto simp: G_entails_def elim!: true_clss_mono[rotated])
 next
   fix N1 N2 assume ball_G_entails: "\<forall>C \<in> N2. G_entails N1 {C}"
+
   show "G_entails N1 N2"
     unfolding G_entails_def
   proof (intro allI impI)
     fix I :: "'t rel"
-    assume "refl I" and "trans I" and "sym I" and "compatible_with_context I" and
+    assume
+      "refl I" "trans I" "sym I" "compatible_with_context I"
       "(\<lambda>(x, y). Upair x y) ` I \<TTurnstile>s N1"
 
-    hence "\<forall>C \<in> N2. (\<lambda>(x, y). Upair x y) ` I \<TTurnstile>s {C}"
+    then have "\<forall>C \<in> N2. (\<lambda>(x, y). Upair x y) ` I \<TTurnstile>s {C}"
       using ball_G_entails
       by (simp add: G_entails_def)
 
@@ -496,6 +545,7 @@ next
       by (simp add: true_clss_def)
   qed
 next
+
   show "\<And>N1 N2 N3. G_entails N1 N2 \<Longrightarrow> G_entails N2 N3 \<Longrightarrow> G_entails N1 N3"
     using G_entails_def
     by simp
@@ -511,16 +561,20 @@ sublocale calculus_with_finitary_standard_redundancy where
   less = "(\<prec>\<^sub>c)"
   defines GRed_I = Red_I and GRed_F = Red_F
 proof unfold_locales
+
   show "transp (\<prec>\<^sub>c)"
     by simp
 next
+
   show "wfP (\<prec>\<^sub>c)"
     by auto
 next
+
   show "\<And>\<iota>. \<iota> \<in> G_Inf \<Longrightarrow> prems_of \<iota> \<noteq> []"
     by (auto simp: G_Inf_def)
 next
   fix \<iota>
+
   have "concl_of \<iota> \<prec>\<^sub>c main_prem_of \<iota>"
     if \<iota>_def: "\<iota> = Infer [P\<^sub>2, P\<^sub>1] C" and
       infer: "superposition P\<^sub>2 P\<^sub>1 C"
@@ -554,9 +608,10 @@ next
 qed
 
 lemma redundant_infer_singleton:
-  assumes "\<exists>D\<in>N. G_entails (insert D (set (side_prems_of \<iota>))) {concl_of \<iota>} \<and> D \<prec>\<^sub>c main_prem_of \<iota>"
+  assumes "\<exists>D \<in> N. G_entails (insert D (set (side_prems_of \<iota>))) {concl_of \<iota>} \<and> D \<prec>\<^sub>c main_prem_of \<iota>"
   shows "redundant_infer N \<iota>"
 proof-
+
   obtain D where D:
     "D \<in> N"
     "G_entails (insert D (set (side_prems_of \<iota>))) {concl_of \<iota>}"
@@ -570,5 +625,16 @@ proof-
 qed
 
 end
+
+text \<open>The selection function as a function of the literal order.\<close>
+
+locale ground_superposition_calculus_select_by =
+  ground_superposition_order where less\<^sub>t = less\<^sub>t and apply_context = apply_context +
+  ground_superposition_calculus where
+    less\<^sub>t = less\<^sub>t and apply_context = apply_context and select = "select_by (\<prec>\<^sub>l)"
+  for
+    less\<^sub>t :: "'t \<Rightarrow> 't \<Rightarrow> bool" and
+    apply_context :: "'c \<Rightarrow> 't \<Rightarrow> 't" and
+    select_by :: "('t atom literal \<Rightarrow> 't atom literal \<Rightarrow> bool) \<Rightarrow> 't atom select"
 
 end

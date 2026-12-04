@@ -7,7 +7,7 @@ section \<open>Function for full resolution\<close>
 context simulation_SCLFOL_ground_ordered_resolution begin
 
 definition ground_resolution where
-  "ground_resolution D C CD = ord_res.ground_resolution C D CD"
+  "ground_resolution D C CD = ord_res.resolution D C CD"
 
 lemma Uniq_ground_resolution: "\<exists>\<^sub>\<le>\<^sub>1DC. ground_resolution D C DC"
   by (simp add: ground_resolution_def ord_res.unique_ground_resolution)
@@ -15,7 +15,7 @@ lemma Uniq_ground_resolution: "\<exists>\<^sub>\<le>\<^sub>1DC. ground_resolutio
 lemma ground_resolution_terminates: "wfP (ground_resolution D)\<inverse>\<inverse>"
 proof (rule wfp_if_convertible_to_wfp)
   show "wfP (\<prec>\<^sub>c)"
-    using ord_res.wfP_less_cls .
+    using ord_res.clause.order.wfp .
 next
   show "\<And>x y. (ground_resolution D)\<inverse>\<inverse> x y \<Longrightarrow> x \<prec>\<^sub>c y"
   unfolding ground_resolution_def conversep_iff
@@ -23,10 +23,10 @@ next
 qed
 
 lemma not_ground_resolution_mempty_left: "\<not> ground_resolution {#} C x"
-  by (auto simp: ground_resolution_def elim: ord_res.ground_resolution.cases)
+  by (auto simp: ground_resolution_def elim: ord_res.resolution.cases)
 
 lemma not_ground_resolution_mempty_right: "\<not> ground_resolution C {#} x"
-  by (auto simp: ground_resolution_def elim: ord_res.ground_resolution.cases)
+  by (auto simp: ground_resolution_def elim: ord_res.resolution.cases)
 
 lemma not_tranclp_ground_resolution_mempty_left: "\<not> (ground_resolution {#})\<^sup>+\<^sup>+ C x"
   by (metis not_ground_resolution_mempty_left tranclpD)
@@ -36,7 +36,7 @@ lemma not_tranclp_ground_resolution_mempty_right: "\<not> (ground_resolution C)\
 
 lemma left_premise_lt_right_premise_if_ground_resolution:
   "ground_resolution D C DC \<Longrightarrow> D \<prec>\<^sub>c C"
-  by (auto simp: ground_resolution_def elim: ord_res.ground_resolution.cases)
+  by (auto simp: ground_resolution_def elim: ord_res.resolution.cases)
 
 lemma left_premise_lt_right_premise_if_tranclp_ground_resolution:
   "(ground_resolution D)\<^sup>+\<^sup>+ C DC \<Longrightarrow> D \<prec>\<^sub>c C"
@@ -192,8 +192,8 @@ proof -
 qed
 
 lemma clause_lt_clause_if_max_lit_comp:
-  assumes E_max_lit: "linorder_lit.is_maximal_in_mset E L" and L_neg: "is_neg L" and
-    D_max_lit: "linorder_lit.is_maximal_in_mset D (- L)"
+  assumes E_max_lit: "ord_res.literal.order.is_maximal_in_mset E L" and L_neg: "is_neg L" and
+    D_max_lit: "ord_res.literal.order.is_maximal_in_mset D (- L)"
   shows "D \<prec>\<^sub>c E"
 proof -
   have "- L \<prec>\<^sub>l L"
@@ -201,26 +201,26 @@ proof -
 
   thus ?thesis
     using D_max_lit E_max_lit
-    by (metis linorder_lit.multp_if_maximal_less_that_maximal)
+    by (metis ord_res.literal.order.multp_if_maximal_less_that_maximal ord_res.less\<^sub>c_def)
 qed
 
 lemma eres_lt_if:
-  assumes E_max_lit: "ord_res.is_maximal_lit L E" and L_neg: "is_neg L" and
-    D_max_lit: "linorder_lit.is_greatest_in_mset D (- L)"
+  assumes E_max_lit: "ord_res.is_maximal L E" and L_neg: "is_neg L" and
+    D_max_lit: "ord_res.literal.order.is_greatest_in_mset D (- L)"
   shows "eres D E \<prec>\<^sub>c E"
 proof -
   have "eres D E \<noteq> E"
     unfolding eres_ident_iff not_not ground_resolution_def
   proof (rule ex_ground_resolutionI)
-    show "ord_res.is_maximal_lit (Neg (atm_of L)) E"
+    show "ord_res.is_maximal (Neg (atm_of L)) E"
       using E_max_lit L_neg by (cases L) simp_all
   next
     show "D \<prec>\<^sub>c E"
       using E_max_lit D_max_lit L_neg
       by (metis clause_lt_clause_if_max_lit_comp
-          linorder_lit.is_maximal_in_mset_if_is_greatest_in_mset)
+          ord_res.literal.order.is_maximal_in_mset_if_is_greatest_in_mset)
   next
-    show "ord_res.is_strictly_maximal_lit (Pos (atm_of L)) D"
+    show "ord_res.literal.order.is_greatest_in_mset D (Pos (atm_of L))"
       using D_max_lit \<open>is_neg L\<close>
       by (cases L) simp_all
   qed
@@ -257,38 +257,47 @@ lemma resolvable_if_neq_eres:
 
 lemma nex_maximal_pos_lit_if_resolvable:
   assumes "ground_resolution D C DC"
-  shows "\<nexists>L. is_pos L \<and> ord_res.is_maximal_lit L C"
+  shows "\<nexists>L. is_pos L \<and> ord_res.is_maximal L C"
   using assms unfolding ground_resolution_def
-  by (metis Uniq_D empty_iff is_pos_def linorder_lit.Uniq_is_maximal_in_mset
-      literal.simps(4) ord_res.ground_resolution.cases set_mset_empty)
+  by (metis ord_res.is_maximal_not_empty ord_res.literal.order.antisym_conv3
+      ord_res.literal.order.is_maximal_in_mset_iff ord_res.resolution.cases literal.discI(2))
 
 corollary nex_strictly_maximal_pos_lit_if_resolvable:
   assumes "ground_resolution D C DC"
-  shows "\<nexists>L. is_pos L \<and> ord_res.is_strictly_maximal_lit L C"
+  shows "\<nexists>L. is_pos L \<and> ord_res.literal.order.is_greatest_in_mset C L"
   using assms nex_maximal_pos_lit_if_resolvable by blast
 
 corollary nex_maximal_pos_lit_if_neq_eres:
   assumes "C \<noteq> eres D C"
-  shows "\<nexists>L. is_pos L \<and> ord_res.is_maximal_lit L C"
+  shows "\<nexists>L. is_pos L \<and> ord_res.is_maximal L C"
   using assms resolvable_if_neq_eres nex_maximal_pos_lit_if_resolvable by metis
 
 corollary nex_strictly_maximal_pos_lit_if_neq_eres:
   assumes "C \<noteq> eres D C"
-  shows "\<nexists>L. is_pos L \<and> ord_res.is_strictly_maximal_lit L C"
+  shows "\<nexists>L. is_pos L \<and> ord_res.literal.order.is_greatest_in_mset C L"
   using assms resolvable_if_neq_eres nex_strictly_maximal_pos_lit_if_resolvable by metis
 
 lemma ground_resolutionD:
   assumes "ground_resolution D C DC"
   shows "\<exists>m A D' C'.
-    linorder_lit.is_greatest_in_mset D (Pos A) \<and>
-    linorder_lit.is_maximal_in_mset C (Neg A) \<and>
+    ord_res.literal.order.is_greatest_in_mset D (Pos A) \<and>
+    ord_res.literal.order.is_maximal_in_mset C (Neg A) \<and>
     D = add_mset (Pos A) D' \<and>
     C = replicate_mset (Suc m) (Neg A) + C' \<and> Neg A \<notin># C' \<and>
     DC = D' + replicate_mset m (Neg A) + C'"
   using assms
   unfolding ground_resolution_def
-proof (cases C D DC rule: ord_res.ground_resolution.cases)
-  case (ground_resolutionI A C' D')
+proof (cases D C DC rule: ord_res.resolution.cases)
+  case (resolutionI L\<^sub>1 L\<^sub>2 C' D' A)
+
+  hence
+    "ord_res.literal.order.is_greatest_in_mset D (Pos A)" and
+    C_max_lit: "ord_res.literal.order.is_maximal_in_mset C (Neg A)" and
+    "D = add_mset (Pos A) D'" and
+    "C = add_mset (Neg A) C'" and
+    "DC = C' + D'"
+    unfolding ord_res.is_strictly_maximal_iff_is_greatest_in_mset
+    by (simp_all add: ord_res.literal.order.is_maximal_in_mset_iff)
 
   then obtain m where "count C (Neg A) = Suc m"
     by simp
@@ -302,11 +311,11 @@ proof (cases C D DC rule: ord_res.ground_resolution.cases)
 
   show ?thesis
   proof (intro exI conjI)
-    show "linorder_lit.is_greatest_in_mset D (Pos A)"
-      using \<open>linorder_lit.is_greatest_in_mset D (Pos A)\<close> .
+    show "ord_res.literal.order.is_greatest_in_mset D (Pos A)"
+      using \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A)\<close> .
   next
-    show "linorder_lit.is_maximal_in_mset C (Neg A)"
-      using ground_resolutionI by simp
+    show "ord_res.literal.order.is_maximal_in_mset C (Neg A)"
+      using C_max_lit .
   next
     show "D = add_mset (Pos A) D'"
       using \<open>D = add_mset (Pos A) D'\<close> .
@@ -326,8 +335,8 @@ qed
 lemma relpowp_ground_resolutionD:
   assumes "n \<noteq> 0" and "(ground_resolution D ^^ n) C DnC"
   shows "\<exists>m A D' C'. Suc m \<ge> n \<and>
-    linorder_lit.is_greatest_in_mset D (Pos A) \<and>
-    linorder_lit.is_maximal_in_mset C (Neg A) \<and>
+    ord_res.literal.order.is_greatest_in_mset D (Pos A) \<and>
+    ord_res.literal.order.is_maximal_in_mset C (Neg A) \<and>
     D = add_mset (Pos A) D' \<and>
     C = replicate_mset (Suc m) (Neg A) + C' \<and> Neg A \<notin># C' \<and>
     DnC = repeat_mset n D' + replicate_mset (Suc m - n) (Neg A) + C'"
@@ -344,8 +353,8 @@ next
     by (metis relpowp_Suc_E2)
 
   then obtain m A D' C' where
-    "linorder_lit.is_greatest_in_mset D (Pos A)" and
-    "linorder_lit.is_maximal_in_mset C (Neg A)"
+    "ord_res.literal.order.is_greatest_in_mset D (Pos A)" and
+    "ord_res.literal.order.is_maximal_in_mset C (Neg A)"
     "D = add_mset (Pos A) D'" and
     "C = replicate_mset (Suc m) (Neg A) + C'" and
     "Neg A \<notin># C'" and
@@ -353,9 +362,9 @@ next
     using \<open>ground_resolution D C DC\<close>[THEN ground_resolutionD] by metis
 
   have "Neg A \<notin># D'"
-    using \<open>linorder_lit.is_greatest_in_mset D (Pos A)\<close>
+    using \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A)\<close>
     unfolding \<open>D = add_mset (Pos A) D'\<close>
-    unfolding linorder_lit.is_greatest_in_mset_iff
+    unfolding ord_res.literal.order.is_greatest_in_mset_iff
     by auto
 
   show ?case
@@ -370,16 +379,17 @@ next
       unfolding diff_Suc_Suc minus_nat.diff_0
       using \<open>C = replicate_mset (Suc m) (Neg A) + C'\<close> \<open>D = add_mset (Pos A) D'\<close>
         \<open>DC = D' + replicate_mset m (Neg A) + C'\<close> \<open>Neg A \<notin># C'\<close>
-        \<open>linorder_lit.is_greatest_in_mset D (Pos A)\<close> \<open>linorder_lit.is_maximal_in_mset C (Neg A)\<close>
-      using linorder_lit.is_greatest_in_mset_iff
+        \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A)\<close>
+        \<open>ord_res.literal.order.is_maximal_in_mset C (Neg A)\<close>
+      using ord_res.literal.order.is_greatest_in_mset_iff
       by blast
   next
     case (Suc n'')
     hence "n' \<noteq> 0"
       by presburger
     then obtain m' A' D'' DC' where "n' \<le> Suc m'" and
-       "ord_res.is_strictly_maximal_lit (Pos A') D" and
-       "ord_res.is_maximal_lit (Neg A') DC" and
+       "ord_res.literal.order.is_greatest_in_mset D (Pos A')" and
+       "ord_res.is_maximal (Neg A') DC" and
        "D = add_mset (Pos A') D''" and
        "DC = replicate_mset (Suc m') (Neg A') + DC'" and
        "Neg A' \<notin># DC'" and
@@ -388,9 +398,10 @@ next
       by metis
 
     have "A' = A"
-      using \<open>ord_res.is_strictly_maximal_lit (Pos A') D\<close> \<open>ord_res.is_strictly_maximal_lit (Pos A) D\<close>
-      by (meson Uniq_D linorder_lit.Uniq_is_maximal_in_mset
-          linorder_lit.is_maximal_in_mset_if_is_greatest_in_mset literal.inject(1))
+      using \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A')\<close>
+          \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A)\<close>
+      by (meson Uniq_D ord_res.literal.order.Uniq_is_maximal_in_mset
+          ord_res.literal.order.is_maximal_in_mset_if_is_greatest_in_mset literal.inject(1))
 
     hence "D'' = D'"
       using \<open>D = add_mset (Pos A') D''\<close> \<open>D = add_mset (Pos A) D'\<close> by auto
@@ -410,11 +421,11 @@ next
       show "Suc n' \<le> Suc (Suc m')"
         using \<open>n' \<le> Suc m'\<close> by presburger
     next
-      show "ord_res.is_strictly_maximal_lit (Pos A) D"
-        using \<open>ord_res.is_strictly_maximal_lit (Pos A) D\<close> .
+      show "ord_res.literal.order.is_greatest_in_mset D (Pos A)"
+        using \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A)\<close> .
     next
-      show "ord_res.is_maximal_lit (Neg A) C"
-        using \<open>ord_res.is_maximal_lit (Neg A) C\<close> by metis
+      show "ord_res.is_maximal (Neg A) C"
+        using \<open>ord_res.is_maximal (Neg A) C\<close> by metis
     next
       show "D = add_mset (Pos A) D'"
         using \<open>D = add_mset (Pos A) D'\<close> .
@@ -437,8 +448,8 @@ qed
 lemma tranclp_ground_resolutionD:
   assumes "(ground_resolution D)\<^sup>+\<^sup>+ C DnC"
   shows "\<exists>n m A D' C'. Suc m \<ge> Suc n \<and>
-    linorder_lit.is_greatest_in_mset D (Pos A) \<and>
-    linorder_lit.is_maximal_in_mset C (Neg A) \<and>
+    ord_res.literal.order.is_greatest_in_mset D (Pos A) \<and>
+    ord_res.literal.order.is_maximal_in_mset C (Neg A) \<and>
     D = add_mset (Pos A) D' \<and>
     C = replicate_mset (Suc m) (Neg A) + C' \<and> Neg A \<notin># C' \<and>
     DnC = repeat_mset (Suc n) D' + replicate_mset (Suc m - Suc n) (Neg A) + C'"
@@ -454,8 +465,8 @@ qed
 lemma eres_not_identD:
   assumes "eres D C \<noteq> C"
   shows "\<exists>m A D' C'.
-    linorder_lit.is_greatest_in_mset D (Pos A) \<and>
-    linorder_lit.is_maximal_in_mset C (Neg A) \<and>
+    ord_res.literal.order.is_greatest_in_mset D (Pos A) \<and>
+    ord_res.literal.order.is_maximal_in_mset C (Neg A) \<and>
     D = add_mset (Pos A) D' \<and>
     C = replicate_mset (Suc m) (Neg A) + C' \<and> Neg A \<notin># C' \<and>
     eres D C = repeat_mset (Suc m) D' + C'"
@@ -471,8 +482,8 @@ proof -
 
   obtain m A D' C' where
     "Suc n \<le> Suc m" and
-    D_max_lit: "ord_res.is_strictly_maximal_lit (Pos A) D" and
-    C_max_lit: "ord_res.is_maximal_lit (Neg A) C" and
+    D_max_lit: "ord_res.literal.order.is_greatest_in_mset D (Pos A)" and
+    C_max_lit: "ord_res.is_maximal (Neg A) C" and
     D_eq: "D = add_mset (Pos A) D'" and
     C_eq: "C = replicate_mset (Suc m) (Neg A) + C'" and
     "Neg A \<notin># C'" and
@@ -485,8 +496,8 @@ proof -
     then obtain ERES' where "eres D C = add_mset (Neg A) ERES'"
       by (meson count_eq_zero_iff mset_add)
 
-    moreover have "ord_res.is_maximal_lit (Neg A) (eres D C)"
-      unfolding linorder_lit.is_maximal_in_mset_iff
+    moreover have "ord_res.is_maximal (Neg A) (eres D C)"
+      unfolding ord_res.literal.order.is_maximal_in_mset_iff
     proof (intro conjI ballI impI)
       show "Neg A \<in># eres D C"
         unfolding \<open>eres D C = add_mset (Neg A) ERES'\<close> by simp
@@ -503,7 +514,7 @@ proof -
           using member_mset_repeat_msetD by metis
         hence "L \<prec>\<^sub>l Pos A"
           using D_max_lit
-          unfolding D_eq linorder_lit.is_greatest_in_mset_iff by simp
+          unfolding D_eq ord_res.literal.order.is_greatest_in_mset_iff by simp
         also have "Pos A \<prec>\<^sub>l Neg A"
           by simp
         finally show ?thesis
@@ -511,20 +522,23 @@ proof -
       next
         assume "L \<in># C'"
         thus ?thesis
-          using C_eq \<open>L \<noteq> Neg A\<close> C_max_lit linorder_lit.is_maximal_in_mset_iff by auto
+          using C_eq \<open>L \<noteq> Neg A\<close> C_max_lit ord_res.literal.order.is_maximal_in_mset_iff by auto
       qed
     qed
 
     moreover have "D \<prec>\<^sub>c eres D C"
+      unfolding ord_res.less\<^sub>c_def
       using D_max_lit
-      using \<open>ord_res.is_maximal_lit (Neg A) (eres D C)\<close>
-      using linorder_lit.multp\<^sub>H\<^sub>O_if_maximal_less_that_maximal[of D "Pos A" "eres D C" "Neg A", simplified]
+      using \<open>ord_res.is_maximal (Neg A) (eres D C)\<close>
+      using ord_res.literal.order.multp\<^sub>H\<^sub>O_if_maximal_less_that_maximal[of D "Pos A" "eres D C"
+          "Neg A", simplified]
       using multp\<^sub>D\<^sub>M_imp_multp multp\<^sub>H\<^sub>O_imp_multp\<^sub>D\<^sub>M by blast
 
     ultimately show "\<exists>x. ground_resolution D (eres D C) x"
       unfolding ground_resolution_def
       using D_eq D_max_lit
-      using ord_res.ground_resolutionI[of "eres D C" A ERES' D D' "ERES' + D'"]
+      using ord_res.resolutionI[of D "eres D C" "Neg A" "Pos A" ERES' D' A "ERES' + D'"]
+      unfolding ord_res.is_strictly_maximal_iff_is_greatest_in_mset
       by metis
   qed
 
@@ -534,10 +548,10 @@ proof -
 
   show ?thesis
   proof (intro exI conjI)
-    show "ord_res.is_strictly_maximal_lit (Pos A) D"
+    show "ord_res.literal.order.is_greatest_in_mset D (Pos A)"
       using D_max_lit .
   next
-    show "ord_res.is_maximal_lit (Neg A) C"
+    show "ord_res.is_maximal (Neg A) C"
       using C_max_lit .
   next
     show "D = add_mset (Pos A) D'"
@@ -572,7 +586,7 @@ qed
 lemma strong_lit_in_one_of_resolvents_if_in_eres:
   fixes L :: "'f gterm literal" and C D :: "'f gclause"
   assumes
-    D_max_lit: "linorder_lit.is_maximal_in_mset D L" and
+    D_max_lit: "ord_res.literal.order.is_maximal_in_mset D L" and
     K_in: "K \<in># eres C D"
   shows "K \<in># C \<and> K \<noteq> -L \<or> K \<in># D"
 proof (cases "eres C D = D")
@@ -582,8 +596,8 @@ proof (cases "eres C D = D")
 next
   assume "eres C D \<noteq> D"
   then obtain m :: nat and A :: "'f gterm" and C' D' :: "'f gterm literal multiset" where
-    C_max_lit: "ord_res.is_strictly_maximal_lit (Pos A) C" and
-    D_max_lit': "ord_res.is_maximal_lit (Neg A) D" and
+    C_max_lit: "ord_res.literal.order.is_greatest_in_mset C (Pos A)" and
+    D_max_lit': "ord_res.is_maximal (Neg A) D" and
     C_eq: "C = add_mset (Pos A) C'" and
     D_eq: "D = replicate_mset (Suc m) (Neg A) + D'" and
     "Neg A \<notin># D'" and
@@ -591,7 +605,7 @@ next
     using eres_not_identD by metis
 
   have L_eq: "L = Neg A"
-    using D_max_lit D_max_lit' by (metis Uniq_D linorder_lit.Uniq_is_maximal_in_mset)
+    using D_max_lit D_max_lit' by (metis Uniq_D ord_res.literal.order.Uniq_is_maximal_in_mset)
 
   have "K \<in># repeat_mset (Suc m) C' + D'"
     using K_in unfolding \<open>eres C D = repeat_mset (Suc m) C' + D'\<close> .
@@ -608,7 +622,7 @@ next
 
     hence "K \<in># C \<and> K \<noteq> - L"
       using C_max_lit
-      unfolding C_eq L_eq linorder_lit.is_greatest_in_mset_iff by auto
+      unfolding C_eq L_eq ord_res.literal.order.is_greatest_in_mset_iff by auto
 
     thus "K \<in># C \<and> K \<noteq> - L \<or> K \<in># D" ..
   next
@@ -624,12 +638,12 @@ qed
 lemma stronger_lit_in_one_of_resolvents_if_in_eres:
   fixes K L :: "'f gterm literal" and C D :: "'f gclause"
   assumes "eres C D \<noteq> D" and
-    D_max_lit: "linorder_lit.is_maximal_in_mset D L" and
+    D_max_lit: "ord_res.literal.order.is_maximal_in_mset D L" and
     K_in_eres: "K \<in># eres C D"
   shows "K \<in># C \<and> K \<noteq> - L \<or> K \<in># D \<and> K \<noteq> L "
 proof -
   obtain m :: nat and A :: "'f gterm" and C' D' :: "'f gterm literal multiset" where
-    C_max_lit: "ord_res.is_strictly_maximal_lit (Pos A) C" and
+    C_max_lit: "ord_res.literal.order.is_greatest_in_mset C (Pos A)" and
     C_def: "C = add_mset (Pos A) C'" and
     "D = replicate_mset (Suc m) (Neg A) + D'" and
     "Neg A \<notin># D'" and
@@ -638,8 +652,9 @@ proof -
 
   have "L = Neg A"
     using assms(1) D_max_lit C_max_lit
-    by (metis ground_resolutionD linorder_lit.Uniq_is_greatest_in_mset
-        linorder_lit.Uniq_is_maximal_in_mset resolvable_if_neq_eres the1_equality' uminus_Pos)
+    by (metis ground_resolutionD ord_res.literal.order.Uniq_is_greatest_in_mset
+        ord_res.literal.order.Uniq_is_maximal_in_mset resolvable_if_neq_eres
+        the1_equality' uminus_Pos)
 
   have "K \<in># repeat_mset (Suc m) C' + D'"
     using K_in_eres unfolding \<open>eres C D = repeat_mset (Suc m) C' + D'\<close> .
@@ -655,7 +670,7 @@ proof -
     assume "K \<in># C'"
 
     hence "K \<in># C \<and> K \<noteq> - L"
-      using C_max_lit[unfolded linorder_lit.is_greatest_in_mset_iff]
+      using C_max_lit[unfolded ord_res.literal.order.is_greatest_in_mset_iff]
       unfolding \<open>C = add_mset (Pos A) C'\<close> \<open>L = Neg A\<close>
       by auto
 
@@ -677,13 +692,13 @@ qed
 lemma lit_in_eres_lt_greatest_lit_in_grestest_resolvant:
   fixes K L :: "'f gterm literal" and C D :: "'f gclause"
   assumes "eres C D \<noteq> D" and
-    D_max_lit: "linorder_lit.is_maximal_in_mset D L" and
+    D_max_lit: "ord_res.literal.order.is_maximal_in_mset D L" and
     "- L \<notin># D" and
     K_in_eres: "K \<in># eres C D"
   shows "atm_of K \<prec>\<^sub>t atm_of L"
 proof -
   obtain m :: nat and A :: "'f gterm" and C' D' :: "'f gterm literal multiset" where
-    C_max_lit: "ord_res.is_strictly_maximal_lit (Pos A) C" and
+    C_max_lit: "ord_res.literal.order.is_greatest_in_mset C (Pos A)" and
     C_def: "C = add_mset (Pos A) C'" and
     "D = replicate_mset (Suc m) (Neg A) + D'" and
     "Neg A \<notin># D'" and
@@ -692,8 +707,9 @@ proof -
 
   have "L = Neg A"
     using assms(1) D_max_lit C_max_lit
-    by (metis ground_resolutionD linorder_lit.Uniq_is_greatest_in_mset
-        linorder_lit.Uniq_is_maximal_in_mset resolvable_if_neq_eres the1_equality' uminus_Pos)
+    by (metis ground_resolutionD ord_res.literal.order.Uniq_is_greatest_in_mset
+        ord_res.literal.order.Uniq_is_maximal_in_mset resolvable_if_neq_eres
+        the1_equality' uminus_Pos)
 
   have "K \<in># repeat_mset (Suc m) C' + D'"
     using K_in_eres unfolding \<open>eres C D = repeat_mset (Suc m) C' + D'\<close> .
@@ -709,7 +725,7 @@ proof -
     assume "K \<in># C'"
     hence "K \<prec>\<^sub>l Pos A"
       using C_max_lit C_def \<open>L = Neg A\<close>
-      unfolding linorder_lit.is_greatest_in_mset_iff
+      unfolding ord_res.literal.order.is_greatest_in_mset_iff
       by simp
     thus "atm_of K \<prec>\<^sub>t atm_of L"
       unfolding \<open>L = Neg A\<close> literal.sel
@@ -718,14 +734,14 @@ proof -
     assume "K \<in># D'"
     hence "K \<prec>\<^sub>l Neg A"
       by (metis D_max_lit \<open>D = replicate_mset (Suc m) (Neg A) + D'\<close> \<open>L = Neg A\<close> \<open>Neg A \<notin># D'\<close>
-          linorder_lit.is_maximal_in_mset_iff linorder_lit.neqE union_iff)
+          ord_res.literal.order.is_maximal_in_mset_iff ord_res.literal.order.neqE union_iff)
 
     moreover have "K \<noteq> Pos A"
       using \<open>- L \<notin># D\<close>
       using \<open>D = replicate_mset (Suc m) (Neg A) + D'\<close> \<open>K \<in># D'\<close> \<open>L = Neg A\<close> by fastforce
 
     ultimately have "K \<prec>\<^sub>l Pos A"
-      by (metis linorder_lit.less_asym linorder_lit.less_linear literal.exhaust
+      by (metis ord_res.literal.order.less_asym ord_res.literal.order.less_linear literal.exhaust
           ord_res.less_lit_simps(1) ord_res.less_lit_simps(3) ord_res.less_lit_simps(4))
 
     thus "atm_of K \<prec>\<^sub>t atm_of L"
@@ -745,8 +761,8 @@ proof (intro allI impI)
 
   obtain n m :: nat and A :: "'f gterm" and C' D\<^sub>0' :: "'f gterm clause" where
     "Suc n \<le> Suc m" and
-    "ord_res.is_strictly_maximal_lit (Pos A) C" and
-    "ord_res.is_maximal_lit (Neg A) D\<^sub>0" and
+    "ord_res.literal.order.is_greatest_in_mset C (Pos A)" and
+    "ord_res.is_maximal (Neg A) D\<^sub>0" and
     "C = add_mset (Pos A) C'" and
     "D\<^sub>0 = replicate_mset (Suc m) (Neg A) + D\<^sub>0'" and
     "Neg A \<notin># D\<^sub>0'" and
@@ -763,15 +779,16 @@ proof (intro allI impI)
   next
     case False
     then obtain k :: nat and D' :: "'f gterm clause" where
-      "ord_res.is_strictly_maximal_lit (Pos A) C" and
+      "ord_res.literal.order.is_greatest_in_mset C (Pos A)" and
       "C = add_mset (Pos A) C'" and
       "D = replicate_mset (Suc k) (Neg A) + D'" and
       "Neg A \<notin># D'" and
       "eres C D = repeat_mset (Suc k) C' + D'"
       unfolding \<open>eres C D\<^sub>0 = eres C D\<close>
       using eres_not_identD
-      using \<open>ord_res.is_strictly_maximal_lit (Pos A) C\<close> \<open>C = add_mset (Pos A) C'\<close>
-      by (metis Uniq_D add_mset_remove_trivial linorder_lit.Uniq_is_greatest_in_mset literal.sel(1))
+      using \<open>ord_res.literal.order.is_greatest_in_mset C (Pos A)\<close> \<open>C = add_mset (Pos A) C'\<close>
+      by (metis Uniq_D add_mset_remove_trivial
+          ord_res.literal.order.Uniq_is_greatest_in_mset literal.sel(1))
 
     have "I \<TTurnstile> repeat_mset (Suc k) C' + D'"
       using \<open>I \<TTurnstile> eres C D\<^sub>0\<close>
@@ -812,8 +829,8 @@ proof -
 
   obtain m A D' C' where
     "n \<le> m" and
-    "ord_res.is_strictly_maximal_lit (Pos A) D" and
-    "ord_res.is_maximal_lit (Neg A) C" and
+    "ord_res.literal.order.is_greatest_in_mset D (Pos A)" and
+    "ord_res.is_maximal (Neg A) C" and
     "D = add_mset (Pos A) D'" and
     "C = replicate_mset (Suc m) (Neg A) + C'" and
     "Neg A \<notin># C'" and
@@ -822,14 +839,16 @@ proof -
     by (metis diff_Suc_Suc Suc_le_mono)
 
   have "Neg A \<notin># D'"
-    by (metis \<open>D = add_mset (Pos A) D'\<close> \<open>ord_res.is_strictly_maximal_lit (Pos A) D\<close>
-        ord_res.less_lit_simps(4) linorder_lit.is_greatest_in_mset_iff linorder_trm.eq_refl
-        linorder_trm.leD remove1_mset_add_mset_If)
+    by (metis \<open>D = add_mset (Pos A) D'\<close> \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A)\<close>
+        ord_res.less_lit_simps(4) ord_res.literal.order.is_greatest_in_mset_iff
+        ord_res.term.order.eq_refl
+        ord_res.term.order.leD remove1_mset_add_mset_If)
 
   have "DC \<prec>\<^sub>c C"
   proof (cases "m = n")
     case True
     show ?thesis
+      unfolding ord_res.less\<^sub>c_def
     proof (intro one_step_implies_multp[of _ _ _ "{#}", simplified] ballI)
       show "C \<noteq> {#}"
         by (simp add: \<open>C = replicate_mset (Suc m) (Neg A) + C'\<close>)
@@ -840,12 +859,13 @@ proof -
         unfolding \<open>DC = repeat_mset (Suc n) D' + replicate_mset (m - n) (Neg A) + C'\<close> \<open>m = n\<close>
         using member_mset_repeat_msetD by fastforce
       hence "L \<prec>\<^sub>l Neg A"
-        using \<open>ord_res.is_strictly_maximal_lit (Pos A) D\<close> \<open>ord_res.is_maximal_lit (Neg A) C\<close>
+        using \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A)\<close> \<open>ord_res.is_maximal (Neg A) C\<close>
         unfolding \<open>D = add_mset (Pos A) D'\<close> \<open>C = replicate_mset (Suc m) (Neg A) + C'\<close>
-        unfolding linorder_lit.is_maximal_in_mset_iff linorder_lit.is_greatest_in_mset_iff
+        unfolding ord_res.literal.order.is_maximal_in_mset_iff
+            ord_res.literal.order.is_greatest_in_mset_iff
         by (metis \<open>Neg A \<notin># C'\<close> add_mset_remove_trivial ord_res.less_lit_simps(4)
-            linorder_lit.antisym_conv3 linorder_lit.dual_order.strict_trans
-            linorder_trm.dual_order.asym union_iff)
+            ord_res.literal.order.antisym_conv3 ord_res.literal.order.dual_order.strict_trans
+            ord_res.term.order.dual_order.asym union_iff)
 
       moreover have "Neg A \<in># C"
         by (simp add: \<open>C = replicate_mset (Suc m) (Neg A) + C'\<close>)
@@ -859,9 +879,9 @@ proof -
       using \<open>n \<le> m\<close> by presburger
 
     have "multp\<^sub>H\<^sub>O (\<prec>\<^sub>l) DC C"
-    proof (rule linorder_lit.multp\<^sub>H\<^sub>O_if_same_maximal_and_count_lt)
-      show "ord_res.is_maximal_lit (Neg A) DC"
-        unfolding linorder_lit.is_maximal_in_mset_iff
+    proof (rule ord_res.literal.order.multp\<^sub>H\<^sub>O_if_same_maximal_and_count_lt)
+      show "ord_res.is_maximal (Neg A) DC"
+        unfolding ord_res.literal.order.is_maximal_in_mset_iff
       proof (intro conjI ballI impI)
         show "Neg A \<in># DC"
           unfolding \<open>DC = repeat_mset (Suc n) D' + replicate_mset (m - n) (Neg A) + C'\<close>
@@ -873,16 +893,17 @@ proof -
           unfolding \<open>DC = repeat_mset (Suc n) D' + replicate_mset (m - n) (Neg A) + C'\<close>
           by (metis in_replicate_mset member_mset_repeat_msetD union_iff)
         thus "\<not> Neg A \<prec>\<^sub>l L"
-          using \<open>ord_res.is_strictly_maximal_lit (Pos A) D\<close> \<open>ord_res.is_maximal_lit (Neg A) C\<close>
+          using \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A)\<close> \<open>ord_res.is_maximal (Neg A) C\<close>
           unfolding \<open>D = add_mset (Pos A) D'\<close> \<open>C = replicate_mset (Suc m) (Neg A) + C'\<close>
-          unfolding linorder_lit.is_maximal_in_mset_iff linorder_lit.is_greatest_in_mset_iff
+          unfolding ord_res.literal.order.is_maximal_in_mset_iff
+              ord_res.literal.order.is_greatest_in_mset_iff
           by (metis \<open>L \<noteq> Neg A\<close> add_mset_diff_bothsides diff_zero
-              linorder_lit.dual_order.strict_trans linorder_trm.less_irrefl
+              ord_res.literal.order.dual_order.strict_trans ord_res.term.order.less_irrefl
               ord_res.less_lit_simps(4) union_iff)
       qed
     next
-      show "ord_res.is_maximal_lit (Neg A) C"
-        using \<open>ord_res.is_maximal_lit (Neg A) C\<close> .
+      show "ord_res.is_maximal (Neg A) C"
+        using \<open>ord_res.is_maximal (Neg A) C\<close> .
     next
       have "count DC (Neg A) = count (repeat_mset (Suc n) D') (Neg A) +
       count (replicate_mset (m - n) (Neg A)) (Neg A) + count C' (Neg A)"
@@ -906,7 +927,7 @@ proof -
       finally show "count DC (Neg A) < count C (Neg A)" .
     qed
     thus ?thesis
-      by (simp add: multp\<^sub>D\<^sub>M_imp_multp multp\<^sub>H\<^sub>O_imp_multp\<^sub>D\<^sub>M)
+      by (simp add: multp\<^sub>D\<^sub>M_imp_multp multp\<^sub>H\<^sub>O_imp_multp\<^sub>D\<^sub>M ord_res.less\<^sub>c_def)
   qed
 
   with C_true have "ord_res_Interp N C \<TTurnstile> DC"
@@ -937,8 +958,9 @@ proof -
         by auto
 
       have "L \<prec>\<^sub>l Pos A"
-        using \<open>D = add_mset (Pos A) D'\<close> \<open>L \<in># D'\<close> \<open>ord_res.is_strictly_maximal_lit (Pos A) D\<close>
-          linorder_lit.is_greatest_in_mset_iff by fastforce
+        using \<open>D = add_mset (Pos A) D'\<close> \<open>L \<in># D'\<close>
+            \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A)\<close>
+          ord_res.literal.order.is_greatest_in_mset_iff by fastforce
 
       have "\<not> ord_res_Interp N C \<TTurnstile>l L"
       proof (cases L)
@@ -947,16 +969,26 @@ proof -
           using \<open>\<not> ord_res.interp N (add_mset (Pos A) D') \<TTurnstile>l L\<close> by simp
 
         moreover have "add_mset (Pos A) D' \<prec>\<^sub>c C"
-          by (metis \<open>D = add_mset (Pos A) D'\<close> \<open>\<And>thesis. (\<And>m A D' C'. \<lbrakk>n \<le> m; ord_res.is_strictly_maximal_lit (Pos A) D; ord_res.is_maximal_lit (Neg A) C; D = add_mset (Pos A) D'; C = replicate_mset (Suc m) (Neg A) + C'; Neg A \<notin># C'; DC = repeat_mset (Suc n) D' + replicate_mset (m - n) (Neg A) + C'\<rbrakk> \<Longrightarrow> thesis) \<Longrightarrow> thesis\<close> linorder_lit.is_maximal_in_mset_if_is_greatest_in_mset linorder_lit.multp\<^sub>H\<^sub>O_if_maximal_less_that_maximal multp\<^sub>D\<^sub>M_imp_multp multp\<^sub>H\<^sub>O_imp_multp\<^sub>D\<^sub>M ord_res.less_lit_simps(2) reflclp_iff)
+          unfolding ord_res.less\<^sub>c_def
+          by (metis \<open>D = add_mset (Pos A) D'\<close>
+              \<open>\<And>thesis. (\<And>m A D' C'. \<lbrakk>n \<le> m; ord_res.literal.order.is_greatest_in_mset D (Pos A);
+              ord_res.is_maximal (Neg A) C; D = add_mset (Pos A) D'; C =
+              replicate_mset (Suc m) (Neg A) + C'; Neg A \<notin># C'; DC =
+              repeat_mset (Suc n) D' + replicate_mset (m - n) (Neg A) + C'\<rbrakk> \<Longrightarrow> thesis) \<Longrightarrow>
+              thesis\<close> ord_res.literal.order.is_maximal_in_mset_if_is_greatest_in_mset
+              ord_res.literal.order.multp\<^sub>H\<^sub>O_if_maximal_less_that_maximal multp\<^sub>D\<^sub>M_imp_multp
+              multp\<^sub>H\<^sub>O_imp_multp\<^sub>D\<^sub>M ord_res.less_lit_simps(2) reflclp_iff)
 
         ultimately have "B \<notin> ord_res.interp N C"
           using \<open>L \<prec>\<^sub>l Pos A\<close>[unfolded Pos, simplified]
           using ord_res.interp_fixed_for_smaller_literals
-          by (metis \<open>D = add_mset (Pos A) D'\<close> \<open>ord_res.is_strictly_maximal_lit (Pos A) D\<close>
-              linorder_lit.is_maximal_in_mset_if_is_greatest_in_mset literal.sel(1))
+          by (metis \<open>D = add_mset (Pos A) D'\<close> \<open>ord_res.literal.order.is_greatest_in_mset D (Pos A)\<close>
+              ord_res.literal.order.is_maximal_in_mset_if_is_greatest_in_mset literal.sel(1))
 
         moreover have "B \<notin> ord_res.production N C"
-          by (metis Uniq_D \<open>ord_res.is_maximal_lit (Neg A) C\<close> ground_ordered_resolution_calculus.mem_productionE linorder_lit.Uniq_is_maximal_in_mset linorder_lit.is_maximal_in_mset_if_is_greatest_in_mset literal.simps(4) ord_res.ground_ordered_resolution_calculus_axioms)
+          by (metis Uniq_D \<open>ord_res.is_maximal (Neg A) C\<close> ord_res.mem_productionE
+              ord_res.literal.order.Uniq_is_maximal_in_mset
+              ord_res.is_maximal_if_is_strictly_maximal literal.simps(4))
 
         ultimately show ?thesis
           unfolding Pos by simp
@@ -966,10 +998,18 @@ proof -
           using \<open>\<not> ord_res.interp N (add_mset (Pos A) D') \<TTurnstile>l L\<close> by simp
 
         moreover have "add_mset (Pos A) D' \<prec>\<^sub>c C"
-          by (metis \<open>D = add_mset (Pos A) D'\<close> \<open>\<And>thesis. (\<And>m A D' C'. \<lbrakk>n \<le> m; ord_res.is_strictly_maximal_lit (Pos A) D; ord_res.is_maximal_lit (Neg A) C; D = add_mset (Pos A) D'; C = replicate_mset (Suc m) (Neg A) + C'; Neg A \<notin># C'; DC = repeat_mset (Suc n) D' + replicate_mset (m - n) (Neg A) + C'\<rbrakk> \<Longrightarrow> thesis) \<Longrightarrow> thesis\<close> linorder_lit.is_maximal_in_mset_if_is_greatest_in_mset linorder_lit.multp\<^sub>H\<^sub>O_if_maximal_less_that_maximal multp\<^sub>D\<^sub>M_imp_multp multp\<^sub>H\<^sub>O_imp_multp\<^sub>D\<^sub>M ord_res.less_lit_simps(2) reflclp_iff)
+          unfolding ord_res.less\<^sub>c_def
+          by (metis \<open>D = add_mset (Pos A) D'\<close>
+              \<open>\<And>thesis. (\<And>m A D' C'. \<lbrakk>n \<le> m; ord_res.literal.order.is_greatest_in_mset D (Pos A);
+              ord_res.is_maximal (Neg A) C; D = add_mset (Pos A) D'; C =
+              replicate_mset (Suc m) (Neg A) + C'; Neg A \<notin># C'; DC =
+              repeat_mset (Suc n) D' + replicate_mset (m - n) (Neg A) + C'\<rbrakk> \<Longrightarrow> thesis) \<Longrightarrow>
+              thesis\<close> ord_res.literal.order.is_maximal_in_mset_if_is_greatest_in_mset
+              ord_res.literal.order.multp\<^sub>H\<^sub>O_if_maximal_less_that_maximal multp\<^sub>D\<^sub>M_imp_multp
+              multp\<^sub>H\<^sub>O_imp_multp\<^sub>D\<^sub>M ord_res.less_lit_simps(2) reflclp_iff)
 
         ultimately have "B \<in> ord_res.interp N C"
-          by (metis Un_iff ord_res.not_interp_to_Interp_imp_le linorder_cls.leD)
+          by (metis Un_iff ord_res.not_interp_to_Interp_imp_le ord_res.clause.order.leD)
 
         then show ?thesis
           unfolding Neg
@@ -1002,8 +1042,8 @@ proof -
 
   obtain m A D' C' where
     "n \<le> m" and
-    "ord_res.is_strictly_maximal_lit (Pos A) D1" and
-    "ord_res.is_maximal_lit (Neg A) D2" and
+    "ord_res.literal.order.is_greatest_in_mset D1 (Pos A)" and
+    "ord_res.is_maximal (Neg A) D2" and
     "D1 = add_mset (Pos A) D'" and
     "D2 = replicate_mset (Suc m) (Neg A) + C'" and
     "Neg A \<notin># C'" and
@@ -1012,16 +1052,18 @@ proof -
     by (metis diff_Suc_Suc Suc_le_mono)
 
   have "Neg A \<notin># D'"
-    by (metis \<open>D1 = add_mset (Pos A) D'\<close> \<open>ord_res.is_strictly_maximal_lit (Pos A) D1\<close>
-        ord_res.less_lit_simps(4) linorder_lit.is_greatest_in_mset_iff linorder_trm.eq_refl
-        linorder_trm.leD remove1_mset_add_mset_If)
+    by (metis \<open>D1 = add_mset (Pos A) D'\<close> \<open>ord_res.literal.order.is_greatest_in_mset D1 (Pos A)\<close>
+        ord_res.less_lit_simps(4) ord_res.literal.order.is_greatest_in_mset_iff
+        ord_res.term.order.eq_refl
+        ord_res.term.order.leD remove1_mset_add_mset_If)
 
   obtain m' C'' where
     "C = replicate_mset (Suc m') (Neg A) + C''" and
     "Neg A \<notin># C''" and
     "eres D1 C = repeat_mset (Suc m') D' + C''"
     using \<open>C \<noteq> eres D1 C\<close> eres_not_identD
-    using \<open>ord_res.is_strictly_maximal_lit (Pos A) D1\<close> linorder_lit.Uniq_is_greatest_in_mset
+    using \<open>ord_res.literal.order.is_greatest_in_mset D1 (Pos A)\<close>
+        ord_res.literal.order.Uniq_is_greatest_in_mset
     using \<open>D1 = add_mset (Pos A) D'\<close>
     by (metis Uniq_D add_mset_remove_trivial literal.inject(1))
 

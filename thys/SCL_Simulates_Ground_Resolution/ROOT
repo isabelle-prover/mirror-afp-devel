@@ -2,9 +2,13 @@ chapter AFP
 session SCL_Simulates_Ground_Resolution = Simple_Clause_Learning +
   options [timeout = 600]
   sessions
-    First_Order_Clause
+    Monoid_Action
+    Abstract_Substitution
+    Abstract_Critical_Pairs
+    Typed_Ordered_Resolution_Instances
     Min_Max_Least_Greatest
-    Superposition_Calculus
+    Regular_Tree_Relations
+    Abstract_Reduction_Order
     VeriComp
   theories
     Simulation_SCLFOL_ORDRES
