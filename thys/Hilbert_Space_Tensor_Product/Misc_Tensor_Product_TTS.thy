@@ -14,11 +14,11 @@ unbundle lattice_syntax and cblinfun_syntax
 
 subsection \<open>Retrieving axioms\<close>
 
-attribute_setup axiom = \<open>Scan.lift Parse.name_position >> (fn (xname, pos) => Thm.rule_attribute [] 
+attribute_setup axiom = \<open>Scan.lift Parse.name_position >> (fn xname => Thm.rule_attribute [] 
     (fn context => fn _ =>
        let val thy = Context.theory_of context
-           val name = Name_Space.intern (Theory.axiom_space thy) xname
-       in Thm.axiom thy name end handle THEORY (msg, _) => error (msg ^ Position.here pos)))\<close> 
+           val name = Name_Space.check_entry context (Theory.axiom_space thy) xname
+       in Thm.axiom thy name end))\<close> 
   \<open>Retrieve an axiom by name. E.g., write @{thm [source] [[axiom HOL.refl]]}.\<close>
 
 subsection \<open>Auxiliary lemmas\<close>
