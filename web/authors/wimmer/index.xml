@@ -4,6 +4,14 @@
     <title>Simon Wimmer</title>
     <link>https://isa-afp.org/authors/wimmer/</link>
     <description>AFP entries of Simon Wimmer</description><item>
+  <title>Nano Refine: Lightweight Top-Down Refinement</title>
+  <link>https://isa-afp.org/entries/Nano_Refine.html</link>
+  <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Nano Refine: Lightweight Top-Down Refinement in the AFP</description>
+    <category>Computer science/Programming languages</category>
+    <category>Tools</category>
+</item>
+<item>
   <title>Muntac: A Verified Certificate Checker for Timed Automata</title>
   <link>https://isa-afp.org/entries/Munta_Certificate_Checker.html</link>
   <pubDate>Sun, 12 Oct 2025 00:00:00 +0000</pubDate>

@@ -3,10 +3,13 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://isa-afp.org/entries/index.json</loc>
-    <lastmod>2026-11-27T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/</loc>
-    <lastmod>2026-11-27T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://isa-afp.org/entries/Nano_Refine.html</loc>
+    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/entries/Term_Indexing.html</loc>
     <lastmod>2026-11-27T00:00:00+00:00</lastmod>
@@ -19870,6 +19873,14 @@
     <loc>https://isa-afp.org/thys/Nano_JSON/Nano_JSON_Manual.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Nano_JSON/Nano_JSON_Query.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Nano_Refine/Refinement_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Nano_Refine/Refinement_Infrastructure.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Nano_Refine/Refinement_Library.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Nano_Refine/Refinement_Tutorial.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Napoleon/Napoleon.html</loc>
   </url><url>

@@ -1379,6 +1379,14 @@ host = [
 
 [campo.homepages]
 
+[chaabani]
+name = "Mohamed Chaabani"
+orcid = "0000-0002-7301-3764"
+
+[chaabani.emails]
+
+[chaabani.homepages]
+
 [chaieb]
 name = "Amine Chaieb"
 
@@ -6976,6 +6984,16 @@ rizkallah_homepage = "https://www.mpi-inf.mpg.de/~crizkall/"
 name = "Simon Robillard"
 
 [robillard.emails]
+
+[robillard.emails.robillard_email]
+user = [
+  "simon",
+  "robillard",
+]
+host = [
+  "umontpellier",
+  "fr",
+]
 
 [robillard.homepages]
 robillard_homepage = "https://simon-robillard.net/"

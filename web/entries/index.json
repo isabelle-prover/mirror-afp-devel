@@ -1,5 +1,26 @@
 [
  {
+  "abstract": "We provide refine, an alternative to transfer_prover that proves theorems in a top-down rather than bottom-up manner. This makes the machinery amenable to refinement proofs between pure HOL functions, rather than just proving parametricity theorems following the type structure. Refinement theorems have exactly the same shape as transfer rules, making refine backwards compatible with transfer. One possible application is to refine Cryptol programs to abstract cryptographic specifications.\n",
+  "authors": [
+   "Simon Wimmer"
+  ],
+  "date": "2026-12-02",
+  "link": "../entries/Nano_Refine.html",
+  "permalink": "https://isa-afp.org/entries/Nano_Refine.html",
+  "related": [],
+  "shortname": "Nano_Refine",
+  "title": "Nano Refine: Lightweight Top-Down Refinement",
+  "topic_links": [
+   "../topics/computer-science/programming-languages/",
+   "../topics/tools/"
+  ],
+  "topics": [
+   "Computer science/Programming languages",
+   "Tools"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "We formalize two data structures for term indexing: discrimination trees, and path indexing. Each indexing structure is equipped with insertion and removal operations, as well as query operations, allowing for retrieval of variants and generalizations of a given query term, and in the case of the path indexing data structure, retrieval of instances and unifiable terms, under an overapproximate unification condition (linear unification). This formalization uses the definition of first-order terms provided by Sternagel et al. The formalization of the algorithms is based on their presentation in the Handbook of Automated Reasoning, and adds formal invariants and correctness arguments.  Details of the formalization of the path indexing structure and algorithms have been published in the proceedings of CADE 30, while the formalization of discrimination trees is an hitherto unpublished extension of that work.",
   "authors": [
    "Mohamed Chaabani",

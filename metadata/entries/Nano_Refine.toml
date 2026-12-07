@@ -1,0 +1,35 @@
+title = "Nano Refine: Lightweight Top-Down Refinement"
+date = 2026-12-02
+topics = [
+  "Computer science/Programming languages",
+  "Tools",
+]
+abstract = """
+<p>We provide <code>refine</code>, an alternative to <code>transfer_prover</code> that
+proves theorems in a top-down rather than bottom-up manner. This makes the machinery
+amenable to refinement proofs between pure HOL functions, rather than just proving
+parametricity theorems following the type structure. Refinement theorems have exactly
+the same shape as transfer rules, making <code>refine</code> backwards compatible with
+<code>transfer</code>. One possible application is to refine Cryptol programs to
+abstract cryptographic specifications.</p>"""
+license = "bsd"
+note = ""
+creation_note = ""
+
+[authors]
+
+[authors.wimmer]
+email = "wimmer_email1"
+
+[contributors]
+
+[notify]
+wimmer = "wimmer_email1"
+
+[history]
+
+[extra]
+
+[related]
+dois = []
+pubs = []

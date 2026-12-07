@@ -9279,6 +9279,15 @@ host = [
   "de",
 ]
 
+[wimmer.emails.wimmer_email1]
+user = [
+  "s_wimmer",
+]
+host = [
+  "apple",
+  "com",
+]
+
 [wimmer.homepages]
 wimmer_homepage = "http://home.in.tum.de/~wimmers/"
 
