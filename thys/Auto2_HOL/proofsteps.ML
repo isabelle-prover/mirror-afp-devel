@@ -626,9 +626,9 @@ fun add_prfstep_check_req (t_str, req_str) thy =
       fun get_subst var =
           case var of Free (x, T) => (var, Var ((x, 0), T))
                     | _ => raise Fail "add_prfstep_check_req"
-      val subst = map get_subst vars
-      val t' = Term.subst_atomic subst t
-      val req' = Term.subst_atomic subst req
+      val subst = Terms.make (map get_subst vars)
+      val t' = Term_Subst.subst_atomic subst t
+      val req' = Term_Subst.subst_atomic subst req
     in
       add_and_print_prfstep
           (c ^ "_case") [ProofStep.WithTerm t', CreateConcl req'] thy

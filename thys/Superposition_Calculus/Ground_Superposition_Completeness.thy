@@ -1,143 +1,36 @@
 theory Ground_Superposition_Completeness
   imports
     Ground_Superposition
-
-    First_Order_Clause.HOL_Extra
-    First_Order_Clause.Ground_Critical_Pairs
-
-    Abstract_Rewriting_Extra
-    Relation_Extra
+    Abstract_Critical_Pairs.HOL_Extra
+    Abstract_Reduction_Order.Ground_Rewrite_Order
+    First_Order_Clause.Standard_Redundancy_Extra
 begin
+
 
 subsection \<open>Model Construction\<close>
 
-(* TODO: Move *)
-lemma singleton_eq_CollectD: "{x} = {y. P y} \<Longrightarrow> P x"
-  by blast
+context ground_superposition_calculus
+begin
 
-lemma subset_Union_mem_CollectI: "P x \<Longrightarrow> f x \<subseteq> (\<Union>y \<in> {z. P z}. f y)"
-  by blast
+sublocale ground_rewrite_order
+  by unfold_locales
 
-lemma from_neq_double_rtrancl_to_eqE:
-  assumes "x \<noteq> y" and "(x, z) \<in> r\<^sup>*" and "(y, z) \<in> r\<^sup>*"
-  obtains
-    w where "(x, w) \<in> r" and "(w, z) \<in> r\<^sup>*" |
-    w where "(y, w) \<in> r" and "(w, z) \<in> r\<^sup>*"
-  using assms
-  by (metis converse_rtranclE)
-
-lemma ex_step_if_joinable:
-  assumes "asymp R" "(x, z) \<in> r\<^sup>*" and "(y, z) \<in> r\<^sup>*"
-  shows
-    "R\<^sup>=\<^sup>= z y \<Longrightarrow> R y x \<Longrightarrow> \<exists>w. (x, w) \<in> r \<and> (w, z) \<in> r\<^sup>*"
-    "R\<^sup>=\<^sup>= z x \<Longrightarrow> R x y \<Longrightarrow> \<exists>w. (y, w) \<in> r \<and> (w, z) \<in> r\<^sup>*"
-  using assms
-  by (metis asympD converse_rtranclE reflclp_iff)+
-
-lemma (in ground_order) mem_join_union_iff_mem_join_lhs':
-  assumes
-    ball_R\<^sub>1_rhs_lt_lhs: "\<And>t1 t2. (t1, t2) \<in> R\<^sub>1 \<Longrightarrow> t2 \<prec>\<^sub>t t1" and
-    ball_R\<^sub>2_lt_lhs: "\<And>t1 t2. (t1, t2) \<in> R\<^sub>2 \<Longrightarrow> s \<prec>\<^sub>t t1 \<and> t \<prec>\<^sub>t t1"
-  shows "(s, t) \<in> (R\<^sub>1 \<union> R\<^sub>2)\<^sup>\<down> \<longleftrightarrow> (s, t) \<in> R\<^sub>1\<^sup>\<down>"
-proof -
-  have ball_R\<^sub>1_rhs_lt_lhs': "(t1, t2) \<in> R\<^sub>1\<^sup>* \<Longrightarrow> t2 \<preceq>\<^sub>t t1" for t1 t2
-  proof (induction t2 rule: rtrancl_induct)
-    case base
-    show ?case
-      by order
-  next
-    case (step y z)
-    thus ?case
-      using ball_R\<^sub>1_rhs_lt_lhs
-      by (metis reflclp_iff transpD term.order.transp)
-  qed
-
-  show ?thesis
-  proof (rule mem_join_union_iff_mem_join_lhs)
-    fix u assume "(s, u) \<in> R\<^sub>1\<^sup>*"
-    hence "u \<preceq>\<^sub>t s"
-      using ball_R\<^sub>1_rhs_lt_lhs' by metis
-
-    show "u \<notin> Domain R\<^sub>2"
-    proof (rule notI)
-      assume "u \<in> Domain R\<^sub>2"
-      then obtain u' where "(u, u') \<in> R\<^sub>2"
-        by auto
-
-      hence "s \<prec>\<^sub>t u"
-        using ball_R\<^sub>2_lt_lhs
-        by simp
-
-      with \<open>u \<preceq>\<^sub>t s\<close> show False
-        by order
-    qed
-  next
-    fix u assume "(t, u) \<in> R\<^sub>1\<^sup>*"
-    hence "u \<preceq>\<^sub>t t"
-      using ball_R\<^sub>1_rhs_lt_lhs'
-      by simp
-
-    show "u \<notin> Domain R\<^sub>2"
-    proof (rule notI)
-      assume "u \<in> Domain R\<^sub>2"
-      then obtain u' where "(u, u') \<in> R\<^sub>2"
-        by auto
-
-      hence "t \<prec>\<^sub>t u"
-        using ball_R\<^sub>2_lt_lhs
-        by simp
-
-      with \<open>u \<preceq>\<^sub>t t\<close> show False
-        by order
-    qed
-  qed
-qed
-
-lemma (in ground_order) mem_join_union_iff_mem_join_rhs':
-  assumes
-    ball_R\<^sub>1_rhs_lt_lhs: "\<And>t1 t2. (t1, t2) \<in> R\<^sub>2 \<Longrightarrow> t2 \<prec>\<^sub>t t1" and
-    ball_R\<^sub>2_lt_lhs: "\<And>t1 t2. (t1, t2) \<in> R\<^sub>1 \<Longrightarrow> s \<prec>\<^sub>t t1 \<and> t \<prec>\<^sub>t t1"
-  shows "(s, t) \<in> (R\<^sub>1 \<union> R\<^sub>2)\<^sup>\<down> \<longleftrightarrow> (s, t) \<in> R\<^sub>2\<^sup>\<down>"
-  using assms mem_join_union_iff_mem_join_lhs'
-  by (metis (no_types, opaque_lifting) sup_commute)
-
-lemma (in ground_order) mem_join_union_iff_mem_join_lhs'':
-  assumes
-    Range_R\<^sub>1_lt_Domain_R\<^sub>2: "\<And>t1 t2. t1 \<in> Range R\<^sub>1 \<Longrightarrow> t2 \<in> Domain R\<^sub>2 \<Longrightarrow> t1 \<prec>\<^sub>t t2" and
-    s_lt_Domain_R\<^sub>2: "\<And>t2. t2 \<in> Domain R\<^sub>2 \<Longrightarrow> s \<prec>\<^sub>t t2" and
-    t_lt_Domain_R\<^sub>2: "\<And>t2. t2 \<in> Domain R\<^sub>2 \<Longrightarrow> t \<prec>\<^sub>t t2"
-  shows "(s, t) \<in> (R\<^sub>1 \<union> R\<^sub>2)\<^sup>\<down> \<longleftrightarrow> (s, t) \<in> R\<^sub>1\<^sup>\<down>"
-proof (rule mem_join_union_iff_mem_join_lhs)
-  fix u assume "(s, u) \<in> R\<^sub>1\<^sup>*"
-  hence "u = s \<or> u \<in> Range R\<^sub>1"
-    by (meson Range.intros rtrancl.cases)
-
-  thus "u \<notin> Domain R\<^sub>2"
-    using Range_R\<^sub>1_lt_Domain_R\<^sub>2 s_lt_Domain_R\<^sub>2
-    by (metis irreflpD term.order.irreflp_on_less)
-next
-  fix u assume "(t, u) \<in> R\<^sub>1\<^sup>*"
-  hence "u = t \<or> u \<in> Range R\<^sub>1"
-    by (meson Range.intros rtrancl.cases)
-
-  thus "u \<notin> Domain R\<^sub>2"
-    using Range_R\<^sub>1_lt_Domain_R\<^sub>2 t_lt_Domain_R\<^sub>2
-    by (metis irreflpD term.order.irreflp_on_less)
-qed
-
-context ground_superposition_calculus begin
+text \<open>The candidate model of Bachmair and Ganzinger. A clause produces the rule of its strictly
+  maximal positive literal if no literal is selected in it, it is false in the rules produced by the
+  smaller clauses, its other literals stay false after adding the rule, and the left-hand side of
+  the rule is irreducible.\<close>
 
 function epsilon :: "'t clause set \<Rightarrow> 't clause \<Rightarrow> 't rel" where
-  "epsilon N C = {(s, t)| s t C'.
+  "epsilon N C = {(t, t') | t t' C'.
     C \<in> N \<and>
-    C = add_mset (Pos (Upair s t)) C' \<and>
+    C = add_mset (t \<approx> t') C' \<and>
     select C = {#} \<and>
-    is_strictly_maximal (Pos (Upair s t)) C \<and>
-    t \<prec>\<^sub>t s \<and>
+    is_strictly_maximal (t \<approx> t') C \<and>
+    t' \<prec>\<^sub>t t \<and>
     (let R\<^sub>C = (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. epsilon {E \<in> N. E \<preceq>\<^sub>c D} D) in
     \<not> upair ` (rewrite_in_context R\<^sub>C)\<^sup>\<down> \<TTurnstile> C \<and>
-    \<not> upair ` (rewrite_in_context (insert (s, t) R\<^sub>C))\<^sup>\<down> \<TTurnstile> C' \<and>
-    s \<in> NF (rewrite_in_context R\<^sub>C))}"
+    \<not> upair ` (rewrite_in_context (insert (t, t') R\<^sub>C))\<^sup>\<down> \<TTurnstile> C' \<and>
+    t \<in> NF (rewrite_in_context R\<^sub>C))}"
   by auto
 
 termination epsilon
@@ -146,90 +39,48 @@ proof (relation "{((_, C), (_, C')). C \<prec>\<^sub>c C'}")
   have "wfp (\<lambda>(_, C) (_, C'). C \<prec>\<^sub>c C')"
     by (rule wfp_if_convertible_to_wfp[OF wfp_less, of _ snd]) auto
 
-  thus "wf {((_, C), (_, C')). C \<prec>\<^sub>c C'}"
+  then show "wf {((_, C), (_, C')). C \<prec>\<^sub>c C'}"
     by (simp add: wfp_def)
 qed simp
 
-declare epsilon.simps[simp del]
+declare epsilon.simps [simp del]
 
 lemma epsilon_filter_le_conv: "epsilon {D \<in> N. D \<preceq>\<^sub>c C} C = epsilon N C"
-proof (intro subset_antisym subrelI)
-  fix x y
-  assume "(x, y) \<in> epsilon {D \<in> N. D \<preceq>\<^sub>c C} C"
-  then obtain C' where
-    "C \<in> N" and
-    "C = add_mset (x \<approx> y) C'" and
-    "select C = {#}" and
-    "is_strictly_maximal (x \<approx> y) C" and
-    "y \<prec>\<^sub>t x" and
-    "(let R\<^sub>C = \<Union>x\<in>{D \<in> N. (D \<prec>\<^sub>c C \<or> D = C) \<and> D \<prec>\<^sub>c C}. epsilon {E \<in> N. (E \<prec>\<^sub>c C \<or> E = C) \<and> E \<preceq>\<^sub>c x} x in
-      \<not> upair ` (rewrite_in_context R\<^sub>C)\<^sup>\<down> \<TTurnstile> C \<and>
-      \<not> upair ` (rewrite_in_context (insert (x, y) R\<^sub>C))\<^sup>\<down> \<TTurnstile> C' \<and>
-      x \<in> NF (rewrite_in_context R\<^sub>C))"
-    unfolding epsilon.simps[of _ C] mem_Collect_eq
+proof -
+
+  have "{E \<in> {D \<in> N. D \<preceq>\<^sub>c C}. E \<preceq>\<^sub>c D} = {E \<in> N. E \<preceq>\<^sub>c D}" if "D \<prec>\<^sub>c C" for D
+    using that clause.order.le_less_trans
     by auto
 
-  moreover have "(\<Union>x\<in>{D \<in> N. (D \<prec>\<^sub>c C \<or> D = C) \<and> D \<prec>\<^sub>c C}. epsilon {E \<in> N. (E \<prec>\<^sub>c C \<or> E = C) \<and> E \<preceq>\<^sub>c x} x) = (\<Union>D\<in>{D \<in> N. D \<prec>\<^sub>c C}. epsilon {E \<in> N. E \<preceq>\<^sub>c D} D)"
-  proof (rule SUP_cong)
-    show "{D \<in> N. (D \<prec>\<^sub>c C \<or> D = C) \<and> D \<prec>\<^sub>c C} = {D \<in> N. D \<prec>\<^sub>c C}"
-      by metis
-  next
-    show "\<And>x. x \<in> {D \<in> N. D \<prec>\<^sub>c C} \<Longrightarrow> epsilon {E \<in> N. (E \<prec>\<^sub>c C \<or> E = C) \<and> E \<preceq>\<^sub>c x} x = epsilon {E \<in> N. E \<preceq>\<^sub>c x} x"
-      by (metis (no_types, lifting) clause.order.dual_order.strict_trans2 mem_Collect_eq)
-  qed
-
-  ultimately show "(x, y) \<in> epsilon N C"
-    unfolding epsilon.simps[of _ C] by simp
-next
-  fix x y
-  assume "(x, y) \<in> epsilon N C"
-  then obtain C' where
-    "C \<in> N" and
-    "C = add_mset (x \<approx> y) C'" and
-    "select C = {#}" and
-    "is_strictly_maximal (x \<approx> y) C" and
-    "y \<prec>\<^sub>t x" and
-    "(let R\<^sub>C = \<Union>x\<in>{D \<in> N. D \<prec>\<^sub>c C}. epsilon {E \<in> N. E \<preceq>\<^sub>c x} x in
-      \<not> upair ` (rewrite_in_context R\<^sub>C)\<^sup>\<down> \<TTurnstile> C \<and>
-      \<not> upair ` (rewrite_in_context (insert (x, y) R\<^sub>C))\<^sup>\<down> \<TTurnstile> C' \<and>
-      x \<in> NF (rewrite_in_context R\<^sub>C))"
-    unfolding epsilon.simps[of _ C] mem_Collect_eq
+  then have
+    "(\<Union>D \<in> {D \<in> {D \<in> N. D \<preceq>\<^sub>c C}. D \<prec>\<^sub>c C}. epsilon {E \<in> {D \<in> N. D \<preceq>\<^sub>c C}. E \<preceq>\<^sub>c D} D) =
+      (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. epsilon {E \<in> N. E \<preceq>\<^sub>c D} D)"
     by auto
 
-  moreover have "(\<Union>x\<in>{D \<in> N. (D \<prec>\<^sub>c C \<or> D = C) \<and> D \<prec>\<^sub>c C}. epsilon {E \<in> N. (E \<prec>\<^sub>c C \<or> E = C) \<and> E \<preceq>\<^sub>c x} x) = (\<Union>D\<in>{D \<in> N. D \<prec>\<^sub>c C}. epsilon {E \<in> N. E \<preceq>\<^sub>c D} D)"
-  proof (rule SUP_cong)
-    show "{D \<in> N. (D \<prec>\<^sub>c C \<or> D = C) \<and> D \<prec>\<^sub>c C} = {D \<in> N. D \<prec>\<^sub>c C}"
-      by metis
-  next
-    show "\<And>x. x \<in> {D \<in> N. D \<prec>\<^sub>c C} \<Longrightarrow> epsilon {E \<in> N. (E \<prec>\<^sub>c C \<or> E = C) \<and> E \<preceq>\<^sub>c x} x = epsilon {E \<in> N. E \<preceq>\<^sub>c x} x"
-      by (metis (mono_tags, lifting) clause.order.dual_order.strict_trans2
-          mem_Collect_eq)
-  qed
-
-  ultimately show "(x, y) \<in> epsilon {D \<in> N. (\<prec>\<^sub>c)\<^sup>=\<^sup>= D C} C"
-    unfolding epsilon.simps[of _ C] by simp
+  then show ?thesis
+    unfolding epsilon.simps[of _ C]
+    by simp
 qed
 
-lemma epsilon_eq_empty_or_singleton:
-  "epsilon N C = {} \<or> (\<exists>s t. epsilon N C = {(s, t)})"
+lemma epsilon_eq_empty_or_singleton: "epsilon N C = {} \<or> (\<exists>t t'. epsilon N C = {(t, t')})"
 proof -
-  have "\<exists>\<^sub>\<le>\<^sub>1 (x, y). \<exists>C'.
-    C = add_mset (x \<approx> y) C' \<and> is_strictly_maximal (x \<approx> y) C \<and> y \<prec>\<^sub>t x"
-    by (rule Uniq_prodI)
-       (metis (mono_tags, lifting) Upair_inject
-        add_mset_remove_trivial insert_noteq_member
-        is_strictly_maximal_def literal.order.nle_le literal.simps(1)
-        term.order.dual_order.strict_implies_not_eq
-        term.order.dual_order.strict_trans)
 
-  hence Uniq_epsilon: "\<exists>\<^sub>\<le>\<^sub>1 (x, y). \<exists>C'.
+  have "\<exists>\<^sub>\<le>\<^sub>1 (t, t'). \<exists>C'. C = add_mset (t \<approx> t') C' \<and> is_strictly_maximal (t \<approx> t') C \<and> t' \<prec>\<^sub>t t"
+    by (rule Uniq_prodI)
+      (metis (mono_tags, lifting) Upair_inject add_mset_remove_trivial insert_noteq_member
+        is_strictly_maximal_def literal.order.nle_le literal.simps(1)
+        term.order.dual_order.strict_implies_not_eq term.order.dual_order.strict_trans)
+
+  then have Uniq_epsilon: "\<exists>\<^sub>\<le>\<^sub>1 (t, t'). \<exists>C'.
     C \<in> N \<and>
-    C = add_mset (x \<approx> y) C' \<and> select C = {#} \<and>
-    is_strictly_maximal  (x \<approx> y) C \<and> y \<prec>\<^sub>t x \<and>
+    C = add_mset (t \<approx> t') C' \<and>
+    select C = {#} \<and>
+    is_strictly_maximal (t \<approx> t') C \<and>
+    t' \<prec>\<^sub>t t \<and>
     (let R\<^sub>C = \<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. epsilon {E \<in> N. E \<preceq>\<^sub>c D} D in
       \<not> upair ` (rewrite_in_context R\<^sub>C)\<^sup>\<down> \<TTurnstile> C \<and>
-      \<not> upair ` (rewrite_in_context (insert (x, y) R\<^sub>C))\<^sup>\<down> \<TTurnstile> C' \<and>
-      x \<in> NF (rewrite_in_context R\<^sub>C))"
+      \<not> upair ` (rewrite_in_context (insert (t, t') R\<^sub>C))\<^sup>\<down> \<TTurnstile> C' \<and>
+      t \<in> NF (rewrite_in_context R\<^sub>C))"
     using Uniq_antimono'
     by (smt (verit) Uniq_def Uniq_prodI case_prod_conv)
 
@@ -240,1009 +91,699 @@ proof -
         insertCI mem_Collect_eq)
 qed
 
-lemma card_epsilon_le_one:
-  "card (epsilon N C) \<le> 1"
-  using epsilon_eq_empty_or_singleton[of N C]
-  by auto
+text \<open>The rules produced by the clauses smaller than a clause.\<close>
 
 definition rewrite_sys where
   "rewrite_sys N C \<equiv> (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. epsilon {E \<in> N. E \<preceq>\<^sub>c D} D)"
 
-definition rewrite_sys' where
-  "rewrite_sys' N \<equiv> (\<Union>C \<in> N. epsilon N C)"
-
-lemma rewrite_sys_alt: "rewrite_sys' {D \<in> N. D \<prec>\<^sub>c C} = rewrite_sys N C"
-  unfolding rewrite_sys'_def rewrite_sys_def
-proof (rule SUP_cong)
-  show "{D \<in> N. D \<prec>\<^sub>c C} = {D \<in> N. D \<prec>\<^sub>c C}" ..
-next
-  show "\<And>x. x \<in> {D \<in> N. D \<prec>\<^sub>c C} \<Longrightarrow> epsilon {D \<in> N. D \<prec>\<^sub>c C} x = epsilon {E \<in> N. (\<prec>\<^sub>c)\<^sup>=\<^sup>= E x} x"
-    using epsilon_filter_le_conv
-    by (smt (verit, best) Collect_cong clause.order.le_less_trans mem_Collect_eq)
-qed
+lemma rewrite_sys_eq: "rewrite_sys N C = (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. epsilon N D)"
+  unfolding rewrite_sys_def epsilon_filter_le_conv
+  by (rule refl)
 
 lemma mem_epsilonE:
   assumes rule_in: "rule \<in> epsilon N C"
-  obtains l r C' where
-    "C \<in> N" and
-    "rule = (l, r)" and
-    "C = add_mset (Pos (Upair l r)) C'" and
-    "select C = {#}" and
-    "is_strictly_maximal (Pos (Upair l r)) C" and
-    "r \<prec>\<^sub>t l" and
-    "\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C" and
-    "\<not> upair ` (rewrite_in_context (insert (l, r) (rewrite_sys N C)))\<^sup>\<down> \<TTurnstile> C'" and
-    "l \<in> NF (rewrite_in_context (rewrite_sys N C))"
+  obtains t t' C' where
+    "C \<in> N"
+    "rule = (t, t')"
+    "C = add_mset (t \<approx> t') C'"
+    "select C = {#}"
+    "is_strictly_maximal (t \<approx> t') C"
+    "t' \<prec>\<^sub>t t"
+    "\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C"
+    "\<not> upair ` (rewrite_in_context (insert (t, t') (rewrite_sys N C)))\<^sup>\<down> \<TTurnstile> C'"
+    "t \<in> NF (rewrite_in_context (rewrite_sys N C))"
   using rule_in
   unfolding epsilon.simps[of N C] mem_Collect_eq Let_def rewrite_sys_def
   by (metis (no_types, lifting))
 
-lemma mem_epsilon_iff:
-  "(l, r) \<in> epsilon N C \<longleftrightarrow>
-    (\<exists>C'. C \<in> N \<and> C = add_mset (Pos (Upair l r)) C' \<and> select C = {#} \<and>
-      is_strictly_maximal (Pos (Upair l r)) C \<and> r \<prec>\<^sub>t l \<and>
-      \<not> upair ` (rewrite_in_context (rewrite_sys' {D \<in> N. D \<prec>\<^sub>c C}))\<^sup>\<down> \<TTurnstile> C \<and>
-      \<not> upair ` (rewrite_in_context (insert (l, r) (rewrite_sys' {D \<in> N. D \<prec>\<^sub>c C})))\<^sup>\<down> \<TTurnstile> C' \<and>
-      l \<in> NF (rewrite_in_context (rewrite_sys' {D \<in> N. D \<prec>\<^sub>c C})))"
-  (is "?LHS \<longleftrightarrow> ?RHS")
-proof (rule iffI)
-  assume ?LHS
-  thus ?RHS
-    using rewrite_sys_alt
-    by (auto elim: mem_epsilonE)
-next
-  assume ?RHS
-  thus ?LHS
-    unfolding epsilon.simps[of N C] mem_Collect_eq
-    unfolding rewrite_sys_alt rewrite_sys_def by auto
-qed
+lemma epsilon_eq_singleton_if_mem:
+  assumes "(t, t') \<in> epsilon N C"
+  shows "epsilon N C = {(t, t')}"
+  using assms epsilon_eq_empty_or_singleton
+  by (metis empty_iff singletonD)
+
+lemma rhs_lt_lhs_if_mem_epsilon:
+  assumes "(t, t') \<in> epsilon N C"
+  shows "t' \<prec>\<^sub>t t"
+  using assms
+  by (auto elim: mem_epsilonE)
+
+lemma rhs_lt_lhs_if_mem_Union_epsilon:
+  assumes "(t, t') \<in> (\<Union>D \<in> M. epsilon N D)"
+  shows "t' \<prec>\<^sub>t t"
+  using assms rhs_lt_lhs_if_mem_epsilon
+  by blast
 
 lemma rhs_lt_lhs_if_mem_rewrite_sys:
-  assumes "(t1, t2) \<in> rewrite_sys N C"
-  shows "t2 \<prec>\<^sub>t t1"
+  assumes "(t, t') \<in> rewrite_sys N C"
+  shows "t' \<prec>\<^sub>t t"
   using assms
-  unfolding rewrite_sys_def
-  by (smt (verit, best) UN_iff mem_epsilonE prod.inject)
-
-lemma rhs_less_trm_lhs_if_mem_rewrite_inside_gctxt_rewrite_sys:
-  assumes rule_in: "(t1, t2) \<in> rewrite_in_context (rewrite_sys N C)"
-  shows "t2 \<prec>\<^sub>t t1"
-proof -
-  from rule_in obtain c t1' t2' where
-    "(t1, t2) = (c\<langle>t1'\<rangle>, c\<langle>t2'\<rangle>) \<and> (t1', t2') \<in> rewrite_sys N C"
-    unfolding rewrite_in_context_def mem_Collect_eq
-    by auto
-
-  thus ?thesis
-  using rhs_lt_lhs_if_mem_rewrite_sys[of t1' t2']
-  by (metis Pair_inject term.order.context_compatibility)
-qed
-
-lemma rhs_lesseq_trm_lhs_if_mem_rtrancl_rewrite_inside_gctxt_rewrite_sys:
-  assumes rule_in: "(t1, t2) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>*"
-  shows "t2 \<preceq>\<^sub>t t1"
-  using rule_in
-proof (induction t2 rule: rtrancl_induct)
-  case base
-  show ?case
-    by order
-next
-  case (step t2 t3)
-  from step.hyps have "t3 \<prec>\<^sub>t t2"
-    using rhs_less_trm_lhs_if_mem_rewrite_inside_gctxt_rewrite_sys
-    by metis
-  with step.IH show ?case
-    by order
-qed
-
-lemma rewrite_sys_subset_if_less_cls:
-  "C \<prec>\<^sub>c D \<Longrightarrow> rewrite_sys N C \<subseteq> rewrite_sys N D"
-  unfolding rewrite_sys_def
-  unfolding epsilon_filter_le_conv
-  by (smt (verit, del_insts) SUP_mono clause.order.dual_order.strict_trans mem_Collect_eq subset_eq)
+  unfolding rewrite_sys_eq
+  by (rule rhs_lt_lhs_if_mem_Union_epsilon)
 
 lemma mem_rewrite_sys_if_less_cls:
-  assumes "D \<in> N" and "D \<prec>\<^sub>c C" and "(u, v) \<in> epsilon N D"
-  shows "(u, v) \<in> rewrite_sys N C"
-  unfolding rewrite_sys_def UN_iff
-proof (intro bexI)
-  show "D \<in> {D \<in> N. D \<prec>\<^sub>c C}"
-    using \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close> by simp
-next
-  show "(u, v) \<in> epsilon {E \<in> N. E \<preceq>\<^sub>c D} D"
-    using \<open>(u, v) \<in> epsilon N D\<close> epsilon_filter_le_conv by simp
-qed
+  assumes "D \<in> N" "D \<prec>\<^sub>c C" "(t, t') \<in> epsilon N D"
+  shows "(t, t') \<in> rewrite_sys N C"
+  using assms
+  unfolding rewrite_sys_eq
+  by blast
 
 lemma less_trm_iff_less_cls_if_lhs_epsilon:
-  assumes E\<^sub>C: "epsilon N C = {(s, t)}" and E\<^sub>D: "epsilon N D = {(u, v)}"
-  shows "u \<prec>\<^sub>t s \<longleftrightarrow> D \<prec>\<^sub>c C"
+  assumes epsilon_C: "epsilon N C = {(t\<^sub>C, t\<^sub>C')}" and epsilon_D: "epsilon N D = {(t\<^sub>D, t\<^sub>D')}"
+  shows "t\<^sub>D \<prec>\<^sub>t t\<^sub>C \<longleftrightarrow> D \<prec>\<^sub>c C"
 proof -
-  from E\<^sub>C have "(s, t) \<in> epsilon N C"
+
+  have "(t\<^sub>C, t\<^sub>C') \<in> epsilon N C"
+    using epsilon_C
     by simp
+
   then obtain C' where
-    "C \<in> N" and
-    C_def: "C = add_mset (Pos (Upair s t)) C'" and
-    "is_strictly_maximal (Pos (Upair s t)) C" and
-    "t \<prec>\<^sub>t s" and
-    s_irreducible: "s \<in> NF (rewrite_in_context (rewrite_sys N C))"
+    C: "C = add_mset (t\<^sub>C \<approx> t\<^sub>C') C'" and
+    "is_strictly_maximal (t\<^sub>C \<approx> t\<^sub>C') C"
+    "t\<^sub>C' \<prec>\<^sub>t t\<^sub>C" and
+    t\<^sub>C_irreducible: "t\<^sub>C \<in> NF (rewrite_in_context (rewrite_sys N C))"
     by (auto elim!: mem_epsilonE)
-  hence "\<forall>L \<in># C'. L \<prec>\<^sub>l Pos (Upair s t)"
+
+  then have C'_less: "\<forall>L \<in># C'. L \<prec>\<^sub>l t\<^sub>C \<approx> t\<^sub>C'"
     unfolding is_strictly_maximal_def
     by auto
 
-  from E\<^sub>D obtain D' where
+  have rule_D: "(t\<^sub>D, t\<^sub>D') \<in> epsilon N D"
+    using epsilon_D
+    by simp
+
+  then obtain D' where
     "D \<in> N" and
-    D_def: "D = add_mset (u \<approx> v) D'" and
-    "is_strictly_maximal (u \<approx> v) D" and
-    "v \<prec>\<^sub>t u"
-    by (auto simp:  elim: epsilon.elims dest: singleton_eq_CollectD)
-  hence "\<forall>L \<in># D'. L \<prec>\<^sub>l Pos (Upair u v)"
-    by (auto simp: is_strictly_maximal_def)
+    D: "D = add_mset (t\<^sub>D \<approx> t\<^sub>D') D'" and
+    "is_strictly_maximal (t\<^sub>D \<approx> t\<^sub>D') D"
+    "t\<^sub>D' \<prec>\<^sub>t t\<^sub>D"
+    by (auto elim!: mem_epsilonE)
+
+  then have D'_less: "\<forall>L \<in># D'. L \<prec>\<^sub>l t\<^sub>D \<approx> t\<^sub>D'"
+    unfolding is_strictly_maximal_def
+    by auto
 
   show ?thesis
   proof (rule iffI)
-    assume "u \<prec>\<^sub>t s"
+    assume "t\<^sub>D \<prec>\<^sub>t t\<^sub>C"
 
-    moreover hence "v \<prec>\<^sub>t s"
-      using \<open>v \<prec>\<^sub>t u\<close>
+    moreover then have "t\<^sub>D' \<prec>\<^sub>t t\<^sub>C"
+      using \<open>t\<^sub>D' \<prec>\<^sub>t t\<^sub>D\<close>
       by order
 
-    ultimately have "multp (\<prec>\<^sub>t) {#u, v#} {#s, t#}"
-      using one_step_implies_multp[of "{#s, t#}" "{#u, v#}" _ "{#}"]
+    ultimately have "t\<^sub>D \<approx> t\<^sub>D' \<prec>\<^sub>l t\<^sub>C \<approx> t\<^sub>C'"
+      using literal.order.multiset_extension_if_all_less[of t\<^sub>C "t\<^sub>C \<approx> t\<^sub>C'" "t\<^sub>D \<approx> t\<^sub>D'"]
       by simp
 
-    hence "u \<approx> v \<prec>\<^sub>l s \<approx> t"
-      by (simp add: less\<^sub>l_def)
-
-    moreover hence "\<forall>L \<in># D'. L \<prec>\<^sub>l s \<approx> t"
-      using \<open>\<forall>L \<in># D'. L \<prec>\<^sub>l u \<approx> v\<close>
+    moreover then have "\<forall>L \<in># D'. L \<prec>\<^sub>l t\<^sub>C \<approx> t\<^sub>C'"
+      using D'_less
       by fastforce
 
     ultimately show "D \<prec>\<^sub>c C"
-      using one_step_implies_multp[of C D _ "{#}"] less\<^sub>c_def
-      by (simp add: D_def C_def)
+      using clause.order.multiset_extension_if_all_less[of "t\<^sub>C \<approx> t\<^sub>C'" C D]
+      by (simp add: D C)
   next
     assume "D \<prec>\<^sub>c C"
 
-    have "(u, v) \<in> rewrite_sys N C"
-      using E\<^sub>D \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close> mem_rewrite_sys_if_less_cls
-      by auto
+    with \<open>D \<in> N\<close> have "(t\<^sub>D, t\<^sub>D') \<in> rewrite_sys N C"
+      using rule_D
+      by (rule mem_rewrite_sys_if_less_cls)
 
-    hence "(u, v) \<in> rewrite_in_context (rewrite_sys N C)"
+    then have "(t\<^sub>D, t\<^sub>D') \<in> rewrite_in_context (rewrite_sys N C)"
       by blast
 
-    hence "s \<noteq> u"
-      using s_irreducible
+    then have "t\<^sub>C \<noteq> t\<^sub>D"
+      using t\<^sub>C_irreducible
       by auto
 
-    moreover have "\<not> (s \<prec>\<^sub>t u)"
+    moreover have "\<not> t\<^sub>C \<prec>\<^sub>t t\<^sub>D"
     proof (rule notI)
-      assume "s \<prec>\<^sub>t u"
+      assume "t\<^sub>C \<prec>\<^sub>t t\<^sub>D"
 
-      moreover hence "t \<prec>\<^sub>t u"
-        using \<open>t \<prec>\<^sub>t s\<close>
+      moreover then have "t\<^sub>C' \<prec>\<^sub>t t\<^sub>D"
+        using \<open>t\<^sub>C' \<prec>\<^sub>t t\<^sub>C\<close>
         by order
 
-      ultimately have "multp (\<prec>\<^sub>t) {#s, t#} {#u, v#}"
-        using one_step_implies_multp[of "{#u, v#}" "{#s, t#}" _ "{#}"]
+      ultimately have "t\<^sub>C \<approx> t\<^sub>C' \<prec>\<^sub>l t\<^sub>D \<approx> t\<^sub>D'"
+        using literal.order.multiset_extension_if_all_less[of t\<^sub>D "t\<^sub>D \<approx> t\<^sub>D'" "t\<^sub>C \<approx> t\<^sub>C'"]
         by simp
 
-      hence "Pos (Upair s t) \<prec>\<^sub>l Pos (Upair u v)"
-        by (simp add: less\<^sub>l_def)
-
-      moreover hence "\<forall>L \<in># C'. L \<prec>\<^sub>l Pos (Upair u v)"
-        using \<open>\<forall>L \<in># C'. L \<prec>\<^sub>l Pos (Upair s t)\<close>
+      moreover then have "\<forall>L \<in># C'. L \<prec>\<^sub>l t\<^sub>D \<approx> t\<^sub>D'"
+        using C'_less
         by fastforce
 
       ultimately have "C \<prec>\<^sub>c D"
-        using one_step_implies_multp[of D C _ "{#}"] less\<^sub>c_def
-        by (simp add: D_def C_def)
+        using clause.order.multiset_extension_if_all_less[of "t\<^sub>D \<approx> t\<^sub>D'" D C]
+        by (simp add: D C)
 
-      thus False
+      then show False
         using \<open>D \<prec>\<^sub>c C\<close>
         by order
     qed
-    ultimately show "u \<prec>\<^sub>t s"
+
+    ultimately show "t\<^sub>D \<prec>\<^sub>t t\<^sub>C"
       by order
   qed
 qed
 
-lemma termination_rewrite_sys: "wf ((rewrite_sys N C)\<inverse>)"
-proof (rule wf_if_convertible_to_wf)
-  show "wf {(x, y). x \<prec>\<^sub>t y}"
-    using term.order.wfp
-    by (simp add: wfp_def)
-next
-  fix t s
-  assume "(t, s) \<in> (rewrite_sys N C)\<inverse>"
-  hence "(s, t) \<in> rewrite_sys N C"
-    by simp
-  then obtain D where "D \<prec>\<^sub>c C" and "(s, t) \<in> epsilon N D"
-    unfolding rewrite_sys_def using epsilon_filter_le_conv by blast
-  hence "t \<prec>\<^sub>t s"
-    by (auto elim: mem_epsilonE)
-  thus "(t, s) \<in> {(x, y). x \<prec>\<^sub>t y}"
-    by (simp add: )
-qed
+text \<open>The produced rules have no critical pairs: two rules whose left-hand sides overlap are
+  produced by the same clause, since a clause produces no rule whose left-hand side is reducible by
+  the rules of the smaller clauses.\<close>
 
-lemma termination_Union_rewrite_sys: "wf ((\<Union>D \<in> N. rewrite_sys N D)\<inverse>)"
-proof (rule wf_if_convertible_to_wf)
-  show "wf {(x, y). x \<prec>\<^sub>t y}"
-    using term.order.wfp
-    by (simp add: wfp_def)
-next
-  fix t s
-  assume "(t, s) \<in> (\<Union>D \<in> N. rewrite_sys N D)\<inverse>"
+lemma WCR_Union_epsilon: "WCR (rewrite_in_context (\<Union>D \<in> M. epsilon N D))"
+  unfolding ground_critical_pair_theorem
+proof (rule subsetI)
+  fix pair
+  assume "pair \<in> ground_critical_pairs (\<Union>D \<in> M. epsilon N D)"
 
-  hence "(s, t) \<in> (\<Union>D \<in> N. rewrite_sys N D)"
-    by simp
-
-  then obtain C where "C \<in> N" "(s, t) \<in> rewrite_sys N C"
-    by auto
-
-  then obtain D where "D \<prec>\<^sub>c C" and "(s, t) \<in> epsilon N D"
-    unfolding rewrite_sys_def using epsilon_filter_le_conv
+  then obtain c t t\<^sub>1 t\<^sub>2 C\<^sub>1 C\<^sub>2 where
+    pair: "pair = (c\<langle>t\<^sub>2\<rangle>, t\<^sub>1)" and
+    rule\<^sub>1: "(c\<langle>t\<rangle>, t\<^sub>1) \<in> epsilon N C\<^sub>1" and
+    rule\<^sub>2: "(t, t\<^sub>2) \<in> epsilon N C\<^sub>2"
+    unfolding ground_critical_pairs_def
     by blast
 
-  hence "t \<prec>\<^sub>t s"
-    by (auto elim: mem_epsilonE)
+  have epsilon_C\<^sub>1: "epsilon N C\<^sub>1 = {(c\<langle>t\<rangle>, t\<^sub>1)}"
+    using rule\<^sub>1
+    by (rule epsilon_eq_singleton_if_mem)
 
-  thus "(t, s) \<in> {(x, y). x \<prec>\<^sub>t y}"
-    by simp
-qed
+  have epsilon_C\<^sub>2: "epsilon N C\<^sub>2 = {(t, t\<^sub>2)}"
+    using rule\<^sub>2
+    by (rule epsilon_eq_singleton_if_mem)
 
-lemma no_crit_pairs: "{(t1, t2) \<in> ground_critical_pairs (\<Union> (epsilon N2 ` N)). t1 \<noteq> t2} = {}"
-proof (rule ccontr)
-  assume "{(t1, t2).
-    (t1, t2) \<in> ground_critical_pairs (\<Union> (epsilon N2 ` N)) \<and> t1 \<noteq> t2} \<noteq> {}"
-  then obtain c l r1 r2 where
-    "(c\<langle>r2\<rangle>, r1) \<in> ground_critical_pairs (\<Union> (epsilon N2 ` N))" and
-    "c\<langle>r2\<rangle> \<noteq> r1" and
-    rule1_in: "(c\<langle>l\<rangle>, r1) \<in> \<Union> (epsilon N2 ` N)" and
-    rule2_in: "(l, r2) \<in> \<Union> (epsilon N2 ` N)"
-    unfolding ground_critical_pairs_def mem_Collect_eq by blast
-
-  from rule1_in rule2_in obtain C1 C2 where
-    "C1 \<in> N" and rule1_in': "(c\<langle>l\<rangle>, r1) \<in> epsilon N2 C1" and
-    "C2 \<in> N" and rule2_in': "(l, r2) \<in> epsilon N2 C2"
-    by auto
-
-  from rule1_in' obtain C1' where
-    C1_def: "C1 = add_mset (Pos (Upair c\<langle>l\<rangle> r1)) C1'" and
-    C1_max: "is_strictly_maximal (Pos (Upair c\<langle>l\<rangle> r1)) C1" and
-    "r1 \<prec>\<^sub>t c\<langle>l\<rangle>" and
-    l1_irreducible: "c\<langle>l\<rangle> \<in> NF (rewrite_in_context (rewrite_sys N2 C1))"
-    by (auto elim: mem_epsilonE)
-
-  from rule2_in' obtain C2' where
-    C2_def: "C2 = add_mset (Pos (Upair l r2)) C2'" and
-    C2_max: "is_strictly_maximal (Pos (Upair l r2)) C2" and
-    "r2 \<prec>\<^sub>t l"
-    by (auto elim: mem_epsilonE)
-
-  have "epsilon N2 C1 = {(c\<langle>l\<rangle>, r1)}"
-    using rule1_in' epsilon_eq_empty_or_singleton
-    by (metis empty_iff singletonD)
-
-  have "epsilon N2 C2 = {(l, r2)}"
-    using rule2_in' epsilon_eq_empty_or_singleton 
-    by (metis empty_iff singletonD)
-
-  show False
+  show "pair \<in> (rewrite_in_context (\<Union>D \<in> M. epsilon N D))\<^sup>\<down>"
   proof (cases "c = \<box>")
     case True
-    hence "\<not> (c\<langle>l\<rangle> \<prec>\<^sub>t l)" and "\<not> (l \<prec>\<^sub>t c\<langle>l\<rangle>)"
-      by (simp_all add: irreflpD)
 
-    hence "\<not> (C1 \<prec>\<^sub>c C2)" and "\<not> (C2 \<prec>\<^sub>c C1)"
-      using \<open>epsilon N2 C1 = {(c\<langle>l\<rangle>, r1)}\<close> \<open>epsilon N2 C2 = {(l, r2)}\<close>
-        less_trm_iff_less_cls_if_lhs_epsilon
+    then have "\<not> c\<langle>t\<rangle> \<prec>\<^sub>t t" and "\<not> t \<prec>\<^sub>t c\<langle>t\<rangle>"
       by simp_all
 
-    hence "C1 = C2"
+    then have "\<not> C\<^sub>1 \<prec>\<^sub>c C\<^sub>2" and "\<not> C\<^sub>2 \<prec>\<^sub>c C\<^sub>1"
+      using
+        less_trm_iff_less_cls_if_lhs_epsilon[OF epsilon_C\<^sub>2 epsilon_C\<^sub>1]
+        less_trm_iff_less_cls_if_lhs_epsilon[OF epsilon_C\<^sub>1 epsilon_C\<^sub>2]
+      by simp_all
+
+    then have "C\<^sub>1 = C\<^sub>2"
       by order
 
-    hence "r1 = r2"
-      using \<open>epsilon N2 C1 = {(c\<langle>l\<rangle>, r1)}\<close> \<open>epsilon N2 C2 = {(l, r2)}\<close>
+    then have "t\<^sub>1 = t\<^sub>2"
+      using epsilon_C\<^sub>1 epsilon_C\<^sub>2 True
       by simp
 
-    moreover have "r1 \<noteq> r2"
-      using \<open>c\<langle>r2\<rangle> \<noteq> r1\<close>
-      unfolding \<open>c = \<box>\<close>
-      by simp
-
-    ultimately show ?thesis
-      by contradiction
+    then show ?thesis
+      unfolding pair True
+      by auto
   next
     case False
-    hence "l \<prec>\<^sub>t c\<langle>l\<rangle>"
-      by (metis term.order.subterm_property)
 
-    hence "C2 \<prec>\<^sub>c C1"
-      using \<open>epsilon N2 C1 = {(c\<langle>l\<rangle>, r1)}\<close> \<open>epsilon N2 C2 = {(l, r2)}\<close>
-        less_trm_iff_less_cls_if_lhs_epsilon
+    then have "t \<prec>\<^sub>t c\<langle>t\<rangle>"
+      by (rule term.order.subterm_property)
+
+    then have "C\<^sub>2 \<prec>\<^sub>c C\<^sub>1"
+      using less_trm_iff_less_cls_if_lhs_epsilon[OF epsilon_C\<^sub>1 epsilon_C\<^sub>2]
       by simp
 
-    then have "(l, r2) \<in> rewrite_sys N2 C1"
-      by (metis (no_types, lifting) mem_epsilon_iff mem_rewrite_sys_if_less_cls rule2_in')
+    moreover have "C\<^sub>2 \<in> N"
+      using rule\<^sub>2
+      by (auto elim: mem_epsilonE)
 
-    hence "(c\<langle>l\<rangle>, c\<langle>r2\<rangle>) \<in> rewrite_in_context (rewrite_sys N2 C1)"
-      by auto
+    ultimately have "(t, t\<^sub>2) \<in> rewrite_sys N C\<^sub>1"
+      using rule\<^sub>2 mem_rewrite_sys_if_less_cls
+      by blast
 
-    thus False
-      using l1_irreducible
+    then have "(c\<langle>t\<rangle>, c\<langle>t\<^sub>2\<rangle>) \<in> rewrite_in_context (rewrite_sys N C\<^sub>1)"
+      by blast
+
+    moreover have "c\<langle>t\<rangle> \<in> NF (rewrite_in_context (rewrite_sys N C\<^sub>1))"
+      using rule\<^sub>1
+      by (auto elim: mem_epsilonE)
+
+    ultimately show ?thesis
       by auto
   qed
 qed
 
-sublocale ground_critical_pairs
-  by unfold_locales
+text \<open>The candidate models are congruences, so they are models of all clauses entailed by their
+  true clauses.\<close>
 
-lemma WCR_Union_rewrite_sys: "WCR (rewrite_in_context (\<Union>D \<in> N. epsilon N2 D))"
-  unfolding ground_critical_pair_theorem
-proof (intro subsetI ballI)
-  fix tuple
-  assume tuple_in: "tuple \<in> ground_critical_pairs (\<Union> (epsilon N2 ` N))"
+lemma true_clss_if_G_entails:
+  assumes
+    "G_entails N\<^sub>1 N\<^sub>2"
+    "upair ` (rewrite_in_context (\<Union>D \<in> M. epsilon N D))\<^sup>\<down> \<TTurnstile>s N\<^sub>1"
+  shows "upair ` (rewrite_in_context (\<Union>D \<in> M. epsilon N D))\<^sup>\<down> \<TTurnstile>s N\<^sub>2"
+proof -
 
-  obtain t1 t2 where tuple_def: "tuple = (t1, t2)"
-    by fastforce
+  have "SN (rewrite_in_context (\<Union>D \<in> M. epsilon N D))"
+    using rhs_lt_lhs_if_mem_Union_epsilon
+    by (rule SN_rewrite_in_context)
 
-  moreover have "(t1, t2) \<in> (rewrite_in_context (\<Union> (epsilon N2 ` N)))\<^sup>\<down>" if "t1 = t2"
-    using that
-    by auto
+  then have "trans ((rewrite_in_context (\<Union>D \<in> M. epsilon N D))\<^sup>\<down>)"
+    using WCR_Union_epsilon
+    by (rule trans_join)
 
-  moreover have False if "t1 \<noteq> t2"
-    using that tuple_def tuple_in no_crit_pairs 
-    by simp
-
-  ultimately show "tuple \<in> (rewrite_in_context (\<Union> (epsilon N2 ` N)))\<^sup>\<down>"
-    by (cases "t1 = t2") simp_all
+  then show ?thesis
+    using
+      assms refl_join sym_join
+      compatible_with_context_join[OF compatible_with_context_rewrite_in_context]
+    unfolding G_entails_def
+    by blast
 qed
 
 lemma
   assumes
     "D \<preceq>\<^sub>c C" and
-    E\<^sub>C_eq: "epsilon N C = {(s, t)}" and
+    epsilon_C: "epsilon N C = {(t\<^sub>C, t\<^sub>C')}" and
     L_in: "L \<in># D" and
-    topmost_trms_of_L: "mset_uprod (atm_of L) = {#u, v#}"
+    L: "mset_uprod (atm_of L) = {#t\<^sub>1, t\<^sub>2#}"
   shows
-    lesseq_trm_if_pos: "is_pos L \<Longrightarrow> u \<preceq>\<^sub>t s" and
-    less_trm_if_neg: "is_neg L \<Longrightarrow> u \<prec>\<^sub>t s"
+    less_eq_trm_if_pos: "is_pos L \<Longrightarrow> t\<^sub>1 \<preceq>\<^sub>t t\<^sub>C" and
+    less_trm_if_neg: "is_neg L \<Longrightarrow> t\<^sub>1 \<prec>\<^sub>t t\<^sub>C"
 proof -
-  from E\<^sub>C_eq have "(s, t) \<in> epsilon N C"
+
+  have "(t\<^sub>C, t\<^sub>C') \<in> epsilon N C"
+    using epsilon_C
     by simp
+
   then obtain C' where
-    C_def: "C = add_mset (Pos (Upair s t)) C'" and
-    C_max_lit: "is_strictly_maximal (Pos (Upair s t)) C" and
-    "t \<prec>\<^sub>t s"
+    C: "C = add_mset (t\<^sub>C \<approx> t\<^sub>C') C'" and
+    C_max: "is_strictly_maximal (t\<^sub>C \<approx> t\<^sub>C') C" and
+    "t\<^sub>C' \<prec>\<^sub>t t\<^sub>C"
     by (auto elim: mem_epsilonE)
 
-  have "Pos (Upair s t) \<prec>\<^sub>l L" if "is_pos L" and "\<not> u \<preceq>\<^sub>t s"
+  have "t\<^sub>C \<approx> t\<^sub>C' \<prec>\<^sub>l L" if "is_pos L" and "\<not> t\<^sub>1 \<preceq>\<^sub>t t\<^sub>C"
   proof -
-    from that(2) have "s \<prec>\<^sub>t u"
+
+    have "t\<^sub>C \<prec>\<^sub>t t\<^sub>1"
+      using that(2)
       by order
 
-    hence "multp (\<prec>\<^sub>t) {#s, t#} {#u, v#}"
-      using \<open>t \<prec>\<^sub>t s\<close>
+    then have "multp (\<prec>\<^sub>t) {#t\<^sub>C, t\<^sub>C'#} {#t\<^sub>1, t\<^sub>2#}"
+      using \<open>t\<^sub>C' \<prec>\<^sub>t t\<^sub>C\<close>
       by (smt (verit, del_insts) add.right_neutral empty_iff insert_iff one_step_implies_multp
           set_mset_add_mset_insert set_mset_empty transpD term.order.transp
           union_mset_add_mset_right)
 
-    with that(1) show "s \<approx> t \<prec>\<^sub>l L"
-      using topmost_trms_of_L
+    then show ?thesis
+      using that(1) L
       by (cases L) (simp_all add: less\<^sub>l_def)
   qed
 
-  moreover have "s \<approx> t \<prec>\<^sub>l L" if "is_neg L" and "\<not> u \<prec>\<^sub>t s"
+  moreover have "t\<^sub>C \<approx> t\<^sub>C' \<prec>\<^sub>l L" if "is_neg L" and "\<not> t\<^sub>1 \<prec>\<^sub>t t\<^sub>C"
   proof -
-    from that(2) have "s \<preceq>\<^sub>t u"
+
+    have "t\<^sub>C \<preceq>\<^sub>t t\<^sub>1"
+      using that(2)
       by order
 
-    have "multp (\<prec>\<^sub>t) {#s, t#} {#u, v, u, v#}"
-    proof(cases "s \<prec>\<^sub>t u")
+    have "multp (\<prec>\<^sub>t) {#t\<^sub>C, t\<^sub>C'#} {#t\<^sub>1, t\<^sub>2, t\<^sub>1, t\<^sub>2#}"
+    proof (cases "t\<^sub>C \<prec>\<^sub>t t\<^sub>1")
       case True
 
       then show ?thesis
         using
-          \<open>t \<prec>\<^sub>t s\<close> 
+          \<open>t\<^sub>C' \<prec>\<^sub>t t\<^sub>C\<close>
           multp_add_mset[OF term.order.asymp term.order.transp]
           multp_singleton_left[OF term.order.transp]
         by force
     next
       case False
-      then have "s = u"
-        using \<open>s \<preceq>\<^sub>t u\<close>
+
+      then have "t\<^sub>C = t\<^sub>1"
+        using \<open>t\<^sub>C \<preceq>\<^sub>t t\<^sub>1\<close>
         by order
 
       then show ?thesis
-        using \<open>t \<prec>\<^sub>t s\<close>
+        using \<open>t\<^sub>C' \<prec>\<^sub>t t\<^sub>C\<close>
         by auto
     qed
 
-    with that(1) show "s \<approx> t \<prec>\<^sub>l L"
-      using topmost_trms_of_L
+    then show ?thesis
+      using that(1) L
       by (cases L) (simp_all add: less\<^sub>l_def)
   qed
 
-  moreover have False if "s \<approx> t \<prec>\<^sub>l L"
+  moreover have False if "t\<^sub>C \<approx> t\<^sub>C' \<prec>\<^sub>l L"
   proof -
+
     have "C \<prec>\<^sub>c D"
       unfolding less\<^sub>c_def
     proof (rule multp_if_maximal_of_lhs_is_less)
-      show "s \<approx> t \<in># C"
-        by (simp add: C_def)
+
+      show "t\<^sub>C \<approx> t\<^sub>C' \<in># C"
+        by (simp add: C)
     next
+
       show "L \<in># D"
-        using L_in
-        by simp
+        by (rule L_in)
     next
-      show "is_maximal (s \<approx> t) C"
-        using is_maximal_if_is_strictly_maximal[OF C_max_lit].
+
+      show "is_maximal (t\<^sub>C \<approx> t\<^sub>C') C"
+        using C_max
+        by (rule is_maximal_if_is_strictly_maximal)
     next
-      show "s \<approx> t \<prec>\<^sub>l L"
-        using that .
+
+      show "t\<^sub>C \<approx> t\<^sub>C' \<prec>\<^sub>l L"
+        by (rule that)
     qed simp_all
 
-    with \<open>D \<preceq>\<^sub>c C\<close> show False
+    then show False
+      using \<open>D \<preceq>\<^sub>c C\<close>
       by order
   qed
 
-  ultimately show "is_pos L \<Longrightarrow> u \<preceq>\<^sub>t s" and "is_neg L \<Longrightarrow> u \<prec>\<^sub>t s"
+  ultimately show "is_pos L \<Longrightarrow> t\<^sub>1 \<preceq>\<^sub>t t\<^sub>C" and "is_neg L \<Longrightarrow> t\<^sub>1 \<prec>\<^sub>t t\<^sub>C"
     by argo+
 qed
 
-lemma less_trm_const_lhs_if_mem_rewrite_inside_gctxt:
-  fixes t t1 t2 r
-  assumes
-    rule_in: "(t1, t2) \<in> rewrite_in_context r" and
-    ball_lt_lhs: "\<And>t1 t2. (t1, t2) \<in> r \<Longrightarrow> t \<prec>\<^sub>t t1"
-  shows "t \<prec>\<^sub>t t1"
-proof -
-  from rule_in obtain c t1' t2' where
-    rule_in': "(t1', t2') \<in> r" and
-    l_def: "t1 = c\<langle>t1'\<rangle>" and
-    r_def: "t2 = c\<langle>t2'\<rangle>"
-    unfolding rewrite_in_context_def by fast
-
-  show ?thesis
-    using ball_lt_lhs[OF rule_in'] term.order.less_eq_subterm_property[of t1' c] l_def
-    by order
-qed
-
 lemma split_Union_epsilon:
-  assumes D_in: "D \<in> N"
-  shows "(\<Union>C \<in> N. epsilon N C) =
-    rewrite_sys N D \<union> epsilon N D \<union> (\<Union>C \<in> {C \<in> N. D \<prec>\<^sub>c C}. epsilon N C)"
-proof -
-  have "N = {C \<in> N. C \<prec>\<^sub>c D} \<union> {D} \<union> {C \<in> N. D \<prec>\<^sub>c C}"
-  proof (rule partition_set_around_element)
-    show "totalp_on N (\<prec>\<^sub>c)"
-      using clause.order.totalp_on_less .
-  next
-    show "D \<in> N"
-      using D_in
-      by simp
-  qed
-  hence "(\<Union>C \<in> N. epsilon N C) =
-      (\<Union>C \<in> {C \<in> N. C \<prec>\<^sub>c D}. epsilon N C) \<union> epsilon N D \<union> (\<Union>C \<in> {C \<in> N. D \<prec>\<^sub>c C}. epsilon N C)"
-    by auto
-
-  thus "(\<Union>C \<in> N. epsilon N C) =
-    rewrite_sys N D \<union> epsilon N D \<union> (\<Union>C \<in> {C \<in> N. D \<prec>\<^sub>c C}. epsilon N C)"
-    using epsilon_filter_le_conv rewrite_sys_def
-    by simp
-qed
-
-lemma split_Union_epsilon':
-  assumes D_in: "D \<in> N"
-  shows "(\<Union>C \<in> N. epsilon N C) = rewrite_sys N D \<union> (\<Union>C \<in> {C \<in> N. D \<preceq>\<^sub>c C}. epsilon N C)"
-  using split_Union_epsilon[OF D_in] D_in
-  by auto
+  assumes "C \<in> N"
+  shows
+    "(\<Union>D \<in> N. epsilon N D) = rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> {D \<in> N. C \<prec>\<^sub>c D}. epsilon N D)"
+  using assms clause.order.less_linear
+  unfolding rewrite_sys_eq
+  by blast
 
 lemma split_rewrite_sys:
-  assumes "C \<in> N" and D_in: "D \<in> N" and "D \<prec>\<^sub>c C"
-  shows "rewrite_sys N C = rewrite_sys N D \<union> (\<Union>C' \<in> {C' \<in> N. D \<preceq>\<^sub>c C' \<and> C' \<prec>\<^sub>c C}. epsilon N C')"
+  assumes "C \<in> N" "C \<prec>\<^sub>c D"
+  shows
+    "rewrite_sys N D =
+      rewrite_sys N C \<union> epsilon N C \<union> (\<Union>C' \<in> {C' \<in> N. C \<prec>\<^sub>c C' \<and> C' \<prec>\<^sub>c D}. epsilon N C')"
+  using assms clause.order.less_linear clause.order.less_trans
+  unfolding rewrite_sys_eq
+  by blast
+
+lemma true_cls_if_productive_epsilon:
+  assumes "epsilon N C = {(t, t')}"
+  shows "upair ` (rewrite_in_context (rewrite_sys N C \<union> epsilon N C))\<^sup>\<down> \<TTurnstile> C"
 proof -
-  have "{D \<in> N. D \<prec>\<^sub>c C} =
-        {y \<in> {D \<in> N. D \<prec>\<^sub>c C}. y \<prec>\<^sub>c D} \<union> {D} \<union> {y \<in> {D \<in> N. D \<prec>\<^sub>c C}. D \<prec>\<^sub>c y}"
-  proof (rule partition_set_around_element)
-    show "totalp_on {D \<in> N. D \<prec>\<^sub>c C} (\<prec>\<^sub>c)"
-      using clause.order.totalp_on_less .
-  next
-    from D_in \<open>D \<prec>\<^sub>c C\<close> show "D \<in> {D \<in> N. D \<prec>\<^sub>c C}"
-      by simp
-  qed
 
-  also have "\<dots> = {x \<in> N. x \<prec>\<^sub>c C \<and> x \<prec>\<^sub>c D} \<union> {D} \<union> {x \<in> N. D \<prec>\<^sub>c x \<and> x \<prec>\<^sub>c C}"
-    by auto
+  have rule: "(t, t') \<in> epsilon N C"
+    using assms
+    by simp
 
-  also have "\<dots> = {x \<in> N. x \<prec>\<^sub>c D} \<union> {D} \<union> {x \<in> N. D \<prec>\<^sub>c x \<and> x \<prec>\<^sub>c C}"
-    using \<open>D \<prec>\<^sub>c C\<close> clause.order.less_trans
+  then obtain C' where C: "C = add_mset (t \<approx> t') C'"
+    by (elim mem_epsilonE) auto
+
+  have "t \<approx> t' \<in># C"
+    unfolding C
+    by simp
+
+  moreover have "Upair t t' \<in> upair ` (rewrite_in_context (rewrite_sys N C \<union> epsilon N C))\<^sup>\<down>"
+    unfolding uprod_mem_image_iff_prod_mem[OF sym_join]
+    using rule mem_rewrite_in_context_if_mem_rewrite_rules
     by blast
 
-  finally have Collect_N_lt_C: "{x \<in> N. x \<prec>\<^sub>c C} = {x \<in> N. x \<prec>\<^sub>c D} \<union> {x \<in> N. D \<preceq>\<^sub>c x \<and> x \<prec>\<^sub>c C}"
-    by auto
-
-  have "rewrite_sys N C = (\<Union>C' \<in> {D \<in> N. D \<prec>\<^sub>c C}. epsilon N C')"
-    using epsilon_filter_le_conv
-    by (simp add: rewrite_sys_def)
-
-  also have "\<dots> = (\<Union>C' \<in> {x \<in> N. x \<prec>\<^sub>c D}. epsilon N C') \<union> (\<Union>C' \<in> {x \<in> N. D \<preceq>\<^sub>c x \<and> x \<prec>\<^sub>c C}. epsilon N C')"
-    unfolding Collect_N_lt_C
-    by simp
-
-  finally show "rewrite_sys N C = rewrite_sys N D \<union> \<Union> (epsilon N ` {C' \<in> N. D \<preceq>\<^sub>c C' \<and> C' \<prec>\<^sub>c C})"
-    using epsilon_filter_le_conv
-    unfolding rewrite_sys_def
-    by simp
+  ultimately show ?thesis
+    by (rule pos_literal_in_imp_true_cls)
 qed
 
-lemma lift_entailment_to_Union:
-  fixes N D
-  defines "R\<^sub>D \<equiv> rewrite_sys N D"
+text \<open>A clause that is true in the rules produced up to it stays true when the rules of greater
+  clauses are added: their left-hand sides are greater than the terms of its negative literals.\<close>
+
+lemma lift_entailment_to_greater_clauses:
   assumes
-    D_in: "D \<in> N" and
-    R\<^sub>D_entails_D: "upair ` (rewrite_in_context R\<^sub>D)\<^sup>\<down> \<TTurnstile> D"
+    C_true: "upair ` (rewrite_in_context (rewrite_sys N C \<union> epsilon N C))\<^sup>\<down> \<TTurnstile> C" and
+    greater: "\<And>D. D \<in> M \<Longrightarrow> C \<prec>\<^sub>c D"
   shows
-    "upair ` (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down> \<TTurnstile> D" and
-    "\<And>C. C \<in> N \<Longrightarrow> D \<prec>\<^sub>c C \<Longrightarrow> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> D"
+    "upair ` (rewrite_in_context (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> M. epsilon N D)))\<^sup>\<down> \<TTurnstile> C"
 proof -
-  from R\<^sub>D_entails_D obtain L s t where
-    L_in: "L \<in># D" and
-    L_eq_disj_L_eq: "L = Pos (Upair s t) \<and> (s, t) \<in> (rewrite_in_context R\<^sub>D)\<^sup>\<down> \<or>
-     L = Neg (Upair s t) \<and> (s, t) \<notin> (rewrite_in_context R\<^sub>D)\<^sup>\<down>"
-    unfolding true_cls_def true_lit_iff
-    by (metis (no_types, opaque_lifting) image_iff prod.case surj_pair uprod_exhaust)
 
-  from L_eq_disj_L_eq show
-    "upair ` (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down> \<TTurnstile> D" and
-    "\<And>C. C \<in> N \<Longrightarrow> D \<prec>\<^sub>c C \<Longrightarrow> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> D"
-    unfolding atomize_all atomize_conj atomize_imp
-  proof (elim disjE conjE)
-    assume L_def: "L = Pos (Upair s t)" and "(s, t) \<in> (rewrite_in_context R\<^sub>D)\<^sup>\<down>"
-    have "R\<^sub>D \<subseteq> (\<Union>D \<in> N. epsilon N D)" and
-      "\<forall>C. C \<in> N \<longrightarrow> D \<prec>\<^sub>c C \<longrightarrow> R\<^sub>D \<subseteq> rewrite_sys N C"
-      unfolding R\<^sub>D_def rewrite_sys_def
-      using D_in clause.order.transp_on_less[THEN transpD]
-      using epsilon_filter_le_conv
-      by (auto intro: Collect_mono)
+  obtain L where
+    L_in: "L \<in># C" and
+    L_true: "upair ` (rewrite_in_context (rewrite_sys N C \<union> epsilon N C))\<^sup>\<down> \<TTurnstile>l L"
+    using C_true
+    unfolding true_cls_def
+    by blast
 
-    hence "rewrite_in_context R\<^sub>D \<subseteq> rewrite_in_context (\<Union>D \<in> N. epsilon N D)" and
-      "\<forall>C. C \<in> N \<longrightarrow> D \<prec>\<^sub>c C \<longrightarrow> rewrite_in_context R\<^sub>D \<subseteq> rewrite_in_context (rewrite_sys N C)"
-      by (auto intro!: rewrite_in_context_mono)
+  show ?thesis
+  proof (cases L)
+    case (Pos a)
 
-    hence "(s, t) \<in> (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down>" and
-      "\<forall>C. C \<in> N \<longrightarrow> D \<prec>\<^sub>c C \<longrightarrow> (s, t) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-      by (auto intro!: join_mono intro: set_mp[OF _ \<open>(s, t) \<in> (rewrite_in_context R\<^sub>D)\<^sup>\<down>\<close>])
+    obtain t\<^sub>1 t\<^sub>2 where L: "L = t\<^sub>1 \<approx> t\<^sub>2"
+      using Pos
+      by (metis uprod_exhaust)
 
-    thus "upair ` (rewrite_in_context (\<Union> (epsilon N ` N)))\<^sup>\<down> \<TTurnstile> D \<and>
-      (\<forall>C. C \<in> N \<longrightarrow> D \<prec>\<^sub>c C \<longrightarrow> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> D)"
-      unfolding true_cls_def true_lit_iff
-      using L_in L_def by blast
+    have "(t\<^sub>1, t\<^sub>2) \<in> (rewrite_in_context (rewrite_sys N C \<union> epsilon N C))\<^sup>\<down>"
+      using L_true
+      unfolding L true_lit_uprod_iff_true_lit_prod[OF sym_join]
+      by simp
+
+    then have
+      "(t\<^sub>1, t\<^sub>2) \<in> (rewrite_in_context (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> M. epsilon N D)))\<^sup>\<down>"
+      using join_mono rewrite_in_context_mono
+      by (metis subsetD sup_ge1)
+
+    then have
+      "Upair t\<^sub>1 t\<^sub>2 \<in>
+        upair ` (rewrite_in_context (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> M. epsilon N D)))\<^sup>\<down>"
+      unfolding uprod_mem_image_iff_prod_mem[OF sym_join] .
+
+    then show ?thesis
+      using L_in
+      unfolding L
+      by blast
   next
-    have "(t1, t2) \<in> R\<^sub>D \<Longrightarrow> t2 \<prec>\<^sub>t t1" for t1 t2
-      by (auto simp: R\<^sub>D_def rewrite_sys_def elim: mem_epsilonE)
+    case (Neg a)
 
-    hence ball_R\<^sub>D_rhs_lt_lhs: "(t1, t2) \<in> rewrite_in_context R\<^sub>D \<Longrightarrow> t2 \<prec>\<^sub>t t1" for t1 t2
-      by (smt (verit, ccfv_SIG) Pair_inject term.order.context_compatibility mem_Collect_eq
-          rewrite_in_context_def)
+    obtain t\<^sub>1 t\<^sub>2 where L: "L = t\<^sub>1 !\<approx> t\<^sub>2"
+      using Neg
+      by (metis uprod_exhaust)
 
-    assume L_def: "L = Neg (Upair s t)" and "(s, t) \<notin> (rewrite_in_context R\<^sub>D)\<^sup>\<down>"
-
-    have "(s, t) \<in> (rewrite_in_context R\<^sub>D \<union> rewrite_in_context (\<Union>C \<in> {C \<in> N. D \<preceq>\<^sub>c C}. epsilon N C))\<^sup>\<down> \<longleftrightarrow>
-      (s, t) \<in> (rewrite_in_context R\<^sub>D)\<^sup>\<down>"
-    proof (rule mem_join_union_iff_mem_join_lhs')
-      show "\<And>t1 t2. (t1, t2) \<in> rewrite_in_context R\<^sub>D \<Longrightarrow> t2 \<prec>\<^sub>t t1"
-        using ball_R\<^sub>D_rhs_lt_lhs by simp
-    next
-      have ball_Rinf_minus_lt_lhs: "s \<prec>\<^sub>t fst rule \<and> t \<prec>\<^sub>t fst rule"
-        if rule_in: "rule \<in> (\<Union>C \<in> {C \<in> N. D \<preceq>\<^sub>c C}. epsilon N C)"
-        for rule
-      proof -
-        from rule_in obtain C where
-          "C \<in> N" and "D \<preceq>\<^sub>c C" and "rule \<in> epsilon N C"
-          by auto
-
-        have epsilon_C_eq: "epsilon N C = {(fst rule, snd rule)}"
-          using \<open>rule \<in> epsilon N C\<close> epsilon_eq_empty_or_singleton by force
-
-        show ?thesis
-          using less_trm_if_neg[OF \<open>D \<preceq>\<^sub>c C\<close> epsilon_C_eq L_in]
-          by (simp add: L_def)
-      qed
-
-      show "\<And>t1 t2. (t1, t2) \<in> rewrite_in_context (\<Union> (epsilon N ` {C \<in> N. (\<prec>\<^sub>c)\<^sup>=\<^sup>= D C})) \<Longrightarrow>
-        s \<prec>\<^sub>t t1 \<and> t \<prec>\<^sub>t t1"
-        using less_trm_const_lhs_if_mem_rewrite_inside_gctxt
-        using ball_Rinf_minus_lt_lhs
-        by force
-    qed
+    have "(t\<^sub>1, t\<^sub>2) \<notin> (rewrite_in_context (rewrite_sys N C \<union> epsilon N C))\<^sup>\<down>"
+      using L_true
+      unfolding L true_lit_uprod_iff_true_lit_prod[OF sym_join]
+      by simp
 
     moreover have
-      "(s, t) \<in> (rewrite_in_context R\<^sub>D \<union> rewrite_in_context (\<Union>C' \<in> {C' \<in> N. D \<preceq>\<^sub>c C' \<and> C' \<prec>\<^sub>c C}. epsilon N C'))\<^sup>\<down> \<longleftrightarrow>
-       (s, t) \<in> (rewrite_in_context R\<^sub>D)\<^sup>\<down>"
-      if "C \<in> N" and "D \<prec>\<^sub>c C"
-      for C
-    proof (rule mem_join_union_iff_mem_join_lhs')
-      show "\<And>t1 t2. (t1, t2) \<in> rewrite_in_context R\<^sub>D \<Longrightarrow> t2 \<prec>\<^sub>t t1"
-        using ball_R\<^sub>D_rhs_lt_lhs by simp
+      "(t\<^sub>1, t\<^sub>2) \<in> (rewrite_in_context (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> M. epsilon N D)))\<^sup>\<down> \<longleftrightarrow>
+        (t\<^sub>1, t\<^sub>2) \<in> (rewrite_in_context (rewrite_sys N C \<union> epsilon N C))\<^sup>\<down>"
+    proof (rule mem_join_rewrite_in_context_union_iff_lhs)
+
+      show "\<And>t t'. (t, t') \<in> rewrite_sys N C \<union> epsilon N C \<Longrightarrow> t' \<prec>\<^sub>t t"
+        using rhs_lt_lhs_if_mem_rewrite_sys rhs_lt_lhs_if_mem_epsilon
+        by blast
     next
-      have ball_lt_lhs: "s \<prec>\<^sub>t t1 \<and> t \<prec>\<^sub>t t1"
-        if "C \<in> N" and "D \<prec>\<^sub>c C" and
-          rule_in: "(t1, t2) \<in> (\<Union>C' \<in> {C' \<in> N. D \<preceq>\<^sub>c C' \<and> C' \<prec>\<^sub>c C}. epsilon N C')"
-        for C t1 t2
-      proof -
-        from rule_in obtain C' where
-          "C' \<in> N" and "D \<preceq>\<^sub>c C'" and "C' \<prec>\<^sub>c C" and "(t1, t2) \<in> epsilon N C'"
-          by (auto simp: rewrite_sys_def)
+      fix t t'
+      assume "(t, t') \<in> (\<Union>D \<in> M. epsilon N D)"
 
-        have epsilon_C'_eq: "epsilon N C' = {(t1, t2)}"
-          using \<open>(t1, t2) \<in> epsilon N C'\<close> epsilon_eq_empty_or_singleton 
-          by (metis insert_absorb singletonD)
+      then obtain D where "D \<in> M" and rule: "(t, t') \<in> epsilon N D"
+        by blast
 
-        show ?thesis
-          using less_trm_if_neg[OF \<open>D \<preceq>\<^sub>c C'\<close> epsilon_C'_eq L_in]
-          by (simp add: L_def)
-      qed
+      have "C \<preceq>\<^sub>c D"
+        using greater[OF \<open>D \<in> M\<close>]
+        by simp
 
-      show "\<And>t1 t2. (t1, t2) \<in> rewrite_in_context (\<Union> (epsilon N ` {C' \<in> N. (\<prec>\<^sub>c)\<^sup>=\<^sup>= D C' \<and> C' \<prec>\<^sub>c C})) \<Longrightarrow>
-        s \<prec>\<^sub>t t1 \<and> t \<prec>\<^sub>t t1"
-        using less_trm_const_lhs_if_mem_rewrite_inside_gctxt
-        using ball_lt_lhs[OF that(1,2)]
-        by (metis (no_types, lifting))
+      then show "t\<^sub>1 \<prec>\<^sub>t t \<and> t\<^sub>2 \<prec>\<^sub>t t"
+        using less_trm_if_neg[OF _ epsilon_eq_singleton_if_mem[OF rule] L_in]
+        by (simp add: L)
     qed
 
-    ultimately have "(s, t) \<notin> (rewrite_in_context R\<^sub>D \<union> rewrite_in_context (\<Union>C \<in> {C \<in> N. D \<preceq>\<^sub>c C}. epsilon N C))\<^sup>\<down>" and
-      "\<forall>C. C \<in> N \<longrightarrow> D \<prec>\<^sub>c C \<longrightarrow>
-        (s, t) \<notin> (rewrite_in_context R\<^sub>D \<union> rewrite_in_context (\<Union>C' \<in> {C' \<in> N. D \<preceq>\<^sub>c C' \<and> C' \<prec>\<^sub>c C}. epsilon N C'))\<^sup>\<down>"
-      using \<open>(s, t) \<notin> (rewrite_in_context R\<^sub>D)\<^sup>\<down>\<close> by simp_all
+    ultimately have
+      "(t\<^sub>1, t\<^sub>2) \<notin> (rewrite_in_context (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> M. epsilon N D)))\<^sup>\<down>"
+      by blast
 
-    hence "(s, t) \<notin> (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down>" and
-      "\<forall>C. C \<in> N \<longrightarrow> D \<prec>\<^sub>c C \<longrightarrow> (s, t) \<notin> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-      using split_Union_epsilon'[OF D_in, folded R\<^sub>D_def]
-      using split_rewrite_sys[OF _ D_in, folded R\<^sub>D_def]
-      by (simp_all add: rewrite_in_context_union)
+    then have
+      "Upair t\<^sub>1 t\<^sub>2 \<notin>
+        upair ` (rewrite_in_context (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> M. epsilon N D)))\<^sup>\<down>"
+      unfolding uprod_mem_image_iff_prod_mem[OF sym_join] .
 
-    hence "(Upair s t) \<notin> upair ` (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down>" and
-      "\<forall>C. C \<in> N \<longrightarrow> D \<prec>\<^sub>c C \<longrightarrow> (Upair s t) \<notin> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-      unfolding atomize_conj
-      by (meson sym_join true_lit_simps(2) true_lit_uprod_iff_true_lit_prod(2))
-
-    thus "upair ` (rewrite_in_context (\<Union> (epsilon N ` N)))\<^sup>\<down> \<TTurnstile> D \<and>
-    (\<forall>C. C \<in> N \<longrightarrow> D \<prec>\<^sub>c C \<longrightarrow> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> D)"
-      unfolding true_cls_def true_lit_iff
-      using L_in L_def
+    then show ?thesis
+      using L_in
+      unfolding L
       by blast
   qed
 qed
 
-lemma
-  assumes productive: "epsilon N C = {(l, r)}"
+text \<open>The other literals of a productive clause stay false when the rules of greater clauses are
+  added: their terms are not greater than the left-hand side of the produced rule, which is smaller
+  than the left-hand sides of the added rules.\<close>
+
+lemma false_cls_if_productive_epsilon:
+  assumes
+    productive: "epsilon N C = {(t, t')}" and
+    greater: "\<And>D. D \<in> M \<Longrightarrow> C \<prec>\<^sub>c D"
   shows
-    true_cls_if_productive_epsilon:
-      "upair ` (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down> \<TTurnstile> C"
-      "\<And>D. D \<in> N \<Longrightarrow> C \<prec>\<^sub>c D \<Longrightarrow> upair ` (rewrite_in_context (rewrite_sys N D))\<^sup>\<down> \<TTurnstile> C" and
-    false_cls_if_productive_epsilon:
-      "\<not> upair ` (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down> \<TTurnstile> C - {#l \<approx> r#}"
-      "\<And>D. D \<in> N \<Longrightarrow> C \<prec>\<^sub>c D \<Longrightarrow> \<not> upair ` (rewrite_in_context (rewrite_sys N D))\<^sup>\<down> \<TTurnstile> C - {#l \<approx> r#}"
+    "\<not> upair ` (rewrite_in_context (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> M. epsilon N D)))\<^sup>\<down> \<TTurnstile>
+      C - {#t \<approx> t'#}"
 proof -
-  from productive have "(l, r) \<in> epsilon N C"
+
+  have rule: "(t, t') \<in> epsilon N C"
+    using productive
     by simp
 
   then obtain C' where
-    C_in: "C \<in> N" and
-    C_def: "C = add_mset (l \<approx> r) C'" and
-    "select C = {#}" and
-    "is_strictly_maximal (l \<approx> r) C" and
-    "r \<prec>\<^sub>t l" and
-    e: "\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C" and
-    f: "\<not> upair ` (rewrite_in_context (insert (l, r) (rewrite_sys N C)))\<^sup>\<down> \<TTurnstile> C'" and
-    "l \<in> NF (rewrite_in_context (rewrite_sys N C))"
-    by (rule mem_epsilonE) blast
+    C: "C = add_mset (t \<approx> t') C'" and
+    "t' \<prec>\<^sub>t t" and
+    C'_false: "\<not> upair ` (rewrite_in_context (insert (t, t') (rewrite_sys N C)))\<^sup>\<down> \<TTurnstile> C'"
+    by (elim mem_epsilonE) auto
 
-  have "(l, r) \<in> (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down>"
-    using C_in \<open>(l, r) \<in> epsilon N C\<close> mem_rewrite_in_context_if_mem_rewrite_rules
-    by blast
-
-  thus "upair ` (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down> \<TTurnstile> C"
-    using C_def
-    by blast
-
-  have "rewrite_in_context (\<Union>D \<in> N. epsilon N D) =
-        rewrite_in_context (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> {D \<in> N. C \<prec>\<^sub>c D}. epsilon N D))"
-    using split_Union_epsilon[OF C_in]
-    by simp
-
-  also have "\<dots> =
-    rewrite_in_context (rewrite_sys N C \<union> epsilon N C) \<union>
-    rewrite_in_context (\<Union>D \<in> {D \<in> N. C \<prec>\<^sub>c D}. epsilon N D)"
-    by (simp add: rewrite_in_context_union)
-
-  finally have rewrite_inside_gctxt_Union_epsilon_eq:
-    "rewrite_in_context (\<Union>D \<in> N. epsilon N D) =
-      rewrite_in_context (insert (l, r) (rewrite_sys N C)) \<union>
-      rewrite_in_context (\<Union>D \<in> {D \<in> N. C \<prec>\<^sub>c D}. epsilon N D)"
+  have rules: "rewrite_sys N C \<union> epsilon N C = insert (t, t') (rewrite_sys N C)"
     unfolding productive
-    by simp
-
-  have mem_join_union_iff_mem_lhs:"(t1, t2) \<in> (rewrite_in_context (insert (l, r) (rewrite_sys N C)) \<union>
-    rewrite_in_context (\<Union>D \<in> {D \<in> N. C \<prec>\<^sub>c D}. epsilon N D))\<^sup>\<down> \<longleftrightarrow>
-    (t1, t2) \<in> (rewrite_in_context (insert (l, r) (rewrite_sys N C)))\<^sup>\<down>"
-    if "t1 \<preceq>\<^sub>t l" and "t2 \<preceq>\<^sub>t l"
-    for t1 t2
-  proof (rule mem_join_union_iff_mem_join_lhs')
-    fix s1 s2 assume "(s1, s2) \<in> rewrite_in_context (insert (l, r) (rewrite_sys N C))"
-
-    moreover have "s2 \<prec>\<^sub>t s1" if "(s1, s2) \<in> rewrite_in_context {(l, r)}"
-    proof (rule rhs_lt_lhs_if_rule_in_rewrite_in_context[OF that])
-      show "\<And>s1 s2. (s1, s2) \<in> {(l, r)} \<Longrightarrow> s2 \<prec>\<^sub>t s1"
-        using \<open>r \<prec>\<^sub>t l\<close>
-        by simp
-    qed simp_all
-
-    moreover have "s2 \<prec>\<^sub>t s1" if "(s1, s2) \<in> rewrite_in_context (rewrite_sys N C)"
-    proof (rule rhs_lt_lhs_if_rule_in_rewrite_in_context[OF that])
-      show "\<And>s1 s2. (s1, s2) \<in> rewrite_sys N C \<Longrightarrow> s2 \<prec>\<^sub>t s1"
-        by (simp add: rhs_lt_lhs_if_mem_rewrite_sys)
-    qed simp
-
-    ultimately show "s2 \<prec>\<^sub>t s1"
-      using rewrite_in_context_union[of "{(l, r)}", simplified] by blast
-  next
-    have ball_lt_lhs: "t1 \<prec>\<^sub>t s1 \<and> t2 \<prec>\<^sub>t s1"
-      if rule_in: "(s1, s2) \<in> (\<Union>D \<in> {D \<in> N. C \<prec>\<^sub>c D}. epsilon N D)"
-      for s1 s2
-    proof -
-      from rule_in obtain D where
-        "D \<in> N" and "C \<prec>\<^sub>c D" and "(s1, s2) \<in> epsilon N D"
-        by (auto simp: rewrite_sys_def)
-
-      have E\<^sub>D_eq: "epsilon N D = {(s1, s2)}"
-        using \<open>(s1, s2) \<in> epsilon N D\<close> epsilon_eq_empty_or_singleton by force
-
-      have "l \<prec>\<^sub>t s1"
-        using \<open>C \<prec>\<^sub>c D\<close>
-        using less_trm_iff_less_cls_if_lhs_epsilon[OF E\<^sub>D_eq productive]
-        by metis
-
-      with \<open>t1 \<preceq>\<^sub>t l\<close> \<open>t2 \<preceq>\<^sub>t l\<close> show ?thesis
-        by (metis reflclp_iff transpD term.order.transp)
-    qed
-    thus "\<And>l r. (l, r) \<in> rewrite_in_context (\<Union> (epsilon N ` {D \<in> N. C \<prec>\<^sub>c D})) \<Longrightarrow> t1 \<prec>\<^sub>t l \<and> t2 \<prec>\<^sub>t l"
-      using rewrite_inside_gctxt_Union_epsilon_eq
-      using less_trm_const_lhs_if_mem_rewrite_inside_gctxt
-      by presburger
-  qed
-
-  have neg_concl1: "\<not> upair ` (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down> \<TTurnstile> C'"
-    unfolding true_cls_def Set.bex_simps
-  proof (intro ballI)
-    fix L assume L_in: "L \<in># C'"
-    hence "L \<in># C"
-      by (simp add: C_def)
-
-    obtain t1 t2 where
-      atm_L_eq: "atm_of L = Upair t1 t2"
-      by (metis uprod_exhaust)
-
-    hence trms_of_L: "mset_uprod (atm_of L) = {#t1, t2#}"
-      by simp
-
-    hence "t1 \<preceq>\<^sub>t l" and "t2 \<preceq>\<^sub>t l"
-      unfolding atomize_conj
-      using less_trm_if_neg[OF reflclp_refl productive \<open>L \<in># C\<close>]
-      using lesseq_trm_if_pos[OF reflclp_refl productive \<open>L \<in># C\<close>]
-      by (metis (no_types, opaque_lifting) add_mset_commute sup2CI)
-
-    have "(t1, t2) \<notin> (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down>" if L_def: "L = Pos (Upair t1 t2)"
-    proof -
-      from that have "(t1, t2) \<notin> (rewrite_in_context (insert (l, r) (rewrite_sys N C)))\<^sup>\<down>"
-        using f \<open>L \<in># C'\<close>
-        by blast
-
-      thus ?thesis
-        using rewrite_inside_gctxt_Union_epsilon_eq mem_join_union_iff_mem_lhs[OF \<open>t1 \<preceq>\<^sub>t l\<close> \<open>t2 \<preceq>\<^sub>t l\<close>]
-        by simp
-    qed
-
-    moreover have "(t1, t2) \<in> (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down>"
-      if L_def: "L = Neg (Upair t1 t2)"
-    proof -
-      from that have "(t1, t2) \<in> (rewrite_in_context (insert (l, r) (rewrite_sys N C)))\<^sup>\<down>"
-        using f \<open>L \<in># C'\<close>
-        by (meson true_lit_uprod_iff_true_lit_prod(2) sym_join true_cls_def true_lit_simps(2))
-
-      thus ?thesis
-        using rewrite_inside_gctxt_Union_epsilon_eq
-          mem_join_union_iff_mem_lhs[OF \<open>t1 \<preceq>\<^sub>t l\<close> \<open>t2 \<preceq>\<^sub>t l\<close>]
-        by simp
-    qed
-
-    ultimately show "\<not> upair ` (rewrite_in_context (\<Union> (epsilon N ` N)))\<^sup>\<down> \<TTurnstile>l L"
-      using atm_L_eq true_lit_uprod_iff_true_lit_prod[OF sym_join] true_lit_simps
-      by (smt (verit, ccfv_SIG) literal.exhaust_sel)
-  qed
-
-  then show "\<not> upair ` (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down> \<TTurnstile> C - {#Pos (Upair l r)#}"
-    by (simp add: C_def)
-
-  fix D
-  assume "D \<in> N" and "C \<prec>\<^sub>c D"
-
-  have "(l, r) \<in> rewrite_sys N D"
-    using C_in \<open>(l, r) \<in> epsilon N C\<close> \<open>C \<prec>\<^sub>c D\<close> mem_rewrite_sys_if_less_cls
-    by iprover
-
-  hence "(l, r) \<in> (rewrite_in_context (rewrite_sys N D))\<^sup>\<down>"
-    by auto
-
-  thus "upair ` (rewrite_in_context (rewrite_sys N D))\<^sup>\<down> \<TTurnstile> C"
-    using C_def
     by blast
 
-  from \<open>D \<in> N\<close> have "rewrite_sys N D \<subseteq> (\<Union>D \<in> N. epsilon N D)"
-    by (simp add: split_Union_epsilon')
+  have join_iff:
+    "(t\<^sub>1, t\<^sub>2) \<in> (rewrite_in_context (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> M. epsilon N D)))\<^sup>\<down> \<longleftrightarrow>
+      (t\<^sub>1, t\<^sub>2) \<in> (rewrite_in_context (insert (t, t') (rewrite_sys N C)))\<^sup>\<down>"
+    if "t\<^sub>1 \<preceq>\<^sub>t t" and "t\<^sub>2 \<preceq>\<^sub>t t"
+    for t\<^sub>1 t\<^sub>2
+    unfolding rules
+  proof (rule mem_join_rewrite_in_context_union_iff_lhs)
 
-  hence "rewrite_in_context (rewrite_sys N D) \<subseteq> rewrite_in_context (\<Union>D \<in> N. epsilon N D)"
-    using rewrite_in_context_mono
-    by metis
+    show "\<And>t\<^sub>3 t\<^sub>4. (t\<^sub>3, t\<^sub>4) \<in> insert (t, t') (rewrite_sys N C) \<Longrightarrow> t\<^sub>4 \<prec>\<^sub>t t\<^sub>3"
+      using \<open>t' \<prec>\<^sub>t t\<close> rhs_lt_lhs_if_mem_rewrite_sys
+      by blast
+  next
+    fix t\<^sub>3 t\<^sub>4
+    assume "(t\<^sub>3, t\<^sub>4) \<in> (\<Union>D \<in> M. epsilon N D)"
 
-  hence "(rewrite_in_context (rewrite_sys N D))\<^sup>\<down> \<subseteq> (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down>"
-    using join_mono
-    by metis
+    then obtain D where "D \<in> M" and rule_D: "(t\<^sub>3, t\<^sub>4) \<in> epsilon N D"
+      by blast
 
-  have "\<not> upair ` (rewrite_in_context (rewrite_sys N D))\<^sup>\<down> \<TTurnstile> C'"
-    unfolding true_cls_def Set.bex_simps
-  proof (intro ballI)
-    fix L assume L_in: "L \<in># C'"
-    hence "L \<in># C"
-      by (simp add: C_def)
+    have "t \<prec>\<^sub>t t\<^sub>3"
+      using
+        less_trm_iff_less_cls_if_lhs_epsilon[OF epsilon_eq_singleton_if_mem[OF rule_D] productive]
+        greater[OF \<open>D \<in> M\<close>]
+      by blast
 
-    obtain t1 t2 where
-      atm_L_eq: "atm_of L = Upair t1 t2"
+    then show "t\<^sub>1 \<prec>\<^sub>t t\<^sub>3 \<and> t\<^sub>2 \<prec>\<^sub>t t\<^sub>3"
+      using that term.order.le_less_trans
+      by blast
+  qed
+
+  have
+    "\<not> upair ` (rewrite_in_context (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> M. epsilon N D)))\<^sup>\<down> \<TTurnstile>l L"
+    if L_in: "L \<in># C'"
+    for L
+  proof -
+
+    obtain t\<^sub>1 t\<^sub>2 where L: "atm_of L = Upair t\<^sub>1 t\<^sub>2"
       by (metis uprod_exhaust)
 
-    hence trms_of_L: "mset_uprod (atm_of L) = {#t1, t2#}"
+    then have L_terms: "mset_uprod (atm_of L) = {#t\<^sub>1, t\<^sub>2#}"
       by simp
 
-    hence "t1 \<preceq>\<^sub>t l" and "t2 \<preceq>\<^sub>t l"
+    have "L \<in># C"
+      using L_in
+      unfolding C
+      by simp
+
+    with L_terms have "t\<^sub>1 \<preceq>\<^sub>t t" and "t\<^sub>2 \<preceq>\<^sub>t t"
       unfolding atomize_conj
-      using less_trm_if_neg[OF reflclp_refl productive \<open>L \<in># C\<close>]
-      using lesseq_trm_if_pos[OF reflclp_refl productive \<open>L \<in># C\<close>]
+      using
+        less_trm_if_neg[OF reflclp_refl productive \<open>L \<in># C\<close>]
+        less_eq_trm_if_pos[OF reflclp_refl productive \<open>L \<in># C\<close>]
       by (metis (no_types, opaque_lifting) add_mset_commute sup2CI)
 
-    have "(t1, t2) \<notin> (rewrite_in_context (rewrite_sys N D))\<^sup>\<down>" if L_def: "L = Pos (Upair t1 t2)"
-    proof -
-      from that have "(t1, t2) \<notin> (rewrite_in_context (insert (l, r) (rewrite_sys N C)))\<^sup>\<down>"
-        using f \<open>L \<in># C'\<close> by blast
-      thus ?thesis
-        using rewrite_inside_gctxt_Union_epsilon_eq
-        using mem_join_union_iff_mem_lhs[OF \<open>t1 \<preceq>\<^sub>t l\<close> \<open>t2 \<preceq>\<^sub>t l\<close>]
-        using \<open>(rewrite_in_context (rewrite_sys N D))\<^sup>\<down> \<subseteq> (rewrite_in_context (\<Union> (epsilon N ` N)))\<^sup>\<down>\<close> by auto
-    qed
+    moreover have "\<not> upair ` (rewrite_in_context (insert (t, t') (rewrite_sys N C)))\<^sup>\<down> \<TTurnstile>l L"
+      using C'_false L_in
+      unfolding true_cls_def
+      by blast
 
-    moreover have "(t1, t2) \<in> (rewrite_in_context (rewrite_sys N D))\<^sup>\<down>" if L_def: "L = Neg (Upair t1 t2)"
-      using e
-    proof (rule contrapos_np)
-      assume "(t1, t2) \<notin> (rewrite_in_context (rewrite_sys N D))\<^sup>\<down>"
-
-      hence "(t1, t2) \<notin> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-        using rewrite_sys_subset_if_less_cls[OF \<open>C \<prec>\<^sub>c D\<close>]
-        by (meson join_mono rewrite_in_context_mono subsetD)
-
-      thus "upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C"
-        using neg_literal_notin_imp_true_cls[of "Upair t1 t2" C "upair ` _\<^sup>\<down>"]
-        unfolding uprod_mem_image_iff_prod_mem[OF sym_join]
-        using L_def L_in C_def
-        by simp
-    qed
-
-    ultimately show "\<not> upair ` (rewrite_in_context (rewrite_sys N D))\<^sup>\<down> \<TTurnstile>l L"
-      using atm_L_eq true_lit_uprod_iff_true_lit_prod[OF sym_join] true_lit_simps
-      by (smt (verit, ccfv_SIG) literal.exhaust_sel)
+    ultimately show ?thesis
+      using join_iff L
+      by (cases L) (simp_all add: uprod_mem_image_iff_prod_mem[OF sym_join])
   qed
-  thus "\<not> upair ` (rewrite_in_context (rewrite_sys N D))\<^sup>\<down> \<TTurnstile> C - {#l \<approx> r#}"
-    by (simp add: C_def)
-qed
 
-lemma trans_join_rewrite_inside_gctxt_rewrite_sys: "trans ((rewrite_in_context (rewrite_sys N C))\<^sup>\<down>)"
-proof (rule trans_join)
-  have "wf ((rewrite_in_context (rewrite_sys N C))\<inverse>)"
-  proof (rule wf_converse_rewrite_in_context)
-    fix s t
-    assume "(s, t) \<in> rewrite_sys N C"
+  moreover have "C - {#t \<approx> t'#} = C'"
+    unfolding C
+    by simp
 
-    then obtain D where "(s, t) \<in> epsilon N D"
-      unfolding rewrite_sys_def
-      using epsilon_filter_le_conv
-      by auto
-
-    thus "t \<prec>\<^sub>t s"
-      by (auto elim: mem_epsilonE)
-  qed auto
-  thus "SN (rewrite_in_context (rewrite_sys N C))"
-    by (simp only: SN_iff_wf)
-next
-  show "WCR (rewrite_in_context (rewrite_sys N C))"
-    unfolding rewrite_sys_def epsilon_filter_le_conv
-    using WCR_Union_rewrite_sys
-    by (metis (mono_tags, lifting))
+  ultimately show ?thesis
+    unfolding true_cls_def
+    by simp
 qed
 
 lemma true_cls_insert_and_not_true_clsE:
   assumes
-    "upair ` (rewrite_in_context (insert r R))\<^sup>\<down> \<TTurnstile> C" and
+    "upair ` (rewrite_in_context (insert r R))\<^sup>\<down> \<TTurnstile> C"
     "\<not> upair ` (rewrite_in_context R)\<^sup>\<down> \<TTurnstile> C"
-  obtains t t' where
-    "Pos (Upair t t') \<in># C" and
-    "t \<prec>\<^sub>t t'" and
-    "(t, t') \<in> (rewrite_in_context (insert r R))\<^sup>\<down>" and
+  obtains C' t t' where
+    "C = add_mset (t \<approx> t') C'"
+    "t' \<prec>\<^sub>t t"
+    "(t, t') \<in> (rewrite_in_context (insert r R))\<^sup>\<down>"
     "(t, t') \<notin> (rewrite_in_context R)\<^sup>\<down>"
 proof -
-  assume hyp: "\<And>t t'. t \<approx> t' \<in># C \<Longrightarrow> t \<prec>\<^sub>t t' \<Longrightarrow> (t, t') \<in> (rewrite_in_context (insert r R))\<^sup>\<down> \<Longrightarrow>
-    (t, t') \<notin> (rewrite_in_context R)\<^sup>\<down> \<Longrightarrow> thesis"
 
-  from assms obtain L where
+  obtain L where
     "L \<in># C" and
-    entails_L: "upair ` (rewrite_in_context (insert r R))\<^sup>\<down> \<TTurnstile>l L" and
-    doesnt_entail_L: "\<not> upair ` (rewrite_in_context R)\<^sup>\<down> \<TTurnstile>l L"
-    by (meson true_cls_def)
+    L_true: "upair ` (rewrite_in_context (insert r R))\<^sup>\<down> \<TTurnstile>l L" and
+    L_false: "\<not> upair ` (rewrite_in_context R)\<^sup>\<down> \<TTurnstile>l L"
+    using assms
+    unfolding true_cls_def
+    by blast
 
   have "totalp_on (set_uprod (atm_of L)) (\<prec>\<^sub>t)"
     by simp
 
-  then obtain t t' where "atm_of L = Upair t t'" and "t \<preceq>\<^sub>t t'"
-    using ex_ordered_Upair by metis
+  then obtain t t' where atm_L: "atm_of L = Upair t t'" and "t' \<preceq>\<^sub>t t"
+    using ex_ordered_Upair[of "atm_of L" "(\<prec>\<^sub>t)"]
+    by fastforce
 
   show ?thesis
   proof (cases L)
-    case (Pos A)
+    case (Pos a)
 
-    hence L_def: "L = t \<approx> t'"
-      using \<open>atm_of L = Upair t t'\<close>
+    then have L: "L = t \<approx> t'"
+      using atm_L
       by simp
 
-    moreover have "(t, t') \<in> (rewrite_in_context (insert r R))\<^sup>\<down>"
-      using entails_L
-      unfolding L_def
-      unfolding true_lit_uprod_iff_true_lit_prod[OF sym_join]
-      by (simp add: true_lit_def)
+    have "(t, t') \<in> (rewrite_in_context (insert r R))\<^sup>\<down>" and "(t, t') \<notin> (rewrite_in_context R)\<^sup>\<down>"
+      using L_true L_false
+      unfolding L true_lit_uprod_iff_true_lit_prod[OF sym_join]
+      by (simp_all add: true_lit_def)
 
-    moreover have "(t, t') \<notin> (rewrite_in_context R)\<^sup>\<down>"
-      using doesnt_entail_L
-      unfolding L_def
-      unfolding true_lit_uprod_iff_true_lit_prod[OF sym_join]
-      by (simp add: true_lit_def)
+    moreover then have "t' \<prec>\<^sub>t t"
+      using \<open>t' \<preceq>\<^sub>t t\<close>
+      by auto
+
+    moreover have "C = add_mset (t \<approx> t') (C - {#t \<approx> t'#})"
+      using \<open>L \<in># C\<close>
+      unfolding L
+      by simp
 
     ultimately show ?thesis
-      using hyp \<open>L \<in># C\<close> \<open>t \<preceq>\<^sub>t t'\<close> by auto
+      using that
+      by blast
   next
-    case (Neg A)
-    hence L_def: "L = Neg (Upair t t')"
-      using \<open>atm_of L = Upair t t'\<close> by simp
+    case (Neg a)
 
-    have "(t, t') \<notin> (rewrite_in_context (insert r R))\<^sup>\<down>"
-      using entails_L
-      unfolding L_def
-      unfolding true_lit_uprod_iff_true_lit_prod[OF sym_join]
-      by (simp add: true_lit_def)
+    then have L: "L = t !\<approx> t'"
+      using atm_L
+      by simp
 
-    moreover have "(t, t') \<in> (rewrite_in_context R)\<^sup>\<down>"
-      using doesnt_entail_L
-      unfolding L_def
-      unfolding true_lit_uprod_iff_true_lit_prod[OF sym_join]
-      by (simp add: true_lit_def)
+    have "(t, t') \<notin> (rewrite_in_context (insert r R))\<^sup>\<down>" and "(t, t') \<in> (rewrite_in_context R)\<^sup>\<down>"
+      using L_true L_false
+      unfolding L true_lit_uprod_iff_true_lit_prod[OF sym_join]
+      by (simp_all add: true_lit_def)
 
     moreover have "(rewrite_in_context R)\<^sup>\<down> \<subseteq> (rewrite_in_context (insert r R))\<^sup>\<down>"
       using join_mono rewrite_in_context_mono
       by (metis subset_insertI)
 
-    ultimately have False
-      by auto
-
-    thus ?thesis ..
+    ultimately show ?thesis
+      by blast
   qed
 qed
+
+lemma false_cls_rewrite_sys_if_productive_epsilon:
+  assumes "(t, t') \<in> epsilon N D" "D \<in> N" "D \<prec>\<^sub>c C"
+  shows "\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> D - {#t \<approx> t'#}"
+proof -
+
+  have
+    "\<not> upair ` (rewrite_in_context (rewrite_sys N D \<union> epsilon N D \<union>
+      (\<Union>E \<in> {E \<in> N. D \<prec>\<^sub>c E \<and> E \<prec>\<^sub>c C}. epsilon N E)))\<^sup>\<down> \<TTurnstile> D - {#t \<approx> t'#}"
+    using epsilon_eq_singleton_if_mem[OF assms(1)]
+    by (rule false_cls_if_productive_epsilon) simp
+
+  then show ?thesis
+    unfolding split_rewrite_sys[OF assms(2,3)] .
+qed
+
+text \<open>The main lemma of the model construction: in a saturated set of clauses without the empty
+  clause, a clause produces no rule exactly if it is true in the rules of the smaller clauses, and
+  it is true in the rules of all greater clauses.\<close>
 
 lemma model_preconstruction:
   fixes
@@ -1250,7 +791,7 @@ lemma model_preconstruction:
     C :: "'t clause"
   defines
     "entails \<equiv> \<lambda>E C. upair ` (rewrite_in_context E)\<^sup>\<down> \<TTurnstile> C"
-  assumes "saturated N" and "{#} \<notin> N" and C_in: "C \<in> N"
+  assumes "saturated N" "{#} \<notin> N" and C_in: "C \<in> N"
   shows
     "epsilon N C = {} \<longleftrightarrow> entails (rewrite_sys N C) C"
     "\<And>D. D \<in> N \<Longrightarrow> C \<prec>\<^sub>c D \<Longrightarrow> entails (rewrite_sys N D) C"
@@ -1258,782 +799,624 @@ lemma model_preconstruction:
   using clause.order.wfp C_in
 proof (induction C rule: wfp_induct_rule)
   case (less C)
+
   note IH = less.IH
 
-  from \<open>{#} \<notin> N\<close> \<open>C \<in> N\<close> have "C \<noteq> {#}"
+  have "C \<noteq> {#}"
+    using \<open>{#} \<notin> N\<close> \<open>C \<in> N\<close>
     by metis
 
-  define I where
-    "I = (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
+  have entails_smaller: "entails (rewrite_sys N C) D" if "D \<in> N" and "D \<prec>\<^sub>c C" for D
+    using IH[THEN conjunct2, rule_format, of D C] that \<open>C \<in> N\<close>
+    by blast
 
-  have "refl I"
-    by (simp only: I_def refl_join)
+  have entails_concl_if_inference: "entails (rewrite_sys N C) (concl_of \<iota>)"
+    if
+      \<iota>_in: "\<iota> \<in> G_Inf" and
+      prems_in: "set (prems_of \<iota>) \<subseteq> N" and
+      main_prem: "main_prem_of \<iota> = C" and
+      side_prems_less: "\<forall>D \<in> set (side_prems_of \<iota>). D \<prec>\<^sub>c C"
+    for \<iota>
+  proof (rule concl_if_saturated[OF \<open>saturated N\<close>, where P = "entails (rewrite_sys N C)"])
 
-  have "trans I"
-    unfolding I_def
-    using trans_join_rewrite_inside_gctxt_rewrite_sys .
+    show "\<iota> \<in> Inf_from N"
+      using \<iota>_in prems_in
+      unfolding Inf_from_def
+      by blast
 
-  have "sym I"
-    by (simp only: I_def sym_join)
+    show "\<And>D. D \<in> N \<Longrightarrow> D \<prec>\<^sub>c main_prem_of \<iota> \<Longrightarrow> entails (rewrite_sys N C) D"
+      using entails_smaller
+      unfolding main_prem .
 
-  have "compatible_with_context I"
-    by (simp only: I_def compatible_with_context_join compatible_with_context_rewrite_in_context)
+    show "\<forall>D \<in> set (side_prems_of \<iota>). D \<prec>\<^sub>c main_prem_of \<iota>"
+      using side_prems_less
+      unfolding main_prem .
 
-  note I_interp = \<open>refl I\<close> \<open>trans I\<close> \<open>sym I\<close> \<open>compatible_with_context I\<close>
+    show "entails (rewrite_sys N C) E"
+      if "G_entails DD {E}" and "\<forall>D \<in> DD. entails (rewrite_sys N C) D" for DD E
+      using true_clss_if_G_entails[OF that(1)] that(2)
+      unfolding entails_def rewrite_sys_eq true_clss_def
+      by blast
+  qed
 
-  have i: "(epsilon N C = {}) \<longleftrightarrow> entails (rewrite_sys N C) C"
+  have i: "epsilon N C = {} \<longleftrightarrow> entails (rewrite_sys N C) C"
   proof (rule iffI)
+
     show "entails (rewrite_sys N C) C \<Longrightarrow> epsilon N C = {}"
-      unfolding entails_def rewrite_sys_def
-      by (metis (no_types) empty_iff equalityI mem_epsilonE rewrite_sys_def subsetI)
+      unfolding entails_def
+      by (auto elim: mem_epsilonE)
   next
     assume "epsilon N C = {}"
 
-    have cond_conv: "(\<exists>L. L \<in># select C \<or> (select C = {#} \<and> is_maximal L C \<and> is_neg L)) \<longleftrightarrow>
-      (\<exists>A. Neg A \<in># C \<and> (Neg A \<in># select C \<or> select C = {#} \<and> is_maximal (Neg A) C))"
-    proof(cases "select C = {#}")
+    show "entails (rewrite_sys N C) C"
+    proof (cases "\<exists>L. is_maximal L (select C) \<or> select C = {#} \<and> is_maximal L C \<and> is_neg L")
       case True
 
-      have "\<And>L. is_maximal L C \<Longrightarrow> is_neg L \<Longrightarrow> \<exists>A. Neg A \<in># C \<and> is_maximal (Neg A) C"
-        by (metis (lifting) is_maximal_def literal.collapse(2))
-
-       then show ?thesis
-         using True
-         by auto
-    next
-      case False
-
-      have "\<And>L. L \<in># select C \<Longrightarrow> \<exists>A. Neg A \<in># C \<and> Neg A \<in># select C"
-        by (metis literal.collapse(2) mset_subset_eqD select_negative_literals select_subset)
-
-      then show ?thesis
-        using False
-        by auto
-    qed
-
-    show "entails (rewrite_sys N C) C"
-    proof (cases "\<exists>L. is_maximal L (select C) \<or> (select C = {#} \<and> is_maximal L C \<and> is_neg L)")
-      case ex_neg_lit_sel_or_max: True
-
-      hence exists_neg: 
-        "\<exists>A. Neg A \<in># C \<and> (is_maximal (Neg A) (select C) \<or> select C = {#} \<and> is_maximal (Neg A) C)"
-        by (metis (lifting) literal.collapse(2) maximal_in_clause mset_subset_eqD 
+      then have
+        "\<exists>a. Neg a \<in># C \<and> (is_maximal (Neg a) (select C) \<or> select C = {#} \<and> is_maximal (Neg a) C)"
+        by (metis (lifting) literal.collapse(2) maximal_in_clause mset_subset_eqD
             select_negative_literals select_subset)
 
-      then obtain s s' where
-        "s !\<approx> s' \<in># C" and
-        sel_or_max: "select C = {#} \<and> is_maximal (s !\<approx> s') C \<or> is_maximal (s !\<approx> s') (select C)"
-      proof -
-        obtain A where 
-          "Neg A \<in># C \<and> (is_maximal (Neg A) (select C) \<or> select C = {#} \<and> is_maximal (Neg A) C)"
-          using exists_neg
-          by presburger
+      then obtain a where
+        "Neg a \<in># C" and
+        sel_or_max: "select C = {#} \<and> is_maximal (Neg a) C \<or> is_maximal (Neg a) (select C)"
+        by blast
 
-        moreover then obtain s s' where "s !\<approx> s' = Neg A"
-          by (metis uprod_exhaust)
-        
-        ultimately show ?thesis
-          using that
-          by blast
-      qed
+      have "totalp_on (set_uprod a) (\<prec>\<^sub>t)"
+        by simp
 
-      then obtain C' where
-        C_def: "C = add_mset (Neg (Upair s s')) C'"
+      then obtain t\<^sub>1 t\<^sub>2 where a: "a = Upair t\<^sub>1 t\<^sub>2" and "t\<^sub>2 \<preceq>\<^sub>t t\<^sub>1"
+        using ex_ordered_Upair[of a "(\<prec>\<^sub>t)"]
+        by fastforce
+
+      obtain C' where C: "C = add_mset (t\<^sub>1 !\<approx> t\<^sub>2) C'"
+        using \<open>Neg a \<in># C\<close>
+        unfolding a
         by (metis mset_add)
 
       show ?thesis
-      proof (cases "upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile>l Pos (Upair s s')")
-        case True
-        hence "(s, s') \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-          by (meson sym_join true_lit_simps(1) true_lit_uprod_iff_true_lit_prod(1))
+      proof (cases "(t\<^sub>1, t\<^sub>2) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>")
+        case False
 
-        have "s = s' \<or> s \<prec>\<^sub>t s' \<or> s' \<prec>\<^sub>t s"
-          by auto
+        then have "Upair t\<^sub>1 t\<^sub>2 \<notin> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
+          unfolding uprod_mem_image_iff_prod_mem[OF sym_join] .
 
-        thus ?thesis
-        proof (rule disjE)
-          assume "s = s'"
-          define \<iota> :: "'t clause inference" where
-            "\<iota> = Infer [C] C'"
+        then show ?thesis
+          using \<open>Neg a \<in># C\<close>
+          unfolding entails_def a
+          by blast
+      next
+        case joinable: True
+
+        show ?thesis
+        proof (cases "t\<^sub>2 = t\<^sub>1")
+          case True
 
           have "eq_resolution C C'"
           proof (rule eq_resolutionI)
-            show "C = add_mset (Neg (Upair s s')) C'"
-              by (simp only: C_def)
+
+            show "C = add_mset (t\<^sub>1 !\<approx> t\<^sub>2) C'"
+              by (rule C)
           next
-            show "s !\<approx> s' = s !\<approx> s"
-              by (simp only: \<open>s = s'\<close>)
+
+            show "t\<^sub>1 !\<approx> t\<^sub>2 = t\<^sub>1 !\<approx> t\<^sub>1"
+              using True
+              by simp
           next
-            show "select C = {#} \<and> is_maximal (s !\<approx> s') C \<or> is_maximal (s !\<approx> s') (select C)"
-              using sel_or_max .
+
+            show "select C = {#} \<and> is_maximal (t\<^sub>1 !\<approx> t\<^sub>2) C \<or> is_maximal (t\<^sub>1 !\<approx> t\<^sub>2) (select C)"
+              using sel_or_max
+              unfolding a .
           qed simp
 
-          hence "\<iota> \<in> G_Inf"
-            by (auto simp only: \<iota>_def G_Inf_def)
+          then have "entails (rewrite_sys N C) C'"
+            using entails_concl_if_inference[of "Infer [C] C'"] \<open>C \<in> N\<close>
+            by (auto simp: G_Inf_def)
 
-          moreover have "\<And>t. t \<in> set (prems_of \<iota>) \<Longrightarrow> t \<in> N"
-            using \<open>C \<in> N\<close>
-            by (simp add: \<iota>_def)
+          then show ?thesis
+            using C entails_def
+            by simp
+        next
+          case False
 
-          ultimately have "\<iota> \<in> Inf_from N"
-            by (auto simp: Inf_from_def)
+          then have "t\<^sub>2 \<prec>\<^sub>t t\<^sub>1"
+            using \<open>t\<^sub>2 \<preceq>\<^sub>t t\<^sub>1\<close>
+            by order
 
-          hence "\<iota> \<in> Red_I N"
-            using \<open>saturated N\<close>
-            by (auto simp: saturated_def)
+          obtain u where
+            t\<^sub>1_u: "(t\<^sub>1, u) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>*" and
+            t\<^sub>2_u: "(t\<^sub>2, u) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>*"
+            using joinable
+            by auto
 
-          then obtain DD where
-            DD_subset: "DD \<subseteq> N" and
-            "finite DD" and
-            DD_entails_C': "G_entails DD {C'}" and
-            ball_DD_lt_C: "\<forall>D \<in> DD. D \<prec>\<^sub>c C"
-            unfolding Red_I_def redundant_infer_def
-            by (auto simp: \<iota>_def)
+          have "u \<preceq>\<^sub>t t\<^sub>2"
+            using rhs_lt_lhs_if_mem_rewrite_sys t\<^sub>2_u
+            by (rule less_eq_if_mem_rtrancl_rewrite_in_context)
 
-          moreover have "\<forall>D\<in>DD. entails (rewrite_sys N C) D"
-            using IH[THEN conjunct2, rule_format, of _ C]
-            using \<open>C \<in> N\<close> DD_subset ball_DD_lt_C
+          then obtain t\<^sub>0 where
+            t\<^sub>1_t\<^sub>0: "(t\<^sub>1, t\<^sub>0) \<in> rewrite_in_context (rewrite_sys N C)" and
+            t\<^sub>0_u: "(t\<^sub>0, u) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>*"
+            using ex_step_if_joinable(1)[OF term.order.asymp t\<^sub>1_u t\<^sub>2_u _ \<open>t\<^sub>2 \<prec>\<^sub>t t\<^sub>1\<close>]
+            by blast
+
+          then obtain c t t' where
+            t\<^sub>1: "t\<^sub>1 = c\<langle>t\<rangle>" and
+            t\<^sub>0: "t\<^sub>0 = c\<langle>t'\<rangle>" and
+            "(t, t') \<in> rewrite_sys N C"
+            unfolding rewrite_in_context_def
+            by blast
+
+          then obtain D where
+            rule: "(t, t') \<in> epsilon N D" and
+            "D \<in> N"
+            "D \<prec>\<^sub>c C"
+            unfolding rewrite_sys_eq
+            by blast
+
+          obtain D' where
+            D: "D = add_mset (t \<approx> t') D'" and
+            "select D = {#}" and
+            D_max: "is_strictly_maximal (t \<approx> t') D" and
+            "t' \<prec>\<^sub>t t"
+            using rule
+            by (elim mem_epsilonE) fast
+
+          let ?concl = "add_mset (c\<langle>t'\<rangle> !\<approx> t\<^sub>2) (C' + D')"
+
+          have "neg_superposition D C ?concl"
+          proof (rule neg_superpositionI)
+
+            show "C = add_mset (t\<^sub>1 !\<approx> t\<^sub>2) C'"
+              by (rule C)
+          next
+
+            show "D = add_mset (t \<approx> t') D'"
+              by (rule D)
+          next
+
+            show "t\<^sub>1 !\<approx> t\<^sub>2 = c\<langle>t\<rangle> !\<approx> t\<^sub>2"
+              unfolding t\<^sub>1
+              by (rule refl)
+          next
+
+            show "D \<prec>\<^sub>c C"
+              by (rule \<open>D \<prec>\<^sub>c C\<close>)
+          next
+
+            show "select C = {#} \<and> is_maximal (t\<^sub>1 !\<approx> t\<^sub>2) C \<or> is_maximal (t\<^sub>1 !\<approx> t\<^sub>2) (select C)"
+              using sel_or_max
+              unfolding a .
+          next
+
+            show "select D = {#}"
+              by (rule \<open>select D = {#}\<close>)
+          next
+
+            show "is_strictly_maximal (t \<approx> t') D"
+              by (rule D_max)
+          next
+
+            show "t\<^sub>2 \<prec>\<^sub>t c\<langle>t\<rangle>"
+              using \<open>t\<^sub>2 \<prec>\<^sub>t t\<^sub>1\<close>
+              unfolding t\<^sub>1 .
+          next
+
+            show "t' \<prec>\<^sub>t t"
+              by (rule \<open>t' \<prec>\<^sub>t t\<close>)
+          qed simp_all
+
+          then have "superposition D C ?concl"
+            by (rule superposition_if_neg_superposition)
+
+          then have "entails (rewrite_sys N C) ?concl"
+            using entails_concl_if_inference[of "Infer [D, C] ?concl"] \<open>C \<in> N\<close> \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close>
+            by (auto simp: G_Inf_def)
+
+          moreover have "\<not> entails (rewrite_sys N C) D'"
+            using false_cls_rewrite_sys_if_productive_epsilon[OF rule \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close>] D
+            unfolding entails_def
+            by simp
+
+          moreover have "\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile>l c\<langle>t'\<rangle> !\<approx> t\<^sub>2"
+            using t\<^sub>0_u t\<^sub>2_u
+            unfolding t\<^sub>0
             by blast
 
           ultimately have "entails (rewrite_sys N C) C'"
-            using I_interp DD_entails_C'
-            unfolding entails_def G_entails_def
-            by (simp add: I_def true_clss_def)
-
-          then show "entails (rewrite_sys N C) C"
-            using C_def entails_def
-            by simp
-        next
-          from \<open>(s, s') \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>\<close> obtain u where
-            s_u: "(s, u) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>*" and
-            s'_u: "(s', u) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>*"
-            by auto
-
-          moreover hence "u \<preceq>\<^sub>t s" and "u \<preceq>\<^sub>t s'"
-            using rhs_lesseq_trm_lhs_if_mem_rtrancl_rewrite_inside_gctxt_rewrite_sys by simp_all
-
-          moreover assume "s \<prec>\<^sub>t s' \<or> s' \<prec>\<^sub>t s"
-
-          ultimately obtain u\<^sub>0 where
-            "s' \<prec>\<^sub>t s \<Longrightarrow> (s, u\<^sub>0) \<in> rewrite_in_context (rewrite_sys N C)"
-            "s \<prec>\<^sub>t s' \<Longrightarrow> (s', u\<^sub>0) \<in> rewrite_in_context (rewrite_sys N C)" and
-            "(u\<^sub>0, u) : (rewrite_in_context (rewrite_sys N C))\<^sup>*"
-            using ex_step_if_joinable[OF _ s_u s'_u]
-            by (metis asympD term.order.asymp)
-
-          then obtain c t t' where
-            s_eq_if: "s' \<prec>\<^sub>t s \<Longrightarrow> s = c\<langle>t\<rangle>" and
-            s'_eq_if: "s \<prec>\<^sub>t s' \<Longrightarrow> s' = c\<langle>t\<rangle>" and
-            "u\<^sub>0 = c\<langle>t'\<rangle>" and
-            "(t, t') \<in> rewrite_sys N C"
-            by (smt (verit) Pair_inject \<open>s \<prec>\<^sub>t s' \<or> s' \<prec>\<^sub>t s\<close> asympD term.order.asymp mem_Collect_eq
-                rewrite_in_context_def)
-
-          then obtain D where
-            "(t, t') \<in> epsilon N D" and "D \<in> N" and "D \<prec>\<^sub>c C"
-            unfolding rewrite_sys_def epsilon_filter_le_conv
-            by auto
-
-          then obtain D' where
-            D_def: "D = add_mset (Pos (Upair t t')) D'" and
-            sel_D: "select D = {#}" and
-            max_t_t': "is_strictly_maximal (Pos (Upair t t')) D" and
-            "t' \<prec>\<^sub>t t"
-            by (elim mem_epsilonE) fast
-
-          have superI: "neg_superposition D C (add_mset (s\<^sub>1\<langle>t'\<rangle> !\<approx> s\<^sub>1') (C' + D'))"
-            if "{s, s'} = {s\<^sub>1\<langle>t\<rangle>, s\<^sub>1'}" and "s\<^sub>1' \<prec>\<^sub>t s\<^sub>1\<langle>t\<rangle>"
-            for s\<^sub>1 s\<^sub>1'
-          proof (rule neg_superpositionI)
-            show "C = add_mset (s !\<approx> s') C'"
-              by (simp only: C_def)
-          next
-            show "D = add_mset (t \<approx> t') D'"
-              by (simp only: D_def)
-          next
-            show "D \<prec>\<^sub>c C"
-              using \<open>D \<prec>\<^sub>c C\<close> .
-          next
-            show "select C = {#} \<and> is_maximal (s !\<approx> s') C \<or> is_maximal (s !\<approx> s') (select C)"
-              using sel_or_max .
-          next
-            show "select D = {#}"
-              using sel_D .
-          next
-            show "is_strictly_maximal (t \<approx> t') D"
-              using max_t_t' .
-          next
-            show "t' \<prec>\<^sub>t t"
-              using \<open>t' \<prec>\<^sub>t t\<close> .
-          next
-            from that(1) show "s !\<approx> s' = s\<^sub>1\<langle>t\<rangle> !\<approx> s\<^sub>1'"
-              by (simp add: doubleton_eq_iff)
-          next
-            from that(2) show "s\<^sub>1' \<prec>\<^sub>t s\<^sub>1\<langle>t\<rangle>" .
-          qed simp_all
-
-          have "neg_superposition D C (add_mset (c\<langle>t'\<rangle> !\<approx> s') (C' + D'))"
-            if \<open>s' \<prec>\<^sub>t s\<close>
-          proof (rule superI)
-            from that show "{s, s'} = {c\<langle>t\<rangle>, s'}"
-              using s_eq_if
-              by simp
-          next
-            from that show "s' \<prec>\<^sub>t c\<langle>t\<rangle>"
-              using s_eq_if
-              by simp
-          qed
-
-          moreover have "neg_superposition D C (add_mset (c\<langle>t'\<rangle> !\<approx> s) (C' + D'))"
-            if \<open>s \<prec>\<^sub>t s'\<close>
-          proof (rule superI)
-            from that show "{s, s'} = {c\<langle>t\<rangle>, s}"
-              using s'_eq_if
-              by auto
-          next
-            from that show "s \<prec>\<^sub>t c\<langle>t\<rangle>"
-              using s'_eq_if
-              by simp
-          qed
-
-          ultimately obtain CD where
-            super: "neg_superposition D C CD" and
-            CD_eq1: "s' \<prec>\<^sub>t s \<Longrightarrow> CD = add_mset (c\<langle>t'\<rangle> !\<approx> s') (C' + D')" and
-            CD_eq2: "s \<prec>\<^sub>t s' \<Longrightarrow> CD = add_mset (c\<langle>t'\<rangle> !\<approx> s) (C' + D')"
-            using \<open>s \<prec>\<^sub>t s' \<or> s' \<prec>\<^sub>t s\<close> s'_eq_if s_eq_if
-            by metis
-
-          define \<iota> :: "'t clause inference" where
-            "\<iota> = Infer [D, C] CD"
-
-          have "\<iota> \<in> G_Inf"
-            using superposition_if_neg_superposition[OF super]
-            by (auto simp only: \<iota>_def G_Inf_def)
-
-          moreover have "\<And>t. t \<in> set (prems_of \<iota>) \<Longrightarrow> t \<in> N"
-            using \<open>C \<in> N\<close> \<open>D \<in> N\<close>
-            by (auto simp add: \<iota>_def)
-
-          ultimately have "\<iota> \<in> Inf_from N"
-            by (auto simp: Inf_from_def)
-
-          hence "\<iota> \<in> Red_I N"
-            using \<open>saturated N\<close>
-            by (auto simp: saturated_def)
-
-          then obtain DD where
-            DD_subset: "DD \<subseteq> N" and
-            "finite DD" and
-            DD_entails_CD: "G_entails (insert D DD) {CD}" and
-            ball_DD_lt_C: "\<forall>D\<in>DD. D \<prec>\<^sub>c C"
-            unfolding Red_I_def redundant_infer_def mem_Collect_eq
-            by (auto simp: \<iota>_def)
-
-          moreover have "\<forall>D\<in> insert D DD. entails (rewrite_sys N C) D"
-            using IH[THEN conjunct2, rule_format, of _ C]
-            using \<open>C \<in> N\<close> \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close> DD_subset ball_DD_lt_C
-            by blast
-
-          ultimately have "entails (rewrite_sys N C) CD"
-            using I_interp DD_entails_CD
-            unfolding entails_def G_entails_def
-            by (simp add: I_def true_clss_def)
-
-          moreover have "\<not> entails (rewrite_sys N C) D'"
             unfolding entails_def
-            using false_cls_if_productive_epsilon(2)[OF _ \<open>C \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close>]
-            by (metis D_def \<open>(t, t') \<in> epsilon N D\<close> add_mset_remove_trivial empty_iff
-                 epsilon_eq_empty_or_singleton singletonD)
+            by simp
 
-          moreover have "\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile>l c\<langle>t'\<rangle> !\<approx> s'"
-            if "s' \<prec>\<^sub>t s"
-            using \<open>(u\<^sub>0, u) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>*\<close> \<open>u\<^sub>0 = c\<langle>t'\<rangle>\<close> s'_u
-            by blast
-
-          moreover have "\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile>l c\<langle>t'\<rangle> !\<approx> s"
-            if "s \<prec>\<^sub>t s'"
-            using \<open>(u\<^sub>0, u) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>*\<close> \<open>u\<^sub>0 = c\<langle>t'\<rangle>\<close> s_u
-            by blast
-
-          ultimately show "entails (rewrite_sys N C) C"
-            unfolding entails_def C_def
-            using \<open>s \<prec>\<^sub>t s' \<or> s' \<prec>\<^sub>t s\<close> CD_eq1 CD_eq2
-            by fast
+          then show ?thesis
+            using C entails_def
+            by simp
         qed
-      next
-        case False
-        thus ?thesis
-          using \<open>Neg (Upair s s') \<in># C\<close>
-          by (auto simp add: entails_def true_cls_def)
       qed
     next
       case False
-      hence "select C = {#}"
-        using literal.order.ex_maximal_in_mset by blast
 
-      from False obtain A where Pos_A_in: "Pos A \<in># C" and max_Pos_A: "is_maximal (Pos A) C"
-        using \<open>select C = {#}\<close> literal.order.ex_maximal_in_mset[OF \<open>C \<noteq> {#}\<close>]
+      then have "select C = {#}"
+        using literal.order.ex_maximal_in_mset
+        by blast
+
+      obtain a where "Pos a \<in># C" and a_max: "is_maximal (Pos a) C"
+        using False \<open>select C = {#}\<close> literal.order.ex_maximal_in_mset[OF \<open>C \<noteq> {#}\<close>]
         by (metis (lifting) is_pos_def maximal_in_clause)
 
-      then obtain C' where C_def: "C = add_mset (Pos A) C'"
-        by (meson mset_add)
-
-      have "totalp_on (set_uprod A) (\<prec>\<^sub>t)"
+      have "totalp_on (set_uprod a) (\<prec>\<^sub>t)"
         by simp
 
-      then obtain s s' where A_def: "A = Upair s s'" and "s' \<preceq>\<^sub>t s"
-        using ex_ordered_Upair[of A "(\<prec>\<^sub>t)"] by fastforce
+      then obtain t\<^sub>1 t\<^sub>2 where a: "a = Upair t\<^sub>1 t\<^sub>2" and "t\<^sub>2 \<preceq>\<^sub>t t\<^sub>1"
+        using ex_ordered_Upair[of a "(\<prec>\<^sub>t)"]
+        by fastforce
+
+      obtain C' where C: "C = add_mset (t\<^sub>1 \<approx> t\<^sub>2) C'"
+        using \<open>Pos a \<in># C\<close>
+        unfolding a
+        by (metis mset_add)
 
       show ?thesis
-      proof (cases "upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C' \<or> s = s'")
+      proof (cases "upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C' \<or> t\<^sub>1 = t\<^sub>2")
         case True
+
         then show ?thesis
-          using \<open>epsilon N C = {}\<close>
-          using A_def C_def entails_def
-          by blast
+          using C entails_def
+          by (auto simp: uprod_mem_image_iff_prod_mem[OF sym_join])
       next
         case False
 
-        from False have "\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C'"
+        then have C'_false: "\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C'"
           by simp
 
-        from False have "s' \<prec>\<^sub>t s"
-          using \<open>s' \<preceq>\<^sub>t s\<close> term.order.asymp[THEN asympD]
+        have "t\<^sub>2 \<prec>\<^sub>t t\<^sub>1"
+          using False \<open>t\<^sub>2 \<preceq>\<^sub>t t\<^sub>1\<close>
           by auto
 
-        then show ?thesis
-        proof (cases "is_strictly_maximal (Pos A) C")
+        show ?thesis
+        proof (cases "is_strictly_maximal (t\<^sub>1 \<approx> t\<^sub>2) C")
           case strictly_maximal: True
-          show ?thesis
-          proof (cases "s \<in> NF (rewrite_in_context (rewrite_sys N C))")
-            case s_irreducible: True
 
-            hence e_or_f_doesnt_hold: "upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C \<or>
-              upair ` (rewrite_in_context (insert (s, s') (rewrite_sys N C)))\<^sup>\<down> \<TTurnstile> C'"
-              using \<open>epsilon N C = {}\<close>[unfolded  epsilon.simps[of N C]]
-              using \<open>C \<in> N\<close> C_def \<open>select C = {#}\<close> strictly_maximal \<open>s' \<prec>\<^sub>t s\<close>
-              unfolding A_def rewrite_sys_def
+          show ?thesis
+          proof (cases "t\<^sub>1 \<in> NF (rewrite_in_context (rewrite_sys N C))")
+            case t\<^sub>1_irreducible: True
+
+            have
+              "upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C \<or>
+                upair ` (rewrite_in_context (insert (t\<^sub>1, t\<^sub>2) (rewrite_sys N C)))\<^sup>\<down> \<TTurnstile> C'"
+              using \<open>epsilon N C = {}\<close>[unfolded epsilon.simps[of N C]]
+                \<open>C \<in> N\<close> C \<open>select C = {#}\<close> strictly_maximal \<open>t\<^sub>2 \<prec>\<^sub>t t\<^sub>1\<close> t\<^sub>1_irreducible
+              unfolding rewrite_sys_def
               by (smt (verit, best) Collect_empty_eq)
 
-            show ?thesis
-            proof (cases "upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C")
-              case e_doesnt_hold: True
-              thus ?thesis
-                by (simp add: entails_def)
+            then show ?thesis
+            proof (elim disjE)
+              assume "upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C"
+
+              then show ?thesis
+                unfolding entails_def .
             next
-              case e_holds: False
-              hence R_C_doesnt_entail_C': "\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C'"
-                unfolding C_def
-                by simp
+              assume "upair ` (rewrite_in_context (insert (t\<^sub>1, t\<^sub>2) (rewrite_sys N C)))\<^sup>\<down> \<TTurnstile> C'"
 
-              show ?thesis
-              proof (cases "upair ` (rewrite_in_context (insert (s, s') (rewrite_sys N C)))\<^sup>\<down> \<TTurnstile> C'")
-                case f_doesnt_hold: True
-                then obtain C'' t t' where C'_def: "C' = add_mset (Pos (Upair t t')) C''" and
-                  "t' \<prec>\<^sub>t t" and
-                  "(t, t') \<in> (rewrite_in_context (insert (s, s') (rewrite_sys N C)))\<^sup>\<down>" and
-                  "(t, t') \<notin> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-                  using f_doesnt_hold R_C_doesnt_entail_C'
-                  using true_cls_insert_and_not_true_clsE
-                  by (metis insert_DiffM join_sym Upair_sym)
+              then obtain C'' t\<^sub>3 t\<^sub>4 where
+                C': "C' = add_mset (t\<^sub>3 \<approx> t\<^sub>4) C''" and
+                "t\<^sub>4 \<prec>\<^sub>t t\<^sub>3" and
+                t\<^sub>3_t\<^sub>4_insert:
+                  "(t\<^sub>3, t\<^sub>4) \<in> (rewrite_in_context (insert (t\<^sub>1, t\<^sub>2) (rewrite_sys N C)))\<^sup>\<down>" and
+                t\<^sub>3_t\<^sub>4: "(t\<^sub>3, t\<^sub>4) \<notin> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
+                using C'_false
+                by (rule true_cls_insert_and_not_true_clsE)
 
-                have "Pos (Upair t t') \<prec>\<^sub>l Pos (Upair s s')"
-                  using strictly_maximal literal.order.not_less_iff_gr_or_eq
-                  unfolding literal.order.is_strictly_maximal_in_mset_iff A_def C'_def C_def
-                  by auto
+              have "t\<^sub>3 \<approx> t\<^sub>4 \<prec>\<^sub>l t\<^sub>1 \<approx> t\<^sub>2"
+                using strictly_maximal literal.order.not_less_iff_gr_or_eq
+                unfolding literal.order.is_strictly_maximal_in_mset_iff C C'
+                by auto
 
-                have "\<not> (t \<prec>\<^sub>t s)"
-                proof (rule notI)
-                  assume "t \<prec>\<^sub>t s"
+              have "\<not> t\<^sub>3 \<prec>\<^sub>t t\<^sub>1"
+              proof (rule notI)
+                assume "t\<^sub>3 \<prec>\<^sub>t t\<^sub>1"
 
-                  have "(t, t') \<in> (rewrite_in_context (insert (s, s') (rewrite_sys N C)))\<^sup>\<down> \<longleftrightarrow>
-                    (t, t') \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-                    unfolding rewrite_in_context_union[of "{(s, s')}" "rewrite_sys N C", simplified]
-                  proof (rule mem_join_union_iff_mem_join_rhs')
-                    show "\<And>t1 t2. (t1, t2) \<in> rewrite_in_context {(s, s')} \<Longrightarrow> t \<prec>\<^sub>t t1 \<and> t' \<prec>\<^sub>t t1"
-                      using \<open>t \<prec>\<^sub>t s\<close> \<open>t' \<prec>\<^sub>t t\<close>
-                      by (smt (verit, ccfv_threshold) fst_conv singletonD
-                          less_trm_const_lhs_if_mem_rewrite_inside_gctxt transpD term.order.transp)
-                  next
-                    show "\<And>t1 t2. (t1, t2) \<in> rewrite_in_context (rewrite_sys N C) \<Longrightarrow> t2 \<prec>\<^sub>t t1"
-                      using rhs_less_trm_lhs_if_mem_rewrite_inside_gctxt_rewrite_sys by force
-                  qed
-                  thus False
-                    using \<open>(t, t') \<in> (rewrite_in_context (insert (s, s') (rewrite_sys N C)))\<^sup>\<down>\<close>
-                    using \<open>(t, t') \<notin> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>\<close>
-                    by metis
+                have
+                  "(t\<^sub>3, t\<^sub>4) \<in> (rewrite_in_context ({(t\<^sub>1, t\<^sub>2)} \<union> rewrite_sys N C))\<^sup>\<down> \<longleftrightarrow>
+                    (t\<^sub>3, t\<^sub>4) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
+                proof (rule mem_join_rewrite_in_context_union_iff_rhs)
+
+                  show "\<And>t t'. (t, t') \<in> rewrite_sys N C \<Longrightarrow> t' \<prec>\<^sub>t t"
+                    by (rule rhs_lt_lhs_if_mem_rewrite_sys)
+                next
+
+                  show "\<And>t t'. (t, t') \<in> {(t\<^sub>1, t\<^sub>2)} \<Longrightarrow> t\<^sub>3 \<prec>\<^sub>t t \<and> t\<^sub>4 \<prec>\<^sub>t t"
+                    using \<open>t\<^sub>3 \<prec>\<^sub>t t\<^sub>1\<close> \<open>t\<^sub>4 \<prec>\<^sub>t t\<^sub>3\<close>
+                    by (auto intro: term.order.less_trans)
                 qed
 
-                moreover have "\<not> (s \<prec>\<^sub>t t)"
-                proof (rule notI)
-                  assume "s \<prec>\<^sub>t t"
-                  hence "multp (\<prec>\<^sub>t) {#s, s'#} {#t, t'#}"
-                    using \<open>s' \<prec>\<^sub>t s\<close> \<open>t' \<prec>\<^sub>t t\<close>
-                    using one_step_implies_multp[of _ _ _ "{#}", simplified]
-                    by (metis (mono_tags, opaque_lifting) empty_not_add_mset insert_iff
-                        set_mset_add_mset_insert set_mset_empty singletonD transpD term.order.transp)
-
-                  hence "Pos (Upair s s') \<prec>\<^sub>l Pos (Upair t t')"
-                    by (simp add: less\<^sub>l_def)
-
-                  thus False
-                    using \<open>t \<approx> t' \<prec>\<^sub>l s \<approx> s'\<close>
-                    by order
-                qed
-
-                ultimately have "t = s"
-                  by order
-                hence "t' \<prec>\<^sub>t s'"
-                  using \<open>t' \<prec>\<^sub>t t\<close> \<open>s' \<prec>\<^sub>t s\<close>
-                  using \<open>Pos (Upair t t') \<prec>\<^sub>l Pos (Upair s s')\<close>
-                  unfolding less\<^sub>l_def
-                  by (simp add: multp_cancel_add_mset term.order.transp)
-
-                obtain t'' where
-                  "(t, t'') \<in> rewrite_in_context (insert (s, s') (rewrite_sys N C))" and
-                  "(t'', t') \<in> (rewrite_in_context (insert (s, s') (rewrite_sys N C)))\<^sup>\<down>"
-                  using \<open>(t, t') \<in> (rewrite_in_context (insert (s, s') (rewrite_sys N C)))\<^sup>\<down>\<close>[THEN joinD]
-                  using ex_step_if_joinable[OF term.order.asymp _ _ _ \<open>t' \<prec>\<^sub>t t\<close>]
-                  by (smt (verit, ccfv_threshold) \<open>t = s\<close> converse_rtranclE insertCI joinI_right
-                      join_sym r_into_rtrancl mem_rewrite_in_context_if_mem_rewrite_rules rtrancl_join_join)
-
-                have "t'' \<prec>\<^sub>t t"
-                proof (rule predicate_holds_of_mem_rewrite_in_context[of _ _ _ "\<lambda>x y. y \<prec>\<^sub>t x"])
-                  show "(t, t'') \<in> rewrite_in_context (insert (s, s') (rewrite_sys N C))"
-                    using \<open>(t, t'') \<in> rewrite_in_context (insert (s, s') (rewrite_sys N C))\<close> .
-                next
-                  show "\<And>t1 t2. (t1, t2) \<in> insert (s, s') (rewrite_sys N C) \<Longrightarrow> t2 \<prec>\<^sub>t t1"
-                    by (metis \<open>s' \<prec>\<^sub>t s\<close> insert_iff old.prod.inject rhs_lt_lhs_if_mem_rewrite_sys)
-                next
-                  show "\<And>t1 t2 c \<sigma>. (t1, t2) \<in> insert (s, s') (rewrite_sys N C) \<Longrightarrow>
-                    t2 \<prec>\<^sub>t t1 \<Longrightarrow> c\<langle>t2\<rangle> \<prec>\<^sub>t c\<langle>t1\<rangle>"
-                    by (simp only: term.order.context_compatibility)
-                qed
-
-                have "(t, t'') \<in> rewrite_in_context {(s, s')}"
-                  using \<open>(t, t'') \<in> rewrite_in_context (insert (s, s') (rewrite_sys N C))\<close>
-                  using \<open>t = s\<close> s_irreducible mem_rewrite_step_union_NF
-                  using rewrite_in_context_insert
-                  by blast
-
-                hence "\<exists>c. s = c\<langle>s\<rangle> \<and> t'' = c\<langle>s'\<rangle>"
-                  by (simp add: \<open>t = s\<close> rewrite_in_context_def)
-
-                hence "t'' = s'"
-                  by (metis apply_hole term.order.dual_order.strict_iff_not 
-                      term.order.subterm_property)
-
-                moreover have "(t'', t') \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-                proof (rule mem_join_union_iff_mem_join_rhs'[THEN iffD1])
-                  show "(t'', t') \<in> (rewrite_in_context {(s, s')} \<union>
-                    rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-                    using \<open>(t'', t') \<in> (rewrite_in_context (insert (s, s') (rewrite_sys N C)))\<^sup>\<down>\<close>
-                    using rewrite_in_context_union[of "{_}", simplified]
-                    by metis
-                next
-                  show "\<And>t1 t2. (t1, t2) \<in> rewrite_in_context (rewrite_sys N C) \<Longrightarrow> t2 \<prec>\<^sub>t t1"
-                    using rhs_less_trm_lhs_if_mem_rewrite_inside_gctxt_rewrite_sys .
-                next
-                  show "\<And>t1 t2. (t1, t2) \<in> rewrite_in_context {(s, s')} \<Longrightarrow> t'' \<prec>\<^sub>t t1 \<and> t' \<prec>\<^sub>t t1"
-                    using \<open>t' \<prec>\<^sub>t t\<close> \<open>t'' \<prec>\<^sub>t t\<close>
-                    unfolding \<open>t = s\<close>
-                    using less_trm_const_lhs_if_mem_rewrite_inside_gctxt
-                    by fastforce
-                qed
-
-                ultimately have "(s', t') \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
+                then show False
+                  using t\<^sub>3_t\<^sub>4_insert t\<^sub>3_t\<^sub>4
                   by simp
-
-                let ?concl = "(add_mset (s' !\<approx> t') (add_mset (t \<approx> t') C''))"
-
-                define \<iota> :: "'t clause inference" where
-                  "\<iota> = Infer [C] ?concl"
-
-                have eq_fact: "eq_factoring C ?concl"
-                proof (rule eq_factoringI)
-                  show "C = add_mset (Pos (Upair s s')) (add_mset (Pos (Upair t t')) C'')"
-                    by (simp add: C_def C'_def A_def)
-                next
-                  show "select C = {#}"
-                    using \<open>select C = {#}\<close> .
-                next
-                  show "is_maximal (Pos (Upair s s')) C"
-                    by (metis A_def max_Pos_A)
-                next
-                  show "s' \<prec>\<^sub>t s"
-                    using \<open>s' \<prec>\<^sub>t s\<close> .
-                next
-                  show "Pos (Upair t t') = Pos (Upair s t')"
-                    unfolding \<open>t = s\<close> ..
-                next
-                  show "add_mset (s' !\<approx> t') (add_mset (t \<approx> t') C'') =
-                        add_mset (s' !\<approx> t') (add_mset (s \<approx> t') C'')"
-                    by (auto simp add: \<open>t = s\<close>)
-                qed simp_all
-
-                hence "\<iota> \<in> G_Inf"
-                  by (auto simp: \<iota>_def G_Inf_def)
-
-                moreover have "\<And>t. t \<in> set (prems_of \<iota>) \<Longrightarrow> t \<in> N"
-                  using \<open>C \<in> N\<close>
-                  by (auto simp add: \<iota>_def)
-
-                ultimately have "\<iota> \<in> Inf_from N"
-                  by (auto simp: Inf_from_def)
-
-                hence "\<iota> \<in> Red_I N"
-                  using \<open>saturated N\<close>
-                  by (auto simp: saturated_def)
-
-                then obtain DD where
-                  DD_subset: "DD \<subseteq> N" and
-                  "finite DD" and
-                  DD_entails_C': "G_entails DD {?concl}" and
-                  ball_DD_lt_C: "\<forall>D\<in>DD. D \<prec>\<^sub>c C"
-                  unfolding Red_I_def redundant_infer_def
-                  by (auto simp: \<iota>_def)
-
-                have "\<forall>D\<in>DD. entails (rewrite_sys N C) D"
-                  using IH[THEN conjunct2, rule_format, of _ C]
-                  using \<open>C \<in> N\<close> DD_subset ball_DD_lt_C
-                  by blast
-
-                hence "entails (rewrite_sys N C) ?concl"
-                  unfolding entails_def I_def[symmetric]
-                  using DD_entails_C'[unfolded G_entails_def]
-                  using I_interp
-                  by (simp add: true_clss_def)
-
-                thus "entails (rewrite_sys N C) C"
-                  unfolding entails_def I_def[symmetric]
-                  unfolding C_def C'_def A_def
-                  using I_def \<open>(s', t') \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>\<close>
-                  by blast
-              next
-                case f_holds: False
-                hence False
-                  using e_or_f_doesnt_hold e_holds
-                  by metis
-
-                thus ?thesis ..
               qed
+
+              moreover have "\<not> t\<^sub>1 \<prec>\<^sub>t t\<^sub>3"
+              proof (rule notI)
+                assume "t\<^sub>1 \<prec>\<^sub>t t\<^sub>3"
+
+                then have "multp (\<prec>\<^sub>t) {#t\<^sub>1, t\<^sub>2#} {#t\<^sub>3, t\<^sub>4#}"
+                  using
+                    \<open>t\<^sub>2 \<prec>\<^sub>t t\<^sub>1\<close> \<open>t\<^sub>4 \<prec>\<^sub>t t\<^sub>3\<close>
+                    one_step_implies_multp[of _ _ _ "{#}", simplified]
+                  by (metis (mono_tags, opaque_lifting) empty_not_add_mset insert_iff
+                      set_mset_add_mset_insert set_mset_empty singletonD transpD term.order.transp)
+
+                then have "t\<^sub>1 \<approx> t\<^sub>2 \<prec>\<^sub>l t\<^sub>3 \<approx> t\<^sub>4"
+                  by (simp add: less\<^sub>l_def)
+
+                then show False
+                  using \<open>t\<^sub>3 \<approx> t\<^sub>4 \<prec>\<^sub>l t\<^sub>1 \<approx> t\<^sub>2\<close>
+                  by order
+              qed
+
+              ultimately have "t\<^sub>3 = t\<^sub>1"
+                by order
+
+              then have "t\<^sub>4 \<prec>\<^sub>t t\<^sub>2"
+                using \<open>t\<^sub>4 \<prec>\<^sub>t t\<^sub>3\<close> \<open>t\<^sub>2 \<prec>\<^sub>t t\<^sub>1\<close> \<open>t\<^sub>3 \<approx> t\<^sub>4 \<prec>\<^sub>l t\<^sub>1 \<approx> t\<^sub>2\<close>
+                unfolding less\<^sub>l_def
+                by (simp add: multp_cancel_add_mset term.order.transp)
+
+              obtain t\<^sub>0 where
+                t\<^sub>3_t\<^sub>0: "(t\<^sub>3, t\<^sub>0) \<in> rewrite_in_context (insert (t\<^sub>1, t\<^sub>2) (rewrite_sys N C))" and
+                t\<^sub>0_t\<^sub>4: "(t\<^sub>0, t\<^sub>4) \<in> (rewrite_in_context (insert (t\<^sub>1, t\<^sub>2) (rewrite_sys N C)))\<^sup>\<down>"
+                using
+                  t\<^sub>3_t\<^sub>4_insert[THEN joinD]
+                  ex_step_if_joinable[OF term.order.asymp _ _ _ \<open>t\<^sub>4 \<prec>\<^sub>t t\<^sub>3\<close>]
+                by (smt (verit, ccfv_threshold) \<open>t\<^sub>3 = t\<^sub>1\<close> converse_rtranclE insertCI joinI_right
+                    join_sym r_into_rtrancl mem_rewrite_in_context_if_mem_rewrite_rules
+                    rtrancl_join_join)
+
+              have "(t\<^sub>3, t\<^sub>0) \<in> rewrite_in_context {(t\<^sub>1, t\<^sub>2)}"
+                using
+                  t\<^sub>3_t\<^sub>0 \<open>t\<^sub>3 = t\<^sub>1\<close> t\<^sub>1_irreducible mem_rewrite_step_union_NF
+                  rewrite_in_context_insert
+                by blast
+
+              then have "t\<^sub>0 = t\<^sub>2"
+                unfolding \<open>t\<^sub>3 = t\<^sub>1\<close>
+                by (rule rhs_eq_if_mem_rewrite_in_context_singleton)
+
+              have t\<^sub>2_t\<^sub>4: "(t\<^sub>2, t\<^sub>4) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
+              proof -
+
+                have
+                  "(t\<^sub>2, t\<^sub>4) \<in> (rewrite_in_context ({(t\<^sub>1, t\<^sub>2)} \<union> rewrite_sys N C))\<^sup>\<down> \<longleftrightarrow>
+                    (t\<^sub>2, t\<^sub>4) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
+                proof (rule mem_join_rewrite_in_context_union_iff_rhs)
+
+                  show "\<And>t t'. (t, t') \<in> rewrite_sys N C \<Longrightarrow> t' \<prec>\<^sub>t t"
+                    by (rule rhs_lt_lhs_if_mem_rewrite_sys)
+                next
+
+                  show "\<And>t t'. (t, t') \<in> {(t\<^sub>1, t\<^sub>2)} \<Longrightarrow> t\<^sub>2 \<prec>\<^sub>t t \<and> t\<^sub>4 \<prec>\<^sub>t t"
+                    using \<open>t\<^sub>2 \<prec>\<^sub>t t\<^sub>1\<close> \<open>t\<^sub>4 \<prec>\<^sub>t t\<^sub>2\<close>
+                    by (auto intro: term.order.less_trans)
+                qed
+
+                then show ?thesis
+                  using t\<^sub>0_t\<^sub>4 \<open>t\<^sub>0 = t\<^sub>2\<close>
+                  by simp
+              qed
+
+              let ?concl = "add_mset (t\<^sub>2 !\<approx> t\<^sub>4) (add_mset (t\<^sub>1 \<approx> t\<^sub>4) C'')"
+
+              have "eq_factoring C ?concl"
+              proof (rule eq_factoringI)
+
+                show "C = add_mset (t\<^sub>1 \<approx> t\<^sub>2) (add_mset (t\<^sub>1 \<approx> t\<^sub>4) C'')"
+                  using C C' \<open>t\<^sub>3 = t\<^sub>1\<close>
+                  by simp
+              next
+
+                show "t\<^sub>1 \<approx> t\<^sub>4 = t\<^sub>1 \<approx> t\<^sub>4"
+                  by (rule refl)
+              next
+
+                show "select C = {#}"
+                  by (rule \<open>select C = {#}\<close>)
+              next
+
+                show "is_maximal (t\<^sub>1 \<approx> t\<^sub>2) C"
+                  using a_max
+                  unfolding a .
+              next
+
+                show "t\<^sub>2 \<prec>\<^sub>t t\<^sub>1"
+                  by (rule \<open>t\<^sub>2 \<prec>\<^sub>t t\<^sub>1\<close>)
+              qed simp_all
+
+              then have "entails (rewrite_sys N C) ?concl"
+                using entails_concl_if_inference[of "Infer [C] ?concl"] \<open>C \<in> N\<close>
+                by (auto simp: G_Inf_def)
+
+              then show ?thesis
+                using t\<^sub>2_t\<^sub>4 C C' \<open>t\<^sub>3 = t\<^sub>1\<close> entails_def
+                by (auto simp: uprod_mem_image_iff_prod_mem[OF sym_join])
             qed
           next
-            case s_reducible: False
+            case t\<^sub>1_reducible: False
 
-            hence "\<exists>ss. (s, ss) \<in> rewrite_in_context (rewrite_sys N C)"
+            then obtain t\<^sub>0 where "(t\<^sub>1, t\<^sub>0) \<in> rewrite_in_context (rewrite_sys N C)"
               unfolding NF_def
               by auto
 
             then obtain c t t' D where
-              "D \<in> N" and
-              "D \<prec>\<^sub>c C" and
-              "(t, t') \<in> epsilon N D" and
-              "s = c\<langle>t\<rangle>"
-              using epsilon_filter_le_conv
-              by (auto simp: rewrite_in_context_def rewrite_sys_def)
-
-            obtain D' where
-              D_def: "D = add_mset (Pos (Upair t t')) D'" and
-              "select D = {#}" and
-              max_t_t': "is_strictly_maximal (t \<approx> t') D" and
-              "t' \<prec>\<^sub>t t"
-              using \<open>(t, t') \<in> epsilon N D\<close>
-              by (elim mem_epsilonE) simp
-
-            let ?concl = "(add_mset (c\<langle>t'\<rangle> \<approx> s') (C' + D'))"
-
-            define \<iota> :: "'t clause inference" where
-              "\<iota> = Infer [D, C] ?concl"
-
-            have super: "pos_superposition D C ?concl"
-            proof (rule pos_superpositionI)
-              show "C = add_mset (s \<approx> s') C'"
-                by (simp only: C_def A_def)
-            next
-              show "D = add_mset (t \<approx> t') D'"
-                by (simp only: D_def)
-            next
-              show "D \<prec>\<^sub>c C"
-                using \<open>D \<prec>\<^sub>c C\<close> .
-            next
-              show "select D = {#}"
-                using \<open>select D = {#}\<close> .
-            next
-              show "select C = {#}"
-                using \<open>select C = {#}\<close> .
-            next
-              show "is_strictly_maximal (s \<approx> s') C"
-                using A_def strictly_maximal
-                by simp
-            next
-              show "is_strictly_maximal (t \<approx> t') D"
-                using max_t_t' .
-            next
-              show "t' \<prec>\<^sub>t t"
-                using \<open>t' \<prec>\<^sub>t t\<close> .
-            next
-              show "s \<approx> s' = c\<langle>t\<rangle> \<approx> s'"
-                by (simp only: \<open>s = c\<langle>t\<rangle>\<close>)
-            next
-              show "s' \<prec>\<^sub>t c\<langle>t\<rangle>"
-                using \<open>s' \<prec>\<^sub>t s\<close>
-                unfolding \<open>s = c\<langle>t\<rangle>\<close> .
-            qed simp_all
-
-            hence "\<iota> \<in> G_Inf"
-              using superposition_if_pos_superposition
-              by (auto simp: \<iota>_def G_Inf_def)
-
-            moreover have "\<And>t. t \<in> set (prems_of \<iota>) \<Longrightarrow> t \<in> N"
-              using \<open>C \<in> N\<close> \<open>D \<in> N\<close>
-              by (auto simp add: \<iota>_def)
-
-            ultimately have "\<iota> \<in> Inf_from N"
-              by (auto simp only: Inf_from_def)
-
-            hence "\<iota> \<in> Red_I N"
-              using \<open>saturated N\<close>
-              by (auto simp only: saturated_def)
-
-            then obtain DD where
-              DD_subset: "DD \<subseteq> N" and
-              "finite DD" and
-              DD_entails_concl: "G_entails (insert D DD) {?concl}" and
-              ball_DD_lt_C: "\<forall>D\<in>DD. D \<prec>\<^sub>c C"
-              unfolding Red_I_def redundant_infer_def mem_Collect_eq
-              by (auto simp: \<iota>_def)
-
-            moreover have "\<forall>D\<in> insert D DD. entails (rewrite_sys N C) D"
-              using IH[THEN conjunct2, rule_format, of _ C]
-              using \<open>C \<in> N\<close> \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close> DD_subset ball_DD_lt_C
+              t\<^sub>1: "t\<^sub>1 = c\<langle>t\<rangle>" and
+              rule: "(t, t') \<in> epsilon N D" and
+              "D \<in> N"
+              "D \<prec>\<^sub>c C"
+              unfolding rewrite_in_context_def rewrite_sys_eq
               by blast
 
-            ultimately have "entails (rewrite_sys N C) ?concl"
-              using I_interp DD_entails_concl
-              unfolding entails_def G_entails_def
-              by (simp add: I_def true_clss_def)
+            obtain D' where
+              D: "D = add_mset (t \<approx> t') D'" and
+              "select D = {#}" and
+              D_max: "is_strictly_maximal (t \<approx> t') D" and
+              "t' \<prec>\<^sub>t t"
+              using rule
+              by (elim mem_epsilonE) fast
+
+            let ?concl = "add_mset (c\<langle>t'\<rangle> \<approx> t\<^sub>2) (C' + D')"
+
+            have "pos_superposition D C ?concl"
+            proof (rule pos_superpositionI)
+
+              show "C = add_mset (t\<^sub>1 \<approx> t\<^sub>2) C'"
+                by (rule C)
+            next
+
+              show "D = add_mset (t \<approx> t') D'"
+                by (rule D)
+            next
+
+              show "t\<^sub>1 \<approx> t\<^sub>2 = c\<langle>t\<rangle> \<approx> t\<^sub>2"
+                unfolding t\<^sub>1
+                by (rule refl)
+            next
+
+              show "D \<prec>\<^sub>c C"
+                by (rule \<open>D \<prec>\<^sub>c C\<close>)
+            next
+
+              show "select C = {#}"
+                by (rule \<open>select C = {#}\<close>)
+            next
+
+              show "is_strictly_maximal (t\<^sub>1 \<approx> t\<^sub>2) C"
+                by (rule strictly_maximal)
+            next
+
+              show "select D = {#}"
+                by (rule \<open>select D = {#}\<close>)
+            next
+
+              show "is_strictly_maximal (t \<approx> t') D"
+                by (rule D_max)
+            next
+
+              show "t\<^sub>2 \<prec>\<^sub>t c\<langle>t\<rangle>"
+                using \<open>t\<^sub>2 \<prec>\<^sub>t t\<^sub>1\<close>
+                unfolding t\<^sub>1 .
+            next
+
+              show "t' \<prec>\<^sub>t t"
+                by (rule \<open>t' \<prec>\<^sub>t t\<close>)
+            qed simp_all
+
+            then have "superposition D C ?concl"
+              by (rule superposition_if_pos_superposition)
+
+            then have "entails (rewrite_sys N C) ?concl"
+              using entails_concl_if_inference[of "Infer [D, C] ?concl"] \<open>C \<in> N\<close> \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close>
+              by (auto simp: G_Inf_def)
 
             moreover have "\<not> entails (rewrite_sys N C) D'"
+              using false_cls_rewrite_sys_if_productive_epsilon[OF rule \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close>] D
               unfolding entails_def
-              using false_cls_if_productive_epsilon(2)[OF _ \<open>C \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close>]
-              by (metis D_def \<open>(t, t') \<in> epsilon N D\<close> add_mset_remove_trivial empty_iff
-                   epsilon_eq_empty_or_singleton singletonD)
+              by simp
 
-            ultimately have "entails (rewrite_sys N C) {#c\<langle>t'\<rangle> \<approx> s'#}"
+            ultimately have "(c\<langle>t'\<rangle>, t\<^sub>2) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
+              using C'_false
               unfolding entails_def
-              using \<open>\<not> upair ` (rewrite_in_context (rewrite_sys N C))\<^sup>\<down> \<TTurnstile> C'\<close>
-              by fastforce
-
-            hence "(c\<langle>t'\<rangle>, s') \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-              by (simp add: entails_def true_cls_def uprod_mem_image_iff_prod_mem[OF sym_join])
+              by (simp add: uprod_mem_image_iff_prod_mem[OF sym_join])
 
             moreover have "(c\<langle>t\<rangle>, c\<langle>t'\<rangle>) \<in> rewrite_in_context (rewrite_sys N C)"
-              using \<open>(t, t') \<in> epsilon N D\<close> \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close> rewrite_sys_def epsilon_filter_le_conv
-              by (auto simp: rewrite_in_context_def)
+              using rule \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C\<close> mem_rewrite_sys_if_less_cls
+              by blast
 
-            ultimately have "(c\<langle>t\<rangle>, s') \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
-              using r_into_rtrancl rtrancl_join_join
-              by metis
+            ultimately have "(t\<^sub>1, t\<^sub>2) \<in> (rewrite_in_context (rewrite_sys N C))\<^sup>\<down>"
+              unfolding t\<^sub>1
+              by (metis r_into_rtrancl rtrancl_join_join)
 
-            hence "entails (rewrite_sys N C) {#c\<langle>t\<rangle> \<approx> s'#}"
-              unfolding entails_def true_cls_def
-              by auto
-
-            thus ?thesis
-              using A_def C_def \<open>s = c\<langle>t\<rangle>\<close> entails_def
-              by fastforce
+            then show ?thesis
+              using C entails_def
+              by (simp add: uprod_mem_image_iff_prod_mem[OF sym_join])
           qed
         next
           case False
-          hence "2 \<le> count C (Pos A)"
-            using max_Pos_A
-            unfolding C_def is_maximal_def is_strictly_maximal_def
+
+          then have "2 \<le> count C (t\<^sub>1 \<approx> t\<^sub>2)"
+            using a_max
+            unfolding a C is_maximal_def is_strictly_maximal_def
             by auto
 
-          then obtain C' where C_def: "C = add_mset (Pos A) (add_mset (Pos A) C')"
+          then obtain C'' where C_twice: "C = add_mset (t\<^sub>1 \<approx> t\<^sub>2) (add_mset (t\<^sub>1 \<approx> t\<^sub>2) C'')"
             using two_le_countE
             by metis
 
-          define \<iota> :: "'t clause inference" where
-            "\<iota> = Infer [C] (add_mset (s \<approx> s') (add_mset (s' !\<approx> s') C'))"
+          let ?concl = "add_mset (t\<^sub>2 !\<approx> t\<^sub>2) (add_mset (t\<^sub>1 \<approx> t\<^sub>2) C'')"
 
-          let ?concl = "add_mset (s \<approx> s') (add_mset (s' !\<approx> s') C')"
-
-          have eq_fact: "eq_factoring C ?concl"
+          have "eq_factoring C ?concl"
           proof (rule eq_factoringI)
-            show "C = add_mset (Pos A) (add_mset (Pos A) C')"
-              by (simp add: C_def)
+
+            show "C = add_mset (t\<^sub>1 \<approx> t\<^sub>2) (add_mset (t\<^sub>1 \<approx> t\<^sub>2) C'')"
+              by (rule C_twice)
           next
-            show "Pos A = s \<approx> s'"
-              by (simp add: A_def)
+
+            show "t\<^sub>1 \<approx> t\<^sub>2 = t\<^sub>1 \<approx> t\<^sub>2"
+              by (rule refl)
           next
-            show "Pos A = s \<approx> s'"
-              by (simp add: A_def)
+
+            show "t\<^sub>1 \<approx> t\<^sub>2 = t\<^sub>1 \<approx> t\<^sub>2"
+              by (rule refl)
           next
+
             show "select C = {#}"
-              using \<open>select C = {#}\<close> .
+              by (rule \<open>select C = {#}\<close>)
           next
-            show "is_maximal (Pos A) C"
-              using max_Pos_A .
+
+            show "is_maximal (t\<^sub>1 \<approx> t\<^sub>2) C"
+              using a_max
+              unfolding a .
           next
-            show "s' \<prec>\<^sub>t s"
-              using \<open>s' \<prec>\<^sub>t s\<close> .
+
+            show "t\<^sub>2 \<prec>\<^sub>t t\<^sub>1"
+              by (rule \<open>t\<^sub>2 \<prec>\<^sub>t t\<^sub>1\<close>)
           qed simp_all
 
-          hence "\<iota> \<in> G_Inf"
-            by (auto simp: \<iota>_def G_Inf_def)
-
-          moreover have "\<And>t. t \<in> set (prems_of \<iota>) \<Longrightarrow> t \<in> N"
-            using \<open>C \<in> N\<close>
-            by (auto simp add: \<iota>_def)
-
-          ultimately have "\<iota> \<in> Inf_from N"
-            by (auto simp: Inf_from_def)
-
-          hence "\<iota> \<in> Red_I N"
-            using \<open>saturated N\<close>
-            by (auto simp: saturated_def)
-
-          then obtain DD where
-            DD_subset: "DD \<subseteq> N" and
-            "finite DD" and
-            DD_entails_concl: "G_entails DD {?concl}" and
-            ball_DD_lt_C: "\<forall>D\<in>DD. D \<prec>\<^sub>c C"
-            unfolding Red_I_def redundant_infer_def mem_Collect_eq
-            by (auto simp: \<iota>_def)
-
-          moreover have "\<forall>D\<in>DD. entails (rewrite_sys N C) D"
-            using IH[THEN conjunct2, rule_format, of _ C]
-            using \<open>C \<in> N\<close> DD_subset ball_DD_lt_C
-            by blast
-
-          ultimately have "entails (rewrite_sys N C) ?concl"
-            using I_interp DD_entails_concl
-            unfolding entails_def G_entails_def
-            by (simp add: I_def true_clss_def)
+          then have "entails (rewrite_sys N C) ?concl"
+            using entails_concl_if_inference[of "Infer [C] ?concl"] \<open>C \<in> N\<close>
+            by (auto simp: G_Inf_def)
 
           then show ?thesis
-            by (simp add: entails_def A_def C_def joinI_right pair_imageI)
+            using C_twice entails_def
+            by (simp add: joinI_right pair_imageI)
         qed
       qed
     qed
   qed
 
-  moreover have iib: "entails (rewrite_sys N D) C" if "D \<in> N" and "C \<prec>\<^sub>c D" for D
-    using epsilon_eq_empty_or_singleton[of N C, folded ]
-  proof (elim disjE exE)
-    assume "epsilon N C = {}"
-    hence "entails (rewrite_sys N C) C"
-      unfolding i by simp
-    thus ?thesis
-      using lift_entailment_to_Union(2)[OF \<open>C \<in> N\<close> _ that]
-      by (simp only: entails_def)
-  next
-    fix l r assume "epsilon N C = {(l, r)}"
-    thus ?thesis
-      using true_cls_if_productive_epsilon(2)[OF \<open>epsilon N C = {(l, r)}\<close> that]
-      by (simp only: entails_def)
+  moreover have "entails (rewrite_sys N D) C" if "D \<in> N" and "C \<prec>\<^sub>c D" for D
+  proof -
+
+    have "entails (rewrite_sys N C \<union> epsilon N C) C"
+      using epsilon_eq_empty_or_singleton[of N C]
+    proof (elim disjE exE)
+      assume "epsilon N C = {}"
+
+      then show ?thesis
+        using i
+        by simp
+    next
+      fix t t'
+      assume "epsilon N C = {(t, t')}"
+
+      then show ?thesis
+        unfolding entails_def
+        by (rule true_cls_if_productive_epsilon)
+    qed
+
+    then have
+      "entails (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>E \<in> {E \<in> N. C \<prec>\<^sub>c E \<and> E \<prec>\<^sub>c D}. epsilon N E)) C"
+      unfolding entails_def
+      by (rule lift_entailment_to_greater_clauses) simp
+
+    then show ?thesis
+      unfolding split_rewrite_sys[OF \<open>C \<in> N\<close> \<open>C \<prec>\<^sub>c D\<close>] .
   qed
 
   ultimately show ?case
@@ -2046,90 +1429,66 @@ lemma model_construction:
     C :: "'t clause"
   defines
     "entails \<equiv> \<lambda>E C. upair ` (rewrite_in_context E)\<^sup>\<down> \<TTurnstile> C"
-  assumes "saturated N" and "{#} \<notin> N" and C_in: "C \<in> N"
+  assumes "saturated N" "{#} \<notin> N" and C_in: "C \<in> N"
   shows "entails (\<Union>D \<in> N. epsilon N D) C"
-  using epsilon_eq_empty_or_singleton[of N C]
-proof (elim disjE exE)
-  assume "epsilon N C = {}"
+proof -
 
-  hence "entails (rewrite_sys N C) C"
-    using model_preconstruction(1)[OF assms(2,3,4)]
-    by (metis entails_def)
+  have "entails (rewrite_sys N C \<union> epsilon N C) C"
+    using epsilon_eq_empty_or_singleton[of N C]
+  proof (elim disjE exE)
+    assume "epsilon N C = {}"
 
-  thus ?thesis
-    using lift_entailment_to_Union(1)[OF \<open>C \<in> N\<close>]
-    by (simp only: entails_def)
-next
-  fix l r assume "epsilon N C = {(l, r)}"
-  thus ?thesis
-    using true_cls_if_productive_epsilon(1)[OF \<open>epsilon N C = {(l, r)}\<close>]
-    by (simp only: entails_def)
+    then show ?thesis
+      using model_preconstruction(1)[OF assms(2-4)]
+      unfolding entails_def
+      by simp
+  next
+    fix t t'
+    assume "epsilon N C = {(t, t')}"
+
+    then show ?thesis
+      unfolding entails_def
+      by (rule true_cls_if_productive_epsilon)
+  qed
+
+  then have "entails (rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D \<in> {D \<in> N. C \<prec>\<^sub>c D}. epsilon N D)) C"
+    unfolding entails_def
+    by (rule lift_entailment_to_greater_clauses) simp
+
+  then show ?thesis
+    unfolding split_Union_epsilon[OF C_in] .
 qed
+
 
 subsection \<open>Static Refutational Completeness\<close>
 
-lemma statically_complete:
-  fixes N :: "'t clause set"
-  assumes "saturated N" and "G_entails N {{#}}"
-  shows "{#} \<in> N"
-  using \<open>G_entails N {{#}}\<close>
-proof (rule contrapos_pp)
-  assume "{#} \<notin> N"
+sublocale_ext statically_complete_calculus where Red_I = Red_I and Red_F = Red_F
+  via calc: calculus
+proof unfold_locales
+  fix B and N :: "'t clause set"
+  assume "B \<in> G_Bot" "saturated N" "G_entails N {B}"
 
-  define I :: "'t rel" where
-    "I = (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down>"
+  then have "G_entails N {{#}}"
+    by simp
 
-  show "\<not> G_entails N G_Bot"
-    unfolding G_entails_def not_all not_imp
-  proof (intro exI conjI)
-    show "refl I"
-      by (simp only: I_def refl_join)
-  next
-    show "trans I"
-      unfolding I_def
-    proof (rule trans_join)
-      have "wf ((rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<inverse>)"
-      proof (rule wf_converse_rewrite_in_context)
-        fix s t
-        assume "(s, t) \<in> (\<Union>D \<in> N. epsilon N D)"
-        then obtain C where "C \<in> N" "(s, t) \<in> epsilon N C"
-          by auto
+  have "{#} \<in> N"
+  proof (rule ccontr)
+    assume "{#} \<notin> N"
 
-        thus "t \<prec>\<^sub>t s"
-          by (auto elim: mem_epsilonE)
-      qed auto
-      thus "SN (rewrite_in_context (\<Union>D \<in> N. epsilon N D))"
-        unfolding SN_iff_wf .
-    next
-      show "WCR (rewrite_in_context (\<Union>D \<in> N. epsilon N D))"
-        using WCR_Union_rewrite_sys .
-    qed
-  next
-    show "sym I"
-      by (simp only: I_def sym_join)
-  next
-    show "compatible_with_context I"
-      unfolding I_def
-      by (simp only: I_def compatible_with_context_join compatible_with_context_rewrite_in_context)
-  next
-    show "upair ` I \<TTurnstile>s N"
-      unfolding I_def
-      using model_construction[OF \<open>saturated N\<close> \<open>{#} \<notin> N\<close>]
+    then have "upair ` (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down> \<TTurnstile>s N"
+      using model_construction[OF \<open>saturated N\<close>]
       by (simp add: true_clss_def)
-  next
-    show "\<not> upair ` I \<TTurnstile>s G_Bot"
+
+    with \<open>G_entails N {{#}}\<close> have "upair ` (rewrite_in_context (\<Union>D \<in> N. epsilon N D))\<^sup>\<down> \<TTurnstile>s {{#}}"
+      by (rule true_clss_if_G_entails)
+
+    then show False
       by simp
   qed
-qed
 
-sublocale statically_complete_calculus where
-  Bot = G_Bot and
-  Inf = G_Inf and
-  entails = G_entails and
-  Red_I = Red_I and
-  Red_F = Red_F
-  using statically_complete
-  by unfold_locales simp
+  then show "\<exists>B' \<in> G_Bot. B' \<in> N"
+    by simp
+qed
 
 end
 

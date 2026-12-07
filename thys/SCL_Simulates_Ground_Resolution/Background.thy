@@ -4,9 +4,10 @@ theory Background
     Simple_Clause_Learning.Correct_Termination
     Simple_Clause_Learning.Initial_Literals_Generalize_Learned_Literals
     Simple_Clause_Learning.Termination
-    Ground_Ordered_Resolution
+    Ground_Ordered_Resolution_Extra
     Min_Max_Least_Greatest.Min_Max_Least_Greatest_FSet
-    First_Order_Clause.Multiset_Extra
+    Monoid_Action.Multiset_Extra
+    Abstract_Reduction_Order.Transitive_Closure_Extra
     VeriComp.Compiler
     "HOL-ex.Sketch_and_Explore"
     "HOL-Library.FuncSet"
@@ -332,132 +333,6 @@ proof (rule notI)
 
   thus False
     using \<Gamma>_consistent not_lit_and_comp_lit_false_if_trail_consistent by metis
-qed
-
-
-section \<open>Move to ground ordered resolution\<close>
-
-lemma (in ground_ordered_resolution_calculus) unique_ground_resolution:
-  shows "\<exists>\<^sub>\<le>\<^sub>1C. ground_resolution P1 P2 C"
-proof (intro Uniq_I)
-  fix C C'
-  assume "ground_resolution P1 P2 C" and "ground_resolution P1 P2 C'"
-  thus "C = C'"
-    unfolding ground_resolution.simps
-    apply (elim exE conjE)
-    apply simp
-    by (metis asymp_on_less_lit is_maximal_in_mset_wrt_if_is_greatest_in_mset_wrt
-        is_maximal_in_mset_wrt_iff literal.inject(1) totalpD totalp_on_less_lit transp_on_less_lit
-        union_single_eq_diff)
-qed
-
-lemma (in ground_ordered_resolution_calculus) unique_ground_factoring:
-  shows "\<exists>\<^sub>\<le>\<^sub>1C. ground_factoring P C"
-proof (intro Uniq_I)
-  fix P C C'
-  assume "ground_factoring P C" and "ground_factoring P C'"
-  thus "C = C'"
-    unfolding ground_factoring.simps
-    by (metis asymp_on_less_lit is_maximal_in_mset_wrt_iff totalpD totalp_less_lit
-        transp_on_less_lit union_single_eq_diff)
-qed
-
-lemma (in ground_ordered_resolution_calculus) termination_ground_factoring:
-  shows "wfP ground_factoring\<inverse>\<inverse>"
-proof (rule wfp_if_convertible_to_wfp)
-  show "\<And>x y. ground_factoring\<inverse>\<inverse> x y \<Longrightarrow> x \<prec>\<^sub>c y"
-    using ground_factoring_smaller_conclusion by simp
-next
-  show "wfP (\<prec>\<^sub>c)"
-    by simp
-qed
-
-lemma (in ground_ordered_resolution_calculus) atms_of_concl_subset_if_ground_resolution:
-  assumes "ground_resolution P\<^sub>1 P\<^sub>2 C"
-  shows "atms_of C \<subseteq> atms_of P\<^sub>1 \<union> atms_of P\<^sub>2"
-  using assms by (cases P\<^sub>1 P\<^sub>2 C rule: ground_resolution.cases) (auto simp add: atms_of_def)
-
-lemma (in ground_ordered_resolution_calculus) strict_subset_mset_if_ground_factoring:
-  assumes "ground_factoring P C"
-  shows "C \<subset># P"
-  using assms by (cases P C rule: ground_factoring.cases) simp
-
-lemma (in ground_ordered_resolution_calculus) set_mset_eq_set_mset_if_ground_factoring:
-  assumes "ground_factoring P C"
-  shows "set_mset P = set_mset C"
-  using assms by (cases P C rule: ground_factoring.cases) simp
-
-lemma (in ground_ordered_resolution_calculus) atms_of_concl_eq_if_ground_factoring:
-  assumes "ground_factoring P C"
-  shows "atms_of C = atms_of P"
-  using assms by (cases P C rule: ground_factoring.cases) simp
-
-lemma (in ground_ordered_resolution_calculus) ground_factoring_preserves_maximal_literal:
-  assumes "ground_factoring P C"
-  shows "is_maximal_lit L P = is_maximal_lit L C"
-  using assms by (cases P C rule: ground_factoring.cases) (simp add: is_maximal_in_mset_wrt_iff)
-
-lemma (in ground_ordered_resolution_calculus) ground_factorings_preserves_maximal_literal:
-  assumes "ground_factoring\<^sup>*\<^sup>* P C"
-  shows "is_maximal_lit L P = is_maximal_lit L C"
-  using assms
-  by (induction P rule: converse_rtranclp_induct)
-    (simp_all add: ground_factoring_preserves_maximal_literal)
-
-lemma (in ground_ordered_resolution_calculus) ground_factoring_reduces_maximal_pos_lit:
-  assumes "ground_factoring P C" and "is_pos L" and
-    "is_maximal_lit L P" and "count P L = Suc (Suc n)"
-  shows "is_maximal_lit L C" and "count C L = Suc n"
-  unfolding atomize_conj
-  using \<open>ground_factoring P C\<close>
-proof (cases P C rule: ground_factoring.cases)
-  case (ground_factoringI t P')
-  then show "is_maximal_lit L C \<and> count C L = Suc n"
-    by (metis assms(1) assms(3) assms(4) asymp_on_less_lit count_add_mset
-        ground_factoring_preserves_maximal_literal is_maximal_in_mset_wrt_iff nat.inject totalpD
-        totalp_less_lit transp_on_less_lit)
-qed
-
-lemma (in ground_ordered_resolution_calculus) ground_factorings_reduces_maximal_pos_lit:
-  assumes "(ground_factoring ^^ m) P C" and "m \<le> Suc n" and "is_pos L" and
-    "is_maximal_lit L P" and "count P L = Suc (Suc n)"
-  shows "is_maximal_lit L C" and "count C L = Suc (Suc n - m)"
-  unfolding atomize_conj
-  using \<open>(ground_factoring ^^ m) P C\<close> \<open>m \<le> Suc n\<close>
-proof (induction m arbitrary: C)
-  case 0
-  hence "P = C"
-    by simp
-  then show ?case
-    using assms(4,5) by simp
-next
-  case (Suc m')
-  then show ?case
-    by (metis Suc_diff_le Suc_leD assms(3) diff_Suc_Suc ground_factoring_reduces_maximal_pos_lit(2)
-        ground_factorings_preserves_maximal_literal relpowp_Suc_E relpowp_imp_rtranclp)
-qed
-
-lemma (in ground_ordered_resolution_calculus) full_ground_factorings_reduces_maximal_pos_lit:
-  assumes steps: "(ground_factoring ^^ Suc n) P C" and L_pos: "is_pos L" and
-    L_max: "is_maximal_lit L P" and L_count: "count P L = Suc (Suc n)"
-  shows "is_maximal_lit L C" and "count C L = Suc 0"
-  unfolding atomize_conj
-  using steps L_max L_count
-proof (induction n arbitrary: P)
-  case 0
-  then show ?case
-    using L_pos ground_factorings_reduces_maximal_pos_lit[of "Suc 0" P C 0] by simp
-next
-  case (Suc n)
-  from Suc.prems obtain P' where
-    "ground_factoring P P'" and "(ground_factoring ^^ Suc n) P' C"
-    by (metis relpowp_Suc_D2)
-
-  from Suc.prems have "is_maximal_lit L P'" and "count P' L = Suc (Suc n)"
-    using ground_factoring_reduces_maximal_pos_lit[OF \<open>ground_factoring P P'\<close> L_pos] by simp_all
-
-  thus ?case
-    using Suc.IH[OF \<open>(ground_factoring ^^ Suc n) P' C\<close>] by metis
 qed
 
 
@@ -795,66 +670,19 @@ section \<open>Ground ordered resolution for ground terms\<close>
 
 context simulation_SCLFOL_ground_ordered_resolution begin
 
-sublocale ord_res: ground_ordered_resolution_calculus "(\<prec>\<^sub>t)" "\<lambda>_. {#}"
+sublocale ord_res: gterm_ground_ordered_resolution_calculus where
+  less\<^sub>t = "(\<prec>\<^sub>t)" and select = "\<lambda>_. {#}"
   by unfold_locales auto
 
-sublocale linorder_trm: linorder "(\<preceq>\<^sub>t)" "(\<prec>\<^sub>t)"
-proof unfold_locales
-  show "\<And>x y. (x \<prec>\<^sub>t y) = (x \<preceq>\<^sub>t y \<and> \<not> y \<preceq>\<^sub>t x)"
-    by (metis asympD asymp_less_trm reflclp_iff)
-next
-  show "\<And>x. x \<preceq>\<^sub>t x"
-    by simp
-next
-  show "\<And>x y z. x \<preceq>\<^sub>t y \<Longrightarrow> y \<preceq>\<^sub>t z \<Longrightarrow> x \<preceq>\<^sub>t z"
-    by (meson transpE transp_less_trm transp_on_reflclp)
-next
-  show "\<And>x y. x \<preceq>\<^sub>t y \<Longrightarrow> y \<preceq>\<^sub>t x \<Longrightarrow> x = y"
-    by (metis asympD asymp_less_trm reflclp_iff)
-next
-  show "\<And>x y. x \<preceq>\<^sub>t y \<or> y \<preceq>\<^sub>t x"
-    by (metis reflclp_iff totalpD totalp_less_trm)
-qed
+notation ord_res.less_eq\<^sub>t (infix "\<preceq>\<^sub>t" 50)
+notation ord_res.literal.order.multiset_extension (infix "\<prec>\<^sub>l" 50)
+notation ord_res.literal.order.less_eq (infix "\<preceq>\<^sub>l" 50)
+notation ord_res.clause.order.multiset_extension (infix "\<prec>\<^sub>c" 50)
+notation ord_res.clause.order.less_eq (infix "\<preceq>\<^sub>c" 50)
 
-sublocale linorder_lit: linorder "(\<preceq>\<^sub>l)" "(\<prec>\<^sub>l)"
-proof unfold_locales
-  show "\<And>x y. (x \<prec>\<^sub>l y) = (x \<preceq>\<^sub>l y \<and> \<not> y \<preceq>\<^sub>l x)"
-    by (metis asympD ord_res.asymp_less_lit reflclp_iff)
-next
-  show "\<And>x. x \<preceq>\<^sub>l x"
-    by simp
-next
-  show "\<And>x y z. x \<preceq>\<^sub>l y \<Longrightarrow> y \<preceq>\<^sub>l z \<Longrightarrow> x \<preceq>\<^sub>l z"
-    by (meson transpE ord_res.transp_less_lit transp_on_reflclp)
-next
-  show "\<And>x y. x \<preceq>\<^sub>l y \<Longrightarrow> y \<preceq>\<^sub>l x \<Longrightarrow> x = y"
-    by (metis asympD ord_res.asymp_less_lit reflclp_iff)
-next
-  show "\<And>x y. x \<preceq>\<^sub>l y \<or> y \<preceq>\<^sub>l x"
-    by (metis reflclp_iff totalpD ord_res.totalp_less_lit)
-qed
-
-sublocale linorder_cls: linorder "(\<preceq>\<^sub>c)" "(\<prec>\<^sub>c)"
-proof unfold_locales
-  show "\<And>x y. (x \<prec>\<^sub>c y) = (x \<preceq>\<^sub>c y \<and> \<not> y \<preceq>\<^sub>c x)"
-    by (metis asympD ord_res.asymp_less_cls reflclp_iff)
-next
-  show "\<And>x. x \<preceq>\<^sub>c x"
-    by simp
-next
-  show "\<And>x y z. x \<preceq>\<^sub>c y \<Longrightarrow> y \<preceq>\<^sub>c z \<Longrightarrow> x \<preceq>\<^sub>c z"
-    by (meson transpE ord_res.transp_less_cls transp_on_reflclp)
-next
-  show "\<And>x y. x \<preceq>\<^sub>c y \<Longrightarrow> y \<preceq>\<^sub>c x \<Longrightarrow> x = y"
-    by (metis asympD ord_res.asymp_less_cls reflclp_iff)
-next
-  show "\<And>x y. x \<preceq>\<^sub>c y \<or> y \<preceq>\<^sub>c x"
-    by (metis reflclp_iff totalpD ord_res.totalp_less_cls)
-qed
-
-declare linorder_trm.is_least_in_fset_ffilterD[no_atp]
-declare linorder_lit.is_least_in_fset_ffilterD[no_atp]
-declare linorder_cls.is_least_in_fset_ffilterD[no_atp]
+declare ord_res.term.order.is_least_in_fset_ffilterD[no_atp]
+declare ord_res.literal.order.is_least_in_fset_ffilterD[no_atp]
+declare ord_res.clause.order.is_least_in_fset_ffilterD[no_atp]
 
 end
 
@@ -868,7 +696,7 @@ abbreviation ord_res_Interp where
 
 definition is_least_false_clause where
   "is_least_false_clause N C \<longleftrightarrow>
-    linorder_cls.is_least_in_fset {|C |\<in>| N. \<not> ord_res_Interp (fset N) C \<TTurnstile> C|} C"
+    ord_res.clause.order.is_least_in_fset {|C |\<in>| N. \<not> ord_res_Interp (fset N) C \<TTurnstile> C|} C"
 
 lemma is_least_false_clause_finsert_smaller_false_clause:
   assumes
@@ -876,7 +704,7 @@ lemma is_least_false_clause_finsert_smaller_false_clause:
     "C \<prec>\<^sub>c D" and
     C_false: "\<not> ord_res_Interp (fset (finsert C N)) C \<TTurnstile> C"
   shows "is_least_false_clause (finsert C N) C"
-  unfolding is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+  unfolding is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
 proof (intro conjI ballI impI)
   show "C |\<in>| finsert C N"
     by simp
@@ -903,8 +731,8 @@ next
 
     ultimately show False
       using D_least
-      by (metis (mono_tags, lifting) \<open>y |\<in>| N\<close> linorder_cls.is_least_in_ffilter_iff
-          linorder_cls.less_asym' is_least_false_clause_def)
+      by (metis (mono_tags, lifting) \<open>y |\<in>| N\<close> ord_res.clause.order.is_least_in_ffilter_iff
+          ord_res.clause.order.less_asym' is_least_false_clause_def)
   qed
   thus "C \<prec>\<^sub>c y"
     using \<open>y \<noteq> C\<close> by order
@@ -917,18 +745,18 @@ proof -
   have "is_least_false_clause N2 C" if
     subsets_agree: "{|x |\<in>| N1. x \<preceq>\<^sub>c C|} = {|x |\<in>| N2. x \<preceq>\<^sub>c C|}" and
     C_least: "is_least_false_clause N1 C" for N1 N2 C
-    unfolding is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+    unfolding is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
   proof (intro conjI ballI impI)
     have "C |\<in>| N1"
       using C_least
-      unfolding is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+      unfolding is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
       by argo
     thus "C |\<in>| N2"
       using subsets_agree by auto
   next
     have "\<not> ord_res_Interp (fset N1) C \<TTurnstile> C"
       using C_least
-      unfolding is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+      unfolding is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
       by argo
     moreover have "ord_res_Interp (fset N1) C = ord_res_Interp (fset N2) C"
       using subsets_agree by (auto intro!: ord_res.Interp_swap_clause_set) 
@@ -945,7 +773,7 @@ proof -
         using \<open>y |\<in>| N2\<close> using subsets_agree by auto
       hence "\<not> ord_res_Interp (fset N1) y \<TTurnstile> y \<longrightarrow> C \<prec>\<^sub>c y"
         using \<open>is_least_false_clause N1 C\<close> \<open>y \<noteq> C\<close>
-        unfolding is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+        unfolding is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
         by metis
       moreover have "ord_res_Interp (fset N1) y = ord_res_Interp (fset N2) y"
       proof (rule ord_res.Interp_swap_clause_set)
@@ -962,16 +790,18 @@ qed
 
 lemma Uniq_is_least_false_clause: "\<exists>\<^sub>\<le>\<^sub>1 C. is_least_false_clause N C"
 proof (rule Uniq_I)
-  show "\<And>x y z. is_least_false_clause x y \<Longrightarrow> is_least_false_clause x z \<Longrightarrow> y = z"
+  fix x y z
+  assume "is_least_false_clause x y" and "is_least_false_clause x z"
+  then show "y = z"
     unfolding is_least_false_clause_def
-    by (meson Uniq_D linorder_cls.Uniq_is_least_in_fset)
+    by (rule Uniq_D[OF ord_res.clause.order.Uniq_is_least_in_fset])
 qed
 
 lemma mempty_lesseq_cls[simp]: "{#} \<preceq>\<^sub>c C" for C
-  by (cases C) (simp_all add: strict_subset_implies_multp)
+  by (cases C) (simp_all add: strict_subset_implies_multp ord_res.less\<^sub>c_def)
 
 lemma is_least_false_clause_mempty: "{#} |\<in>| N \<Longrightarrow> is_least_false_clause N {#}"
-  using is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff mempty_lesseq_cls
+  using is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff mempty_lesseq_cls
   by fastforce
 
 lemma production_union_unproductive_strong:
@@ -980,7 +810,7 @@ lemma production_union_unproductive_strong:
     N2_unproductive: "\<forall>x \<in> N2 - N1. ord_res.production (N1 \<union> N2) x = {}" and
     C_in: "C \<in> N1"
   shows "ord_res.production (N1 \<union> N2) C = ord_res.production N1 C"
-  using ord_res.wfP_less_cls C_in
+  using ord_res.clause.order.wfp C_in
 proof (induction C rule: wfp_induct_rule)
   case (less C)
   hence C_in_iff: "C \<in> N1 \<union> N2 \<longleftrightarrow> C \<in> N1"
@@ -1064,20 +894,37 @@ lemma extended_partial_model_entails_iff_partial_model_entails:
   by metis
 
 lemma nex_strictly_maximal_pos_lit_if_factorizable:
-  assumes "ord_res.ground_factoring C C'"
-  shows "\<nexists>L. is_pos L \<and> ord_res.is_strictly_maximal_lit L C"
-  by (metis Uniq_D add_mset_remove_trivial assms linorder_lit.Uniq_is_maximal_in_mset
-      linorder_lit.dual_order.order_iff_strict linorder_lit.is_greatest_in_mset_iff
-      linorder_lit.is_maximal_in_mset_if_is_greatest_in_mset linorder_lit.not_less
-      ord_res.ground_factoring.cases union_single_eq_member)
+  assumes "ord_res.factoring C C'"
+  shows "\<nexists>L. is_pos L \<and> ord_res.literal.order.is_greatest_in_mset C L"
+  using assms
+proof (cases rule: ord_res.factoring.cases)
+  case (factoringI l D' t)
+
+  show ?thesis
+  proof (intro notI, elim exE conjE)
+    fix L
+    assume L_greatest: "ord_res.literal.order.is_greatest_in_mset C L"
+
+    have "L = l"
+      using Uniq_D[OF ord_res.literal.order.Uniq_is_maximal_in_mset] factoringI(2)
+        ord_res.literal.order.is_maximal_in_mset_if_is_greatest_in_mset[OF L_greatest]
+      by blast
+
+    then show False
+      using L_greatest
+      unfolding factoringI(3) ord_res.literal.order.is_greatest_in_mset_iff
+      by simp
+  qed
+qed
 
 lemma unproductive_if_nex_strictly_maximal_pos_lit:
-  assumes "\<nexists>L. is_pos L \<and> ord_res.is_strictly_maximal_lit L C"
+  assumes "\<nexists>L. is_pos L \<and> ord_res.literal.order.is_greatest_in_mset C L"
   shows "ord_res.production N C = {}"
-  using assms by (simp add: ord_res.production_unfold)
+  using assms
+  by (simp add: ord_res.production_unfold ord_res.is_strictly_maximal_iff_is_greatest_in_mset)
 
 lemma ball_unproductive_if_nex_strictly_maximal_pos_lit:
-  assumes "\<forall>C \<in> N'. \<nexists>L. is_pos L \<and> ord_res.is_strictly_maximal_lit L C"
+  assumes "\<forall>C \<in> N'. \<nexists>L. is_pos L \<and> ord_res.literal.order.is_greatest_in_mset C L"
   shows "\<forall>C \<in> N'. ord_res.production (N \<union> N') C = {}"
   using assms unproductive_if_nex_strictly_maximal_pos_lit by metis
 
@@ -1093,7 +940,7 @@ proof (intro ext iffI)
     E_in: "E |\<in>| finsert C N" and
     E_false: "\<not> ord_res_Interp (fset (finsert C N)) E \<TTurnstile> E" and
     E_least: "(\<forall>y |\<in>| finsert C N. y \<noteq> E \<longrightarrow> \<not> ord_res_Interp (fset (finsert C N)) y \<TTurnstile> y \<longrightarrow> E \<prec>\<^sub>c y)"
-    unfolding atomize_conj is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+    unfolding atomize_conj is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
     by metis
 
   obtain D where
@@ -1126,7 +973,7 @@ proof (intro ext iffI)
   next
     case False
     show ?thesis
-      unfolding is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+      unfolding is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
     proof (intro conjI ballI impI)
       show "E |\<in>| N"
         using E_in \<open>C \<noteq> E\<close> by simp
@@ -1147,11 +994,11 @@ next
     E_in: "E |\<in>| N" and
     E_false: "\<not> ord_res_Interp (fset N) E \<TTurnstile> E" and
     E_least: "(\<forall>y |\<in>| N. y \<noteq> E \<longrightarrow> \<not> ord_res_Interp (fset N) y \<TTurnstile> y \<longrightarrow> E \<prec>\<^sub>c y)"
-    unfolding atomize_conj is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+    unfolding atomize_conj is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
     by metis
 
   show "is_least_false_clause (finsert C N) E"
-    unfolding is_least_false_clause_def linorder_cls.is_least_in_ffilter_iff
+    unfolding is_least_false_clause_def ord_res.clause.order.is_least_in_ffilter_iff
   proof (intro conjI ballI impI)
     show "E |\<in>| finsert C N"
       using E_in by simp
@@ -1167,7 +1014,7 @@ next
       thus ?thesis
       using E_least \<open>\<not> ord_res_Interp (fset (finsert C N)) y \<TTurnstile> y\<close>
       by (metis (no_types, lifting) C_entailed_by_smaller C_unproductive Interp_insert_unproductive
-          finite_fset fset_simps(2) linorder_cls.dual_order.strict_trans
+          finite_fset fset_simps(2) ord_res.clause.order.dual_order.strict_trans
           ord_res.entailed_clause_stays_entailed true_clss_singleton)
     next
       case False
@@ -1231,14 +1078,15 @@ lemma obtains_least_false_clause_if_ex_false_clause:
   obtains C where "is_least_false_clause N C"
   using assms
   by (metis (mono_tags, lifting) bot_fset.rep_eq emptyE ex_false_clause_def ffmember_filter
-      linorder_cls.ex_least_in_fset is_least_false_clause_def)
+      ord_res.clause.order.ex_least_in_fset is_least_false_clause_def)
 
 lemma ex_false_clause_if_least_false_clause:
   assumes "is_least_false_clause N C"
   shows "ex_false_clause (fset N)"
   using assms
   by (metis (no_types, lifting) ex_false_clause_def is_least_false_clause_def
-      linorder_cls.is_least_in_fset_ffilterD(1) linorder_cls.is_least_in_fset_ffilterD(2))
+      ord_res.clause.order.is_least_in_fset_ffilterD(1)
+      ord_res.clause.order.is_least_in_fset_ffilterD(2))
 
 lemma ex_false_clause_iff: "ex_false_clause (fset N) \<longleftrightarrow> (\<exists>C. is_least_false_clause N C)"
   using obtains_least_false_clause_if_ex_false_clause ex_false_clause_if_least_false_clause by metis
@@ -1247,15 +1095,15 @@ definition ord_res_model where
   "ord_res_model N = (\<Union>D \<in> N. ord_res.production N D)"
 
 lemma ord_res_model_eq_interp_union_production_of_greatest_clause:
-  assumes C_greatest: "linorder_cls.is_greatest_in_set N C"
+  assumes C_greatest: "ord_res.clause.order.is_greatest_in_set N C"
   shows "ord_res_model N = ord_res.interp N C \<union> ord_res.production N C"
 proof -
   have "ord_res_model N = (\<Union>D \<in> N. ord_res.production N D)"
     unfolding ord_res_model_def ..
   also have "\<dots> = (\<Union>D \<in> {D \<in> N. D \<preceq>\<^sub>c C}. ord_res.production N D)"
-    using C_greatest linorder_cls.is_greatest_in_set_iff by auto
+    using C_greatest ord_res.clause.order.is_greatest_in_set_iff by auto
   also have "\<dots> = (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C} \<union> {C}. ord_res.production N D)"
-    using C_greatest linorder_cls.is_greatest_in_set_iff by auto
+    using C_greatest ord_res.clause.order.is_greatest_in_set_iff by auto
   also have "\<dots> = (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. ord_res.production N D) \<union> ord_res.production N C"
     by auto
   also have "\<dots> = ord_res.interp N C \<union> ord_res.production N C"
@@ -1273,15 +1121,15 @@ proof (intro ballI)
     by (simp add: ex_false_clause_def)
 
   from \<open>finite N\<close> \<open>N \<noteq> {}\<close> obtain D where
-    D_greatest: "linorder_cls.is_greatest_in_set N D"
-    using linorder_cls.ex_greatest_in_set by metis
+    D_greatest: "ord_res.clause.order.is_greatest_in_set N D"
+    using ord_res.clause.order.ex_greatest_in_set by metis
 
   fix C assume "C \<in> N"
   hence "ord_res.interp N C \<union> ord_res.production N C \<TTurnstile> C"
     using ball_true by metis
 
   moreover have "C \<preceq>\<^sub>c D"
-    using \<open>C \<in> N\<close> D_greatest[unfolded linorder_cls.is_greatest_in_set_iff] by auto
+    using \<open>C \<in> N\<close> D_greatest[unfolded ord_res.clause.order.is_greatest_in_set_iff] by auto
 
   ultimately have "ord_res.interp N D \<union> ord_res.production N D \<TTurnstile> C"
     using ord_res.entailed_clause_stays_entailed by auto
@@ -1292,18 +1140,19 @@ qed
 
 lemma pos_lit_not_greatest_if_maximal_in_least_false_clause:
   assumes
-    C_least: "linorder_cls.is_least_in_fset {|C |\<in>| N. \<not> ord_res_Interp (fset N) C \<TTurnstile> C|} C" and
-    C_max_lit: "ord_res.is_maximal_lit (Pos A) C"
-  shows "\<not> ord_res.is_strictly_maximal_lit (Pos A) C"
+    C_least: "ord_res.clause.order.is_least_in_fset
+      {|C |\<in>| N. \<not> ord_res_Interp (fset N) C \<TTurnstile> C|} C" and
+    C_max_lit: "ord_res.is_maximal (Pos A) C"
+  shows "\<not> ord_res.literal.order.is_greatest_in_mset C (Pos A)"
 proof -
   from C_max_lit obtain C' where C_def: "C = add_mset (Pos A) C'"
-    by (meson linorder_lit.is_maximal_in_mset_iff mset_add)
+    by (meson ord_res.literal.order.is_maximal_in_mset_iff mset_add)
 
   from C_least have
     C_in: "C |\<in>| N" and
     C_false: "\<not> ord_res_Interp (fset N) C \<TTurnstile> C" and
     C_lt: "\<forall>y |\<in>| N. y \<noteq> C \<longrightarrow> \<not> ord_res_Interp (fset N) y \<TTurnstile> y \<longrightarrow> C \<prec>\<^sub>c y"
-    unfolding linorder_cls.is_least_in_ffilter_iff by auto
+    unfolding ord_res.clause.order.is_least_in_ffilter_iff by auto
 
   have "\<nexists>A. A \<in> ord_res.production (fset N) C"
   proof (rule notI, elim exE)
@@ -1330,9 +1179,10 @@ proof -
     by simp
   thus ?thesis
   proof (rule contrapos_nn)
-    assume "ord_res.is_strictly_maximal_lit (Pos A) C"
+    assume "ord_res.literal.order.is_greatest_in_mset C (Pos A)"
     then show "A \<in> ord_res.production (fset N) C"
       unfolding ord_res.production_unfold[of "fset N" C] mem_Collect_eq
+        ord_res.is_strictly_maximal_iff_is_greatest_in_mset
       using C_in C_def C_false'
       by metis
   qed
@@ -1340,20 +1190,25 @@ qed
 
 lemma ex_ground_factoringI:
   assumes
-    C_max_lit: "ord_res.is_maximal_lit (Pos A) C" and
-    C_not_max_lit: "\<not> ord_res.is_strictly_maximal_lit (Pos A) C"
-  shows "\<exists>C'. ord_res.ground_factoring C C'"
+    C_max_lit: "ord_res.is_maximal (Pos A) C" and
+    C_not_max_lit: "\<not> ord_res.literal.order.is_greatest_in_mset C (Pos A)"
+  shows "\<exists>C'. ord_res.factoring C C'"
 proof -
   from C_max_lit C_not_max_lit have "count C (Pos A) \<ge> 2"
-    using linorder_lit.count_ge_2_if_maximal_in_mset_and_not_greatest_in_mset by metis
+    using ord_res.literal.order.count_ge_2_if_maximal_in_mset_and_not_greatest_in_mset by metis
   then obtain C' where C_def: "C = add_mset (Pos A) (add_mset (Pos A) C')"
     by (metis two_le_countE)
 
   show ?thesis
   proof (rule exI)
-    show "ord_res.ground_factoring C (add_mset (Pos A) C')"
-      using ord_res.ground_factoringI[of C A C']
-      using C_def C_max_lit by metis
+    show "ord_res.factoring C (add_mset (Pos A) C')"
+    proof (rule ord_res.factoringI)
+      show "C = add_mset (Pos A) (add_mset (Pos A) C')"
+        by (rule C_def)
+    next
+      show "ord_res.is_maximal (Pos A) C"
+        by (rule C_max_lit)
+    qed simp_all
   qed
 qed
 
@@ -1363,8 +1218,8 @@ lemma true_cls_if_true_lit_in: "L \<in># C \<Longrightarrow> I \<TTurnstile>l L 
 lemma bex_smaller_productive_clause_if_least_false_clause_has_negative_max_lit:
   assumes
     C_least_false: "is_least_false_clause N C" and
-    Neg_A_max: "ord_res.is_maximal_lit (Neg A) C"
-  shows "fBex N (\<lambda>D. D \<prec>\<^sub>c C \<and> ord_res.is_strictly_maximal_lit (Pos A) D \<and>
+    Neg_A_max: "ord_res.is_maximal (Neg A) C"
+  shows "fBex N (\<lambda>D. D \<prec>\<^sub>c C \<and> ord_res.literal.order.is_greatest_in_mset D (Pos A) \<and>
     ord_res.production (fset N) D = {A})"
 proof -
   from C_least_false have
@@ -1372,7 +1227,7 @@ proof -
     C_false: "\<not> ord_res_Interp (fset N) C \<TTurnstile> C" and
     C_min: "\<forall>y |\<in>| N. y \<noteq> C \<longrightarrow> \<not> ord_res_Interp (fset N) y \<TTurnstile> y \<longrightarrow> C \<prec>\<^sub>c y"
     unfolding atomize_conj is_least_false_clause_def
-    unfolding linorder_cls.is_least_in_ffilter_iff
+    unfolding ord_res.clause.order.is_least_in_ffilter_iff
     by argo
 
   have "\<nexists>A. A \<in> ord_res.production (fset N) C"
@@ -1389,7 +1244,7 @@ proof -
     using ord_res.production_eq_empty_or_singleton[of "fset N" C] by simp
 
   from Neg_A_max have "Neg A \<in># C"
-    by (simp add: linorder_lit.is_maximal_in_mset_iff)
+    by (simp add: ord_res.literal.order.is_maximal_in_mset_iff)
 
   from C_false have "\<not> ord_res_Interp (fset N) C \<TTurnstile>l Neg A"
     using true_cls_if_true_lit_in[OF \<open>Neg A \<in># C\<close>]
@@ -1402,8 +1257,8 @@ proof -
     D_in: "D |\<in>| N" and D_lt_C: "D \<prec>\<^sub>c C" and D_productive: "A \<in> ord_res.production (fset N) D"
     unfolding ord_res.interp_def by auto
 
-  from D_productive have "ord_res.is_strictly_maximal_lit (Pos A) D"
-    using ord_res.mem_productionE by metis
+  from D_productive have "ord_res.literal.order.is_greatest_in_mset D (Pos A)"
+    using ord_res.mem_productionE ord_res.is_strictly_maximal_iff_is_greatest_in_mset by meson
 
   moreover have "ord_res.production (fset N) D = {A}"
     using D_productive ord_res.production_eq_empty_or_singleton by fastforce
@@ -1415,31 +1270,46 @@ qed
 lemma bex_smaller_productive_clause_if_least_false_clause_has_negative_max_lit':
   assumes
     C_least_false: "is_least_false_clause N C" and
-    L_max: "ord_res.is_maximal_lit L C" and
+    L_max: "ord_res.is_maximal L C" and
     L_neg: "is_neg L"
-  shows "fBex N (\<lambda>D. D \<prec>\<^sub>c C \<and> ord_res.is_strictly_maximal_lit (- L) D \<and>
+  shows "fBex N (\<lambda>D. D \<prec>\<^sub>c C \<and> ord_res.literal.order.is_greatest_in_mset D (- L) \<and>
     ord_res.production (fset N) D = {atm_of L})"
   using bex_smaller_productive_clause_if_least_false_clause_has_negative_max_lit[OF C_least_false]
   by (simp add: L_max L_neg uminus_literal_def)
 
 lemma ex_ground_resolutionI:
   assumes
-    C_max_lit: "ord_res.is_maximal_lit (Neg A) C" and
+    C_max_lit: "ord_res.is_maximal (Neg A) C" and
     D_lt: "D \<prec>\<^sub>c C" and
-    D_max_lit: "ord_res.is_strictly_maximal_lit (Pos A) D"
-  shows "\<exists>CD. ord_res.ground_resolution C D CD"
+    D_max_lit: "ord_res.literal.order.is_greatest_in_mset D (Pos A)"
+  shows "\<exists>CD. ord_res.resolution D C CD"
 proof -
   from C_max_lit obtain C' where C_def: "C = add_mset (Neg A) C'"
-    by (meson linorder_lit.is_maximal_in_mset_iff mset_add)
+    by (meson ord_res.literal.order.is_maximal_in_mset_iff mset_add)
 
   from D_max_lit obtain D' where D_def: "D = add_mset (Pos A) D'"
-    by (meson linorder_lit.is_greatest_in_mset_iff mset_add)
+    by (meson ord_res.literal.order.is_greatest_in_mset_iff mset_add)
 
   show ?thesis
   proof (rule exI)
-    show "ord_res.ground_resolution C D (C' + D')"
-      using ord_res.ground_resolutionI[of C A C' D D']
-      using C_def D_def D_lt C_max_lit D_max_lit by metis
+    show "ord_res.resolution D C (C' + D')"
+    proof (rule ord_res.resolutionI)
+      show "C = add_mset (Neg A) C'"
+        by (rule C_def)
+    next
+      show "D = add_mset (Pos A) D'"
+        by (rule D_def)
+    next
+      show "D \<prec>\<^sub>c C"
+        by (rule D_lt)
+    next
+      show "{#} = {#} \<and> ord_res.is_maximal (Neg A) C \<or> ord_res.is_maximal (Neg A) {#}"
+        using C_max_lit by simp
+    next
+      show "ord_res.is_strictly_maximal (Pos A) D"
+        using D_max_lit
+        unfolding ord_res.is_strictly_maximal_iff_is_greatest_in_mset .
+    qed simp_all
   qed
 qed
 
@@ -1569,13 +1439,13 @@ lemma trail_defined_cls_dropWhileI:
   by (metis trail_defined_cls_def)
 
 lemma nbex_less_than_least_in_fset: "\<not> (\<exists>w |\<in>| X. w \<prec>\<^sub>c x)"
-  if "linorder_cls.is_least_in_fset X x" for X x
-  using that unfolding linorder_cls.is_least_in_fset_iff by auto
+  if "ord_res.clause.order.is_least_in_fset X x" for X x
+  using that unfolding ord_res.clause.order.is_least_in_fset_iff by auto
 
 lemma clause_le_if_lt_least_greater:
   fixes N U\<^sub>e\<^sub>r \<F> C D
   defines
-    "\<C> \<equiv> The_optional (linorder_cls.is_least_in_fset (ffilter ((\<prec>\<^sub>c) D) N))"
+    "\<C> \<equiv> The_optional (ord_res.clause.order.is_least_in_fset (ffilter ((\<prec>\<^sub>c) D) N))"
   assumes
     C_lt: "\<And>E. \<C> = Some E \<Longrightarrow> C \<prec>\<^sub>c E" and
     C_in: "C |\<in>| N"
@@ -1583,23 +1453,24 @@ lemma clause_le_if_lt_least_greater:
 proof (cases \<C>)
   case None
 
-  hence "\<not> (\<exists>E. linorder_cls.is_least_in_fset (ffilter ((\<prec>\<^sub>c) D) N) E)"
+  hence "\<not> (\<exists>E. ord_res.clause.order.is_least_in_fset (ffilter ((\<prec>\<^sub>c) D) N) E)"
     using \<C>_def
-    by (metis None_eq_The_optionalD Uniq_D linorder_cls.Uniq_is_least_in_fset)
+    by (metis None_eq_The_optionalD Uniq_D[OF ord_res.clause.order.Uniq_is_least_in_fset])
 
   hence "\<not> (\<exists>E |\<in>| N. D \<prec>\<^sub>c E)"
-    by (metis femptyE ffmember_filter linorder_cls.ex1_least_in_fset)
+    by (metis femptyE ffmember_filter ord_res.clause.order.ex1_least_in_fset)
 
   thus ?thesis
-    using C_in linorder_cls.less_linear by blast
+    using C_in ord_res.clause.order.less_linear by blast
 next
   case (Some E)
 
-  hence "linorder_cls.is_least_in_fset (ffilter ((\<prec>\<^sub>c) D) N) E"
+  hence "ord_res.clause.order.is_least_in_fset (ffilter ((\<prec>\<^sub>c) D) N) E"
     using \<C>_def by (metis Some_eq_The_optionalD)
 
   hence "C \<prec>\<^sub>c D \<or> C = D"
-    by (metis C_in C_lt Some ffmember_filter linorder_cls.neqE nbex_less_than_least_in_fset)
+    by (metis C_in C_lt Some ffmember_filter ord_res.clause.order.neqE
+        nbex_less_than_least_in_fset)
 
   thus ?thesis
     by simp

@@ -30,12 +30,12 @@ struct
     val all_tvars = Term.add_tvars prop []
     val all_tfrees = map TFree (Variable.variant_names prop_ctxt (map (apfst fst) all_tvars))
     val ns = map_index (fn (i,_) => ("n" ^ string_of_int i, @{typ nat})) card_ts
-    val substT_map = map fst all_tvars ~~ all_tfrees
-    val substT = I subst_TVars substT_map
+    val substT_map = TVars.make (all_tvars ~~ all_tfrees)
+    val substT = Term_Subst.instantiate (substT_map, Vars.empty)
     val free_ns = Variable.variant_names prop_ctxt (map (apfst fst) vars @ ns)
     val all_frees = map (substT o Free) free_ns
     val ns = drop (length vars) all_frees
-    val subst = subst_vars (substT_map, map fst vars ~~ (take (length vars) all_frees))
+    val subst = Term_Subst.instantiate (substT_map, Vars.make (vars ~~ (take (length vars) all_frees)))
     val prop' = subst prop
     val match_card_ns = add_match_terms find_card prop' [] ~~ rev ns
     val prop'' = replace_terms match_card_ns prop'
@@ -58,13 +58,13 @@ struct
     val concl = Thm.concl_of thm
     val all_tvars = Term.add_tvars prop []
     val all_tfrees = map TFree (Variable.variant_names prop_ctxt (map (apfst fst) all_tvars))
-    val substT_map = map fst all_tvars ~~ all_tfrees
-    val prop' = subst_TVars substT_map prop
+    val substT_map = TVars.make (all_tvars ~~ all_tfrees)
+    val prop' = Term_Subst.instantiate (substT_map, Vars.empty) prop
     val prop'_ctxt = Variable.declare_names prop' ctxt
     val all_vars = Term.add_vars prop' []
     val free_ns = Variable.variant_names prop'_ctxt (map (apfst fst) all_vars)
     val all_frees = map Free free_ns
-    val subst = subst_vars (substT_map, map fst all_vars ~~ all_frees)
+    val subst = Term_Subst.instantiate (substT_map, Vars.make (all_vars ~~ all_frees))
     
     val p1 = subst p1
     val p2 = subst p2

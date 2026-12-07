@@ -782,9 +782,7 @@ lemma widen_delta_I:
   by (force simp: widen_delta_def)
 
 lemma widen_step:
-  assumes vM: "valid_ktm M" and kk: "k_ktm M \<le> k'"
-      and valc: "valid_config_ktm M c"
-      and hp: "heads_parked (k_ktm M) c"
+  assumes hp: "heads_parked (k_ktm M) c"
       and step: "(c, c') \<in> ktm_step (delta_ktm M)"
   shows "(widen_config (k_ktm M) k' (le_ktm M) (bl_ktm M) c,
           widen_config (k_ktm M) k' (le_ktm M) (bl_ktm M) c')
@@ -821,16 +819,14 @@ proof -
 qed
 
 lemma widen_run:
-  assumes vM: "valid_ktm M" and kk: "k_ktm M \<le> k'"
-      and valc: "valid_config_ktm M c"
+  assumes vM: "valid_ktm M"
       and hp: "heads_parked (k_ktm M) c"
       and run: "(c, c') \<in> (ktm_step (delta_ktm M)) ^^ n"
   shows "(widen_config (k_ktm M) k' (le_ktm M) (bl_ktm M) c,
           widen_config (k_ktm M) k' (le_ktm M) (bl_ktm M) c')
            \<in> (ktm_step (delta_ktm (widen_tapes k' M))) ^^ n"
   by (rule relpow_map [where h = "widen_config (k_ktm M) k' (le_ktm M) (bl_ktm M)", OF _ run])
-     (rule widen_step [OF vM kk valid_reach_relpow_ktm [OF vM valc]
-                       heads_parked_run [OF vM hp]])
+     (rule widen_step [OF heads_parked_run [OF vM hp]])
 
 text \<open>The reverse direction reuses the forward one rather than repeating the
   correspondence: \<open>widen_tapes\<close> does not change the state set, so an accepting
@@ -841,7 +837,7 @@ text \<open>The reverse direction reuses the forward one rather than repeating t
   part of the read vector that matters.\<close>
 
 lemma widen_step_rev:
-  assumes vM: "valid_ktm M" and kk: "k_ktm M \<le> k'"
+  assumes vM: "valid_ktm M"
       and valc: "valid_config_ktm M c"
       and hp: "heads_parked (k_ktm M) c"
       and step: "(widen_config (k_ktm M) k' (le_ktm M) (bl_ktm M) c, e)
@@ -897,7 +893,7 @@ proof -
 qed
 
 lemma widen_run_rev:
-  assumes vM: "valid_ktm M" and kk: "k_ktm M \<le> k'"
+  assumes vM: "valid_ktm M"
       and valc: "valid_config_ktm M c"
       and hp: "heads_parked (k_ktm M) c"
       and run: "(widen_config (k_ktm M) k' (le_ktm M) (bl_ktm M) c, e)
@@ -922,7 +918,7 @@ next
   from de [unfolded dc''] obtain c'
     where c''c': "(c'', c') \<in> ktm_step (delta_ktm M)"
       and ec': "e = widen_config (k_ktm M) k' (le_ktm M) (bl_ktm M) c'"
-    by (rule widen_step_rev [OF vM kk valc'' hpc''])
+    by (rule widen_step_rev [OF vM valc'' hpc''])
   from cc'' c''c' have "(c, c') \<in> (ktm_step (delta_ktm M)) ^^ Suc n" by auto
   from Suc.prems(1) [OF this ec'] show ?case .
 qed
@@ -947,13 +943,11 @@ proof
   from run [folded widen_init_config [OF vM kk]] obtain c'
     where run': "(init_config_ktm M w, c') \<in> (ktm_step (delta_ktm M)) ^^ m"
       and ec': "e = widen_config (k_ktm M) k' (le_ktm M) (bl_ktm M) c'"
-    by (rule widen_run_rev [OF vM kk valinit hpinit])
+    by (rule widen_run_rev [OF vM valinit hpinit])
   from te ec' have "ktc_state c' = t_ktm M" by (simp add: widen_tapes_def)
   with run' m show "accepts_in_time_ktm M w n"
     unfolding accepts_in_time_ktm_def by blast
 next
-  have valinit: "valid_config_ktm M (init_config_ktm M w)"
-    by (rule valid_init_config_ktm [OF vM w])
   have hpinit: "heads_parked (k_ktm M) (init_config_ktm M w)"
     by (rule heads_parked_init)
   assume "accepts_in_time_ktm M w n"
@@ -962,7 +956,7 @@ next
       and run: "(init_config_ktm M w, c) \<in> (ktm_step (delta_ktm M)) ^^ m"
       and tc: "ktc_state c = t_ktm M"
     by (auto simp: accepts_in_time_ktm_def)
-  from widen_run [OF vM kk valinit hpinit run]
+  from widen_run [where k' = k', OF vM hpinit run]
   have run': "(init_config_ktm (widen_tapes k' M) w,
                widen_config (k_ktm M) k' (le_ktm M) (bl_ktm M) c)
                 \<in> (ktm_step (delta_ktm (widen_tapes k' M))) ^^ m"

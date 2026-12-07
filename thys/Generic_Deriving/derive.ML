@@ -166,7 +166,7 @@ fun instantiate_combinator_type (ty_info : type_info) (cl_info : class_info) con
         val constr_names = Name.invent_names (Variable.names_of lthy) "a" (replicate (length unconstr_tfrees) constraint)
         val constr_tfrees = map TFree constr_names
       in
-        subst_atomic_types (unconstr_tfrees ~~ constr_tfrees) term
+        Term_Subst.subst_atomic_types (Types.make (unconstr_tfrees ~~ constr_tfrees)) term
       end
 
     fun define_operation_rec T (opname,t) lthy =
@@ -206,9 +206,9 @@ fun instantiate_combinator_type (ty_info : type_info) (cl_info : class_info) con
         val tvar = get_tvar (body :: binders)
         val comb_params = get_comb_params [ctr_type]
         val T_params = dest_Type T |> snd
-        val ctr_type' = typ_subst_atomic (comb_params ~~ T_params) ctr_type 
-        val body' = typ_subst_atomic [(tvar,dummyT)] body
-        val binders' = map (typ_subst_atomic [(tvar,ctr_type')]) binders
+        val ctr_type' = Term_Subst.subst_atomicT (Types.make (comb_params ~~ T_params)) ctr_type 
+        val body' = Term_Subst.subst_atomicT (Types.make1 (tvar,dummyT)) body
+        val binders' = map (Term_Subst.subst_atomicT (Types.make1 (tvar,ctr_type'))) binders
         val opT = (replicate (length binders) dummyT) ---> body'
         val vars = (Name.invent_names (Variable.names_of lthy) "x" binders')
         val xs = map Free vars
@@ -219,7 +219,7 @@ fun instantiate_combinator_type (ty_info : type_info) (cl_info : class_info) con
         val modular_instance = define_modular_instance rep_type (lvs,rvs,sum_def_term) (lvp,rvp,prod_def_term) opname t
         val xs_modular = map (apsnd (K dummyT) #> Free) vars
         val modular_folded_name = short_opname ^ "_modular_folded"
-        val modularT = typ_subst_atomic [(tvar,rep_type)] t
+        val modularT = Term_Subst.subst_atomicT (Types.make1 (tvar,rep_type)) t
         val modular_instance_eq = HOLogic.Trueprop $ HOLogic.mk_eq (Free (modular_folded_name, modularT),modular_instance)
         val modular_eq_constr = change_constraints t modular_instance_eq
         val ((_,(_,modular_folded_thm)),lthy''') = Specification.definition {verbose = false} NONE [] [] ((Binding.empty, []), modular_eq_constr) lthy''
@@ -285,8 +285,8 @@ fun define_operation lthy tname T (opname,t) =
     val to_func = Const (to_term, dummyT)
     val (binders, body) = (strip_type t)
     val tvar = get_tvar (body :: binders)
-    val body' = typ_subst_atomic [(tvar,dummyT)] body
-    val binders' = map (typ_subst_atomic [(tvar,T)]) binders
+    val body' = Term_Subst.subst_atomicT (Types.make1 (tvar,dummyT)) body
+    val binders' = map (Term_Subst.subst_atomicT (Types.make1 (tvar,T))) binders
     val newT = binders' ---> body'
     val vars = (Name.invent_names (Variable.names_of lthy) "x" binders')
     val names = map fst vars

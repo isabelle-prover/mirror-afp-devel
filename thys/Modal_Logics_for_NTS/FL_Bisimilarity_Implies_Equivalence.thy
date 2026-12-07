@@ -66,8 +66,12 @@ begin
         case Not then show ?case
           by simp
       next
-        case Pred then show ?case
-          by (metis FL_bisimilar_is_L_bisimulation is_L_bisimulation_def symp_def FL_valid_Pred)
+        case Pred
+        have static: "\<langle>g\<rangle>Q1 \<turnstile> \<psi>"
+          if "P1 \<sim>\<cdot>[G] Q1" and "g \<in>\<^sub>f\<^sub>s G" and "\<langle>g\<rangle>P1 \<turnstile> \<psi>" for P1 Q1 G g \<psi>
+          using that FL_bisimilar_is_L_bisimulation unfolding is_L_bisimulation_def by blast
+        from Pred show ?case
+          by (auto intro: static FL_bisimilar_symp[THEN sympD])
       next
         case Act then show ?case
           by (metis FL_bisimilar_symp FL_bisimilarity_implies_equivalence_Act sympE)

@@ -510,8 +510,7 @@ proof -
                        (\<lambda>k. go_move (move k) (n k))"
     and tr: "(q, (\<lambda>k. ts k (n k)), q', a, move) \<in> \<delta>"
     using step_delta by (auto elim: ktm_step.cases)
-  from val_c c_eq M_eq have q_in: "q \<in> Q"
-    and ts_Gamma: "\<And>k. range (ts k) \<subseteq> \<Gamma>"
+  from val_c c_eq M_eq have ts_Gamma: "\<And>k. range (ts k) \<subseteq> \<Gamma>"
     and ts_LE: "\<And>k. k < K \<Longrightarrow> ts k 0 = le"
     and ts_blank: "\<And>k p. k \<ge> K \<Longrightarrow> ts k p = bl"
     by auto

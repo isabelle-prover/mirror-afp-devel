@@ -207,7 +207,6 @@ qed
 
 lemma arm_D_ok:
   assumes vD: "valid_ktm D"
-      and blD: "bl_ktm D = bl_ktm N"
       and leD: "le_ktm D = le_ktm N"
       and tr: "(Q, A, Q', A', E) \<in> arm_D N D one"
   shows "clock_ok N D one Q A Q' A' E"
@@ -331,7 +330,7 @@ qed
 theorem clock_product_valid:
   assumes vN: "valid_ktm N" and vD: "valid_ktm D"
       and blle: "bl_ktm N \<noteq> le_ktm N"
-      and blD: "bl_ktm D = bl_ktm N" and leD: "le_ktm D = le_ktm N"
+      and leD: "le_ktm D = le_ktm N"
   shows "valid_ktm (clock_product N D one)"
 proof -
   have vN': "finite (Q_ktm N) \<and> finite (\<Gamma>_ktm N) \<and> Sigma_ktm N \<subseteq> \<Gamma>_ktm N
@@ -346,7 +345,7 @@ proof -
           \<in> setup_delta N D one \<union> arm_N N D one \<union> arm_D N D one"
     for Q A Q' A' E
     using that setup_ok [OF vN vD blle] arm_N_ok [OF vN]
-          arm_D_ok [OF vD blD leD] by blast
+          arm_D_ok [OF vD leD] by blast
 
   have finQ: "finite (clock_Q N D)"
   proof -
@@ -1351,16 +1350,16 @@ lemma arm_N_det:
                     \<in> arm_N N D one"
   shows "(Q\<^sub>1, A\<^sub>1, E\<^sub>1) = (Q\<^sub>2, A\<^sub>2, E\<^sub>2)"
 proof -
-  from tr\<^sub>1 obtain p\<^sub>1 where p\<^sub>1: "p\<^sub>1 \<in> Q_ktm D"
-    and t\<^sub>1: "(Q, A, Q\<^sub>1, A\<^sub>1, E\<^sub>1)
+  from tr\<^sub>1 obtain p\<^sub>1
+    where t\<^sub>1: "(Q, A, Q\<^sub>1, A\<^sub>1, E\<^sub>1)
        \<in> tag_delta (\<lambda>q. CRun q p\<^sub>1 True)
           (\<lambda>q'. if q' = t_ktm N then CAcc
                 else if q' = r_ktm N then CRej else CRun q' p\<^sub>1 False)
           (embed_delta 0 (k_ktm N) (clock_tapes N D)
              (clock_Gamma N D one) (bl_ktm N) (delta_ktm N))"
     by (auto simp: arm_N_def)
-  from tr\<^sub>2 obtain p\<^sub>2 where p\<^sub>2: "p\<^sub>2 \<in> Q_ktm D"
-    and t\<^sub>2: "(Q, A, Q\<^sub>2, A\<^sub>2, E\<^sub>2)
+  from tr\<^sub>2 obtain p\<^sub>2
+    where t\<^sub>2: "(Q, A, Q\<^sub>2, A\<^sub>2, E\<^sub>2)
        \<in> tag_delta (\<lambda>q. CRun q p\<^sub>2 True)
           (\<lambda>q'. if q' = t_ktm N then CAcc
                 else if q' = r_ktm N then CRej else CRun q' p\<^sub>2 False)
@@ -1393,16 +1392,16 @@ lemma arm_D_det:
                     \<in> arm_D N D one"
   shows "(Q\<^sub>1, A\<^sub>1, E\<^sub>1) = (Q\<^sub>2, A\<^sub>2, E\<^sub>2)"
 proof -
-  from tr\<^sub>1 obtain p\<^sub>1 where p\<^sub>1: "p\<^sub>1 \<in> Q_ktm N"
-    and t\<^sub>1: "(Q, A, Q\<^sub>1, A\<^sub>1, E\<^sub>1)
+  from tr\<^sub>1 obtain p\<^sub>1
+    where t\<^sub>1: "(Q, A, Q\<^sub>1, A\<^sub>1, E\<^sub>1)
        \<in> tag_delta (\<lambda>p. CRun p\<^sub>1 p False)
           (\<lambda>p'. if p' = t_ktm D \<or> p' = r_ktm D then CRej
                 else CRun p\<^sub>1 p' True)
           (embed_delta (k_ktm N) (k_ktm D) (clock_tapes N D)
              (clock_Gamma N D one) (bl_ktm N) (delta_ktm D))"
     by (auto simp: arm_D_def)
-  from tr\<^sub>2 obtain p\<^sub>2 where p\<^sub>2: "p\<^sub>2 \<in> Q_ktm N"
-    and t\<^sub>2: "(Q, A, Q\<^sub>2, A\<^sub>2, E\<^sub>2)
+  from tr\<^sub>2 obtain p\<^sub>2
+    where t\<^sub>2: "(Q, A, Q\<^sub>2, A\<^sub>2, E\<^sub>2)
        \<in> tag_delta (\<lambda>p. CRun p\<^sub>2 p False)
           (\<lambda>p'. if p' = t_ktm D \<or> p' = r_ktm D then CRej
                 else CRun p\<^sub>2 p' True)
@@ -1703,8 +1702,8 @@ proof -
   let ?C\<^sub>1 = "ktc_set_state (CRun (ktc_state cN) (ktc_state cD) True) C"
   let ?E = "embed_delta 0 (k_ktm N) (clock_tapes N D)
               (clock_Gamma N D one) (bl_ktm N) (delta_ktm N)"
-  from step obtain p where p: "p \<in> Q_ktm D"
-    and stepp: "(?C\<^sub>1, C\<^sub>2) \<in> ktm_step
+  from step obtain p
+    where stepp: "(?C\<^sub>1, C\<^sub>2) \<in> ktm_step
                    (tag_delta (\<lambda>q. CRun q p True)
                       (\<lambda>q'. if q' = t_ktm N then CAcc else if q' = r_ktm N then CRej else CRun q' p False) ?E)"
     unfolding arm_N_def ktm_step_UN by blast
@@ -1785,8 +1784,8 @@ proof -
   let ?C\<^sub>1 = "ktc_set_state (CRun (ktc_state cN) (ktc_state cD) False) C"
   let ?E = "embed_delta (k_ktm N) (k_ktm D) (clock_tapes N D)
               (clock_Gamma N D one) (bl_ktm N) (delta_ktm D)"
-  from step obtain r where r: "r \<in> Q_ktm N"
-    and stepr: "(?C\<^sub>1, C\<^sub>2) \<in> ktm_step
+  from step obtain r
+    where stepr: "(?C\<^sub>1, C\<^sub>2) \<in> ktm_step
                    (tag_delta (\<lambda>p. CRun r p False)
                       (\<lambda>p'. if p' = t_ktm D \<or> p' = r_ktm D then CRej
                             else CRun r p' True) ?E)"
@@ -2248,7 +2247,7 @@ proof -
   let ?H = "KConfig (CRun (s_ktm N) (s_ktm D) True)
                     (setup_tape N D one w 0) (setup_pos (k_ktm N) 0)"
   have cpv: "valid_ktm (clock_product N D one)"
-    by (rule clock_product_valid [OF vN vD blle blD leD])
+    by (rule clock_product_valid [OF vN vD blle leD])
 
   from setup_forced_length [OF vN vD blle w run accz] have Mge: "2 * ?n + 3 \<le> M" .
   show ?thesis
@@ -2410,7 +2409,7 @@ next
     let ?H = "KConfig (CRun (s_ktm N) (s_ktm D) True)
                       (setup_tape N D one w 0) (setup_pos (k_ktm N) 0)"
     have cpv: "valid_ktm (clock_product N D one)"
-      by (rule clock_product_valid [OF vN vD blle blD leD])
+      by (rule clock_product_valid [OF vN vD blle leD])
     from setup_forced_ge [OF vN vD blle w run Mge]
     have tail: "(?H, z) \<in> ?R ^^ (M - (2 * ?n + 3))" by (simp add: home)
     define K where "K = M - (2 * ?n + 3)"

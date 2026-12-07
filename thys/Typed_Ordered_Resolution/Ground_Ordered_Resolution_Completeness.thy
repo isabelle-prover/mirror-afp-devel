@@ -1,113 +1,121 @@
 theory Ground_Ordered_Resolution_Completeness
-  imports 
-    Ground_Ordered_Resolution 
-    Relation_Extra
-    First_Order_Clause.HOL_Extra
+  imports
+    Ground_Ordered_Resolution
+    Abstract_Critical_Pairs.HOL_Extra
+    First_Order_Clause.Standard_Redundancy_Extra
 begin
 
-subsection \<open>Mode Construction\<close>
+
+section \<open>Completeness\<close>
+
+
+subsection \<open>Model construction\<close>
 
 context ground_ordered_resolution_calculus
 begin
 
-context 
+context
   fixes N :: "'t clause set"
 begin
 
-function epsilon :: "'t clause \<Rightarrow> 't set" where
-  "epsilon C = {A | A C'. 
+function production :: "'t clause \<Rightarrow> 't set" where
+  "production C = {A | A C'.
     C \<in> N \<and>
     C = add_mset (Pos A) C' \<and>
     select C = {#} \<and>
     is_strictly_maximal (Pos A) C \<and>
-    \<not> (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. epsilon D) \<TTurnstile> C}"
+    \<not> (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. production D) \<TTurnstile> C}"
   by auto
 
-termination epsilon
+termination production
 proof (relation "{(x, y). x \<prec>\<^sub>c y}")
+
   show "wf {(x, y). x \<prec>\<^sub>c y}"
-    using wfp_def by blast
+    using wfp_def
+    by blast
 next
+
   show "\<And>C D. D \<in> {D \<in> N. D \<prec>\<^sub>c C} \<Longrightarrow> (D, C) \<in> {(x, y). x \<prec>\<^sub>c y}"
     by simp
 qed
 
-declare epsilon.simps[simp del]
+declare production.simps[simp del]
 
 end
 
-
-lemma epsilon_eq_empty_or_singleton: "epsilon N C = {} \<or> (\<exists>A. epsilon N C = {A})"
+lemma production_eq_empty_or_singleton: "production N C = {} \<or> (\<exists>A. production N C = {A})"
 proof -
 
   have "\<exists>\<^sub>\<le>\<^sub>1A. is_strictly_maximal (Pos A) C"
     by (metis (mono_tags, lifting) Uniq_def literal.inject(1)
         literal.order.Uniq_is_strictly_maximal_in_mset)
 
-  hence "\<exists>\<^sub>\<le>\<^sub>1A. \<exists>C'. 
-    C = add_mset (Pos A) C' \<and> is_strictly_maximal (Pos A) C"
+  then have
+    "\<exists>\<^sub>\<le>\<^sub>1A. \<exists>C'.
+      C = add_mset (Pos A) C' \<and> is_strictly_maximal (Pos A) C"
     by (simp add: Uniq_def)
 
-  hence Uniq_epsilon: "\<exists>\<^sub>\<le>\<^sub>1A. \<exists>C'.
+  then have Uniq_production: "\<exists>\<^sub>\<le>\<^sub>1A. \<exists>C'.
     C \<in> N \<and>
     C = add_mset (Pos A) C' \<and>
     select C = {#} \<and>
     is_strictly_maximal (Pos A) C \<and>
-    \<not> (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. epsilon N D) \<TTurnstile> C"
+    \<not> (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. production N D) \<TTurnstile> C"
     using Uniq_antimono'
     by (smt (verit) Uniq_def Uniq_prodI case_prod_conv)
 
   show ?thesis
-    unfolding epsilon.simps[of N C]
-    using Collect_eq_if_Uniq[OF Uniq_epsilon]
+    unfolding production.simps[of N C]
+    using Collect_eq_if_Uniq[OF Uniq_production]
     by meson
 qed
 
-definition rewrite_sys where
-  "rewrite_sys N C \<equiv> (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. epsilon N D)"
+definition interp where
+  "interp N C \<equiv> (\<Union>D \<in> {D \<in> N. D \<prec>\<^sub>c C}. production N D)"
 
-lemma rewrite_sys_subset_if_less_cls: "C \<prec>\<^sub>c D \<longrightarrow> rewrite_sys N C \<subseteq> rewrite_sys N D"
-  unfolding rewrite_sys_def
+lemma interp_subset_if_less_cls: "C \<prec>\<^sub>c D \<longrightarrow> interp N C \<subseteq> interp N D"
+  unfolding interp_def
   by fastforce
 
-lemma mem_epsilonE:
-  assumes rule_in: "A \<in> epsilon N C"
+lemma mem_productionE:
+  assumes rule_in: "A \<in> production N C"
   obtains C' where
-    "C \<in> N" and
-    "C = add_mset (Pos A) C'" and
-    "select C = {#}" and
-    "is_strictly_maximal (Pos A) C" and
-    "\<not> rewrite_sys N C \<TTurnstile> C"
+    "C \<in> N"
+    "C = add_mset (Pos A) C'"
+    "select C = {#}"
+    "is_strictly_maximal (Pos A) C"
+    "\<not> interp N C \<TTurnstile> C"
   using rule_in
-  unfolding epsilon.simps[of N C] mem_Collect_eq Let_def rewrite_sys_def
+  unfolding production.simps[of N C] mem_Collect_eq Let_def interp_def
   by (metis (no_types, lifting))
 
-lemma epsilon_unfold: "epsilon N C = {A | A C'.
-    C \<in> N \<and>
-    C = add_mset (Pos A) C' \<and>
-    select C = {#} \<and>
-    is_strictly_maximal (Pos A) C \<and>
-    \<not> rewrite_sys N C \<TTurnstile> C}"
-  by (simp add: epsilon.simps[of N C] rewrite_sys_def)
+lemma production_unfold: "production N C = {A | A C'.
+  C \<in> N \<and>
+  C = add_mset (Pos A) C' \<and>
+  select C = {#} \<and>
+  is_strictly_maximal (Pos A) C \<and>
+  \<not> interp N C \<TTurnstile> C}"
+  by (simp add: production.simps[of N C] interp_def)
 
-lemma epsilon_subset_if_less_cls: "C \<prec>\<^sub>c D \<Longrightarrow> epsilon N C \<subseteq> rewrite_sys N D"
-  unfolding rewrite_sys_def
-  using epsilon_unfold 
+lemma production_subset_if_less_cls: "C \<prec>\<^sub>c D \<Longrightarrow> production N C \<subseteq> interp N D"
+  unfolding interp_def
+  using production_unfold
   by blast
 
 lemma
   assumes
     "D \<preceq>\<^sub>c C" and
-    C_prod: "A \<in> epsilon N C" and
+    C_prod: "A \<in> production N C" and
     L_in: "L \<in># D"
   shows
-    lesseq_trm_if_pos: "is_pos L \<Longrightarrow> atm_of L \<preceq>\<^sub>t A" and
+    less_eq_trm_if_pos: "is_pos L \<Longrightarrow> atm_of L \<preceq>\<^sub>t A" and
     less_trm_if_neg: "is_neg L \<Longrightarrow> atm_of L \<prec>\<^sub>t A"
 proof -
+
   from C_prod obtain C' where
     C_def: "C = add_mset (Pos A) C'" and
     C_max_lit: "is_strictly_maximal (Pos A) C"
-    by (auto elim: mem_epsilonE)
+    by (auto elim: mem_productionE)
 
   have "Pos A \<prec>\<^sub>l L" if "is_pos L" and "\<not> atm_of L \<preceq>\<^sub>t A"
   proof -
@@ -115,12 +123,12 @@ proof -
     from that(2) have "A \<prec>\<^sub>t atm_of L"
       by order
 
-    hence "multp (\<prec>\<^sub>t) {#A#} {#atm_of L#}"
+    then have "multp (\<prec>\<^sub>t) {#A#} {#atm_of L#}"
       by auto
 
     with that(1) show "Pos A \<prec>\<^sub>l L"
       by (metis (no_types, lifting) Pos_atm_of_iff less\<^sub>l_def
-          literal_to_mset.simps(1))
+          mset_literal.simps(1))
   qed
 
   moreover have "Pos A \<prec>\<^sub>l L" if "is_neg L" and "\<not> atm_of L \<prec>\<^sub>t A"
@@ -129,7 +137,7 @@ proof -
     from that(2) have "A \<preceq>\<^sub>t atm_of L"
       by order
 
-    hence "multp (\<prec>\<^sub>t) {#A#} {#atm_of L, atm_of L#}"
+    then have "multp (\<prec>\<^sub>t) {#A#} {#atm_of L, atm_of L#}"
       by auto
 
     with that(1) show "Pos A \<prec>\<^sub>l L"
@@ -148,7 +156,7 @@ proof -
     next
 
       show "L \<in># D"
-        using L_in 
+        using L_in
         by simp
     next
 
@@ -158,7 +166,7 @@ proof -
     next
 
       show "Pos A \<prec>\<^sub>l L"
-        using that 
+        using that
         by simp
     qed simp_all
 
@@ -170,18 +178,19 @@ proof -
     by metis+
 qed
 
-lemma less_trm_iff_less_cls_if_mem_epsilon:
-  assumes C_prod: "A\<^sub>C \<in> epsilon N C" and D_prod: "A\<^sub>D \<in> epsilon N D"
+lemma less_trm_iff_less_cls_if_mem_production:
+  assumes C_prod: "A\<^sub>C \<in> production N C" and D_prod: "A\<^sub>D \<in> production N D"
   shows "A\<^sub>C \<prec>\<^sub>t A\<^sub>D \<longleftrightarrow> C \<prec>\<^sub>c D"
 proof -
+
   from C_prod
   obtain C' where
     "C \<in> N" and
     C_def: "C = add_mset (Pos A\<^sub>C) C'" and
     "is_strictly_maximal (Pos A\<^sub>C) C"
-    by (auto elim!: mem_epsilonE)
+    by (auto elim!: mem_productionE)
 
-  hence "\<forall>L \<in># C'. L \<prec>\<^sub>l Pos A\<^sub>C"
+  then have "\<forall>L \<in># C'. L \<prec>\<^sub>l Pos A\<^sub>C"
     unfolding is_strictly_maximal_def
     by auto
 
@@ -190,9 +199,9 @@ proof -
     "D \<in> N" and
     D_def: "D = add_mset (Pos A\<^sub>D) D'" and
     "is_strictly_maximal (Pos A\<^sub>D) D"
-    by (auto elim!: mem_epsilonE)
+    by (auto elim!: mem_productionE)
 
-  hence "\<forall>L \<in># D'. L\<prec>\<^sub>l Pos A\<^sub>D"
+  then have "\<forall>L \<in># D'. L\<prec>\<^sub>l Pos A\<^sub>D"
     unfolding is_strictly_maximal_def
     by auto
 
@@ -200,29 +209,30 @@ proof -
   proof (rule iffI)
     assume "A\<^sub>C \<prec>\<^sub>t A\<^sub>D"
 
-    hence "Pos A\<^sub>C \<prec>\<^sub>l Pos A\<^sub>D"
+    then have "Pos A\<^sub>C \<prec>\<^sub>l Pos A\<^sub>D"
       by (simp add: less\<^sub>l_def)
 
-    moreover hence "\<forall>L \<in># C'. L \<prec>\<^sub>l Pos A\<^sub>D"
+    moreover then have "\<forall>L \<in># C'. L \<prec>\<^sub>l Pos A\<^sub>D"
       using \<open>\<forall>L \<in># C'. L \<prec>\<^sub>l Pos A\<^sub>C\<close>
       by fastforce
 
     ultimately show "C \<prec>\<^sub>c D"
-      using one_step_implies_multp[of D C _ "{#}"] less\<^sub>c_def
-      by (simp add: D_def C_def)
+      using clause.order.multiset_extension_if_all_less[of "Pos A\<^sub>D" D C]
+      unfolding D_def C_def
+      by simp
   next
     assume "C \<prec>\<^sub>c D"
 
-    hence "epsilon N C \<subseteq> (\<Union> (epsilon N ` {x \<in> N. x \<prec>\<^sub>c D}))"
+    then have "production N C \<subseteq> (\<Union> (production N ` {x \<in> N. x \<prec>\<^sub>c D}))"
       using \<open>C \<in> N\<close>
       by auto
 
-    hence "A\<^sub>C \<in> (\<Union> (epsilon N ` {x \<in> N. x \<prec>\<^sub>c D}))"
-      using C_prod 
+    then have "A\<^sub>C \<in> (\<Union> (production N ` {x \<in> N. x \<prec>\<^sub>c D}))"
+      using C_prod
       by auto
 
-    hence "A\<^sub>C \<noteq> A\<^sub>D"
-      by (metis D_prod rewrite_sys_def mem_epsilonE true_cls_add_mset true_lit_iff)
+    then have "A\<^sub>C \<noteq> A\<^sub>D"
+      by (metis D_prod interp_def mem_productionE true_cls_add_mset true_lit_iff)
 
     moreover have "\<not> (A\<^sub>D \<prec>\<^sub>t A\<^sub>C)"
     proof (rule notI)
@@ -233,15 +243,16 @@ proof -
 
       moreover have "\<forall>L \<in># D'. L \<prec>\<^sub>l Pos A\<^sub>C"
         using \<open>\<forall>L \<in># D'. L \<prec>\<^sub>l Pos A\<^sub>D\<close>
-        using calculation literal.order.order.strict_trans 
+        using calculation literal.order.less_trans
         by blast
 
       ultimately have "D \<prec>\<^sub>c C"
-        using one_step_implies_multp[of C D _ "{#}"] less\<^sub>c_def
-        by (simp add: D_def C_def)
+        using clause.order.multiset_extension_if_all_less[of "Pos A\<^sub>C" C D]
+        unfolding D_def C_def
+        by simp
 
-      thus False
-        using \<open>C \<prec>\<^sub>c D\<close> 
+      then show False
+        using \<open>C \<prec>\<^sub>c D\<close>
         by order
     qed
 
@@ -250,9 +261,9 @@ proof -
   qed
 qed
 
-lemma false_cls_if_productive_epsilon:
-  assumes C_prod: "A \<in> epsilon N C" and "D \<in> N" and "C \<prec>\<^sub>c D"
-  shows "\<not> rewrite_sys N D \<TTurnstile> C - {#Pos A#}"
+lemma false_cls_if_productive_production:
+  assumes C_prod: "A \<in> production N C" and "D \<in> N" and "C \<prec>\<^sub>c D"
+  shows "\<not> interp N D \<TTurnstile> C - {#Pos A#}"
 proof -
 
   from C_prod obtain C' where
@@ -260,89 +271,93 @@ proof -
     C_def: "C = add_mset (Pos A) C'" and
     "select C = {#}" and
     Pox_A_max: "is_strictly_maximal (Pos A) C" and
-    "\<not> rewrite_sys N C \<TTurnstile> C"
-    by (rule mem_epsilonE) blast
+    "\<not> interp N C \<TTurnstile> C"
+    by (rule mem_productionE) blast
 
-  from \<open>D \<in> N\<close> \<open>C \<prec>\<^sub>c D\<close> have "A \<in> rewrite_sys N D"
-    using C_prod epsilon_subset_if_less_cls 
+  from \<open>D \<in> N\<close> \<open>C \<prec>\<^sub>c D\<close> have "A \<in> interp N D"
+    using C_prod production_subset_if_less_cls
     by auto
 
-  from \<open>D \<in> N\<close> have "rewrite_sys N D \<subseteq> (\<Union>D \<in> N. epsilon N D)"
-    by (auto simp: rewrite_sys_def)
+  from \<open>D \<in> N\<close> have "interp N D \<subseteq> (\<Union>D \<in> N. production N D)"
+    by (auto simp: interp_def)
 
-  have "\<not> rewrite_sys N D \<TTurnstile> C'"
+  have "\<not> interp N D \<TTurnstile> C'"
     unfolding true_cls_def Set.bex_simps
   proof (intro ballI)
-    fix L 
+    fix L
     assume L_in: "L \<in># C'"
 
-    hence "L \<in># C"
+    then have "L \<in># C"
       by (simp add: C_def)
 
     have "C' \<prec>\<^sub>c C"
-      by (metis (mono_tags, lifting) C_def add.comm_neutral
-          add_single_right_eq_add_mset add_mset_not_empty
-          clause.order.multiset_extension_def empty_iff
-          one_step_implies_multp set_mset_empty)
+      unfolding C_def less\<^sub>c_def
+      by (intro subset_implies_multp) simp
 
-    hence "C' \<preceq>\<^sub>c C"
+    then have "C' \<preceq>\<^sub>c C"
       by order
 
-    show "\<not> rewrite_sys N D \<TTurnstile>l L"
+    show "\<not> interp N D \<TTurnstile>l L"
     proof (cases L)
       case (Pos A\<^sub>L)
 
-      moreover have "A\<^sub>L \<notin> rewrite_sys N D"
+      moreover have "A\<^sub>L \<notin> interp N D"
       proof -
 
-        have "\<forall>y\<in>#C'. y \<prec>\<^sub>l Pos A"
-          using Pox_A_max C_def is_strictly_maximal_def 
+        have "\<forall>y \<in># C'. y \<prec>\<^sub>l Pos A"
+          using Pox_A_max C_def is_strictly_maximal_def
           by auto
 
-        with Pos have "A\<^sub>L \<notin> insert A (rewrite_sys N C)"
-          using L_in \<open>\<not> rewrite_sys N C \<TTurnstile> C\<close> C_def
+        with Pos have "A\<^sub>L \<notin> insert A (interp N C)"
+          using L_in \<open>\<not> interp N C \<TTurnstile> C\<close> C_def
           by blast
 
-        moreover have "A\<^sub>L \<notin> (\<Union>D' \<in> {D' \<in> N. C \<prec>\<^sub>c D' \<and> D' \<prec>\<^sub>c D}. epsilon N D')"
+        moreover have "A\<^sub>L \<notin> (\<Union>D' \<in> {D' \<in> N. C \<prec>\<^sub>c D' \<and> D' \<prec>\<^sub>c D}. production N D')"
         proof -
+
           have "A\<^sub>L \<preceq>\<^sub>t A"
-            using Pos lesseq_trm_if_pos[OF \<open>C' \<preceq>\<^sub>c C\<close> C_prod \<open>L \<in># C'\<close>]
+            using Pos less_eq_trm_if_pos[OF \<open>C' \<preceq>\<^sub>c C\<close> C_prod \<open>L \<in># C'\<close>]
             by simp
 
-          thus ?thesis
-            using less_trm_iff_less_cls_if_mem_epsilon
-            using C_prod calculation rewrite_sys_def
+          then show ?thesis
+            using less_trm_iff_less_cls_if_mem_production
+            using C_prod calculation interp_def
             by fastforce
         qed
 
-        moreover have "rewrite_sys N D =
-          insert A (rewrite_sys N C) \<union> (\<Union>D' \<in> {D' \<in> N. C \<prec>\<^sub>c D' \<and> D' \<prec>\<^sub>c D}. epsilon N D')"
+        moreover have
+          "interp N D =
+            insert A (interp N C) \<union> (\<Union>D' \<in> {D' \<in> N. C \<prec>\<^sub>c D' \<and> D' \<prec>\<^sub>c D}. production N D')"
         proof -
 
-          have "rewrite_sys N D = (\<Union>D' \<in> {D' \<in> N. D' \<prec>\<^sub>c D}. epsilon N D')"
-            by (simp only: rewrite_sys_def)
+          have "interp N D = (\<Union>D' \<in> {D' \<in> N. D' \<prec>\<^sub>c D}. production N D')"
+            by (simp only: interp_def)
 
-          also have 
-            "\<dots> = (\<Union>D' \<in> {D' \<in> {y \<in> N. y \<prec>\<^sub>c C} \<union> {C} \<union> {y \<in> N. C \<prec>\<^sub>c y}. D' \<prec>\<^sub>c D}. epsilon N D')"
-            using C_in clause.order.antisym_conv3 
+          also have
+            "\<dots> = (\<Union>D' \<in> {D' \<in> {y \<in> N. y \<prec>\<^sub>c C} \<union> {C} \<union> {y \<in> N. C \<prec>\<^sub>c y}.
+              D' \<prec>\<^sub>c D}. production N D')"
+            using C_in clause.order.antisym_conv3
             by auto
 
-          also have 
-            "\<dots> = (\<Union>D' \<in> {y \<in> N. y \<prec>\<^sub>c C \<and> y \<prec>\<^sub>c D} \<union> {C} \<union> {y \<in> N. C \<prec>\<^sub>c y \<and> y \<prec>\<^sub>c D}. epsilon N D')"
-            using \<open>C \<prec>\<^sub>c D\<close> 
+          also have
+            "\<dots> = (\<Union>D' \<in> {y \<in> N. y \<prec>\<^sub>c C \<and> y \<prec>\<^sub>c D} \<union> {C} \<union> {y \<in> N. C \<prec>\<^sub>c y \<and>
+              y \<prec>\<^sub>c D}. production N D')"
+            using \<open>C \<prec>\<^sub>c D\<close>
             by auto
 
-          also have "\<dots> = (\<Union>D' \<in> {y \<in> N. y \<prec>\<^sub>c C} \<union> {C} \<union> {y \<in> N. C \<prec>\<^sub>c y \<and> y \<prec>\<^sub>c D}. epsilon N D')"
-            by (metis (lifting) assms(3) clause.order.order.strict_trans)
+          also have
+            "\<dots> = (\<Union>D' \<in> {y \<in> N. y \<prec>\<^sub>c C} \<union> {C} \<union> {y \<in> N. C \<prec>\<^sub>c y \<and>
+              y \<prec>\<^sub>c D}. production N D')"
+            by (metis (lifting) assms(3) clause.order.less_trans)
 
-          also have 
-            "\<dots> = rewrite_sys N C \<union> epsilon N C \<union> (\<Union>D' \<in> {y \<in> N. C \<prec>\<^sub>c y \<and> y \<prec>\<^sub>c D}. epsilon N D')"
-            by (auto simp: rewrite_sys_def)
+          also have
+            "\<dots> = interp N C \<union> production N C \<union> (\<Union>D' \<in> {y \<in> N. C \<prec>\<^sub>c y \<and> y \<prec>\<^sub>c D}. production N D')"
+            by (auto simp: interp_def)
 
           finally show ?thesis
             using C_prod
             by (metis (no_types, lifting) empty_iff insertE insert_is_Un
-                epsilon_eq_empty_or_singleton sup_commute)
+                production_eq_empty_or_singleton sup_commute)
         qed
 
         ultimately show ?thesis
@@ -353,8 +368,8 @@ proof -
     next
       case (Neg A\<^sub>L)
 
-      moreover have "A\<^sub>L \<in> rewrite_sys N D"
-        using Neg \<open>L \<in># C\<close> \<open>C \<prec>\<^sub>c D\<close> \<open>\<not> rewrite_sys N C \<TTurnstile> C\<close> rewrite_sys_subset_if_less_cls
+      moreover have "A\<^sub>L \<in> interp N D"
+        using Neg \<open>L \<in># C\<close> \<open>C \<prec>\<^sub>c D\<close> \<open>\<not> interp N C \<TTurnstile> C\<close> interp_subset_if_less_cls
         by blast
 
       ultimately show ?thesis
@@ -362,77 +377,78 @@ proof -
     qed
   qed
 
-  thus "\<not> rewrite_sys N D \<TTurnstile> C - {#Pos A#}"
+  then show "\<not> interp N D \<TTurnstile> C - {#Pos A#}"
     by (simp add: C_def)
 qed
 
 lemma neg_notin_Interp_not_produce:
-  "Neg A \<in># C \<Longrightarrow> A \<notin> rewrite_sys N D \<union> epsilon N D \<Longrightarrow> C \<preceq>\<^sub>c D \<Longrightarrow> A \<notin> epsilon N D''"
-  by (smt (verit, del_insts) Neg_atm_of_iff UN_I Un_iff clause.order.order.strict_trans1
-      clause.order.not_less less_trm_if_neg literal.sel(2) mem_Collect_eq mem_epsilonE 
-      rewrite_sys_def  term.order.order.asym)
+  "Neg A \<in># C \<Longrightarrow> A \<notin> interp N D \<union> production N D \<Longrightarrow> C \<preceq>\<^sub>c D \<Longrightarrow> A \<notin> production N D''"
+  by (smt (verit, del_insts) Neg_atm_of_iff UN_I Un_iff clause.order.le_less_trans
+      clause.order.not_less less_trm_if_neg literal.sel(2) mem_Collect_eq mem_productionE
+      interp_def  term.order.less_not_sym)
 
 lemma lift_interp_entails:
   assumes
     D_in: "D \<in> N" and
-    D_entailed: "rewrite_sys N D \<TTurnstile> D" and
+    D_entailed: "interp N D \<TTurnstile> D" and
     C_in: "C \<in> N" and
     D_lt_C: "D \<prec>\<^sub>c C"
-  shows "rewrite_sys N C \<TTurnstile> D"
+  shows "interp N C \<TTurnstile> D"
 proof -
 
   from D_entailed obtain L A where
     L_in: "L \<in># D" and
-    L_eq_disj_L_eq: "L = Pos A \<and> A \<in> rewrite_sys N D \<or> L = Neg A \<and> A \<notin> rewrite_sys N D"
-    unfolding true_cls_def true_lit_iff 
+    L_eq_disj_L_eq: "L = Pos A \<and> A \<in> interp N D \<or> L = Neg A \<and> A \<notin> interp N D"
+    unfolding true_cls_def true_lit_iff
     by metis
 
-  have "rewrite_sys N D \<subseteq> rewrite_sys N C"
-    using D_lt_C rewrite_sys_subset_if_less_cls 
+  have "interp N D \<subseteq> interp N C"
+    using D_lt_C interp_subset_if_less_cls
     by auto
 
-  from L_eq_disj_L_eq 
-  show "rewrite_sys N C \<TTurnstile> D"
+  from L_eq_disj_L_eq
+  show "interp N C \<TTurnstile> D"
   proof (elim disjE conjE)
-    assume "L = Pos A" and "A \<in> rewrite_sys N D"
+    assume "L = Pos A" "A \<in> interp N D"
 
-    thus "rewrite_sys N C \<TTurnstile> D"
-      using L_in \<open>rewrite_sys N D \<subseteq> rewrite_sys N C\<close> 
+    then show "interp N C \<TTurnstile> D"
+      using L_in \<open>interp N D \<subseteq> interp N C\<close>
       by auto
   next
-    assume L: "L = Neg A" and A: "A \<notin> rewrite_sys N D"
+    assume L: "L = Neg A" and A: "A \<notin> interp N D"
 
-    have "A \<notin> rewrite_sys N C"
-    proof (cases "A \<in> epsilon N C")
+    have "A \<notin> interp N C"
+    proof (cases "A \<in> production N C")
       case True
 
       then show ?thesis
-        by (meson mem_epsilonE pos_literal_in_imp_true_cls strictly_maximal_in_clause)
+        by (meson mem_productionE pos_literal_in_imp_true_cls strictly_maximal_in_clause)
     next
       case False
 
-      then have "A \<notin> epsilon N D"
-        using D_entailed mem_epsilonE 
+      then have "A \<notin> production N D"
+        using D_entailed mem_productionE
         by blast
 
       then show ?thesis
         using neg_notin_Interp_not_produce A L_in
-        unfolding rewrite_sys_def L
+        unfolding interp_def L
         by blast
     qed
 
-    thus "rewrite_sys N C \<TTurnstile> D"
-      using L_in \<open>L = Neg A\<close> 
+    then show "interp N C \<TTurnstile> D"
+      using L_in \<open>L = Neg A\<close>
       by blast
   qed
 qed
 
 lemma produces_imp_in_interp:
-  assumes "Neg A \<in># C" and D_prod: "A \<in> epsilon N D"
-  shows "A \<in> rewrite_sys N C"
+  assumes "Neg A \<in># C" and D_prod: "A \<in> production N D"
+  shows "A \<in> interp N C"
 proof -
+
   from D_prod have "Pos A \<in># D" and "is_strictly_maximal (Pos A) D"
-    by (auto elim: mem_epsilonE)
+    by (auto elim: mem_productionE)
 
   have "D \<prec>\<^sub>c C"
     unfolding less\<^sub>c_def
@@ -451,71 +467,53 @@ proof -
   next
 
     show "is_maximal (Pos A) D"
-      using \<open>is_strictly_maximal (Pos A) D\<close> 
+      using \<open>is_strictly_maximal (Pos A) D\<close>
       by auto
   qed simp_all
 
-  hence "\<not> (\<prec>\<^sub>c)\<^sup>=\<^sup>= C D"
-    using clause.order.not_less 
+  then have "\<not> (\<prec>\<^sub>c)\<^sup>=\<^sup>= C D"
+    using clause.order.not_less
     by blast
 
-  thus ?thesis
+  then show ?thesis
   proof (rule contrapos_np)
 
-    from D_prod show  "A \<notin> rewrite_sys N C \<Longrightarrow> (\<prec>\<^sub>c)\<^sup>=\<^sup>= C D"
-      using \<open>D \<prec>\<^sub>c C\<close> epsilon_subset_if_less_cls 
+    from D_prod show  "A \<notin> interp N C \<Longrightarrow> (\<prec>\<^sub>c)\<^sup>=\<^sup>= C D"
+      using \<open>D \<prec>\<^sub>c C\<close> production_subset_if_less_cls
       by blast
   qed
 qed
 
-lemma split_Union_epsilon:
+lemma split_Union_production:
   assumes D_in: "D \<in> N"
-  shows "(\<Union>C \<in> N. epsilon N C) =
-    rewrite_sys N D \<union> epsilon N D \<union> (\<Union>C \<in> {C \<in> N. D \<prec>\<^sub>c C}. epsilon N C)"
-proof -
+  shows
+    "(\<Union>C \<in> N. production N C) =
+      interp N D \<union> production N D \<union> (\<Union>C \<in> {C \<in> N. D \<prec>\<^sub>c C}. production N C)"
+  using assms clause.order.less_linear
+  unfolding interp_def
+  by blast
 
-  have "N = {C \<in> N. C \<prec>\<^sub>c D} \<union> {D} \<union> {C \<in> N. D \<prec>\<^sub>c C}"
-  proof (rule partition_set_around_element)
-
-    show "totalp_on N (\<prec>\<^sub>c)"
-      using clause.order.totalp_on_less .
-  next
-
-    show "D \<in> N"
-      using D_in 
-      by simp
-  qed
-
-  hence "(\<Union>C \<in> N. epsilon N C) =
-      (\<Union>C \<in> {C \<in> N. C \<prec>\<^sub>c D}. epsilon N C) \<union> epsilon N D \<union> (\<Union>C \<in> {C \<in> N. D \<prec>\<^sub>c C}. epsilon N C)"
-    by auto
-
-  thus "(\<Union>C \<in> N. epsilon N C) =
-    rewrite_sys N D \<union> epsilon N D \<union> (\<Union>C \<in> {C \<in> N. D \<prec>\<^sub>c C}. epsilon N C)"
-    by (simp add: rewrite_sys_def)
-qed
-
-lemma split_Union_epsilon':
+lemma split_Union_production':
   assumes D_in: "D \<in> N"
-  shows "(\<Union>C \<in> N. epsilon N C) = rewrite_sys N D \<union> (\<Union>C \<in> {C \<in> N. D \<preceq>\<^sub>c C}. epsilon N C)"
-  using split_Union_epsilon[OF D_in] D_in 
+  shows "(\<Union>C \<in> N. production N C) = interp N D \<union> (\<Union>C \<in> {C \<in> N. D \<preceq>\<^sub>c C}. production N C)"
+  using split_Union_production[OF D_in] D_in
   by auto
 
 lemma lift_entailment_to_Union:
   fixes N D
   assumes
     D_in: "D \<in> N" and
-    R\<^sub>D_entails_D: "rewrite_sys N D \<TTurnstile> D"
+    R\<^sub>D_entails_D: "interp N D \<TTurnstile> D"
   shows
-    "(\<Union>C \<in> N. epsilon N C) \<TTurnstile> D"
+    "(\<Union>C \<in> N. production N C) \<TTurnstile> D"
   using lift_interp_entails
-  by (smt (verit, best) D_in R\<^sub>D_entails_D UN_iff produces_imp_in_interp split_Union_epsilon'
+  by (smt (verit, best) D_in R\<^sub>D_entails_D UN_iff produces_imp_in_interp split_Union_production'
       subsetD sup_ge1 true_cls_def true_lit_iff)
 
-lemma true_cls_if_productive_epsilon:
-  assumes "A \<in> epsilon N C" "C \<prec>\<^sub>c D"
-  shows "rewrite_sys N D \<TTurnstile> C"
-  by (meson assms epsilon_subset_if_less_cls mem_epsilonE in_mono is_strictly_maximal_def
+lemma true_cls_if_productive_production:
+  assumes "A \<in> production N C" "C \<prec>\<^sub>c D"
+  shows "interp N D \<TTurnstile> C"
+  by (meson assms production_subset_if_less_cls mem_productionE in_mono is_strictly_maximal_def
       pos_literal_in_imp_true_cls)
 
 lemma model_preconstruction:
@@ -524,33 +522,58 @@ lemma model_preconstruction:
     C :: "'t clause"
   defines
     "entails \<equiv> \<lambda>E C. E \<TTurnstile> C"
-  assumes "saturated N" and "{#} \<notin> N" and C_in: "C \<in> N"
+  assumes "saturated N" "{#} \<notin> N" and C_in: "C \<in> N"
   shows
-    "epsilon N C = {} \<longleftrightarrow> entails (rewrite_sys N C) C"
-    "(\<Union>D \<in> N. epsilon N D) \<TTurnstile> C"
-    "D \<in> N \<Longrightarrow> C \<prec>\<^sub>c D \<Longrightarrow> entails (rewrite_sys N D) C"
+    "production N C = {} \<longleftrightarrow> entails (interp N C) C"
+    "(\<Union>D \<in> N. production N D) \<TTurnstile> C"
+    "D \<in> N \<Longrightarrow> C \<prec>\<^sub>c D \<Longrightarrow> entails (interp N D) C"
   unfolding atomize_all atomize_conj atomize_imp
   using clause.order.wfp C_in
 proof (induction C arbitrary: D rule: wfp_induct_rule)
   case (less C)
+
   note IH = less.IH
 
   from \<open>{#} \<notin> N\<close> \<open>C \<in> N\<close> have "C \<noteq> {#}"
     by metis
 
-  define I :: "'t set" where
-    "I = rewrite_sys N C"
+  have entails_smaller: "entails (interp N C) D" if "D \<in> N" and "D \<prec>\<^sub>c C" for D
+    using IH[THEN conjunct2, THEN conjunct2, rule_format, of D C] that \<open>C \<in> N\<close>
+    by blast
 
-  have i: "(epsilon N C = {}) \<longleftrightarrow> entails (rewrite_sys N C) C"
+  have entails_concl_if_inference: "entails (interp N C) (concl_of \<iota>)"
+    if
+      \<iota>_in: "\<iota> \<in> Inf_from N" and
+      main_prem: "main_prem_of \<iota> = C" and
+      side_prems_less: "\<forall>D \<in> set (side_prems_of \<iota>). D \<prec>\<^sub>c C"
+    for \<iota>
+  proof (rule concl_if_saturated[OF \<open>saturated N\<close> \<iota>_in])
+
+    show "\<And>D. D \<in> N \<Longrightarrow> D \<prec>\<^sub>c main_prem_of \<iota> \<Longrightarrow> entails (interp N C) D"
+      using entails_smaller
+      unfolding main_prem .
+
+    show "\<forall>D \<in> set (side_prems_of \<iota>). D \<prec>\<^sub>c main_prem_of \<iota>"
+      using side_prems_less
+      unfolding main_prem .
+
+    show
+      "\<And>DD E. G_entails DD {E} \<Longrightarrow> \<forall>D \<in> DD. entails (interp N C) D \<Longrightarrow>
+        entails (interp N C) E"
+      unfolding G_entails_def entails_def true_clss_def
+      by auto
+  qed
+
+  have i: "(production N C = {}) \<longleftrightarrow> entails (interp N C) C"
   proof (rule iffI)
 
-    show "entails (rewrite_sys N C) C \<Longrightarrow> epsilon N C = {}"
-      unfolding entails_def rewrite_sys_def
-      by (metis (no_types) empty_iff equalityI mem_epsilonE rewrite_sys_def subsetI)
+    show "entails (interp N C) C \<Longrightarrow> production N C = {}"
+      unfolding entails_def interp_def
+      by (metis (no_types) empty_iff equalityI mem_productionE interp_def subsetI)
   next
-    assume "epsilon N C = {}"
+    assume "production N C = {}"
 
-    show "entails (rewrite_sys N C) C"
+    show "entails (interp N C) C"
     proof (cases "\<exists>A. Neg A \<in># C \<and> (Neg A \<in># select C \<or> select C = {#} \<and> is_maximal (Neg A) C)")
       case ex_neg_lit_sel_or_max: True
 
@@ -567,20 +590,20 @@ proof (induction C arbitrary: D rule: wfp_induct_rule)
         by (metis mset_add)
 
       show ?thesis
-      proof (cases "A \<in> rewrite_sys N C")
+      proof (cases "A \<in> interp N C")
         case True
 
         then obtain D where
-          "A \<in> epsilon N D" and "D \<in> N" and "D \<prec>\<^sub>c C"
-          unfolding rewrite_sys_def 
+          "A \<in> production N D" "D \<in> N" "D \<prec>\<^sub>c C"
+          unfolding interp_def
           by auto
 
         then obtain D' where
           D_def: "D = add_mset (Pos A) D'" and
           sel_D: "select D = {#}" and
           max_t_t': "is_strictly_maximal (Pos A) D" and
-          "\<not> entails (rewrite_sys N D) D"
-          by (metis (lifting) IH empty_iff mem_epsilonE)
+          "\<not> entails (interp N D) D"
+          by (metis (lifting) IH empty_iff mem_productionE)
 
         define \<iota> :: "'t clause inference" where
           "\<iota> = Infer [D, C] (C' + D')"
@@ -601,79 +624,58 @@ proof (induction C arbitrary: D rule: wfp_induct_rule)
         next
 
           show "select C = {#} \<and> is_maximal (Neg A) C \<or> is_maximal (Neg A) (select C)"
-            using sel_or_max 
+            using sel_or_max
             by auto
         next
 
           show "select D = {#}"
-            using sel_D by blast
+            using sel_D
+            by blast
         next
 
           show "is_strictly_maximal (Pos A) D"
             using max_t_t' .
         qed simp_all
 
-        hence "\<iota> \<in> G_Inf"
-          by (auto simp only: \<iota>_def G_Inf_def)
-
-        moreover have "\<And>t. t \<in> set (prems_of \<iota>) \<longrightarrow> t \<in> N"
+        then have "\<iota> \<in> Inf_from N"
           using \<open>C \<in> N\<close> \<open>D \<in> N\<close>
-          by (auto simp: \<iota>_def)
+          unfolding \<iota>_def Inf_from_def
+          by (auto simp: G_Inf_def)
 
-        ultimately have "\<iota> \<in> Inf_from N"
-          by (auto simp: Inf_from_def)
+        then have "entails (interp N C) (C' + D')"
+          using entails_concl_if_inference[of \<iota>] \<open>D \<prec>\<^sub>c C\<close>
+          unfolding \<iota>_def
+          by simp
 
-        hence "\<iota> \<in> Red_I N"
-          using \<open>saturated N\<close>
-          by (auto simp: saturated_def)
-
-        then obtain DD where
-          DD_subset: "DD \<subseteq> N" and
-          "finite DD" and
-          DD_entails_CD: "G_entails (insert D DD) {C' + D'}" and
-          ball_DD_lt_C: "\<forall>D \<in> DD. D \<prec>\<^sub>c C"
-          unfolding Red_I_def redundant_infer_def mem_Collect_eq
-          by (auto simp: \<iota>_def)
-
-        moreover have "\<forall>D \<in> insert D DD. entails (rewrite_sys N C) D"
-          using IH[THEN conjunct2, THEN conjunct2, rule_format, of _ C]
-          using \<open>C \<in> N\<close> \<open>D \<in> N\<close> \<open>D \<prec>\<^sub>c C \<close> DD_subset ball_DD_lt_C
-          by blast
-
-        ultimately have "entails (rewrite_sys N C) (C' + D')"
-          using DD_entails_CD
-          unfolding entails_def G_entails_def
-          by (simp add: I_def true_clss_def)
-
-        moreover have "\<not> entails (rewrite_sys N D) D'"
-          using \<open>\<not> entails (rewrite_sys N D) D\<close>
+        moreover have "\<not> entails (interp N D) D'"
+          using \<open>\<not> entails (interp N D) D\<close>
           using D_def entails_def
           by fastforce
 
         moreover have "D' \<prec>\<^sub>c D"
-          by (metis (lifting) D_def add.comm_neutral add_single_right_eq_add_mset
-              add_mset_not_empty clause.order.multiset_extension_def
-              empty_iff one_step_implies_multp set_mset_empty)
+          unfolding D_def less\<^sub>c_def
+          by (intro subset_implies_multp) simp
 
-        moreover have "\<not> entails (rewrite_sys N C) D'"
-          using D_def \<open>A \<in> epsilon N D\<close> \<open>D \<prec>\<^sub>c C\<close> entails_def
-            false_cls_if_productive_epsilon less.prems
+        moreover have "\<not> entails (interp N C) D'"
+          using D_def \<open>A \<in> production N D\<close> \<open>D \<prec>\<^sub>c C\<close> entails_def
+            false_cls_if_productive_production less.prems
           by fastforce
 
-        then show "entails (rewrite_sys N C) C"
+        then show "entails (interp N C) C"
           using C_def entails_def
-          using calculation(1) by fastforce
+          using calculation(1)
+          by fastforce
       next
         case False
 
-        thus ?thesis
+        then show ?thesis
           using \<open>Neg A \<in># C\<close>
-          by (auto simp add: entails_def true_cls_def)
+          by (auto simp: entails_def true_cls_def)
       qed
     next
       case False
 
-      hence "select C = {#}"
+      then have "select C = {#}"
         using select_subset select_negative_literals
         by (metis (no_types, opaque_lifting) Neg_atm_of_iff mset_subset_eqD multiset_nonemptyE)
 
@@ -685,7 +687,7 @@ proof (induction C arbitrary: D rule: wfp_induct_rule)
         by (meson mset_add)
 
       show ?thesis
-      proof (cases "entails (rewrite_sys N C) C'")
+      proof (cases "entails (interp N C) C'")
         case True
 
         then show ?thesis
@@ -697,15 +699,16 @@ proof (induction C arbitrary: D rule: wfp_induct_rule)
         show ?thesis
         proof (cases "is_strictly_maximal (Pos A) C")
           case strictly_maximal: True
+
           then show ?thesis
-            using \<open>epsilon N C = {}\<close> \<open>select C = {#}\<close> less.prems
-            unfolding epsilon_unfold[of N C] Collect_empty_eq
-            unfolding C_def entails_def 
+            using \<open>production N C = {}\<close> \<open>select C = {#}\<close> less.prems
+            unfolding production_unfold[of N C] Collect_empty_eq
+            unfolding C_def entails_def
             by blast
         next
           case False
 
-          hence "count C (Pos A) \<ge> 2"
+          then have "count C (Pos A) \<ge> 2"
             using max_Pos_A
             using C_def is_maximal_def is_strictly_maximal_def
             by fastforce
@@ -731,37 +734,15 @@ proof (induction C arbitrary: D rule: wfp_induct_rule)
               using max_Pos_A .
           qed simp_all
 
-          hence "\<iota> \<in> G_Inf"
-            by (auto simp: \<iota>_def G_Inf_def)
-
-          moreover have "\<And>t. t \<in> set (prems_of \<iota>) \<longrightarrow> t \<in> N"
+          then have "\<iota> \<in> Inf_from N"
             using \<open>C \<in> N\<close>
-            by (auto simp add: \<iota>_def)
+            unfolding \<iota>_def Inf_from_def
+            by (auto simp: G_Inf_def)
 
-          ultimately have "\<iota> \<in> Inf_from N"
-            by (auto simp: Inf_from_def)
-
-          hence "\<iota> \<in> Red_I N"
-            using \<open>saturated N\<close>
-            by (auto simp: saturated_def)
-
-          then obtain DD where
-            DD_subset: "DD \<subseteq> N" and
-            "finite DD" and
-            DD_entails_concl: "G_entails DD {add_mset (Pos A) C'}" and
-            ball_DD_lt_C: "\<forall>D \<in> DD. D \<prec>\<^sub>c C"
-            unfolding Red_I_def redundant_infer_def
-            by (auto simp: \<iota>_def)
-
-          moreover have "\<forall>D \<in> DD. entails (rewrite_sys N C) D"
-            using IH[THEN conjunct2, rule_format, of _ C]
-            using \<open>C \<in> N \<close> DD_subset ball_DD_lt_C
-            by blast
-
-          ultimately have "entails (rewrite_sys N C) (add_mset (Pos A) C')"
-            using DD_entails_concl
-            unfolding G_entails_def entails_def
-            by (simp add: I_def true_clss_def)
+          then have "entails (interp N C) (add_mset (Pos A) C')"
+            using entails_concl_if_inference[of \<iota>]
+            unfolding \<iota>_def
+            by simp
 
           then show ?thesis
             using C_def entails_def
@@ -771,54 +752,54 @@ proof (induction C arbitrary: D rule: wfp_induct_rule)
     qed
   qed
 
-  moreover have iia: "entails (\<Union> (epsilon N ` N)) C"
-    using epsilon_eq_empty_or_singleton[of N C]
+  moreover have iia: "entails (\<Union> (production N ` N)) C"
+    using production_eq_empty_or_singleton[of N C]
   proof (elim disjE exE)
-    assume "epsilon N C = {}"
+    assume "production N C = {}"
 
-    hence "entails (rewrite_sys N C) C"
+    then have "entails (interp N C) C"
       by (simp only: i)
 
-    thus ?thesis
-      using lift_entailment_to_Union[OF \<open>C \<in> N\<close>] entails_def 
+    then show ?thesis
+      using lift_entailment_to_Union[OF \<open>C \<in> N\<close>] entails_def
       by argo
   next
     fix A
-    assume "epsilon N C = {A}"
+    assume "production N C = {A}"
 
-    hence eps: "A \<in> epsilon N C"
+    then have eps: "A \<in> production N C"
       by simp
 
     from eps have "Pos A \<in># C"
-      unfolding epsilon.simps[of N C] mem_Collect_eq
+      unfolding production.simps[of N C] mem_Collect_eq
       by force
 
-    moreover from eps have "A \<in> \<Union> (epsilon N `N)"
+    moreover from eps have "A \<in> \<Union> (production N `N)"
       using \<open>C \<in> N\<close> UN_upper
       by fast
 
     ultimately show ?thesis
-      using entails_def 
+      using entails_def
       by blast
   qed
 
-  moreover have iib: "entails (rewrite_sys N D) C" if "D \<in> N" and "C \<prec>\<^sub>c D"
-    using epsilon_eq_empty_or_singleton[of N C]
+  moreover have iib: "entails (interp N D) C" if "D \<in> N" and "C \<prec>\<^sub>c D"
+    using production_eq_empty_or_singleton[of N C]
   proof (elim disjE exE)
-    assume "epsilon N C = {}"
+    assume "production N C = {}"
 
-    hence "entails (rewrite_sys N C) C"
+    then have "entails (interp N C) C"
       unfolding i
       by simp
 
-    thus ?thesis
-      using lift_interp_entails[OF \<open>C \<in> N\<close> _ that] entails_def 
+    then show ?thesis
+      using lift_interp_entails[OF \<open>C \<in> N\<close> _ that] entails_def
       by argo
   next
-    fix A assume "epsilon N C = {A}"
+    fix A assume "production N C = {A}"
 
-    thus ?thesis
-      by (simp add: entails_def that(1,2) true_cls_if_productive_epsilon)
+    then show ?thesis
+      by (simp add: entails_def that(1,2) true_cls_if_productive_production)
   qed
 
   ultimately show ?case
@@ -830,64 +811,65 @@ lemma model_construction:
     N :: "'t clause set" and
     C :: "'t clause"
   defines "entails \<equiv> \<lambda>E C. E \<TTurnstile> C"
-  assumes "saturated N" and "{#} \<notin> N" and C_in: "C \<in> N"
-  shows "entails (\<Union>D \<in> N. epsilon N D) C"
+  assumes "saturated N" "{#} \<notin> N" and C_in: "C \<in> N"
+  shows "entails (\<Union>D \<in> N. production N D) C"
   unfolding atomize_conj atomize_imp
-  using epsilon_eq_empty_or_singleton[of N C]
+  using production_eq_empty_or_singleton[of N C]
 proof (elim disjE exE)
-  assume "epsilon N C = {}"
+  assume "production N C = {}"
 
-  hence "entails (rewrite_sys N C) C"
+  then have "entails (interp N C) C"
     using model_preconstruction(1)[OF assms(2,3,4)]
     by (metis entails_def)
 
-  thus ?thesis
+  then show ?thesis
     using lift_entailment_to_Union(1)[OF \<open>C \<in> N\<close>]
     by (simp only: entails_def)
 next
-  fix A assume "epsilon N C = {A}"
+  fix A assume "production N C = {A}"
 
-  thus ?thesis
-    using C_in assms(2,3) entails_def model_preconstruction(2) 
-    by blast 
+  then show ?thesis
+    using C_in assms(2,3) entails_def model_preconstruction(2)
+    by blast
 qed
 
-subsection \<open>Static Refutational Completeness\<close>
 
-lemma statically_complete:
-  fixes N :: "'t clause set"
-  assumes "saturated N" and "G_entails N {{#}}"
-  shows "{#} \<in> N"
-  using \<open>G_entails N {{#}}\<close>
-proof (rule contrapos_pp)
-  assume "{#} \<notin> N"
+subsection \<open>Static refutational completeness\<close>
 
-  define I :: "'t set" where
-    "I = (\<Union>D \<in> N. epsilon N D)"
+sublocale_ext statically_complete_calculus where Red_I = Red_I and Red_F = Red_F
+  via calc: calculus
+proof unfold_locales
+  fix B and N :: "'t clause set"
+  assume "B \<in> G_Bot" "saturated N" "G_entails N {B}"
 
-  show "\<not> G_entails N G_Bot"
-    unfolding G_entails_def not_all not_imp
-  proof (intro exI conjI)
+  then have "G_entails N {{#}}"
+    by simp
 
-    show "I \<TTurnstile>s N"
-      unfolding I_def
-      using model_construction[OF \<open>saturated N\<close> \<open>{#} \<notin> N\<close>]
-      by (simp add: true_clss_def)
-  next
+  then have "{#} \<in> N"
+  proof (rule contrapos_pp)
+    assume "{#} \<notin> N"
 
-    show "\<not> I \<TTurnstile>s G_Bot"
-      by simp
+    define I :: "'t set" where
+      "I = (\<Union>D \<in> N. production N D)"
+
+    show "\<not> G_entails N G_Bot"
+      unfolding G_entails_def not_all not_imp
+    proof (intro exI conjI)
+
+      show "I \<TTurnstile>s N"
+        unfolding I_def
+        using model_construction[OF \<open>saturated N\<close> \<open>{#} \<notin> N\<close>]
+        by (simp add: true_clss_def)
+    next
+
+      show "\<not> I \<TTurnstile>s G_Bot"
+        by simp
+    qed
   qed
-qed
 
-sublocale statically_complete_calculus where
-  Bot = G_Bot and
-  Inf = G_Inf and
-  entails = G_entails and
-  Red_I = Red_I and
-  Red_F = Red_F
-  using statically_complete
-  by unfold_locales simp
+  then show "\<exists>B' \<in> G_Bot. B' \<in> N"
+    by simp
+qed
 
 end
 

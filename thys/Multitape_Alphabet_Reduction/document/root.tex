@@ -46,8 +46,9 @@ determinism, in the deterministic special case --- at the cost of a
 single constant-factor slowdown that grows only logarithmically
 with the alphabet size.
 
-Given a well-formed multitape machine $M$ whose tape alphabet
-$\Gamma_M$ has at least four symbols, the operation
+Given a valid multitape machine $M$ whose start state is not a halting
+state and whose tape alphabet $\Gamma_M$ has at least four symbols, the
+operation
 $M'' = \mathrm{alphabet\_reduce}\, M$ produces a machine over the
 fixed four-element alphabet
 $\mathrm{sym4} = \{\mathrm{BLANK4}, \mathrm{LE4}, \mathrm{BIT0},
@@ -78,8 +79,8 @@ determinism.  This session (\sessAR) establishes:
   $d\,b\,T(|w|) + e\,b\,|w| + f$ is the corollary
   \texttt{alphabet\_reduce\_time}.
 \item \emph{Well-formedness, determinism, and tape count}: $M''$ is a
-  well-formed substrate machine (\texttt{alphabet\_reduce\_wf})
-  that preserves determinism (\texttt{alphabet\_reduce\_det}) and
+  well-formed substrate machine for every valid $M$
+  (\texttt{alphabet\_reduce\_well\_formed}), and it preserves determinism (\texttt{alphabet\_reduce\_det}) and
   the tape count (\texttt{alphabet\_reduce\_preserves\_tape\_count}); its tape alphabet
   is the full four-element type $\mathrm{sym4}$, of cardinality
   exactly four (\texttt{alphabet\_reduce\_produces\_alphabet\_size\_4}).
@@ -280,11 +281,11 @@ Each theorem's exact hypotheses appear in the next subsection.
 
 For each headline theorem we give a cleaned statement and the role of
 every predicate it mentions.  The hypotheses form a \emph{ladder}:
-purely structural facts need none, validity needs the
-minimal-alphabet bound $|\Gamma_M| \geq 4$, behavioural equivalence
-needs the stronger \texttt{well\_formed\_ktm}, and determinism
-preservation needs \texttt{valid\_ktm} together with
-\texttt{det\_ktm}.
+purely structural facts need none, validity and well-formedness of
+$M''$ need only \texttt{valid\_ktm}, behavioural equivalence adds a start
+state that is not a halting state and the minimal-alphabet bound
+$|\Gamma_M| \geq 4$, and determinism preservation needs
+\texttt{valid\_ktm} together with \texttt{det\_ktm}.
 
 \paragraph{\texttt{alphabet\_reduce\_produces\_alphabet\_size\_4}.}
 \[
@@ -307,31 +308,34 @@ term of machine type, valid or not.
 
 \paragraph{\texttt{alphabet\_reduce\_wf}.}
 \[
-  \mathrm{valid\_ktm}\, M \ \wedge\ |\Gamma_M| \geq 4
-  \ \Longrightarrow\ \mathrm{valid\_ktm}\, M''.
+  \mathrm{valid\_ktm}\, M \ \Longrightarrow\ \mathrm{valid\_ktm}\, M''.
 \]
 Closure of the structural invariant; \texttt{valid\_ktm} appears as
-both hypothesis and conclusion.  The side condition $|\Gamma_M| \geq
-4$ is the \emph{minimal-alphabet} requirement: the source must carry
-at least four tape symbols for the binary block-encoding to be
-well-defined and injective.  Discharging it amounts to re-checking the
-endmarker discipline and frozen-tape clauses for the encoded machine.
+both hypothesis and conclusion.  No bound on the alphabet is needed:
+the output alphabet is the whole type $\mathrm{sym4}$, and the
+endmarker discipline and frozen-tape clauses are read off the guards of
+the reduced transition relation.  The strong form
+\texttt{alphabet\_reduce\_well\_formed} adds the three non-degeneracy
+conditions and \texttt{le\_unique}, again for every valid $M$; it is the
+precondition the alphabet-enlargement combinator asks of its input.
 
 \paragraph{\texttt{alphabet\_reduce\_language}.}
 \[
   \begin{aligned}
-    &\mathrm{well\_formed\_ktm}\, M \ \wedge\ |\Gamma_M| \geq 4
-      \ \Longrightarrow\ {} \\
+    &\mathrm{valid\_ktm}\, M \ \wedge\ s_M \notin \{t_M, r_M\}
+      \ \wedge\ |\Gamma_M| \geq 4 \ \Longrightarrow\ {} \\
     &\quad \forall w.\ \mathrm{set}\, w \subseteq \Sigma_M \longrightarrow {} \\
     &\qquad \bigl(\mathrm{encode\_input\_ar}\, \Gamma_M\, bl_M\, w \in L(M'')\bigr) \\
     &\qquad\quad = \bigl(w \in L(M)\bigr).
   \end{aligned}
 \]
 The correctness core, stated as an equivalence between two membership
-facts.  Note the upgrade from \texttt{valid\_ktm} to
-\texttt{well\_formed\_ktm}: the simulation needs the start state to be
-a genuine pre-halt state and the endmarker to be distinguishable from
-the blank.  The guard $\mathrm{set}\, w \subseteq \Sigma_M$ restricts
+facts.  Beyond \texttt{valid\_ktm}, the simulation needs the start
+state to be a genuine pre-halt state, and the source alphabet to have at
+least four symbols, so that each block has at least two cells.  It does
+not need the rest of \texttt{well\_formed\_ktm}: the endmarker may
+coincide with the blank, and \texttt{le\_unique} is not assumed.  The
+guard $\mathrm{set}\, w \subseteq \Sigma_M$ restricts
 attention to genuine input words, and $\mathrm{encode\_input\_ar}$ is
 the translation under which the two languages coincide.  The forward
 inclusion ($\Rightarrow$) is available separately as
@@ -342,8 +346,8 @@ it to the equivalence.
   \texttt{alphabet\_reduce\_time}.}
 Write $k$ for the number of tapes of $M$ and
 $b = \mathrm{block\_width}(\Gamma_M) = \lceil \log_2 |\Gamma_M| \rceil$
-for the per-symbol block width.  Under
-$\mathrm{well\_formed\_ktm}\, M \wedge |\Gamma_M| \geq 4$,
+for the per-symbol block width.  Under the hypotheses of
+\texttt{alphabet\_reduce\_language},
 \[
   \begin{aligned}
     &\forall w.\ \mathrm{set}\, w \subseteq \Sigma_M \longrightarrow {} \\

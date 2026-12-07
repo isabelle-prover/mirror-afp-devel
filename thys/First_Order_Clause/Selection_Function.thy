@@ -1,5 +1,7 @@
 theory Selection_Function
-  imports Ordered_Resolution_Prover.Clausal_Logic
+  imports
+    Ordered_Resolution_Prover.Clausal_Logic
+    First_Order_Clause_Notation
 begin
 
 type_synonym 'a select = "'a clause \<Rightarrow> 'a clause"

@@ -10,7 +10,7 @@ context simulation_SCLFOL_ground_ordered_resolution begin
 inductive ord_res_9 where
   decide_neg: "
     \<not> (\<exists>C |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r). trail_false_cls \<Gamma> C) \<Longrightarrow>
-    linorder_trm.is_least_in_fset {|A\<^sub>2 |\<in>| atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r).
+    ord_res.term.order.is_least_in_fset {|A\<^sub>2 |\<in>| atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r).
       \<forall>A\<^sub>1 |\<in>| trail_atms \<Gamma>. A\<^sub>1 \<prec>\<^sub>t A\<^sub>2|} A \<Longrightarrow>
     \<not> (\<exists>C |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r). clause_could_propagate \<Gamma> C (Pos A)) \<Longrightarrow>
     \<Gamma>' = (Neg A, None) # \<Gamma> \<Longrightarrow>
@@ -18,21 +18,22 @@ inductive ord_res_9 where
 
   propagate: "
     \<not> (\<exists>C |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r). trail_false_cls \<Gamma> C) \<Longrightarrow>
-    linorder_trm.is_least_in_fset {|A\<^sub>2 |\<in>| atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r).
+    ord_res.term.order.is_least_in_fset {|A\<^sub>2 |\<in>| atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r).
       \<forall>A\<^sub>1 |\<in>| trail_atms \<Gamma>. A\<^sub>1 \<prec>\<^sub>t A\<^sub>2|} A \<Longrightarrow>
-    linorder_cls.is_least_in_fset {|C |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r).
+    ord_res.clause.order.is_least_in_fset {|C |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r).
       clause_could_propagate \<Gamma> C (Pos A)|} C \<Longrightarrow>
     \<Gamma>' = (Pos A, Some (efac C)) # \<Gamma> \<Longrightarrow>
-    \<F>' = (if linorder_lit.is_greatest_in_mset C (Pos A) then \<F> else finsert C \<F>) \<Longrightarrow>
+    \<F>' = (if ord_res.literal.order.is_greatest_in_mset C (Pos A) then \<F> else finsert C \<F>) \<Longrightarrow>
     ord_res_9 N (U\<^sub>e\<^sub>r, \<F>, \<Gamma>) (U\<^sub>e\<^sub>r, \<F>', \<Gamma>')" |
 
   resolution: "
-    linorder_cls.is_least_in_fset {|D |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r). trail_false_cls \<Gamma> D|} D \<Longrightarrow>
-    linorder_lit.is_maximal_in_mset D (Neg A) \<Longrightarrow>
+    ord_res.clause.order.is_least_in_fset
+    {|D |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r). trail_false_cls \<Gamma> D|} D \<Longrightarrow>
+    ord_res.literal.order.is_maximal_in_mset D (Neg A) \<Longrightarrow>
     map_of \<Gamma> (Pos A) = Some (Some C) \<Longrightarrow>
     U\<^sub>e\<^sub>r' = finsert (eres C D) U\<^sub>e\<^sub>r \<Longrightarrow>
     \<Gamma>' = dropWhile (\<lambda>Ln. \<forall>K.
-      linorder_lit.is_maximal_in_mset (eres C D) K \<longrightarrow> atm_of K \<preceq>\<^sub>t atm_of (fst Ln)) \<Gamma> \<Longrightarrow>
+      ord_res.literal.order.is_maximal_in_mset (eres C D) K \<longrightarrow> atm_of K \<preceq>\<^sub>t atm_of (fst Ln)) \<Gamma> \<Longrightarrow>
     ord_res_9 N (U\<^sub>e\<^sub>r, \<F>, \<Gamma>) (U\<^sub>e\<^sub>r', \<F>, \<Gamma>')"
 
 lemma right_unique_ord_res_9:
@@ -50,18 +51,18 @@ proof (rule right_uniqueI)
     proof (cases N "(U\<^sub>e\<^sub>r, \<F>, \<Gamma>)" z rule: ord_res_9.cases)
       case (decide_neg A \<Gamma>')
       with hyps1 show ?thesis
-        by (metis (no_types, lifting) linorder_trm.dual_order.asym
-            linorder_trm.is_least_in_fset_iff)
+        by (metis (no_types, lifting) ord_res.term.order.dual_order.asym
+            ord_res.term.order.is_least_in_fset_iff)
     next
       case (propagate A C \<Gamma>' \<F>')
       with hyps1 have False
-        by (metis (no_types, lifting) linorder_cls.is_least_in_ffilter_iff
-            linorder_trm.dual_order.asym linorder_trm.is_least_in_ffilter_iff)
+        by (metis (no_types, lifting) ord_res.clause.order.is_least_in_ffilter_iff
+            ord_res.term.order.dual_order.asym ord_res.term.order.is_least_in_ffilter_iff)
       thus ?thesis ..
     next
       case (resolution D A C U\<^sub>e\<^sub>r' \<Gamma>')
       with hyps1 have False
-        by (metis (no_types, lifting) linorder_cls.is_least_in_ffilter_iff)
+        by (metis (no_types, lifting) ord_res.clause.order.is_least_in_ffilter_iff)
       thus ?thesis ..
     qed
   next
@@ -71,19 +72,19 @@ proof (rule right_uniqueI)
     proof (cases N "(U\<^sub>e\<^sub>r, \<F>, \<Gamma>)" z rule: ord_res_9.cases)
       case (decide_neg A \<Gamma>')
       with hyps1 have False
-        by (metis (no_types, lifting) Uniq_D linorder_cls.is_least_in_ffilter_iff
-            linorder_trm.Uniq_is_least_in_fset)
+        by (metis (no_types, lifting) Uniq_D ord_res.clause.order.is_least_in_ffilter_iff
+            ord_res.term.order.Uniq_is_least_in_fset)
       thus ?thesis ..
     next
       case (propagate A C \<Gamma>' \<F>')
       with hyps1 show ?thesis
-        by (metis (no_types, lifting) linorder_cls.dual_order.asym
-            linorder_cls.is_least_in_ffilter_iff linorder_trm.dual_order.asym
-            linorder_trm.is_least_in_fset_iff)
+        by (metis (no_types, lifting) ord_res.clause.order.dual_order.asym
+            ord_res.clause.order.is_least_in_ffilter_iff ord_res.term.order.dual_order.asym
+            ord_res.term.order.is_least_in_fset_iff)
     next
       case (resolution D A C U\<^sub>e\<^sub>r' \<Gamma>')
       with hyps1 have False
-        by (metis (no_types) linorder_cls.is_least_in_ffilter_iff)
+        by (metis (no_types) ord_res.clause.order.is_least_in_ffilter_iff)
       thus ?thesis ..
     qed
   next
@@ -93,22 +94,23 @@ proof (rule right_uniqueI)
     proof (cases N "(U\<^sub>e\<^sub>r, \<F>, \<Gamma>)" z rule: ord_res_9.cases)
       case (decide_neg A \<Gamma>')
       with hyps1 have False
-        by (metis (no_types) linorder_cls.is_least_in_ffilter_iff)
+        by (metis (no_types) ord_res.clause.order.is_least_in_ffilter_iff)
       thus ?thesis ..
     next
       case (propagate A C \<Gamma>' \<F>')
       with hyps1 have False
-        by (metis (no_types) linorder_cls.is_least_in_ffilter_iff)
+        by (metis (no_types) ord_res.clause.order.is_least_in_ffilter_iff)
       thus ?thesis ..
     next
       case hyps2: (resolution D A C U\<^sub>e\<^sub>r' \<Gamma>')
       have "D\<^sub>1 = D"
         using hyps1 hyps2
-        by (metis (no_types) Uniq_D linorder_cls.Uniq_is_least_in_fset)
+        by (metis (no_types) Uniq_D[OF ord_res.clause.order.Uniq_is_least_in_fset])
       have "C\<^sub>1 = C"
         using hyps1 hyps2
         unfolding \<open>D\<^sub>1 = D\<close>
-        by (metis (no_types) Uniq_D linorder_lit.Uniq_is_maximal_in_mset option.inject uminus_Neg)
+        by (metis (no_types) Uniq_D ord_res.literal.order.Uniq_is_maximal_in_mset
+            option.inject uminus_Neg)
       show ?thesis
         using hyps1 hyps2
         unfolding \<open>D\<^sub>1 = D\<close> \<open>C\<^sub>1 = C\<close>
@@ -137,13 +139,13 @@ next
     C_could_prop: "clause_could_propagate \<Gamma> C (Pos A)" and
     C_lt: "\<forall>D |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r).
         D \<noteq> C \<longrightarrow> clause_could_propagate \<Gamma> D (Pos A) \<longrightarrow> C \<prec>\<^sub>c D"
-    using step_hyps unfolding atomize_conj linorder_cls.is_least_in_ffilter_iff by argo
+    using step_hyps unfolding atomize_conj ord_res.clause.order.is_least_in_ffilter_iff by argo
 
-  hence C_max_lit: "ord_res.is_maximal_lit (Pos A) C"
+  hence C_max_lit: "ord_res.is_maximal (Pos A) C"
     unfolding clause_could_propagate_def by argo
 
   show ?thesis
-  proof (cases "ord_res.is_strictly_maximal_lit (Pos A) C")
+  proof (cases "ord_res.literal.order.is_greatest_in_mset C (Pos A)")
     case True
 
     hence "efac C = C"
@@ -231,13 +233,13 @@ next
       thus "\<not> (\<exists>C |\<in>| iefac \<F>' |`| (N |\<union>| U\<^sub>e\<^sub>r). trail_false_cls \<Gamma> C)"
         using step_hyps unfolding fimage_iefac_\<F>'_eq by blast
     next
-      show "linorder_trm.is_least_in_fset {|A\<^sub>2 |\<in>| atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r).
+      show "ord_res.term.order.is_least_in_fset {|A\<^sub>2 |\<in>| atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r).
           \<forall>A\<^sub>1|\<in>|trail_atms \<Gamma>. A\<^sub>1 \<prec>\<^sub>t A\<^sub>2|} A"
         using step_hyps by argo
     next
-      show "linorder_cls.is_least_in_fset {|C |\<in>| iefac \<F>' |`| (N |\<union>| U\<^sub>e\<^sub>r).
+      show "ord_res.clause.order.is_least_in_fset {|C |\<in>| iefac \<F>' |`| (N |\<union>| U\<^sub>e\<^sub>r).
             clause_could_propagate \<Gamma> C (Pos A)|} (efac C)"
-        unfolding linorder_cls.is_least_in_ffilter_iff
+        unfolding ord_res.clause.order.is_least_in_ffilter_iff
       proof (intro conjI ballI impI)
         show "efac C |\<in>| iefac \<F>' |`| (N |\<union>| U\<^sub>e\<^sub>r)"
           unfolding fimage_iefac_\<F>'_eq by simp
@@ -246,7 +248,7 @@ next
           using C_could_prop
           unfolding clause_could_propagate_def
           by (simp add: trail_false_cls_def greatest_literal_in_efacI
-              linorder_lit.is_maximal_in_mset_if_is_greatest_in_mset)
+              ord_res.literal.order.is_maximal_in_mset_if_is_greatest_in_mset)
       next
         fix D :: "'f gterm literal multiset"
         assume
@@ -255,14 +257,14 @@ next
           "clause_could_propagate \<Gamma> D (Pos A)"
         thus "efac C \<prec>\<^sub>c D"
           using C_lt
-          by (metis (no_types, opaque_lifting) C_in efac_properties_if_not_ident(1)
-              fimage_iefac_\<F>'_eq finsert_fminus finsert_iff linorder_cls.less_trans)
+          by (metis (no_types, lifting) C_in efac_properties_if_not_ident(1)
+              fimage_iefac_\<F>'_eq finsert_fminus finsert_iff ord_res.clause.order.less_trans)
       qed
     next
-      show "ord_res.is_strictly_maximal_lit (Pos A) (efac C)"
+      show "ord_res.literal.order.is_greatest_in_mset (efac C) (Pos A)"
         using step_hyps
         by (simp add: clause_could_propagate_def greatest_literal_in_efacI
-            linorder_cls.is_least_in_ffilter_iff)
+            ord_res.clause.order.is_least_in_ffilter_iff)
     next
       show "\<Gamma>' = (Pos A, Some (efac C)) # \<Gamma>"
         using step_hyps by argo
@@ -338,11 +340,12 @@ proof -
         have "A\<^sub>1 \<noteq> A\<^sub>2"
           using A\<^sub>1_in A\<^sub>2_undef by metis
 
-        moreover have "linorder_trm.is_lower_fset (trail_atms \<Gamma>) (atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r))"
+        moreover have "ord_res.term.order.is_lower_fset (trail_atms \<Gamma>) (atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r))"
           using invars'[unfolded trail_is_lower_set_def, simplified] by argo
 
         ultimately show ?thesis
-          by (meson A\<^sub>2_in A\<^sub>2_undef linorder_trm.is_lower_set_iff linorder_trm.linorder_cases that)
+          by (meson A\<^sub>2_in A\<^sub>2_undef ord_res.term.order.is_lower_set_iff
+              ord_res.term.order.linorder_cases that)
       qed
 
       thus ?thesis
@@ -351,9 +354,9 @@ proof -
     qed
 
     ultimately obtain A :: "'f gterm" where
-      A_least: "linorder_trm.is_least_in_fset {|A\<^sub>2 |\<in>| atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r).
+      A_least: "ord_res.term.order.is_least_in_fset {|A\<^sub>2 |\<in>| atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r).
         \<forall>A\<^sub>1 |\<in>| trail_atms \<Gamma>. A\<^sub>1 \<prec>\<^sub>t A\<^sub>2|} A"
-      using ex_undef_atm linorder_trm.ex_least_in_fset by presburger
+      using ex_undef_atm ord_res.term.order.ex_least_in_fset by presburger
 
     show "\<exists>s'. ord_res_9 N s s'"
     proof (cases "\<exists>C|\<in>|iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r). clause_could_propagate \<Gamma> C (Pos A)")
@@ -362,9 +365,9 @@ proof -
         by force
 
       then obtain C where
-        C_least: "linorder_cls.is_least_in_fset
+        C_least: "ord_res.clause.order.is_least_in_fset
           {|C |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r). clause_could_propagate \<Gamma> C (Pos A)|} C"
-        using linorder_cls.ex1_least_in_fset by meson
+        using ord_res.clause.order.ex1_least_in_fset by meson
 
       show ?thesis
         unfolding \<open>s = (U\<^sub>e\<^sub>r, \<F>, \<Gamma>)\<close>
@@ -379,22 +382,22 @@ proof -
   next
     assume "\<exists>x|\<in>|iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r). trail_false_cls \<Gamma> x"
     then obtain D :: "'f gclause" where
-      D_least: "linorder_cls.is_least_in_fset
+      D_least: "ord_res.clause.order.is_least_in_fset
         (ffilter (trail_false_cls \<Gamma>) (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r))) D"
-      by (metis femptyE ffmember_filter linorder_cls.ex_least_in_fset)
+      by (metis femptyE ffmember_filter ord_res.clause.order.ex_least_in_fset)
 
     hence "D |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)" and "trail_false_cls \<Gamma> D"
-      unfolding atomize_conj linorder_cls.is_least_in_ffilter_iff by argo
+      unfolding atomize_conj ord_res.clause.order.is_least_in_ffilter_iff by argo
 
     moreover have "D \<noteq> {#}"
       using \<open>D |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)\<close> \<open>{#} |\<notin>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)\<close> by metis
 
-    ultimately obtain A where Neg_A_max: "linorder_lit.is_maximal_in_mset D (Neg A)"
+    ultimately obtain A where Neg_A_max: "ord_res.literal.order.is_maximal_in_mset D (Neg A)"
       using invars' false_cls_is_mempty_or_has_neg_max_lit_def by metis
 
     hence "trail_false_lit \<Gamma> (Neg A)"
       using \<open>trail_false_cls \<Gamma> D\<close>
-      by (metis linorder_lit.is_maximal_in_mset_iff trail_false_cls_def)
+      by (metis ord_res.literal.order.is_maximal_in_mset_iff trail_false_cls_def)
 
     hence "Pos A \<in> fst ` set \<Gamma>"
       unfolding trail_false_lit_def by simp
@@ -442,15 +445,15 @@ proof unfold_locales
   proof (cases "(N, U\<^sub>e\<^sub>r, \<F>, \<Gamma>)" rule: ord_res_8_final.cases)
     case model_found
 
-    have "\<nexists>A. linorder_trm.is_least_in_fset {|A\<^sub>2 |\<in>| atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r).
+    have "\<nexists>A. ord_res.term.order.is_least_in_fset {|A\<^sub>2 |\<in>| atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r).
       \<forall>A\<^sub>1 |\<in>| trail_atms \<Gamma>. A\<^sub>1 \<prec>\<^sub>t A\<^sub>2|} A"
       using \<open>\<not> (\<exists>A|\<in>|atms_of_clss (N |\<union>| U\<^sub>e\<^sub>r). A |\<notin>| trail_atms \<Gamma>)\<close>
-      using linorder_trm.is_least_in_ffilter_iff by fastforce
+      using ord_res.term.order.is_least_in_ffilter_iff by fastforce
 
-    moreover have "\<nexists>C. linorder_cls.is_least_in_fset
+    moreover have "\<nexists>C. ord_res.clause.order.is_least_in_fset
       (ffilter (trail_false_cls \<Gamma>) (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r))) C"
       using \<open>\<not> fBex (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r)) (trail_false_cls \<Gamma>)\<close>
-      by (metis linorder_cls.is_least_in_ffilter_iff)
+      by (metis ord_res.clause.order.is_least_in_ffilter_iff)
 
     ultimately show ?thesis
       unfolding ord_res_9.simps by blast
@@ -460,10 +463,11 @@ proof unfold_locales
     hence "\<exists>C |\<in>| iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r). trail_false_cls \<Gamma> C"
       using trail_false_cls_mempty by metis
 
-    moreover have "\<nexists>D A. linorder_cls.is_least_in_fset (ffilter (trail_false_cls \<Gamma>)
-      (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r))) D \<and> ord_res.is_maximal_lit (Neg A) D"
-      by (metis empty_iff linorder_cls.is_least_in_ffilter_iff linorder_cls.leD
-          linorder_lit.is_maximal_in_mset_iff local.contradiction_found(1) mempty_lesseq_cls
+    moreover have "\<nexists>D A. ord_res.clause.order.is_least_in_fset (ffilter (trail_false_cls \<Gamma>)
+      (iefac \<F> |`| (N |\<union>| U\<^sub>e\<^sub>r))) D \<and> ord_res.is_maximal (Neg A) D"
+      by (metis empty_iff ord_res.clause.order.is_least_in_ffilter_iff ord_res.clause.order.leD
+          ord_res.literal.order.is_maximal_in_mset_iff
+          local.contradiction_found(1) mempty_lesseq_cls
           set_mset_empty trail_false_cls_mempty)
 
     ultimately show ?thesis

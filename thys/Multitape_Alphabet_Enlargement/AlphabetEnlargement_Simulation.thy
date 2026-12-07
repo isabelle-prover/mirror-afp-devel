@@ -390,7 +390,6 @@ lemma ae_step_alphabet_enlarge_buffer_gamma_preserve:
 proof -
   obtain s ts n s' a' d where
       rel: "(s, (\<lambda>k. ts k (n k)), s', a', d) \<in> alphabet_enlarge_delta m M"
-      and c'_eq: "c' = KConfig s ts n"
       and c''_eq: "c'' = KConfig s' (\<lambda>k. (ts k)(n k := a' k))
                                       (\<lambda>k. go_move (d k) (n k))"
     using step by (auto elim: ktm_step.cases)
@@ -1190,8 +1189,7 @@ proof -
     \<comment> \<open>Post-state is SS1 (non-halt branch) or \<open>init_stage le\<close>
         (halt branch); both have idx outside the regime.\<close>
     obtain q ofs buf dest where
-        pre_state: "s = (q, ofs, buf, dest, SS8)"
-        and post_state:
+        post_state:
           "s' = (q, if q \<in> {t_ktm M, r_ktm M}
                       then init_stage m (le_ktm M)
                       else (ofs, buf, init_dest, SS1))"

@@ -27,7 +27,7 @@ locale intersection_calculus =
     Red_I_q :: "'q \<Rightarrow> 'f set \<Rightarrow> 'f inference set" and
     Red_F_q :: "'q \<Rightarrow> 'f set \<Rightarrow> 'f set"
   assumes
-    Q_nonempty: "Q \<noteq> {}" and
+    "Q \<noteq> {}" and
     all_red_crit: "\<forall>q \<in> Q. calculus Bot Inf (entails_q q) (Red_I_q q) (Red_F_q q)"
 begin
 

@@ -504,10 +504,7 @@ proof -
   have step_src: "(?src, C') \<in> ktm_step (wrap_delta M pack c \<Sigma>u)"
     using step unfolding cm_def by simp
   from step_src src_decomp obtain qs' a' dir' where
-      C'_step: "C' = KConfig qs'
-                    (\<lambda>k. (ktc_tape ?src k)(ktc_pos ?src k := a' k))
-                    (\<lambda>k. go_move (dir' k) (ktc_pos ?src k))"
-    and tuple_in: "(W_Buf ?ws, ?inp, qs', a', dir') \<in> wrap_delta M pack c \<Sigma>u"
+      tuple_in: "(W_Buf ?ws, ?inp, qs', a', dir') \<in> wrap_delta M pack c \<Sigma>u"
     by (auto elim: ktm_step.cases)
 
   from wrap_delta_full_buf_in_close[OF tuple_in len_ws_plus_one read_W_User]

@@ -277,7 +277,6 @@ proof -
         show ?thesis
         proof (cases "s = 1")
           case True
-          have p_eq: "?p = Suc i" using True by simp
           have lhs: "ktc_tape cM_k kk ?p = (snd (snd (buf5 kk))) i"
             using True tape_cM_k_at_one_for_pos0[OF kklt le0] i_lt by simp
           have c8_at_s: "ktc_tape c8 kk s = ktc_tape c8 kk 1" using True by simp
@@ -335,7 +334,6 @@ proof -
         show ?thesis
         proof (cases "s = 1")
           case True
-          have p_eq: "?p = Suc i" using True by simp
           have lhs: "ktc_tape cM_k kk ?p = (fst (snd (buf5 kk))) i"
             using True tape_cM_k_at_one_for_pos1[OF kklt le1] i_lt by simp
           have c8_at_s: "ktc_tape c8 kk s = ktc_tape c8 kk 1" using True by simp
@@ -348,7 +346,6 @@ proof -
           show ?thesis
           proof (cases "s = 2")
             case True
-            have p_eq: "?p = Suc (?c + i)" using True by simp
             have lhs: "ktc_tape cM_k kk ?p = (snd (snd (buf5 kk))) i"
               using True tape_cM_k_at_two_for_pos1[OF kklt le1] i_lt by simp
             have c8_at_s: "ktc_tape c8 kk s = ktc_tape c8 kk 2" using True by simp
@@ -443,8 +440,6 @@ proof -
             show ?thesis
             proof (cases "s = ktc_pos c' kk + 1")
               case True
-              have p_eq: "?p = ktc_pos c' kk * ?c + i + 1"
-                using True by simp
               have lhs: "ktc_tape cM_k kk ?p = (snd (snd (buf5 kk))) i"
                 using True tape_cM_k_at_pos_plus_1_for_pos_ge2[OF kklt steady] i_lt
                 by simp

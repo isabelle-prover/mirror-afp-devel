@@ -726,7 +726,6 @@ proof -
                 \<and> fst (snd (buf k)) \<in> gamma_block m (\<Gamma>_ktm M)
                 \<and> snd (snd (buf k)) \<in> gamma_block m (\<Gamma>_ktm M)"
       and src_buf: "\<forall>j\<ge>k_ktm M. buf j = init_buffer m (le_ktm M) j"
-      and src_off: "\<forall>j\<ge>k_ktm M. ofs j = init_offset j"
       and src_lt: "\<forall>j. ofs j < m"
     by (simp_all add: ae_valid_stage_def)
   have m_pos: "0 < m" by (rule ae_valid_stage_width_pos[OF src_valid])

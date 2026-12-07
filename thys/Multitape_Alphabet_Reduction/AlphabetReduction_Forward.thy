@@ -361,8 +361,7 @@ lemma ar_write_tape_correspondence:
     and cM cM_1 :: "('a, 'q) ktc_config"
     and rt wt :: "nat \<Rightarrow> nat \<Rightarrow> sym4"
     and a' :: "nat \<Rightarrow> 'a"
-  assumes kge2: "2 \<le> block_width (\<Gamma>_ktm M)"
-      and kN: "k < k_ktm M"
+  assumes kN: "k < k_ktm M"
       and tcorr: "\<forall>k < k_ktm M. ar_tape_correspondence (\<Gamma>_ktm M) (le_ktm M) (bl_ktm M)
                        (ktc_tape cM k) (rt k)"
       and cM1tape: "\<And>k. ktc_tape cM_1 k = (ktc_tape cM k)(ktc_pos cM k := a' k)"
@@ -379,7 +378,6 @@ lemma ar_write_tape_correspondence:
            (ktc_tape cM_1 k) (wt k)"
 proof -
   let ?k = "block_width (\<Gamma>_ktm M)"
-  have k1: "1 \<le> ?k" using kge2 by simp
   have tcorr_k: "ar_tape_correspondence (\<Gamma>_ktm M) (le_ktm M) (bl_ktm M)
                    (ktc_tape cM k) (rt k)"
     using tcorr kN by blast
@@ -450,7 +448,7 @@ proof -
       case False
       have notblk: "\<not> (sim_pos ?k (ktc_pos cM k) \<le> sim_pos ?k p + j
                         \<and> sim_pos ?k p + j < sim_pos ?k (ktc_pos cM k) + ?k)"
-        using sim_pos_in_block_iff[OF k1 p1 pw1 jk] False by simp
+        using sim_pos_in_block_iff[OF p1 pw1 jk] False by simp
       have pne: "p \<noteq> ktc_pos cM k" using False by simp
       have cM1p: "ktc_tape cM_1 k p = ktc_tape cM k p" using cM1tape pne by simp
       have "wt k (sim_pos ?k p + j) = rt k (sim_pos ?k p + j)"
@@ -479,7 +477,6 @@ lemma ar_simulates_forward_step:
       and sim:     "ar_simulates M cM c'"
       and posk_ok: "ar_posk_consistent M cM c'"
       and rbnd:    "ar_at_read_boundary M c'"
-      and lebl:    "le_ktm M \<noteq> bl_ktm M"
   obtains m c'' where
       "m \<le> k_ktm M * (5 * block_width (\<Gamma>_ktm M) + 2) + 2"
     and "(c', c'') \<in> ktm_step (alphabet_reduce_delta M) ^^ m"
@@ -656,8 +653,7 @@ proof -
     using ar_compute_step[OF vM r_state mdelta'' vsrc_c pad_cr src_cr] by blast
   \<comment> \<open>Phase 3 setup — write: \<open>M\<close>'s write vector \<open>a'\<close> is the
      new \<open>buf\<close>.  Range / post-state from \<open>valid_ktm\<close>'s
-     \<open>\<delta>\<close>-typing; the \<open>bufle\<close> biconditional from
-     \<open>M\<close>'s \<open>\<delta>LE\<close> discipline and \<open>le\<close>-only-at-0.\<close>
+     \<open>\<delta>\<close>-typing.\<close>
   have q'Q: "q' \<in> Q_ktm M" using valid_ktm_delta(3)[OF vM mdelta] .
   have a'G: "a' k \<in> \<Gamma>_ktm M" for k using valid_ktm_delta(4)[OF vM mdelta] .
   have a'val: "\<forall>k. a' k \<in> \<Gamma>_ktm M \<union> {bl_ktm M}" using a'G by blast
@@ -927,7 +923,7 @@ proof -
     show "ar_tape_correspondence (\<Gamma>_ktm M) (le_ktm M) (bl_ktm M)
             (ktc_tape cM_1 k) (ktc_tape c_adv k)"
       by (rule ar_write_tape_correspondence
-                [OF kge2 kN tcorr cM1tape a'le0 wt_def])
+                [OF kN tcorr cM1tape a'le0 wt_def])
   qed
   \<comment> \<open>Head position and \<open>posk\<close> consistency at \<open>cM_1\<close>: on
      active tapes via the advance helpers; on padding (\<open>d k = N\<close>,
@@ -1111,7 +1107,6 @@ lemma ar_simulation_phase_chunked:
       and sim:     "ar_simulates M cM c'"
       and posk_ok: "ar_posk_consistent M cM c'"
       and rbnd:    "ar_at_read_boundary M c'"
-      and lebl:    "le_ktm M \<noteq> bl_ktm M"
   shows "\<exists>m c''. m \<le> (k_ktm M
                           * (5 * block_width (\<Gamma>_ktm M) + 2) + 2) * n
               \<and> (c', c'') \<in> (ktm_step (alphabet_reduce_delta M))^^m
@@ -1148,7 +1143,7 @@ next
     and bnd8: "ar_at_read_boundary M c8"
     by (rule ar_simulates_forward_step
               [OF vM w_sub card_ge Suc.prems(1) step1
-                  Suc.prems(3) Suc.prems(4) Suc.prems(5) lebl])
+                  Suc.prems(3) Suc.prems(4) Suc.prems(5)])
   have reach1: "(init_config_ktm M w, cM_1) \<in> (ktm_step (delta_ktm M))\<^sup>*"
     using Suc.prems(1) step1 by (rule rtrancl_into_rtrancl)
   obtain m_rec c'' where

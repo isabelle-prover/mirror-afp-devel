@@ -478,8 +478,7 @@ proof -
       have A_pos:"0 < A l w g Y X" unfolding A_def using UBe2 VBe1 by simp
       have B_pos: "B X \<ge> 0" using assms unfolding B_def by force
       have hmm: "((2::int) ^ (nat (B X))) ^ 2 = (2::int) ^ (nat (B X) * 2)"
-        using Semiring_Normalization.comm_semiring_1_class.semiring_normalization_rules(31)
-          [of 2 "nat(B X)" 2] by fast
+        by (simp add: power_mult)
       hence W2: "(W w b)\<^sup>2 = (2::int) ^ (2 * nat (B X))" using sat_4_2d unfolding d2d_def W_def
         by force
       have C_psi: "\<psi> (A l w g Y X) (nat (B X)) = C l w h g Y X" using C_g_def C_well_def A_g_def 

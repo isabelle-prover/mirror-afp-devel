@@ -121,8 +121,7 @@ text \<open>The advance walk substep: from an \<open>AR_SimAdvance\<close> stage
 lemma ar_advance_walk_step:
   fixes M :: "('q, 'a) ktm"
     and c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and stg: "ktc_state c' = (q, AR_SimAdvance, tk, i, buf, dvec, posk)"
+  assumes stg: "ktc_state c' = (q, AR_SimAdvance, tk, i, buf, dvec, posk)"
       and qQ: "q \<in> Q_ktm M"
       and notLE: "ktc_tape c' tk (ktc_pos c' tk) \<noteq> LE4"
       and step_lt: "Suc i < ar_disp (block_width (\<Gamma>_ktm M)) (dvec tk) (posk tk)"
@@ -200,8 +199,7 @@ text \<open>The advance boundary substep, non-last tape: the final
 lemma ar_advance_boundary_step:
   fixes M :: "('q, 'a) ktm"
     and c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and stg: "ktc_state c' = (q, AR_SimAdvance, tk, i, buf, dvec, posk)"
+  assumes stg: "ktc_state c' = (q, AR_SimAdvance, tk, i, buf, dvec, posk)"
       and qQ: "q \<in> Q_ktm M"
       and notlast: "\<not> is_last_k M tk"
       and fire: "(dvec tk = MoveR \<and> i = 0)
@@ -393,8 +391,7 @@ text \<open>The write LE-skip substep, non-last tape: when \<open>buf tk\<close>
 lemma ar_write_le_step:
   fixes M :: "('q, 'a) ktm"
     and c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and stg: "ktc_state c' = (q, AR_SimWrite, tk, 0, buf, dvec, posk)"
+  assumes stg: "ktc_state c' = (q, AR_SimWrite, tk, 0, buf, dvec, posk)"
       and qQ: "q \<in> Q_ktm M"
       and poskLE: "posk tk = AR_AtLE"
       and notlast: "\<not> is_last_k M tk"
@@ -530,8 +527,7 @@ text \<open>The write back-walk substep (proper region,
 lemma ar_write_walk_step:
   fixes M :: "('q, 'a) ktm"
     and c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and stg: "ktc_state c' = (q, AR_SimWrite, tk, i, buf, dvec, posk)"
+  assumes stg: "ktc_state c' = (q, AR_SimWrite, tk, i, buf, dvec, posk)"
       and qQ: "q \<in> Q_ktm M"
       and poskproper: "posk tk \<noteq> AR_AtLE"
       and notLE: "ktc_tape c' tk (ktc_pos c' tk) \<noteq> LE4"
@@ -684,8 +680,7 @@ text \<open>The forward-write stepping substep (proper region,
 lemma ar_write_bit_step:
   fixes M :: "('q, 'a) ktm"
     and c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and stg: "ktc_state c' = (q, AR_SimWrite, tk, i, buf, dvec, posk)"
+  assumes stg: "ktc_state c' = (q, AR_SimWrite, tk, i, buf, dvec, posk)"
       and qQ: "q \<in> Q_ktm M"
       and poskproper: "posk tk \<noteq> AR_AtLE"
       and notLE: "ktc_tape c' tk (ktc_pos c' tk) \<noteq> LE4"
@@ -768,8 +763,7 @@ text \<open>The forward-write boundary substep, non-last tape
 lemma ar_write_bit_boundary_step:
   fixes M :: "('q, 'a) ktm"
     and c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and stg: "ktc_state c' = (q, AR_SimWrite, tk, i, buf, dvec, posk)"
+  assumes stg: "ktc_state c' = (q, AR_SimWrite, tk, i, buf, dvec, posk)"
       and qQ: "q \<in> Q_ktm M"
       and poskproper: "posk tk \<noteq> AR_AtLE"
       and notLE: "ktc_tape c' tk (ktc_pos c' tk) \<noteq> LE4"
@@ -1143,8 +1137,7 @@ text \<open>The read proper-arm look-back step 1 (\<open>i = 0\<close>): with th
 lemma ar_read_lookback1_step:
   fixes M :: "('q, 'a) ktm"
     and c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and stg: "ktc_state c' = (q, AR_SimRead, tk, 0, buf, dvec, posk)"
+  assumes stg: "ktc_state c' = (q, AR_SimRead, tk, 0, buf, dvec, posk)"
       and qQ: "q \<in> Q_ktm M"
       and posk_proper: "posk tk \<in> {AR_AtFirstProper, AR_AtFurtherProper}"
       and notLE: "ktc_tape c' tk (ktc_pos c' tk) \<noteq> LE4"

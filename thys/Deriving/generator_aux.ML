@@ -187,11 +187,11 @@ fun rename_types [] t = t
   | rename_types ((t1, t2) :: ts) t =
       if t1 = t2 then rename_types ts t
       else
-        let val swap = [(t1, t2), (t2, t1)]
+        let val swap = Types.make2 (t1, t2) (t2, t1)
         in
           rename_types
-            (map (apfst (typ_subst_atomic swap)) ts)
-            (subst_atomic_types swap t)
+            (map (apfst (Term_Subst.subst_atomicT swap)) ts)
+            (Term_Subst.subst_atomic_types swap t)
         end
 
 fun sub s = Symbol.explode s |> map (fn c => "\<^sub>" ^ c) |> implode
@@ -230,7 +230,7 @@ fun add_used_tfrees ctxt =
                 | SOME _ => (*(co)datatype*)
                   BNF_LFP_Compat.the_spec thy tyco
                   |>> map TFree |>> (fn x => x ~~ Ts) ||> map snd ||> flat
-                  |> uncurry (map o typ_subst_atomic)
+                  |> uncurry (map o Term_Subst.subst_atomicT o Types.make)
                   |> fold (add (insert (op =) tyco skip)))
       in add [] end
 

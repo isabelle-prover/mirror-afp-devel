@@ -131,11 +131,10 @@ lemma wrap_delta_cases:
   using assms unfolding wrap_delta_def by blast
 
 text \<open>Validity of the wrap at tape count @{term "k_ktm M"}.  Hypotheses:
-  @{term "2 \<le> k_ktm M"}, @{term "valid_ktm M"}, and
-  @{term "le_ktm M \<noteq> bl_ktm M"} (the storage rewind passes @{text bl}
-  through unchanged, and the plant-done step writes @{text le}, so the
-  obligations against a spurious @{text le} need them distinct).  It does
-  \<^emph>\<open>not\<close> require @{const le_unique} of the input, and the resulting wrap
+  @{term "2 \<le> k_ktm M"}, @{term "valid_ktm M"}, a finite user alphabet
+  and a positive block size.  It does not require the endmarker to differ
+  from the blank, and it does
+  \<^emph>\<open>not\<close> require @{const le_unique} of the input; the resulting wrap
   is itself \<^emph>\<open>not\<close> @{const le_unique}: the plant-done step writes @{text le}
   on physical tape @{text 0} without reading it there.  That is allowed by
   @{const valid_ktm}, whose endmarker clause (obligation 14 below)

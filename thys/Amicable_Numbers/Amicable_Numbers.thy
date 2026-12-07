@@ -954,16 +954,13 @@ proof-
 
     have W7: "2^k*((2^(k-l)*f)*((2^k)*f)-((2^k)*f)-(2^(k-l)*f)+(2^(2*k-l))*f^2) =
    2^k *((2^(2*k-l+1)*(f^2))-((2^k)*f)-(2^(k-l)* f))"
-
     proof-
       have a: "(2^(k-l)*f)*(2^k * f) = (2^(k-l)*f*(f*(2^k))) "
         using assms by simp
       have b: "(2^(k-l)*f)*(f*(2^k)) = 2^(k-l)*(f*f)*(2^k)"
         using assms by linarith
       have c: "2^(k-l)*(f*f)*(2^k) = 2^(k-l+k)*(f^2)"
-        using Semiring_Normalization.comm_semiring_1_class.semiring_normalization_rules(16)
-          Semiring_Normalization.comm_semiring_1_class.semiring_normalization_rules(29)
-        by  (simp add:  power_add)
+        by (simp add: mult_ac power_add power2_eq_square)
 
       have d: "2^(k-l+k) *(f^2) = 2^(2*k-l) *(f^2)"
         by (simp add: JJ power_add)
@@ -1011,9 +1008,7 @@ proof-
                 proof-
                   obtain x::nat where xx: "x=(2::nat)^(k-l)" by simp
                   have xxx: "x \<ge>( 2::nat)" using assms xx
-                    by (metis One_nat_def Suc_leI one_le_numeral power_increasing
-                        semiring_normalization_rules(33) zero_less_diff)
-
+                    by (simp add: self_le_power)
                   have c: "x*f \<ge> x*(2::nat)" using aa by simp
                   have "x+(1::nat) < x*(2::nat)"
                     using auxiliary_ineq  xxx by linarith

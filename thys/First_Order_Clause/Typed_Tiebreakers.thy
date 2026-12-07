@@ -8,14 +8,23 @@ begin
 abbreviation typed_tiebreakers :: "'g clause \<Rightarrow> '\<V> \<times> 'a clause  \<Rightarrow> '\<V> \<times> 'a clause \<Rightarrow> bool" where
   "typed_tiebreakers C\<^sub>G C\<^sub>1 C\<^sub>2 \<equiv> tiebreakers C\<^sub>G (snd C\<^sub>1) (snd C\<^sub>2)"
 
-sublocale typed_tiebreakers: wellfounded_strict_order "typed_tiebreakers C\<^sub>G"
+text \<open>The typed tiebreakers are the pullback of the tiebreakers along the projection to the
+  clauses.\<close>
+
+sublocale typed_tiebreakers: wellfounded_strict_order_pullback where
+  R = "tiebreakers C\<^sub>G" and lift = snd and less = "typed_tiebreakers C\<^sub>G" for C\<^sub>G
 proof unfold_locales
+  fix C C'
 
-  show "wfp (typed_tiebreakers C\<^sub>G)"
-    by (meson wfp wfp_if_convertible_to_wfp)
+  show "typed_tiebreakers C\<^sub>G C C' \<longleftrightarrow> tiebreakers C\<^sub>G (snd C) (snd C')"
+    by (rule refl)
+next
 
-qed (auto simp: transp_on_def asympI)
- 
+  show "wfp_on (range snd) (tiebreakers C\<^sub>G)"
+    using wfp subset_UNIV
+    by (rule wfp_on_subset)
+qed
+
 end
 
 end

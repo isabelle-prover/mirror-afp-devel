@@ -43,12 +43,11 @@ lemma ar_accept_terminal:
   fixes M :: "('q, 'a) ktm"
     and c c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
   assumes vM:      "valid_ktm M"
-      and card_ge: "card (\<Gamma>_ktm M) \<ge> 4"
       and step:    "(c, c') \<in> ktm_step (alphabet_reduce_delta M)"
   shows "ktc_state c \<noteq> (t_ktm M, ar_accept_stage (bl_ktm M))"
 proof -
   let ?M' = "alphabet_reduce M :: ('q \<times> 'a ar_stage, sym4) ktm"
-  have valM': "valid_ktm ?M'" by (rule alphabet_reduce_wf[OF vM card_ge])
+  have valM': "valid_ktm ?M'" by (rule alphabet_reduce_wf[OF vM])
   have step': "(c, c') \<in> ktm_step (delta_ktm ?M')" using step by simp
   have "ktc_state c \<noteq> t_ktm ?M'" by (rule ktm_step_src_neq_t[OF valM' step'])
   thus ?thesis by simp
@@ -65,12 +64,11 @@ lemma ar_reject_terminal:
   fixes M :: "('q, 'a) ktm"
     and c c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
   assumes vM:      "valid_ktm M"
-      and card_ge: "card (\<Gamma>_ktm M) \<ge> 4"
       and step:    "(c, c') \<in> ktm_step (alphabet_reduce_delta M)"
   shows "ktc_state c \<noteq> (r_ktm M, ar_reject_stage (bl_ktm M))"
 proof -
   let ?M' = "alphabet_reduce M :: ('q \<times> 'a ar_stage, sym4) ktm"
-  have valM': "valid_ktm ?M'" by (rule alphabet_reduce_wf[OF vM card_ge])
+  have valM': "valid_ktm ?M'" by (rule alphabet_reduce_wf[OF vM])
   have step': "(c, c') \<in> ktm_step (delta_ktm ?M')" using step by simp
   have "ktc_state c \<noteq> r_ktm ?M'" by (rule ktm_step_src_neq_r[OF valM' step'])
   thus ?thesis by simp
@@ -1108,16 +1106,12 @@ proof -
   have step_compute: "(c', c'') \<in> ktm_step (ar_delta_compute M)"
     using ar_step_compute_lift[OF c'_compute step] .
   obtain q' m_a' m_d where
-      mdelta: "(ktc_state cM, (\<lambda>k. if k < k_ktm M then ?aM k else buf k),
-                  q', m_a', m_d) \<in> delta_ktm M"
-    and c''_state: "ktc_state c'' = (q', AR_SimWrite, 0, 0, m_a', m_d,
+      c''_state: "ktc_state c'' = (q', AR_SimWrite, 0, 0, m_a', m_d,
                       (\<lambda>k. if k < k_ktm M
                             then (if ktc_pos cM k = 0 then AR_AtLE
                                   else if ktc_pos cM k = 1 then AR_AtFirstProper
                                   else AR_AtFurtherProper)
                             else posk k))"
-    and c''_tape: "ktc_tape c'' = ktc_tape c'"
-    and c''_pos: "ktc_pos c'' = ktc_pos c'"
     using ar_compute_step_inv[OF step c'_state] by blast
   \<comment> \<open>Bundle the witness chain into \<open>ar_walker_in_write\<close>.\<close>
   have c''_write: "fst (snd (ktc_state c'')) = AR_SimWrite"
@@ -1361,7 +1355,6 @@ lemma ar_walker_cycle_close:
       and tapeG: "\<And>k. ktc_tape cM k (ktc_pos cM k) \<in> \<Gamma>_ktm M"
       and w_sub: "set w \<subseteq> Sigma_ktm M"
       and reach_M: "(init_config_ktm M w, cM) \<in> (ktm_step (delta_ktm M))\<^sup>*"
-      and lebl: "le_ktm M \<noteq> bl_ktm M"
   shows "\<exists>cM'. (cM, cM') \<in> ktm_step (delta_ktm M)
                \<and> ar_walker_at_boundary M cM' c''"
 proof -
@@ -1784,7 +1777,7 @@ proof -
     show "ar_tape_correspondence (\<Gamma>_ktm M) (le_ktm M) (bl_ktm M)
             (ktc_tape cMn k) (ktc_tape c'' k)"
       by (rule ar_write_tape_correspondence
-                [OF kge2 kN tcorr cM1tape a'le0_w wt_def])
+                [OF kN tcorr cM1tape a'le0_w wt_def])
   qed
   have apos_1: "ktc_pos c'' k = sim_pos ?k (ktc_pos cMn k)" for k
   proof (cases "k < k_ktm M")
@@ -1990,7 +1983,6 @@ lemma ar_simulation_phase_chunked_reverse:
   assumes vM:      "valid_ktm M"
       and w_sub:   "set w \<subseteq> Sigma_ktm M"
       and card_ge: "card (\<Gamma>_ktm M) \<ge> 4"
-      and lebl:    "le_ktm M \<noteq> bl_ktm M"
       and reach_M: "(init_config_ktm M w, cM) \<in> (ktm_step (delta_ktm M))\<^sup>*"
       and trace:   "(c', c_acc) \<in> (ktm_step (alphabet_reduce_delta M)) ^^ m"
       and accept:  "ktc_state c_acc = (t_ktm M, ar_accept_stage (bl_ktm M))"
@@ -2106,7 +2098,7 @@ proof (induction m arbitrary: cM c' rule: less_induct)
         from relpow_Suc_D2[OF this] obtain c'_1 where
             fst_step: "(c', c'_1) \<in> ?R" by blast
         have "ktc_state c' \<noteq> (r_ktm M, ar_reject_stage (bl_ktm M))"
-          by (rule ar_reject_terminal[OF vM card_ge fst_step])
+          by (rule ar_reject_terminal[OF vM fst_step])
         thus ?thesis using c'_rej by simp
       qed
     qed
@@ -2174,7 +2166,7 @@ proof (induction m arbitrary: cM c' rule: less_induct)
     obtain cMn where step_cMn: "(cM, cMn) \<in> ktm_step (delta_ktm M)"
       and bnd_1: "ar_walker_at_boundary M cMn c'_1"
       using ar_walker_cycle_close[OF nx fst_step vM qQ kge2 tapeG
-                                     w_sub less.prems(1) lebl]
+                                     w_sub less.prems(1)]
       by blast
     have reach_Mn: "(init_config_ktm M w, cMn) \<in> (ktm_step (delta_ktm M))\<^sup>*"
       using less.prems(1) step_cMn by (rule rtrancl.rtrancl_into_rtrancl)
@@ -2220,7 +2212,6 @@ theorem alphabet_reduce_language:
   assumes vM:        "valid_ktm M"
       and s_neq_t:   "s_ktm M \<noteq> t_ktm M"
       and s_neq_r:   "s_ktm M \<noteq> r_ktm M"
-      and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
       and card_ge:   "card (\<Gamma>_ktm M) \<ge> 4"
   shows "\<forall>w. set w \<subseteq> Sigma_ktm M
               \<longrightarrow> (encode_input_ar (\<Gamma>_ktm M) (bl_ktm M) w \<in> Lang_ktm
@@ -2232,7 +2223,7 @@ proof -
   have fwd: "\<forall>w. set w \<subseteq> Sigma_ktm M
                   \<longrightarrow> w \<in> Lang_ktm M
                   \<longrightarrow> encode_input_ar (\<Gamma>_ktm M) (bl_ktm M) w \<in> Lang_ktm ?M'"
-    by (rule alphabet_reduce_language_forward[OF vM s_neq_t s_neq_r le_neq_bl card_ge])
+    by (rule alphabet_reduce_language_forward[OF vM s_neq_t s_neq_r card_ge])
   show ?thesis
   proof (intro allI impI)
     fix w :: "'a list"
@@ -2288,7 +2279,7 @@ proof -
                       \<in> (ktm_step (delta_ktm M))\<^sup>*"
         and M_acc: "ktc_state cM_final = t_ktm M"
         using ar_simulation_phase_chunked_reverse
-                [OF vM w_sub card_ge le_neq_bl reach_refl trace accept walk]
+                [OF vM w_sub card_ge reach_refl trace accept walk]
         by blast
       \<comment> \<open>Step 5: repack as \<open>w \<in> Lang_ktm M\<close>.\<close>
       obtain wM_acc nM_acc where

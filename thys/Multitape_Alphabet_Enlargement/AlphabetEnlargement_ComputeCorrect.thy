@@ -177,8 +177,7 @@ proof -
   from rel[unfolded ae_delta_ss4_ss5_def mem_Collect_eq]
   obtain q ofs buf dest_old q' ofs' buf' dest'
          buf_full end_pos bufC
-    where s_eq: "s = (q, ofs, buf, dest_old, SS4)"
-      and s'_eq: "s' = (q', ofs', buf', dest', SS5)"
+    where s'_eq: "s' = (q', ofs', buf', dest', SS5)"
       and q_Q: "q \<in> Q_ktm M"
       and m_steps: "((q, buf_full, \<lambda>k. (AE_Home, ofs k)),
                       (q', bufC, end_pos))
@@ -319,7 +318,6 @@ proof -
   from rel obtain q ofs buf dest stage' where
       s_eq: "s = (q, ofs, buf, dest, SS8)"
       and s'_eq: "s' = (q, stage')"
-      and q_in: "q \<in> Q_ktm M"
       and stage'_eq: "stage' = (if q \<in> {t_ktm M, r_ktm M}
                                   then init_stage m (le_ktm M)
                                   else (ofs, buf, init_dest, SS1))"
@@ -1150,11 +1148,6 @@ next
     have adv_k: "bp_advance_le m (le_ktm M) (ts_pre k (n_pre k))
                     (end_pos_n' k) (dir_step k) = Some (end_pos_n k)"
       using end_pos_n_eq by blast
-    have bp_lt_k: "bp_linear m (end_pos_n' k)
-                      < 3 * m - 1"
-      using bp_lt_max by blast
-    have bp_pos_k: "0 < bp_linear m (end_pos_n' k)"
-      using bp_gt_zero by blast
     \<comment> \<open>No-LE-at-head: \<open>n_pre k = (pos k - 2)*c + 1 + j\<close> where
       \<open>j = bp_linear (end_pos_n' k) < 3c\<close>; instantiate the
       IH's no-LE window at this \<open>j\<close>.\<close>
@@ -1221,11 +1214,6 @@ next
     have adv_k: "bp_advance_le m (le_ktm M) (ts_pre k (n_pre k))
                     (end_pos_n' k) (dir_step k) = Some (end_pos_n k)"
       using end_pos_n_eq by blast
-    have bp_lt_k: "bp_linear m (end_pos_n' k)
-                      < 3 * m - 1"
-      using bp_lt_max by blast
-    have bp_pos_k: "0 < bp_linear m (end_pos_n' k)"
-      using bp_gt_zero by blast
     have a_le_k:
         "ts_pre k (n_pre k) = le_ktm M
             \<Longrightarrow> a_step k = le_ktm M \<and> dir_step k \<in> {MoveN, MoveR}"
@@ -1235,9 +1223,6 @@ next
         by (rule valid_ktm_deltaLE[OF vM delta_mem, of k, OF rd_le])
       thus "a_step k = le_ktm M \<and> dir_step k \<in> {MoveN, MoveR}" .
     qed
-    have a_not_le_k:
-        "ts_pre k (n_pre k) \<noteq> le_ktm M \<Longrightarrow> a_step k \<noteq> le_ktm M"
-      using no_le_contra by blast
     have no_le_win_k:
         "\<forall>i. 0 < i \<and> i \<le> 2 * m
                   \<longrightarrow> ts_pre k i \<noteq> le_ktm M"
@@ -1288,11 +1273,6 @@ next
     have adv_k: "bp_advance_le m (le_ktm M) (ts_pre k (n_pre k))
                     (end_pos_n' k) (dir_step k) = Some (end_pos_n k)"
       using end_pos_n_eq by blast
-    have bp_lt_k: "bp_linear m (end_pos_n' k)
-                      < 3 * m - 1"
-      using bp_lt_max by blast
-    have bp_pos_k: "0 < bp_linear m (end_pos_n' k)"
-      using bp_gt_zero by blast
     have a_le_k:
         "ts_pre k (n_pre k) = le_ktm M
             \<Longrightarrow> a_step k = le_ktm M \<and> dir_step k \<in> {MoveN, MoveR}"
@@ -1300,22 +1280,6 @@ next
       assume rd_le: "ts_pre k (n_pre k) = le_ktm M"
       show "a_step k = le_ktm M \<and> dir_step k \<in> {MoveN, MoveR}"
         by (rule valid_ktm_deltaLE[OF vM delta_mem, of k, OF rd_le])
-    qed
-    have a_not_le_k:
-        "ts_pre k (n_pre k) \<noteq> le_ktm M \<Longrightarrow> a_step k \<noteq> le_ktm M"
-      using no_le_contra by blast
-    have no_le_win_k:
-        "\<forall>i. 0 < i \<and> i \<le> m
-                  \<longrightarrow> ts_pre k i \<noteq> le_ktm M"
-    proof (intro allI impI)
-      fix i
-      assume i_bd: "0 < i \<and> i \<le> m"
-      obtain j where j_eq: "i = Suc j" using i_bd by (cases i) auto
-      have j_lt: "j < m"
-        using i_bd j_eq by simp
-      from no_le_n' pos_0 j_lt
-      have "ktc_tape cM_n' k (Suc j) \<noteq> le_ktm M" by blast
-      thus "ts_pre k i \<noteq> le_ktm M" using tp_n' j_eq by simp
     qed
     have wi_step:
         "ae_window_invariant_le0 m
@@ -1563,10 +1527,6 @@ proof -
     and post_left_not_le_pos0:
         "\<forall>k<k_ktm M. pos k = 0
               \<longrightarrow> fst (buf' k) \<noteq> LE_block m (le_ktm M)"
-    and bp_bound:
-        "\<forall>k. m \<le> bp_linear m (end_pos k) + kM
-              \<and> bp_linear m (end_pos k)
-                    < 2 * m + kM"
     using ae_result_general by blast
   have buffered_full:
       "((qM, buf_full, \<lambda>k. (AE_Home, ofs k)),

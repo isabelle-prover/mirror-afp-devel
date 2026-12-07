@@ -332,21 +332,17 @@ text \<open>Forward language inclusion modulo input encoding: a word
   \<open>M' = alphabet_enlarge M\<close>'s language.  This is the
   forward leg of the language-equivalence claim; the reverse leg
   (\<open>encode_input w \<in> Lang_ktm M' \<Longrightarrow> w \<in> Lang_ktm M\<close>)
-  holds for every well-formed \<open>M\<close> --- with no determinism
-  hypothesis, the original \<open>det_ktm M\<close> dependency having been
-  removed in refactoring --- and lives in
+  holds for every well-formed \<open>M\<close>, with no determinism
+  hypothesis, and lives in
   \<open>AlphabetEnlargement_Reverse.thy\<close> as the biconditional
   \<open>alphabet_enlarge_language\<close>.
 
-  Hypotheses align with \<open>alphabet_enlarge_time\<close>:
-  \<open>s \<noteq> t\<close>, \<open>s \<noteq> r\<close>, \<open>le \<noteq> bl\<close>.  The first
-  two would be redundant if we manually handled the degenerate
-  always-accept (\<open>s = t\<close>) and always-reject (\<open>s = r\<close>)
-  cases, but matching the \<open>_time\<close> signature keeps the call
-  sites uniform.  \<open>le \<noteq> bl\<close> is genuinely necessary: the
-  simulation infrastructure requires it (compute substep's buffer-
-  write composition), and the \<open>Sigma_ktm\<close> containment for
-  encoded inputs uses it to exclude \<open>LE_block\<close>.
+  The hypothesis is that of \<open>alphabet_enlarge_time\<close>, through
+  which the forward leg runs: \<open>alphabet_enlarge_terminal_time\<close>
+  reads every conjunct of \<^const>\<open>well_formed_ktm\<close>.  Among them,
+  \<open>le \<noteq> bl\<close> serves the compute substep's buffer-write
+  composition and the \<open>Sigma_ktm\<close> containment for encoded inputs,
+  which uses it to exclude \<open>LE_block\<close>.
 
   The \<open>set w \<subseteq> Sigma_ktm M\<close> antecedent inside the
   \<open>\<forall>w\<close> is required: without it the inclusion fails for
@@ -371,11 +367,7 @@ theorem alphabet_enlarge_language_forward:
                        :: ('q \<times> 'a ae_stage,
                            nat \<Rightarrow> 'a) ktm)"
 proof -
-  from wf have vM:        "valid_ktm M"
-           and lu:        "le_unique M"
-           and s_neq_t:   "s_ktm M \<noteq> t_ktm M"
-           and s_neq_r:   "s_ktm M \<noteq> r_ktm M"
-           and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
+  from wf have vM: "valid_ktm M"
     by auto
 
   let ?c = "m"

@@ -6,12 +6,12 @@ begin
 section \<open>Alphabet reduction\<close>
 
 text \<open>This theory opens the alphabet-reduction development.  The
-  \<open>alphabet_reduce\<close> combinator takes a well-formed substrate
-  machine over an arbitrary finite alphabet \<open>'a\<close> (with
-  tape-alphabet cardinality \<open>\<ge>\<close> 4) and produces a
+  \<open>alphabet_reduce\<close> combinator takes a valid substrate machine
+  over an arbitrary finite alphabet \<open>'a\<close> and produces a
   well-formed substrate machine over the fixed four-element alphabet
-  \<open>sym4\<close>, preserving the accepted language, determinism, and
-  tape count.
+  \<open>sym4\<close>, preserving determinism and tape count.  When the
+  start state is not a halting state and the tape alphabet has at
+  least four symbols, it also preserves the accepted language.
 
   This is the elementary determinism-preserving per-symbol multi-cell
   encoding.

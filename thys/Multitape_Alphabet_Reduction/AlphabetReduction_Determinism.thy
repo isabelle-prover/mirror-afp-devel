@@ -6,8 +6,8 @@ subsection \<open>Determinism preservation\<close>
 
 text \<open>The alphabet-reduction combinator preserves determinism: if
   \<open>M\<close> is deterministic then so is \<open>alphabet_reduce M\<close>.  The
-  language, time, and well-formedness theorems assume only
-  well-formedness, so they already cover nondeterministic \<open>M\<close>;
+  language, time, and well-formedness theorems do not assume
+  determinism, so they already cover nondeterministic \<open>M\<close>;
   the result below extends the reduction \<^emph>\<open>up\<close> to deterministic
   machines, turning the determinism-agnostic construction into a
   determinism-preserving one.

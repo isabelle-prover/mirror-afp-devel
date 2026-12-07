@@ -107,9 +107,9 @@ let
 
   val class_law_const = Thm.full_prop_of class_law |> HOLogic.dest_Trueprop |> HOLogic.dest_eq |> fst |> strip_comb |> fst
   val class_law_const_dummy = dest_Const class_law_const |> apsnd (K dummyT) |> Const
-  val class_law_var = (Term.add_tvars class_law_const []) |> hd |> fst
-  val class_law_const_dt = subst_vars ([(class_law_var,tfree_dt)],[]) class_law_const 
-  val class_law_const_rep = subst_vars ([(class_law_var,tfree_rep)],[]) class_law_const
+  val class_law_var = (Term.add_tvars class_law_const []) |> hd
+  val class_law_const_dt = Term_Subst.instantiate (TVars.make1 (class_law_var,tfree_dt), Vars.empty) class_law_const 
+  val class_law_const_rep = Term_Subst.instantiate (TVars.make1 (class_law_var,tfree_rep), Vars.empty) class_law_const
 
   val assm_iso = HOLogic.mk_Trueprop (Const (\<^const_name>\<open>Derive.iso\<close>,dummyT) $ from $ to)
   val assm_class = HOLogic.mk_Trueprop (list_comb (class_law_const_dt,vars))

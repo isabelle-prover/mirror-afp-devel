@@ -3,7 +3,7 @@ date = 2025-06-11
 topics = [
   "Logic/General logic/Mechanization of proofs",
 ]
-abstract = "Ordered Resolution is a proof calculus for reasoning about first-order logic that is implemented in many automatic theorem provers. It works by saturating the given set of clauses and is refutationally complete, meaning that if the set is inconsistent, the saturation will contain a contradiction. In this formalization, we restructured the completeness proof to cleanly separate the ground (i.e., variable-free) and nonground aspects. We also added a type system to the calculus. We relied on the library for first-order clauses and on the saturation framework."
+abstract = "Ordered Resolution is a proof calculus for reasoning about first-order logic that is implemented in many automatic theorem provers. It works by saturating the given set of clauses and is refutationally complete, meaning that if the set is inconsistent, the saturation will contain a contradiction. In this formalization, we restructured the completeness proof to cleanly separate the ground (i.e., variable-free) and nonground aspects. The calculus works on typed clauses over abstract terms and type systems; its instances include untyped, monomorphic, polymorphic, and levelled first-order terms. On untyped terms and on terms without variables, the typed calculus is the usual untyped calculus and the ground calculus. We relied on the library for first-order clauses and on the saturation framework."
 license = "bsd"
 note = ""
 
@@ -21,6 +21,7 @@ email = "toth_email1"
 toth = "toth_email1"
 
 [history]
+2026-11-27 = "Generalized the calculus from a fixed term representation and type system to the multisorted and typed substitution layers of Abstract_Substitution and First_Order_Clause, so that it applies to untyped, monomorphic, polymorphic, and levelled first-order terms. The untyped calculus is now an instance of the typed one instead of having its own completeness proof, and on ground terms the calculus is shown to coincide with the ground calculus. Split instances and examples into separate sessions (Typed_Ordered_Resolution_Instances and Typed_Ordered_Resolution_Examples)."
 
 [extra]
 

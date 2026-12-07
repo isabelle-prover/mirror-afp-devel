@@ -43,7 +43,12 @@ weber = "weber_email"
 2017-01-29 = """
 Formalization of weak bisimilarity added
 (revision c87cc2057d9c)"""
+2026-12-03 = "Formalization of disjunction elimination for extended weak formulas added (Section 7.4 of the journal version, LMCS 2021)"
 
 [extra]
 
 [related]
+dois = [
+  "10.4230/LIPIcs.CONCUR.2015.198",
+  "10.23638/LMCS-17(1:6)2021",
+]

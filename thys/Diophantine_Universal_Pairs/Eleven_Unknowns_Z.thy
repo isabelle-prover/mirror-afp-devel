@@ -56,12 +56,9 @@ proof -
   have vars: "coding_variables.\<nu> (combined_variables.P\<^sub>1 P) = nu_P_suitable" 
     unfolding coding_variables.\<nu>_def combined_variables.P\<^sub>1_def nu_P_suitable_def by simp
   show ?thesis
-  unfolding Q_tilde_degree_in_X_Y combined_variables.Y_poly_degree_def[simplified] X_degree
-  unfolding coding_variables.\<alpha>_def coding_variables.n_def
-  apply simp
-  unfolding vars degree_bound eta\<^sub>s_def
-  apply (simp add: algebra_simps)
-  using Semiring_Normalization.comm_semiring_1_class.semiring_normalization_rules(29) by metis
+    unfolding Q_tilde_degree_in_X_Y combined_variables.Y_poly_degree_def X_degree
+    unfolding coding_variables.\<alpha>_def coding_variables.n_def vars degree_bound eta\<^sub>s_def
+    by (simp add: algebra_simps power2_eq_square)
 qed
 
 

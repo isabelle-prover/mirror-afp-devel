@@ -65,6 +65,10 @@ bound.
 Follows alphabet_enlarge m M: the theorems of AlphabetRoundtrip take the
 block size m and assume 0 < m.  Updated abstract.
 """
+2026-12-07 = """
+The reduce-then-enlarge theorems no longer assume that the left-end marker
+differs from the blank, following Multitape_Alphabet_Reduction.
+"""
 
 [extra]
 

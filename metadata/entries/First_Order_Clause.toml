@@ -4,7 +4,7 @@ topics = [
   "Logic/General logic/Classical first-order logic",
   "Logic/General logic",
 ]
-abstract = "This entry provides reusable theories that lift properties of first-order (ground and nonground) terms to atoms, literals, and clauses. These properties include substitutions, orders, entailment, and typing. The sessions AFP/First_Order_Terms and AFP/Abstract_Substitution are the basis of this entry."
+abstract = "This entry provides reusable theories that lift properties of first-order (ground and nonground) terms to atoms, literals, and clauses. These properties include substitutions, groundings, orders, entailment, and typing, and they hold for any term representation and type system that provide the substitution layers of AFP/Abstract_Substitution. The entry also provides abstract contexts, critical pairs, and reduction orders, and sorted free terms with rewriting, unification, the Knuth-Bendix order, and typing, with instances for untyped, monomorphic, polymorphic, and levelled first-order terms, among them those of AFP/First_Order_Terms."
 license = "bsd"
 note = ""
 
@@ -19,6 +19,7 @@ email = "toth_email1"
 toth = "toth_email1"
 
 [history]
+2026-11-27 = "Rebuilt the clause-level liftings (substitutions, groundings, orders, entailment and typing) on the multisorted and typed substitution layers of Abstract_Substitution, independently of a fixed term representation. Added the sessions Abstract_Critical_Pairs (contexts and critical pairs) and Abstract_Reduction_Order (restricted, multiset and grounded reduction orders). Added the session Sorted_Free_Term, a generic stack of sorted free terms with rewriting, critical pairs, the Knuth-Bendix order, and monomorphic, TF1 and levelled typing with typed unification, with instances and examples in Sorted_Free_Term_Instances and Sorted_Free_Term_Examples."
 
 [extra]
 

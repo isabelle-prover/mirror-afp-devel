@@ -115,8 +115,11 @@ fun mk_eq_on S =
 type poly_type = typ list * typ;
 type poly_term = typ list * term;
 
-fun instantiate_poly_type (tvars, T) insts = typ_subst_atomic (tvars ~~ insts) T;
-fun instantiate_poly_term (tvars, t) insts = subst_atomic_types (tvars ~~ insts) t;
+fun instantiate_poly_type (tvars, T) insts =
+  Term_Subst.subst_atomicT (Types.make (tvars ~~ insts)) T;
+
+fun instantiate_poly_term (tvars, t) insts =
+  Term_Subst.subst_atomic_types (Types.make (tvars ~~ insts)) t;
 
 fun dest_poly_type ctxt (tvars, T) U =
   let

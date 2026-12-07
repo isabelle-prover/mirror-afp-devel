@@ -3,7 +3,7 @@ date = 2024-10-24
 topics = [
   "Logic/General logic/Mechanization of proofs",
 ]
-abstract = "Superposition is an efficient proof calculus for reasoning about first-order logic with equality that is implemented in many automatic theorem provers. It works by saturating the given set of clauses and is refutationally complete, meaning that if the set is inconsistent, the saturation will contain a contradiction. In this formalization, we restructured the completeness proof to cleanly separate the ground (i.e., variable-free) and nonground aspects. We relied on the IsaFoR library for first-order terms and on the Isabelle saturation framework. A paper describing this formalization was published at the 15th International Conference on Interactive Theorem Proving (ITP 2024)."
+abstract = "Superposition is an efficient proof calculus for reasoning about first-order logic with equality that is implemented in many automatic theorem provers. It works by saturating the given set of clauses and is refutationally complete, meaning that if the set is inconsistent, the saturation will contain a contradiction. In this formalization, we restructured the completeness proof to cleanly separate the ground (i.e., variable-free) and nonground aspects. The calculus works on typed clauses over abstract terms and type systems; its instances include untyped, monomorphic, polymorphic, and levelled first-order terms. On untyped terms and on terms without variables, the typed calculus is the usual untyped calculus and the ground calculus. We relied on the library for first-order clauses and on the Isabelle saturation framework. A paper describing the structure of the completeness proof was published at the 15th International Conference on Interactive Theorem Proving (ITP 2024), and a paper on adding sorts to the calculus at the 15th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2026)."
 license = "bsd"
 note = ""
 
@@ -22,11 +22,13 @@ desharnais = "desharnais_email"
 toth = "toth_email1"
 
 [history]
+2026-11-27 = "Generalized the calculus from a fixed term representation and type system to the multisorted and typed substitution layers of Abstract_Substitution and First_Order_Clause, so that it applies to untyped, monomorphic, polymorphic, and levelled first-order terms. The untyped calculus is now an instance of the typed one instead of having its own completeness proof, and on ground terms the calculus is shown to coincide with the ground calculus. Split instances and examples into separate sessions (Superposition_Calculus_Instances and Superposition_Calculus_Examples)."
 
 [extra]
 
 [related]
 dois = [
   "10.4230/LIPIcs.ITP.2024.12",
+  "10.1145/3779031.3779099",
 ]
 pubs = []

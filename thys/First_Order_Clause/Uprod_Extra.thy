@@ -1,11 +1,12 @@
 theory Uprod_Extra
   imports
     "HOL-Library.Uprod"
-    Multiset_Extra
-    Abstract_Substitution.Natural_Functor
+    Monoid_Action.Multiset_Extra
+    Monoid_Action.BNF_Setup
+    Nested_Multisets_Ordinals.Multiset_More
 begin
 
-setup natural_functor_setups
+natural_functor_interpretations uprod
 
 abbreviation upair where
   "upair \<equiv> \<lambda>(x, y). Upair x y"
@@ -23,31 +24,41 @@ lemma ex_ordered_Upair:
   assumes tot: "totalp_on (set_uprod p) R"
   shows "\<exists>x y. p = Upair x y \<and> R\<^sup>=\<^sup>= x y"
 proof -
+
   obtain x y where "p = Upair x y"
     by (metis uprod_exhaust)
 
   show ?thesis
   proof (cases "R\<^sup>=\<^sup>= x y")
     case True
+
     show ?thesis
     proof (intro exI conjI)
+
       show "p = Upair x y"
         using \<open>p = Upair x y\<close> .
     next
+
       show "R\<^sup>=\<^sup>= x y"
-        using True by simp
+        using True
+        by simp
     qed
   next
     case False
+
     then show ?thesis
     proof (intro exI conjI)
+
       show "p = Upair y x"
-        using \<open>p = Upair x y\<close> by simp
+        using \<open>p = Upair x y\<close>
+        by simp
     next
+
       from tot have "R y x"
         using False
         by (simp add: \<open>p = Upair x y\<close> totalp_on_def)
-      thus "R\<^sup>=\<^sup>= y x"
+
+      then show "R\<^sup>=\<^sup>= y x"
         by simp
     qed
   qed
@@ -74,21 +85,25 @@ lemma map_uprod_inverse: "(\<And>x. f (g x) = x) \<Longrightarrow> (\<And>y. map
 
 lemma mset_uprod_image_mset: "mset_uprod (map_uprod f p) = image_mset f (mset_uprod p)"
 proof-
-  obtain x y where [simp]: "p = Upair x y"
-    using uprod_exhaust by blast
+
+  obtain x y where p: "p = Upair x y"
+    using uprod_exhaust
+    by blast
 
   have "mset_uprod (map_uprod f p) = {# f x, f y #}"
+    unfolding p
     by simp
 
   then show "mset_uprod (map_uprod f p) = image_mset f (mset_uprod p)"
-    by simp
+    unfolding p mset_uprod_Upair
+    by auto
 qed
 
-lemma ball_set_uprod [simp]: "(\<forall>t\<in>set_uprod (Upair t\<^sub>1 t\<^sub>2). P t) \<longleftrightarrow> P t\<^sub>1 \<and> P t\<^sub>2"
+lemma ball_set_uprod [simp]: "(\<forall>t \<in> set_uprod (Upair t\<^sub>1 t\<^sub>2). P t) \<longleftrightarrow> P t\<^sub>1 \<and> P t\<^sub>2"
   by auto
 
 lemma inj_mset_uprod: "inj mset_uprod"
-proof(unfold inj_def, intro allI impI)
+proof (unfold inj_def, intro allI impI)
   fix a b :: "'a uprod"
   assume "mset_uprod a = mset_uprod b"
 
@@ -102,30 +117,20 @@ lemma mset_uprod_plus_neq: "mset_uprod a \<noteq> mset_uprod b + mset_uprod b"
 lemma set_uprod_not_empty [iff]: "set_uprod a \<noteq> {}"
   by (cases a) simp
 
-global_interpretation uprod_functor: non_empty_finite_natural_functor where
-  map = map_uprod and to_set = set_uprod
-  by unfold_locales simp
-
-global_interpretation uprod_functor: natural_functor_conversion where
-  map = map_uprod and to_set = set_uprod and map_to = map_uprod and map_from = map_uprod and
-  map' = map_uprod and to_set' = set_uprod
-  by unfold_locales (auto simp: uprod.set_map uprod.map_comp)
-
 lemma uprod_mem_image_iff_prod_mem [simp]:
   assumes "sym I"
   shows "Upair t t' \<in> upair ` I \<longleftrightarrow> (t, t') \<in> I"
   using assms[THEN symD]
   by auto
 
-(* TODO: Report this as nitpick error *)
 lemma rep_uprod_UpairI: "P (a, b) \<Longrightarrow> P (b, a) \<Longrightarrow> P (rep_uprod (Upair a b))"
-  using Quotient3_uprod eq_upair_simps 
+  using Quotient3_uprod eq_upair_simps
   unfolding Upair.abs_eq Quotient3_def
   by (smt (verit, ccfv_threshold) split_pairs2)
 
 lemma rep_uprod_UpairE: "P (rep_uprod (Upair a b)) \<Longrightarrow> P (a, b) \<or> P (b, a)"
   using Quotient3_uprod eq_upair_simps
   unfolding Upair.abs_eq Quotient3_def
-  by (smt (verit, ccfv_threshold) split_pairs2)  
+  by (smt (verit, ccfv_threshold) split_pairs2)
 
 end

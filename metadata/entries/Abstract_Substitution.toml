@@ -4,7 +4,7 @@ topics = [
   "Logic",
 ]
 abstract = """
-This entry provides a small, reusable, theory that specifies the abstract concept of substition as monoid action.
+This entry provides a small, reusable, theory that specifies the abstract concept of substitution as monoid action.
 Both the substitution type and the object type are kept abstract.
 The theory provides multiple useful definitions and lemmas.
 Two example usages are provided for first order terms: one for terms from the AFP/First_Order_Terms session and one for terms from the Isabelle/HOL-ex session."""
@@ -25,6 +25,7 @@ email = "toth_email1"
 desharnais = "desharnais_email"
 
 [history]
+2026-11-25 = "Restructured the substitution and lifting hierarchy around views, separated substitution actions from variable substitutions, and added support for multisorted and typed substitutions (including typed renamings, ground instances, and IMGUs). Added lifting composition, encoded, and endomap lifting and functor layers, natural bifunctors, monoid action morphisms, and wellfounded strict generalization."
 
 [extra]
 

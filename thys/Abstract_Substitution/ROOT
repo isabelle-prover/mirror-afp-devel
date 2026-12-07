@@ -1,17 +1,52 @@
 chapter AFP
-session Abstract_Substitution = HOL +
+
+session Monoid_Action in monoid_action = "HOL-Library" +
+  options [timeout = 300]
+  theories
+    Monoid_Action_Morphism
+    Encoded_Natural_Functor
+    View_Lifting
+    Natural_Functor_To_Multiset
+    Endomap_Natural_Bifunctor
+    Two_Sorted_Semidirect_Prod
+    Two_Sorted_View
+    Levelled_View
+    Locale_Ext
+  document_files
+    "root.tex"
+
+session Abstract_Substitution = Monoid_Action +
+  options [timeout = 300]
+  theories
+    Trivial_Substitution
+    Encoded_Abstract_Substitution_Lifting
+    Abstract_Substitution_Lifting_Composition
+    Sorted_Typed_Substitution
+    Typed_Substitution_Lifting
+    Single_Type_Substitution
+    Wellfounded_Generalization
+    Substitution_Lifting_To_Multiset
+    Generalization_Size_Lifting
+    Two_Sorted_Substitution
+  document_files
+    "root.tex"
+
+session Abstract_Substitution_Instances in instances = Abstract_Substitution +
   options [timeout = 300]
   sessions
     First_Order_Terms
+    Fresh_Identifiers
     "HOL-ex"
     Regular_Tree_Relations
+    Sorted_Terms
   theories
-    Abstract_Substitution
-    Based_Substitution
-    Based_Substitution_Lifting
-    Noop_Substitution
     Substitution_First_Order_Term
     Substitution_HOL_ex_Unification
+    Typed_Substitution_First_Order_Term
+
+session Abstract_Substitution_Examples in examples = Abstract_Substitution_Instances +
+  options [timeout = 300]
+  theories
     Substitution_Lifting_Example
-  document_files
-    "root.tex"
+    Typed_Substitution_Lifting_Example
+    Locale_Ext_Example

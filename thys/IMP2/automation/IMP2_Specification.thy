@@ -907,7 +907,7 @@ ML \<open>structure Recursive_Program_Specification
         val _ = trace "(* Define initial goal *)"
         fun mk_theta_entry {variant, pre, cmd, post, ...} = HOLogic.mk_tuple [variant, HOLogic.mk_tuple [pre,cmd,post]]
         
-        val thetaT = @{typ "'a \<Theta>elem_t"} |> typ_subst_atomic [(@{typ 'a},relT)]
+        val thetaT = \<^instantiate>\<open>'a = relT in typ "'a \<Theta>elem_t"\<close>
         val theta = map mk_theta_entry specs |> HOLogic.mk_set thetaT
         
         val goal = \<^Const>\<open>HT'set relT\<close> $ pe_var $ theta

@@ -18,12 +18,12 @@ definition ord_res_final where
 inductive ord_res where
   factoring: "{#} |\<notin>| N \<Longrightarrow> ex_false_clause (fset N) \<Longrightarrow>
     \<comment> \<open>Maybe write \<^term>\<open>\<not> ord_res_final N\<close> instead?\<close>
-    P |\<in>| N \<Longrightarrow> ord_res.ground_factoring P C \<Longrightarrow>
+    P |\<in>| N \<Longrightarrow> ord_res.factoring P C \<Longrightarrow>
     N' = finsert C N \<Longrightarrow>
     ord_res N N'" |
 
   resolution: "{#} |\<notin>| N \<Longrightarrow> ex_false_clause (fset N) \<Longrightarrow>
-    P1 |\<in>| N \<Longrightarrow> P2 |\<in>| N \<Longrightarrow> ord_res.ground_resolution P1 P2 C \<Longrightarrow>
+    P1 |\<in>| N \<Longrightarrow> P2 |\<in>| N \<Longrightarrow> ord_res.resolution P2 P1 C \<Longrightarrow>
     N' = finsert C N \<Longrightarrow>
     ord_res N N'"
 

@@ -34,6 +34,7 @@ session "Modal_Logics_for_NTS" = Nominal2 +
     Weak_Bisimilarity_Implies_Equivalence
     Weak_Equivalence_Implies_Bisimilarity
     Weak_Expressive_Completeness
+    Extended_Weak_Formula
     (* State Predicates Versus Actions *)
     S_Transform
   document_files

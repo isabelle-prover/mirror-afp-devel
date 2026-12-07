@@ -1,27 +1,42 @@
 chapter AFP
-session Typed_Ordered_Resolution = Saturation_Framework_Extensions +
+
+session Typed_Ordered_Resolution = First_Order_Clause +
   options [timeout = 900]
   sessions
-    First_Order_Clause
     Saturation_Framework
     Saturation_Framework_Extensions
-    Abstract_Substitution
-
   theories
     Ground_Ordered_Resolution_Completeness
     Ground_Ordered_Resolution_Soundness
-    Ground_Ordered_Resolution
-    
-    Ordered_Resolution_Soundness
+
     Ordered_Resolution_Completeness
+    Ordered_Resolution_Soundness
     Ordered_Resolution_Welltypedness_Preservation
-
-    Untyped_Ordered_Resolution_Completeness
-    Untyped_Ordered_Resolution_Soundness
-
-    Monomorphic_Ordered_Resolution
-    Sorted_Terms_Ordered_Resolution
-    Ordered_Resolution_Example
-
+    Untyped_Ordered_Resolution
+    Ordered_Resolution_Ground_Degeneration
   document_files
     "root.tex"
+
+session Typed_Ordered_Resolution_Instances in instances = Sorted_Free_Term_Instances +
+  options [timeout = 1800]
+  sessions
+    Typed_Ordered_Resolution
+  theories
+    Monomorphic_Ordered_Resolution
+    Monomorphic_HOL_ex_Ordered_Resolution
+    Polymorphic_Ordered_Resolution
+    Levelled_Ordered_Resolution
+    Ordered_Resolution_Ground_Term_Degeneration
+    Ground_Term_Ground_Ordered_Resolution
+
+session Typed_Ordered_Resolution_Examples in examples = Typed_Ordered_Resolution_Instances +
+  options [timeout = 1800]
+  sessions
+    Sorted_Free_Term_Examples
+  theories
+    Monomorphic_Ordered_Resolution_Example
+    Monomorphic_HOL_ex_Ordered_Resolution_Example
+    Polymorphic_Ordered_Resolution_Example
+    Levelled_Ordered_Resolution_Example
+    Untyped_Ordered_Resolution_Example
+    Ordered_Resolution_Ground_Degeneration_Example

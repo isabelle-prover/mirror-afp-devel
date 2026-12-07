@@ -108,8 +108,8 @@ proof -
 qed
 
 text \<open>Output well-formedness: \<open>alphabet_reduce\<close> preserves the
-  substrate's wf predicate when the input tape alphabet has at
-  least 4 symbols.  The reduced machine's tape alphabet is the whole
+  substrate's wf predicate, whatever the size of the input tape
+  alphabet.  The reduced machine's tape alphabet is the whole
   finite type \<open>sym4\<close>, so the read / write codomain conditions are
   vacuous (\<open>UNIV\<close>), and the \<open>\<delta>LE\<close>-preservation,
   \<open>\<delta>LE\<close>-no-write, and \<open>\<delta>\<close>-support-past-tape-count
@@ -125,7 +125,6 @@ text \<open>Output well-formedness: \<open>alphabet_reduce\<close> preserves the
 theorem alphabet_reduce_wf:
   fixes M :: "('q, 'a) ktm"
   assumes valM: "valid_ktm M"
-      and cardG: "card (\<Gamma>_ktm M) \<ge> 4"
   shows "valid_ktm
            (alphabet_reduce M
               :: ('q \<times> 'a ar_stage, sym4) ktm)"
@@ -314,7 +313,7 @@ proof (unfold le_unique_def, intro allI impI)
 qed
 
 text \<open>Output well-formedness, the strong form: \<open>alphabet_reduce\<close>
-  maps any valid \<open>M\<close> (with a \<open>\<ge> 4\<close>-symbol tape alphabet) to a
+  maps any valid \<open>M\<close> to a
   \<^emph>\<open>well-formed\<close> machine — \<open>valid_ktm\<close> plus the three
   non-degeneracy conditions plus \<open>le_unique\<close>.  The
   start-vs-halt-state distinctness is structural (the
@@ -328,11 +327,10 @@ text \<open>Output well-formedness, the strong form: \<open>alphabet_reduce\<clo
 theorem alphabet_reduce_well_formed:
   fixes M :: "('q, 'a) ktm"
   assumes valM: "valid_ktm M"
-      and cardG: "card (\<Gamma>_ktm M) \<ge> 4"
   shows "well_formed_ktm
            (alphabet_reduce M :: ('q \<times> 'a ar_stage, sym4) ktm)"
 proof -
-  have v: "valid_ktm (alphabet_reduce M)" by (rule alphabet_reduce_wf[OF valM cardG])
+  have v: "valid_ktm (alphabet_reduce M)" by (rule alphabet_reduce_wf[OF valM])
   have lu: "le_unique (alphabet_reduce M)" by (rule alphabet_reduce_le_unique)
   have st: "s_ktm (alphabet_reduce M) \<noteq> t_ktm (alphabet_reduce M)"
     by (simp add: ar_init_stage_def ar_accept_stage_def)
@@ -571,7 +569,6 @@ theorem alphabet_reduce_language_forward:
   assumes vM: "valid_ktm M"
       and s_neq_t: "s_ktm M \<noteq> t_ktm M"
       and s_neq_r: "s_ktm M \<noteq> r_ktm M"
-      and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
       and card_ge: "card (\<Gamma>_ktm M) \<ge> 4"
   shows "\<forall>w. set w \<subseteq> Sigma_ktm M \<longrightarrow> w \<in> Lang_ktm M
               \<longrightarrow> encode_input_ar (\<Gamma>_ktm M) (bl_ktm M) w
@@ -606,7 +603,7 @@ proof -
         run: "(?c', c'') \<in> (ktm_step (alphabet_reduce_delta M)) ^^ m"
       and st'': "ktc_state c'' = (t_ktm M, ar_accept_stage (bl_ktm M))"
       using ar_simulation_phase_chunked
-              [OF vM w_sub card_ge reach0 trace accf sim posk rbnd le_neq_bl]
+              [OF vM w_sub card_ge reach0 trace accf sim posk rbnd]
       by blast
     have st2: "ktc_state c'' = t_ktm ?M'" using st'' by simp
     obtain wM' nM' where c''_eq: "c'' = KConfig (t_ktm ?M') wM' nM'"
@@ -676,7 +673,6 @@ theorem alphabet_reduce_time_explicit:
   assumes vM: "valid_ktm M"
       and s_neq_t: "s_ktm M \<noteq> t_ktm M"
       and s_neq_r: "s_ktm M \<noteq> r_ktm M"
-      and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
       and card_ge: "card (\<Gamma>_ktm M) \<ge> 4"
     shows "\<forall>w. set w \<subseteq> Sigma_ktm M
               \<longrightarrow> accepts_in_time_ktm M w (T (length w))
@@ -728,7 +724,7 @@ proof -
         and run: "(?c', c'') \<in> (ktm_step (alphabet_reduce_delta M)) ^^ m"
         and st'': "ktc_state c'' = (t_ktm M, ar_accept_stage (bl_ktm M))"
         using ar_simulation_phase_chunked
-                [OF vM w_sub card_ge reach0 trace accf sim posk rbnd le_neq_bl]
+                [OF vM w_sub card_ge reach0 trace accf sim posk rbnd]
         by blast
       have m_bound: "m \<le> ?d * ?k * T (length w)"
       proof -
@@ -762,7 +758,6 @@ theorem alphabet_reduce_time:
   assumes vM: "valid_ktm M"
       and s_neq_t: "s_ktm M \<noteq> t_ktm M"
       and s_neq_r: "s_ktm M \<noteq> r_ktm M"
-      and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
       and card_ge: "card (\<Gamma>_ktm M) \<ge> 4"
   obtains d e f b :: nat
     where "b \<ge> 1"
@@ -782,7 +777,7 @@ proof -
                     (encode_input_ar (\<Gamma>_ktm M) (bl_ktm M) w)
                     ((6 * k_ktm M + 1) * block_width (\<Gamma>_ktm M) * T (length w)
                        + 0 * block_width (\<Gamma>_ktm M) * length w + 0)"
-    using alphabet_reduce_time_explicit[OF vM s_neq_t s_neq_r le_neq_bl card_ge]
+    using alphabet_reduce_time_explicit[OF vM s_neq_t s_neq_r card_ge]
     by simp
   show ?thesis
   proof (rule that)

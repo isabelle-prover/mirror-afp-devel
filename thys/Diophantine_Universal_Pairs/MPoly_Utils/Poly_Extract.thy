@@ -49,7 +49,7 @@ fun find_def (ctxt : Proof.context) s =
       axioms
         |> List.mapPartial (fn axiom_statement =>
           case axiom_statement of
-            Const ("Pure.eq", _) $ lhs $ rhs =>
+            \<^Const_>\<open>Pure.eq _ for lhs rhs\<close> =>
               let
                 val (lhs_fn, lhs_args) = strip_comb lhs;
               in
@@ -72,42 +72,31 @@ fun find_thm (ctxt : Proof.context) (name: string) : thm =
 
 ML\<open>
 fun convert_num n =
-  if n < 1 then
-    raise Match
-  else if n = 1 then
-    Const ("Num.num.One", @{typ num})
-  else if n mod 2 = 0 then
-    Const ("Num.num.Bit0", @{typ "num \<Rightarrow> num"}) $ convert_num (n div 2)
-  else
-    Const ("Num.num.Bit1", @{typ "num \<Rightarrow> num"}) $ convert_num (n div 2);
+  if n < 1 then raise Match
+  else if n = 1 then \<^Const>\<open>num.One\<close>
+  else if n mod 2 = 0 then \<^Const>\<open>num.Bit0 for \<open>convert_num (n div 2)\<close>\<close>
+  else \<^Const>\<open>num.Bit1 for \<open>convert_num (n div 2)\<close>\<close>;
 
 fun convert_nat n =
-  if n < 0 then
-    raise Match
-  else if n = 0 then
-    Const ("Groups.zero_class.zero", @{typ nat})
-  else if n = 1 then
-    Const ("Groups.one_class.one", @{typ nat})
-  else
-    Const ("Num.numeral_class.numeral", @{typ "num \<Rightarrow> nat"}) $ (convert_num n);
+  if n < 0 then raise Match
+  else if n = 0 then \<^Const>\<open>zero_class.zero \<^Type>\<open>nat\<close>\<close>
+  else if n = 1 then \<^Const>\<open>one_class.one \<^Type>\<open>nat\<close>\<close>
+  else \<^Const>\<open>numeral \<^Type>\<open>nat\<close> for \<open>convert_num n\<close>\<close>;
 
 fun convert_nat_normal n =
-  if n < 0 then
-    raise Match
-  else if n = 0 then
-    Const ("Groups.zero_class.zero", @{typ nat})
-  else
-    Const ("Nat.Suc", @{typ "nat \<Rightarrow> nat"}) $ (convert_nat_normal (n - 1));
+  if n < 0 then raise Match
+  else if n = 0 then \<^Const>\<open>zero_class.zero \<^Type>\<open>nat\<close>\<close>
+  else \<^Const>\<open>Suc for \<open>convert_nat_normal (n - 1)\<close>\<close>;
 
 fun convert_list typ l =
   case l of
-    [] => Const ("List.list.Nil", Type("List.list", [typ]))
-  | s :: l' => Const ("List.list.Cons", typ --> Type("List.list", [typ]) --> Type("List.list", [typ])) $ s $ convert_list typ l';
+    [] => \<^Const>\<open>Nil typ\<close>
+  | s :: l' => \<^Const>\<open>Cons typ for s \<open>convert_list typ l'\<close>\<close>;
 
 fun dest_list l =
   case l of
-    Const ("List.list.Nil", _) => []
-  | Const ("List.list.Cons", _) $ s $ l' => s :: dest_list l'
+    \<^Const_>\<open>Nil _\<close> => []
+  | \<^Const_>\<open>Cons _ for s l'\<close> => s :: dest_list l'
   | _ => raise Match
 
 fun get_deps input =
@@ -116,19 +105,19 @@ fun get_deps input =
   in
     case (input_fn, input_args) of
       (Bound _, _) => []
-    | (Const ("Num.num.One", _), _) => []
-    | (Const ("Num.num.Bit0", _), _) => []
-    | (Const ("Num.num.Bit1", _), _) => []
-    | (Const ("Groups.zero_class.zero", _), _) => []
-    | (Const ("Groups.one_class.one", _), _) => []
-    | (Const ("Num.numeral_class.numeral", _), _) => []
-    | (Const ("Nat.semiring_1_class.of_nat", _), _) => []
-    | (Const ("Groups.plus_class.plus", _), [s, t]) => get_deps s @ get_deps t
-    | (Const ("Groups.minus_class.minus", _), [s, t]) => get_deps s @ get_deps t
-    | (Const ("Groups.uminus_class.uminus", _), [s]) => get_deps s
-    | (Const ("Groups.times_class.times", _), [s, t]) => get_deps s @ get_deps t
-    | (Const ("Power.power_class.power", _), [s, _]) => get_deps s
-    | (Const ("Fun.comp", _), [Const("MPoly_Type.insertion", _), Const("Notation.nth0", _), _, _]) => []
+    | (\<^Const_>\<open>num.One\<close>, _) => []
+    | (\<^Const_>\<open>num.Bit0\<close>, _) => []
+    | (\<^Const_>\<open>num.Bit1\<close>, _) => []
+    | (\<^Const_>\<open>zero_class.zero _\<close>, _) => []
+    | (\<^Const_>\<open>one_class.one _\<close>, _) => []
+    | (\<^Const_>\<open>numeral _\<close>, _) => []
+    | (\<^Const_>\<open>of_nat _\<close>, _) => []
+    | (\<^Const_>\<open>plus _\<close>, [s, t]) => get_deps s @ get_deps t
+    | (\<^Const_>\<open>minus _\<close>, [s, t]) => get_deps s @ get_deps t
+    | (\<^Const_>\<open>uminus _\<close>, [s]) => get_deps s
+    | (\<^Const_>\<open>times _\<close>, [s, t]) => get_deps s @ get_deps t
+    | (\<^Const_>\<open>power _\<close>, [s, _]) => get_deps s
+    | (\<^Const_>\<open>comp _ _ _\<close>, [\<^Const_>\<open>insertion _\<close>, \<^Const_>\<open>nth0 _\<close>, _, _]) => []
     | (Const (dep, _), _) => [dep] @ (input_args |> filter (not o is_Free) |> maps get_deps)
     | _ => error ("Unknown term: " ^ (@{make_string} input))
   end;
@@ -138,30 +127,24 @@ fun make_mpoly var_count (input : term) : term =
     val (input_fn, input_args) = strip_comb input;
   in
     case (input_fn, input_args) of
-      (Bound i, []) =>
-      Const ("MPoly_Type.Var", @{typ "nat \<Rightarrow> int mpoly"}) $ convert_nat (var_count - i - 1)
-    | (Const ("Groups.zero_class.zero", _), []) =>
-      Const ("Groups.zero_class.zero", @{typ "int mpoly"})
-    | (Const ("Groups.one_class.one", _), []) =>
-      Const ("Groups.one_class.one", @{typ "int mpoly"})
-    | (Const ("Num.numeral_class.numeral", _), [s]) =>
-      Const ("Num.numeral_class.numeral", @{typ "num => int mpoly"}) $ s
-    | (Const ("Nat.semiring_1_class.of_nat", _), _) =>
-      Const ("MPoly_Type.Const", @{typ "int \<Rightarrow> int mpoly"}) $ input
-    | (Const ("Groups.plus_class.plus", _), [s, t]) =>
-      Const ("Groups.plus_class.plus", @{typ "int mpoly \<Rightarrow> int mpoly \<Rightarrow> int mpoly"}) $ make_mpoly var_count s $ make_mpoly var_count t
-    | (Const ("Groups.minus_class.minus", _), [s, t]) =>
-      Const ("Groups.minus_class.minus", @{typ "int mpoly \<Rightarrow> int mpoly \<Rightarrow> int mpoly"}) $ make_mpoly var_count s $ make_mpoly var_count t
-    | (Const ("Groups.uminus_class.uminus", _), [s]) =>
-      Const ("Groups.uminus_class.uminus", @{typ "int mpoly \<Rightarrow> int mpoly"}) $ make_mpoly var_count s
-    | (Const ("Groups.times_class.times", _), [s, t]) =>
-      Const ("Groups.times_class.times", @{typ "int mpoly \<Rightarrow> int mpoly \<Rightarrow> int mpoly"}) $ make_mpoly var_count s $ make_mpoly var_count t
-    | (Const ("Power.power_class.power", _), [s, t]) =>
-      Const ("Power.power_class.power", @{typ "int mpoly \<Rightarrow> nat \<Rightarrow> int mpoly"}) $ make_mpoly var_count s $ t
-    | (Const ("Fun.comp", _), [Const("MPoly_Type.insertion", _), Const("Notation.nth0", _), args, poly]) =>
-      @{term "poly_subst_list :: _ \<Rightarrow> _ \<Rightarrow> int mpoly"} $
-      (args |> dest_list |> map (make_mpoly var_count) |> convert_list @{typ "int mpoly"}) $
-      poly
+      (Bound i, []) => \<^Const>\<open>Var \<^Type>\<open>int\<close> for \<open>convert_nat (var_count - i - 1)\<close>\<close>
+    | (\<^Const_>\<open>zero_class.zero _\<close>, []) => \<^Const>\<open>zero_class.zero \<open>@{typ "int mpoly"}\<close>\<close>
+    | (\<^Const_>\<open>one_class.one _\<close>, []) => \<^Const>\<open>one_class.one \<open>@{typ "int mpoly"}\<close>\<close>
+    | (\<^Const_>\<open>numeral _\<close>, [s]) => \<^Const>\<open>numeral \<open>@{typ "int mpoly"}\<close> for s\<close>
+    | (\<^Const_>\<open>of_nat _\<close>, _) => \<^Const>\<open>Const \<^Type>\<open>int\<close> for input\<close>
+    | (\<^Const_>\<open>plus _\<close>, [s, t]) =>
+        \<^Const>\<open>plus \<open>@{typ "int mpoly"}\<close> for \<open>make_mpoly var_count s\<close> \<open>make_mpoly var_count t\<close>\<close>
+    | (\<^Const_>\<open>minus _\<close>, [s, t]) =>
+        \<^Const>\<open>minus \<open>@{typ "int mpoly"}\<close> for \<open>make_mpoly var_count s\<close> \<open>make_mpoly var_count t\<close>\<close>
+    | (\<^Const_>\<open>uminus _\<close>, [s]) =>
+        \<^Const>\<open>uminus \<open>@{typ "int mpoly"}\<close> for \<open>make_mpoly var_count s\<close>\<close>
+    | (\<^Const_>\<open>times _\<close>, [s, t]) =>
+      \<^Const>\<open>times \<open>@{typ "int mpoly"}\<close> for \<open>make_mpoly var_count s\<close> \<open>make_mpoly var_count t\<close>\<close>
+    | (\<^Const_>\<open>power _\<close>, [s, t]) => \<^Const>\<open>power \<open>@{typ "int mpoly"}\<close> for \<open>make_mpoly var_count s\<close> t\<close>
+    | (\<^Const_>\<open>comp _ _ _\<close>, [\<^Const_>\<open>insertion _\<close>, \<^Const_>\<open>nth0 _\<close>, args, poly]) =>
+        \<^Const>\<open>poly_subst_list \<^Type>\<open>int\<close> for
+          \<open>(args |> dest_list |> map (make_mpoly var_count) |> convert_list @{typ "int mpoly"})\<close>
+          \<open>poly\<close>\<close>
     | (Const(const_name, _), _) =>
       let
         val params = input_args |> filter is_Free;
@@ -221,7 +204,7 @@ ML\<open>
 
 fun make_thm_statement (converted_const: term) (input_const: term) 
   (input_def_params: term list) (var_count: int) : term =
-  Const ("Pure.all", (@{typ "nat \<Rightarrow> int"} --> propT) --> propT) $ Abs (
+  \<^Const>\<open>Pure.all \<open>@{typ "nat \<Rightarrow> int"}\<close>\<close> $ Abs (
     "fn",
     @{typ "nat \<Rightarrow> int"},
     HOLogic.mk_Trueprop (
@@ -285,17 +268,18 @@ val _ =
 
         val input_def_value_with_closed_ints : term = fold lambda (rev intparams) input_def_value
 
-        val full_substitution : (indexname * term) list = 
-          ListPair.zip (map #1 (map dest_Var input_def_params), input_params)
+        val full_substitution = 
+          ListPair.zip (map dest_Var input_def_params, input_params)
 
-        val substitution : (indexname * term) list =
+        val substitution =
           List.filter (fn (_, term) => 
             let 
               val termtype : typ = fastype_of term 
             in termtype <> @{typ "int"} end) 
           full_substitution
 
-        val applied_input_def_value = subst_Vars substitution input_def_value_with_closed_ints;
+        val applied_input_def_value =
+          Term_Subst.instantiate (TVars.empty, Vars.make substitution) input_def_value_with_closed_ints;
 
         val (vars, input_def_value_content) = strip_abs applied_input_def_value;
 

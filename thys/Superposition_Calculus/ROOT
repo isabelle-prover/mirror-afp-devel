@@ -1,26 +1,42 @@
 chapter AFP
-session Superposition_Calculus = Saturation_Framework_Extensions +
-  options [timeout = 1800]
+session Superposition_Calculus = First_Order_Clause +
+  options [timeout = 1200]
   sessions
-    First_Order_Clause
     Saturation_Framework
     Saturation_Framework_Extensions
   theories
     Ground_Superposition_Completeness
     Ground_Superposition_Soundness
-    IsaFoR_Ground_Superposition_Compatibility
-    Typed_Ground_Superposition
 
     Superposition_Completeness
     Superposition_Soundness
     Superposition_Welltypedness_Preservation
     Superposition_Alternative_Rules
-    Untyped_Superposition_Completeness
-    Untyped_Superposition_Soundness
-
-    Monomorphic_Superposition
-    Sorted_Terms_Superposition
-    Superposition_Example
+    Untyped_Superposition
+    Superposition_Ground_Degeneration
   document_files
     "root.bib"
     "root.tex"
+
+session Superposition_Calculus_Instances in instances = Sorted_Free_Term_Instances +
+  options [timeout = 1800]
+  sessions
+    Superposition_Calculus
+  theories
+    Monomorphic_Superposition
+    Monomorphic_HOL_ex_Superposition
+    Polymorphic_Superposition
+    Levelled_Superposition
+    Superposition_Ground_Term_Degeneration
+
+session Superposition_Calculus_Examples in examples = Superposition_Calculus_Instances +
+  options [timeout = 1800]
+  sessions
+    Sorted_Free_Term_Examples
+  theories
+    Monomorphic_Superposition_Example
+    Monomorphic_HOL_ex_Superposition_Example
+    Polymorphic_Superposition_Example
+    Levelled_Superposition_Example
+    Untyped_Superposition_Example
+    Superposition_Ground_Degeneration_Example

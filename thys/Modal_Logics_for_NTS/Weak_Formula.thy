@@ -218,13 +218,13 @@ begin
     | wf_Act: "weak_formula x \<Longrightarrow> weak_formula (\<langle>\<langle>\<alpha>\<rangle>\<rangle>x)"
     | wf_Pred: "weak_formula x \<Longrightarrow> weak_formula (\<langle>\<langle>\<tau>\<rangle>\<rangle>(Conj (binsert (Pred \<phi>) (bsingleton x))))"
 
-  lemma finite_supp_wf_Pred [simp]: "finite (supp (binsert (Pred \<phi>) (bsingleton x)))"
+  lemma finite_supp_binsert_bsingleton [simp]: "finite (supp (binsert x (bsingleton (y :: ('idx,'pred::fs,'act::bn) formula))))"
   proof -
-    have "supp (bsingleton x) \<subseteq> supp x"
+    have "supp (bsingleton y) \<subseteq> supp y"
       by (simp add: eqvtI supp_fun_app_eqvt)
     moreover have "eqvt binsert"
       by (simp add: eqvtI)
-    ultimately have "supp (binsert (Pred \<phi>) (bsingleton x)) \<subseteq> supp \<phi> \<union> supp x"
+    ultimately have "supp (binsert x (bsingleton y)) \<subseteq> supp x \<union> supp y"
       using supp_fun_app supp_fun_app_eqvt by fastforce
     then show ?thesis
       by (metis finite_UnI finite_supp rev_finite_subset)
@@ -246,6 +246,13 @@ begin
     case (wf_Pred x \<phi>) then show ?case
       by (simp add: tau_eqvt weak_formula.wf_Pred)
   qed
+
+  lemma weak_formula_Disj:
+    assumes "finite (supp xset)"
+        and "\<And>x. x \<in> set_bset xset \<Longrightarrow> weak_formula x"
+    shows "weak_formula (Disj xset)"
+    using assms unfolding Disj_def
+    by (metis (mono_tags, lifting) bset.set_map finite_supp_map_bset_Not imageE wf_Conj wf_Not)
 
 end
 
