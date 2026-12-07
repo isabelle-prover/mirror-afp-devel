@@ -31,6 +31,8 @@ sig
   (*raises exception if sequence is empty and returns the sequence otherwise*)
   val seq_try : exn -> 'a Seq.seq -> 'a Seq.seq
   val seq_is_empty : 'a Seq.seq -> (bool * 'a Seq.seq)
+  (*computes every element at most once*)
+  val seq_memo : 'a Seq.seq -> 'a Seq.seq
   val seq_zip : 'a Seq.seq -> 'b Seq.seq -> ('a * 'b) Seq.seq
   val seq_merge : 'a ord -> ('a Seq.seq * 'a Seq.seq) -> 'a Seq.seq
   (*uses passed callback if the nth pull takes longer than the nth timeout;
@@ -90,6 +92,10 @@ fun replace needle new s =
 fun seq_is_empty sq = case Seq.pull sq of
     NONE => (true, Seq.empty)
   | SOME v => (false, Seq.make (fn () => SOME v))
+
+fun seq_memo sq =
+  let val res = Lazy.lazy (fn () => Seq.pull sq |> Option.map (apsnd seq_memo))
+  in Seq.make (fn () => Lazy.force res) end
 
 fun seq_zip xq yq = Seq.make (fn () => case Seq.pull xq of
     NONE => NONE

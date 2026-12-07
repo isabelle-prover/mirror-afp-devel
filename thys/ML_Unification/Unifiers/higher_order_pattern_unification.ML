@@ -188,7 +188,8 @@ fun gen_e_match (match_term_types, norm_rhs_types, norm_thm_types) match_theory_
                   if null ps orelse null ts then raise FALLBACK
                   else
                     (match_term_types (Binders.binder_types binders) ctxt (ph, th) env
-                    |> Util.strip_comb_strip_comb norm_thm_types match binders ctxt (ph, th) (ps, ts)
+                    |> Util.strip_comb_strip_comb_eq_head norm_rhs_types norm_thm_types match
+                      binders ctxt (ph, th) (ps, ts)
                     |> seq_try)
                     handle UBase.UNIF => raise FALLBACK (*types do not match*)
                 end)
@@ -216,10 +217,9 @@ val norms_match_type_unify = Util.beta_eta_short_norms_match_type_unify
 
 (*unification*)
 fun string_of_term ctxt env binders t =
-  (map (Free o fst) binders, t)
-  |> subst_bounds
-  |> Same.commit (Norm.norm_term_unif env)
-  |> Syntax.string_of_term ctxt
+  Same.commit (Norm.norm_term_unif env) t
+  |> Term_Util.pretty_fixed_params ctxt (map fst binders)
+  |> Pretty.string_of
 
 fun bname binders = fst o fst o nth binders
 fun bnames binders is = map (bname binders) is |> implode_space
@@ -275,26 +275,24 @@ fun mk_proj_list is =
         | mk NONE (acc, j) = (acc, j + 1)
   in fold_rev mk is ([], 0) |> fst end
 
-fun proj ctxt (s, env, binders, is) =
+fun proj (s, env, binders, is) =
   let
     fun trans d i = if i < d then i else idx is (i - d) + d
-    fun pr (s, env, d, binders, ctxt) = (case Same.commit (Norm.beta_weak_head_unif env) s of
+    fun pr (s, env, d, binders) = (case Same.commit (Norm.beta_weak_head_unif env) s of
         Abs (a, T, t) =>
-          let
-            val (binder, ctxt) = Binders.fix_binder (a, T) ctxt
-            val (t', env') = pr (t, env, d + 1, binder :: binders, ctxt)
+          let val (t', env') = pr (t, env, d + 1, ((a, T), Term.dummy) :: binders)
           in (Abs (a, T, t'), env') end
       | t => (case strip_comb t of
           (c as Const _, ts) =>
-            let val (ts', env') = prs (ts, env, d, binders, ctxt)
+            let val (ts', env') = prs (ts, env, d, binders)
             in (list_comb (c, ts'), env') end
         | (f as Free _, ts) =>
-            let val (ts', env') = prs (ts, env, d, binders, ctxt)
+            let val (ts', env') = prs (ts, env, d, binders)
             in (list_comb (f, ts'), env') end
         | (Bound i, ts) =>
             let
               val j = trans d i
-              val (ts', env') = prs (ts, env, d, binders, ctxt)
+              val (ts', env') = prs (ts, env, d, binders)
             in (list_comb (Bound j, ts'), env') end
         | (Var (F as (a, _), Fty), ts) =>
             let
@@ -313,15 +311,15 @@ fun proj ctxt (s, env, binders, is) =
                 in (app (H, ls), env'') end
             end
         | _  => raise UBase.PATTERN))
-    and prs (s :: ss, env, d, binders, ctxt) =
+    and prs (s :: ss, env, d, binders) =
           let
-            val (s', env1) = pr (s, env, d, binders, ctxt)
-            val (ss', env2) = prs (ss, env1, d, binders, ctxt)
+            val (s', env1) = pr (s, env, d, binders)
+            val (ss', env2) = prs (ss, env1, d, binders)
           in (s' :: ss', env2) end
-      | prs ([], env, _, _, _) = ([], env)
+      | prs ([], env, _, _) = ([], env)
   in
     if downto0 (is, length binders - 1) then (s, env)
-    else pr (s, env, 0, binders, ctxt)
+    else pr (s, env, 0, binders)
   end
 
 (*mk_ff_list (is, js) = [ |is| - k - 1 | 0 <= k < |is| and is[k] = js[k] ]*)
@@ -369,15 +367,14 @@ fun flexflex2 ctxt (env, binders, F, Fty, is, G, Gty, js) =
   end
 
 fun flexrigid norm_term_types ctxt (params as (env, binders, F, Fty, is, t)) =
-  let val t = Same.commit (Util.norm_check {beta = true, occurs = SOME F, bounds = NONE} env) t
-    handle Util.OCCURS => (ocheck_fail ctxt (F, t, binders, env); raise FALLBACK)
+  let val t = if not (Util.occurs F env t) then t
+    else Same.commit (Util.norm_check {beta = true, occurs = SOME F, bounds = NONE} env) t
+      handle Util.OCCURS => (ocheck_fail ctxt (F, t, binders, env); raise FALLBACK)
   in
     let
-      val (u, env') = proj ctxt (t, env, binders, is)
+      val (u, env') = proj (t, env, binders, is)
       val env'' = Envir.update ((F, Fty), mkabs (binders, is, u)) env'
-      val thm = Binders.replace_binders binders t
-        |> Same.commit (norm_term_types (Envir.type_env env''))
-        |> UBase.reflexive_term ctxt
+      val thm = Binders.replace_binders binders t |> Util.reflexive norm_term_types ctxt env''
     in (env'', thm) end
     handle IDX => (proj_fail_unif ctxt params; raise OPEN_TERM)
   end
@@ -439,7 +436,8 @@ fun gen_e_unify unify_types unify_theory_pattern unify_theory_fail binders ctxt 
               handle OPEN_TERM => raise FALLBACK)
           | ((sh, ss), (th, ts)) => if null ss orelse null ts then raise FALLBACK
               else (Util.unify_term_types (Binders.binder_types binders) ctxt (sh, th) env
-                |> Util.strip_comb_strip_comb norm_thm_types unif binders ctxt (sh, th) (ss, ts)
+                |> Util.strip_comb_strip_comb_eq_head norm_term_types norm_thm_types unif binders
+                  ctxt (sh, th) (ss, ts)
                 |> seq_try)
                 handle UBase.UNIF => raise FALLBACK (*types do not unify*))
         handle FALLBACK =>

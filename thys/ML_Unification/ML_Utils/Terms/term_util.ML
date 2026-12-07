@@ -16,7 +16,6 @@ sig
 
   (*returns outer parameters in reversed order*)
   val strip_all : term -> (string * typ) list * term
-  val strip_call : cterm -> cterm Binders.binders * cterm
 
   (*returns premises and conclusion*)
   val strip_imp : term -> term list * term
@@ -25,17 +24,19 @@ sig
   (*returns outer parameters in reversed order, premises, and conclusion*)
   type subgoal = (string * typ) list * (term list * term)
   val strip_subgoal : term -> subgoal
-  val strip_csubgoal : cterm -> cterm Binders.binders * (cterm list * cterm)
   val nth_subgoal : int -> thm -> term
   val strip_nth_subgoal : int -> thm -> subgoal
-  val strip_nth_csubgoal : int -> thm -> cterm Binders.binders * (cterm list * cterm)
 
+  (*bound variables replaced by fresh free variables*)
+  val pretty_fixed_params : Proof.context -> (string * typ) list -> term -> Pretty.T
   val pretty_subgoal : Proof.context -> term -> Pretty.T
   val pretty_subgoal_concl : Proof.context -> term -> Pretty.T
   val pretty_subgoals : Proof.context -> term list -> Pretty.T
 
   (*replace outer parameters by fresh meta variables*)
   val forall_elim_vars : term -> int -> term * int
+  (*fix free variables for meta variables - only use for temporary, non-user facing operations*)
+  val fix_vars_inst : term list -> typ TVars.table * term Vars.table
 
   val mk_equals : typ list -> term * term -> term
 
@@ -83,34 +84,23 @@ val strip_all =
         | strip params t = (params, t)
   in strip [] end
 
-fun strip_call ct =
-  let
-    fun strip used params ct = (case Thm.term_of ct of
-        Const (\<^const_name>\<open>Pure.all\<close>, _) $ Abs (a, T, _) =>
-          let
-            val (x, used') = Name.variant a used
-            val (cf, cb) = Thm.dest_abs_fresh x (Thm.dest_arg ct)
-          in strip used' (((a, T), cf) :: params) cb end
-      | _ => (params, ct))
-    val t = Thm.term_of ct
-  in
-    if Logic.is_all t then strip (Name.build_context (Term.declare_free_names t)) [] ct
-    else ([], ct)
-  end
-
 val strip_imp = Logic.strip_horn
 fun strip_cimp ct = (Drule.strip_imp_prems ct, Drule.strip_imp_concl ct)
 
 type subgoal = (string * typ) list * (term list * term)
 val strip_subgoal = strip_all ##> strip_imp
-val strip_csubgoal = strip_call ##> strip_cimp
 fun nth_subgoal i = Thm.prop_of #> pair i #> Logic.nth_prem
 fun strip_nth_subgoal i = nth_subgoal i #> strip_subgoal
-fun strip_nth_csubgoal i state = Thm.cprem_of state i |> strip_csubgoal
+
+fun pretty_fixed_params ctxt params t =
+  let val (frees, ctxt) = Variable.set_body true ctxt
+    |> Variable.variant_fixes (map fst params)
+    ||> Variable.restore_body ctxt
+    |>> map2 (fn (_, T) => fn x => Free (x, T)) params
+  in Syntax.pretty_term ctxt (Term.subst_bounds (frees, t)) end
 
 fun gen_pretty_subgoal f ctxt = strip_all
-  #> apfst (fn params => Binders.fix_binders params ctxt)
-  #> (fn ((binders, ctxt), t) => f t |> Binders.replace_binders binders |> Syntax.pretty_term ctxt)
+  #> (fn (params, t) => f t |> pretty_fixed_params ctxt params)
 val pretty_subgoal = gen_pretty_subgoal I
 val pretty_subgoal_concl = gen_pretty_subgoal (strip_imp #> snd)
 fun pretty_subgoals ctxt = map (Syntax.pretty_term ctxt #> single #> Pretty.block)
@@ -124,6 +114,17 @@ fun forall_elim_vars t i =
       fold_map (uncurry fresh_var) params i
       |>> Term.subst_bounds o rpair tbody
   end
+
+fun fix_vars_inst ts =
+  let
+    val instT = build (fold Term.add_tvars ts)
+      |> map (fn v as (x, S) => (v, TFree (Term.string_of_vname x, S)))
+      |> TVars.make
+    val fixT = Term_Subst.instantiateT instT
+    val inst = build (fold Term.add_vars ts)
+      |> map (fn (x, T) => let val T' = fixT T in ((x, T'), Free (Term.string_of_vname x, T')) end)
+      |> Vars.make
+  in (instT, inst) end
 
 fun mk_equals Ts (lhs, rhs) = \<^Const>\<open>Pure.eq \<open>fastype_of1 (Ts, lhs)\<close> for lhs rhs\<close>
 

@@ -32,6 +32,8 @@ sig
   val map : word -> ('a option -> 'a option) -> 'a hoption_tree -> 'a hoption_tree
   (*maps entry and all entries in subtrees*)
   val map_below : word -> ('a option -> 'a option) -> 'a hoption_tree -> 'a hoption_tree
+  (*folds over entry and all entries in subtrees*)
+  val fold_below : word -> ('a -> 'b -> 'b) -> 'a hoption_tree -> 'b -> 'b
 
   val join : ('a option * 'a option -> 'a option) -> 'a hoption_tree * 'a hoption_tree ->
     'a hoption_tree
@@ -98,8 +100,8 @@ fun delete_safe p hoptt = delete p hoptt handle DELETE => hoptt
 fun cut_safe p hoptt = cut p hoptt handle DELETE => hoptt
 
 local
-fun map_aux [] map_below f hoptt =
-      map_data f hoptt |> map_below ? (map_map (M.map (map_aux [] true f |> K)))
+fun map_aux [] map_below f hoptt = map_data f hoptt
+      |> map_below ? (map_map (M.map (map_aux [] true f |> K)))
   | map_aux (l :: ls) map_below f hoptt =
       map_map (M.map_entry l (map_aux ls map_below f)) hoptt
 in
@@ -107,6 +109,15 @@ in
 fun map word = map_aux word false
 fun map_below word = map_aux word true
 
+end
+
+local fun fold_all f (HOption_Tree (data, m)) = (case data of SOME x => f x | NONE => I)
+  #> M.fold (snd #> fold_all f) m
+in
+fun fold_below [] f hoptt = fold_all f hoptt
+  | fold_below (l :: ls) f hoptt = case M.lookup (get_map hoptt) l of
+      SOME hoptt => fold_below ls f hoptt
+    | NONE => I
 end
 
 fun join f (hoptt1 as HOption_Tree (data1, m1), hoptt2 as HOption_Tree (data2, m2)) =

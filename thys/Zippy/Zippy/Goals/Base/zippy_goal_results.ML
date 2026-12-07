@@ -39,10 +39,10 @@ fun pretty_results results = Show.record [
   ]
 
 val empty = results Seq.empty false
-fun non_empty states = results states true
+fun non_empty states = results (General_Util.seq_memo states) true
 fun append_non_empty_states more_states (Results {states,...}) =
-  results (Seq.append states more_states) true
-fun append results1 results2 =
-  (has_results results2 ? append_non_empty_states (get_states results2)) results1
+  results (Seq.append states (General_Util.seq_memo more_states)) true
+fun append results1 (Results {states, has_results}) =
+  if has_results then results (Seq.append (get_states results1) states) true else results1
 
 end

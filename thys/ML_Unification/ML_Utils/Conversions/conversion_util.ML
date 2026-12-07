@@ -16,6 +16,10 @@ sig
   val lhs_conv : conv -> conv
   val rhs_conv : conv -> conv
   val repeat_forall_conv : (cterm list -> Proof.context -> conv) -> Proof.context -> conv
+  (*uses fresh variables above the term's maxidx instead of fixing free variables like
+  Conv.abs_conv and Conv.params_conv*)
+  val abs_conv : conv -> conv
+  val params_conv : int -> conv -> conv
   val imp_conv : conv -> conv -> conv
   val protect_conv : conv
   val unprotect_conv : conv
@@ -62,6 +66,18 @@ fun repeat_forall_conv cv =
       then Conv.forall_conv (fn (f, ctxt) => conv (f :: fs) ctxt) ctxt ct
       else cv fs ctxt ct
   in conv [] end
+
+fun abs_conv cv ct = case Thm.term_of ct of
+    Abs (x, _, _) =>
+      let
+        val v = Thm.var ((x, Thm.maxidx_of_cterm ct + 1), Thm.dest_ctyp0 (Thm.ctyp_of_cterm ct))
+        val eq = Thm.apply ct v |> Thm.beta_conversion false |> Thm.rhs_of |> cv
+      in if Thm.is_reflexive eq then Conv.all_conv ct else Thm.abstract_rule x v eq end
+  | _ => raise CTERM ("abs_conv", [ct])
+
+fun params_conv n cv ct = if n <> 0 andalso Logic.is_all (Thm.term_of ct)
+  then Conv.arg_conv (abs_conv (params_conv (n - 1) cv)) ct
+  else cv ct
 
 fun imp_conv cvprem cvconcl ct = (case try Thm.dest_implies ct of
     NONE => cvconcl ct

@@ -75,10 +75,10 @@ fun unify_resolve_tac norms unify rule ctxt i st = Seq.make (fn _ =>
       val lifted_rule = Thm.lift_rule cgoal rule
       val nprems_rule = Thm.nprems_of rule
       val rparams = Term_Util.strip_all (Thm.term_of cgoal) |> fst
-      val (binders, ctxt) = Binders.fix_binders rparams ctxt
+      val (binders, env) = Binders.fix_binders rparams (Envir.empty (Thm.maxidx_of lifted_rule))
       val conclp = (*only unify the conclusion of the rule and the goal*)
         apply2 Logic.strip_assums_concl (Thm.prop_of lifted_rule, Thm.term_of cgoal)
-      val env_thmq = unify binders ctxt conclp (Envir.empty (Thm.maxidx_of lifted_rule))
+      val env_thmq = unify binders ctxt conclp env
       fun rewrite_tac (env, unif_thm) =
         Tactic_Unification.tac_from_env_tac (Tactic_Unification.rewrite_subgoal_eq_concl_env_tac
           (Envir_Normalisation.term_type_norm_of_term_norm (#inst_norm_term_rhs norms))

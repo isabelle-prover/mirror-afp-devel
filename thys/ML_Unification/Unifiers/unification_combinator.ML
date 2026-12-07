@@ -168,9 +168,7 @@ fun fix_matcher match binders ctxt (lhs, rhs) (Envir.Envir {maxidx, tenv, tyenv}
       (restrict (Term.add_tvars lhs []) tyenv, restrict (Term.add_vars lhs []) tenv)
     val ts = Vartab.fold (cons o Logic.mk_type o snd o snd) tyenv_lhs []
       |> Vartab.fold (cons o snd o snd) tenv_lhs
-    val (inst as (instT, _), ctxt) = Variable.set_body true ctxt
-      |> Variable.import_inst true (rhs :: ts)
-      ||> Variable.restore_body ctxt
+    val inst as (instT, _) = Term_Util.fix_vars_inst (rhs :: ts)
     val (fixT, fix) = (Term_Subst.instantiateT instT, Term_Subst.instantiate inst)
     val revert_inst as (revert_instT, revert_inst_vars) = Variable.import_inst_revert inst
     val (revertT, revert) =

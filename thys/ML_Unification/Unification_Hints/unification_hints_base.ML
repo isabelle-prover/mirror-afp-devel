@@ -70,8 +70,8 @@ fun obj_logic_hint_preprocessor eq_eq_meta_eq default_conv ctxt =
       handle Pattern.MATCH => raise CTERM ("eq_eq_meta_eq_conv", [ct])
     fun eq_conv ct = (if can Thm.dest_equals ct then Conv.all_conv
       else eq_eq_meta_eq_conv else_conv default_conv) ct
-    val forall_eq_conv = Conv.params_conv ~1 (K eq_conv)
-  in Conversion_Util.imp_conv (forall_eq_conv ctxt) eq_conv |> Conversion_Util.apply_thm_conv end
+    val forall_eq_conv = CUtil.params_conv ~1 eq_conv
+  in Conversion_Util.imp_conv forall_eq_conv eq_conv |> Conversion_Util.apply_thm_conv end
 
 fun try_hint match norms hint unify binders ctxt (t1, t2) env = Seq.make (fn _ =>
   let
@@ -110,9 +110,12 @@ fun try_hint match norms hint unify binders ctxt (t1, t2) env = Seq.make (fn _ =
         fun unif_prem prem =
           let
             val (params, PQ_prem) = dest_all_equals prem
-            val (binders, ctxt) = Binders.fix_binders params ctxt
-            fun unif_add_result (env, thms) = unify binders ctxt PQ_prem env
-              |> Seq.map (apsnd (fn thm => (binders, thm) :: thms))
+            fun unif_add_result (env, thms) =
+              let val (binders, env) = Binders.fix_binders params env
+              in
+                unify binders ctxt PQ_prem env
+                |> Seq.map (apsnd (fn thm => (binders, thm) :: thms))
+              end
           in Seq.maps unif_add_result end
         (*instantiate the hint with the conclusion's environment before unifying its premises*)
         fun unify_prems (concl_env, concl_thmp) =

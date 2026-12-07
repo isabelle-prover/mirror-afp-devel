@@ -32,6 +32,8 @@ sig
   val map : binding -> ('a option -> 'a option) -> 'a binding_tree -> 'a binding_tree
   (*maps entry and all entries in subtrees*)
   val map_below : binding -> ('a option -> 'a option) -> 'a binding_tree -> 'a binding_tree
+  (*folds over entry and all entries in subtrees*)
+  val fold_below : binding -> ('a -> 'b -> 'b) -> 'a binding_tree -> 'b -> 'b
 
   val join : ('a option * 'a option -> 'a option) -> 'a binding_tree * 'a binding_tree ->
     'a binding_tree
@@ -61,6 +63,7 @@ fun cut binding = HOT.cut (path_of binding)
 fun cut_safe  binding = HOT.cut_safe (path_of binding)
 fun map binding = HOT.map (path_of binding)
 fun map_below binding = HOT.map_below (path_of binding)
+fun fold_below binding = HOT.fold_below (path_of binding)
 val join = HOT.join
 
 fun merge p = join merge_options p

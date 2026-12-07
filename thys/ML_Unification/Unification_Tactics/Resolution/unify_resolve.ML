@@ -127,7 +127,7 @@ fun unify_resolve_tac args chained_facts ctxt i =
                   Thm.pretty_thm ctxt rule
                 ] |> Pretty.string_of);
                 Seq.single (K no_tac))
-            | (false, variants) => Seq.map resolve_tac variants
+            | (false, variants) => Seq.map resolve_tac variants |> General_Util.seq_memo
           val resolve_variant_tacqs = map resolve_variant_tacs rules
         in
           if repeat (*stick to one variant per rule*)

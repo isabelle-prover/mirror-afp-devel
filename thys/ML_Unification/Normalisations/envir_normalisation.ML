@@ -366,32 +366,48 @@ local
       | Beta_Eta_Short => norm_whole true (SOME norm_with_policy)
     end
 
-  fun head_only inst below pending general_norm (env as Envir.Envir {tenv, tyenv,...}) =
-    if not (Vartab.is_empty tyenv) orelse
-      (pending = Instantiate andalso not (Vartab.is_empty tenv) andalso
-        (case inst of No_Inst => false | _ => true))
-    then general_norm env
-    else
-      let
-        fun norm lookup under (t as Var v) = (case lookup v of
-              NONE => raise Same.SAME
-            | SOME u => case inst of
-                Match_Inst _ => changed t (Same.commit (norm (K NONE) under) u)
-              | _ => Same.commit (norm lookup under) u)
-          | norm lookup true (Abs (a, T, b)) = Abs (a, T, norm lookup true b)
-          | norm _ _ (Abs _ $ _) = raise Head_Redex
-          | norm lookup _ (f $ x) = (case norm lookup false f of
-              Abs _ => raise Head_Redex
-            | f' => f' $ x)
-          | norm _ _ _ = raise Same.SAME
-        val lookup = case inst of No_Inst => K NONE | _ => Envir.lookup1 tenv
-      in fn t => norm lookup below t handle Head_Redex => general_norm env t end
+  fun head_only norm_input_types inst below pending general_norm
+    (env as Envir.Envir {tenv, tyenv,...}) =
+    let
+      val no_types = Vartab.is_empty tyenv
+      val no_terms = Vartab.is_empty tenv orelse (case inst of No_Inst => true | _ => false)
+    in
+      if (below andalso not no_types)
+        orelse (pending = Instantiate andalso not (no_types andalso no_terms))
+      then general_norm env
+      else
+        let
+          val normT = if no_types then Same.same else norm_input_types tyenv
+          val (lookup, replacement_normT, reduce) = case inst of
+              No_Inst => (K NONE, normT, true)
+            | Unif_Inst => (if no_types then Envir.lookup1 tenv else Envir.lookup env, normT, true)
+            | Match_Inst norm_replacement_types => (Envir.lookup1 tenv,
+                (case norm_replacement_types of
+                  SOME f => if no_types then Same.same else f tyenv
+                | NONE => Same.same),
+                false)
+          fun beta lookup normT under x body =
+            if reduce then Same.commit (norm lookup normT under) (subst_bound (x, body))
+            else raise Head_Redex
+          and norm lookup normT under (t as Var v) = (case lookup v of
+                NONE => map_aterm_typ_same normT t
+              | SOME u => case inst of
+                  Match_Inst _ => changed t (Same.commit (norm (K NONE) replacement_normT under) u)
+                | _ => Same.commit (norm lookup normT under) u)
+            | norm lookup normT true (Abs (a, T, b)) = Abs (a, T, norm lookup normT true b)
+            | norm lookup normT under (Abs (_, _, body) $ x) = beta lookup normT under x body
+            | norm lookup normT under (f $ x) = (case norm lookup normT false f of
+                Abs (_, _, body) => beta lookup normT under x body
+              | f' => f' $ x)
+            | norm _ normT _ t = map_aterm_typ_same normT t
+        in fn t => norm lookup normT below t handle Head_Redex => general_norm env t end
+    end
 in
 fun gen_norm_term norm_input_types inst reduction =
   let val general_norm = general_norm_term norm_input_types inst reduction
   in case reduction of
-      Weak_Head_Beta p => head_only inst false p general_norm
-    | Head_Beta p => head_only inst true p general_norm
+      Weak_Head_Beta p => head_only norm_input_types inst false p general_norm
+    | Head_Beta p => head_only norm_input_types inst true p general_norm
     | _ => general_norm
   end
 end

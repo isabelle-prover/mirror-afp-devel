@@ -109,12 +109,11 @@ val ALL = 1000
 fun should_log level log_level = level <= log_level andalso level > OFF
 
 type logger_name = bstring
-(*caches the binding's path for fast lookups*)
-datatype logger_binding = Logger_Binding of binding * Binding_Tree.path
+datatype logger_binding = Logger_Binding of serial * binding
 
-fun logger_binding binding = Logger_Binding (binding, Binding_Tree.path_of binding)
-fun binding_of (Logger_Binding (binding, _)) = binding
-fun path_of (Logger_Binding (_, path)) = path
+fun logger_binding binding = Logger_Binding (serial (), binding)
+fun serial_of (Logger_Binding (serial, _)) = serial
+fun binding_of (Logger_Binding (_, binding)) = binding
 
 val root_name = "Root"
 val root = Binding.name root_name |> logger_binding
@@ -166,30 +165,48 @@ fun log_config binding {log_level, output, msg_filter, show_logger} level messag
 
 structure BT = Binding_Tree
 
-val init_tree = BT.insert (binding_of root, default_config) BT.empty
+val init_tree = (BT.insert (binding_of root, serial_of root) BT.empty,
+  Inttab.make [(serial_of root, default_config)])
 
+(*bindings of the loggers with their serials and configurations indexed by serials*)
 structure Logger_Data = Generic_Data(
-  type T = logger_config BT.binding_tree
+  type T = serial BT.binding_tree * logger_config Inttab.table
   val empty = init_tree
-  val merge = BT.merge
+  fun merge ((bindings1, configs1), (bindings2, configs2)) =
+    (BT.merge (bindings1, bindings2), Inttab.merge (K true) (configs1, configs2))
 )
 
-fun lookup_logger binding = Logger_Data.get #> (fn bt => BT.lookup_path bt (path_of binding))
-fun insert_logger bcp context =
-  (Logger_Data.map (apfst binding_of bcp |> BT.insert) context)
+fun lookup_logger binding = Logger_Data.get #> snd #> (fn configs =>
+  Inttab.lookup configs (serial_of binding))
+
+local fun insert_logger_raw (binding, config) (bindings, configs) =
+  (BT.insert (binding_of binding, serial_of binding) bindings,
+  Inttab.update_new (serial_of binding, config) configs)
+in
+fun insert_logger bcp context = Logger_Data.map (insert_logger_raw bcp) context
   handle (exn as BT.INSERT) => (warning (Pretty.block [
       Pretty.str "Logger ",
       pretty_binding (fst bcp),
       Pretty.str " already added."
     ] |> Pretty.string_of);
     Exn.reraise exn)
+fun insert_logger_safe bcp = Logger_Data.map (fn data => insert_logger_raw bcp data
+  handle BT.INSERT => data)
+end
 
-fun insert_logger_safe bcp = Logger_Data.map (apfst binding_of bcp |> BT.insert_safe)
-fun delete_logger binding = Logger_Data.map (BT.delete_safe (binding_of binding))
-fun cut_loggers binding = Logger_Data.map (BT.cut_safe (binding_of binding))
+fun delete_logger binding = Logger_Data.map (fn data as (bindings, configs) =>
+  case BT.lookup bindings (binding_of binding) of
+    SOME serial => (BT.delete_safe (binding_of binding) bindings, Inttab.delete_safe serial configs)
+  | NONE => data)
+fun cut_loggers binding = Logger_Data.map (fn data as (bindings, configs) =>
+  (BT.cut (binding_of binding) bindings,
+    BT.fold_below (binding_of binding) Inttab.delete_safe bindings configs)
+  handle BT.DELETE => data)
 
-fun set_logger binding f = Logger_Data.map (BT.map (binding_of binding) (Option.map f))
-fun set_loggers binding f = Logger_Data.map (BT.map_below (binding_of binding) (Option.map f))
+fun set_logger binding f = Logger_Data.map (apsnd (Inttab.map_entry (serial_of binding) f))
+fun set_loggers binding f = Logger_Data.map (fn (bindings, configs) =>
+  (bindings, BT.fold_below (binding_of binding) (fn serial => Inttab.map_entry serial f) bindings
+    configs))
 
 fun set_output binding = set_logger binding o set_config_output
 fun set_outputs binding = set_loggers binding o set_config_output
@@ -215,7 +232,7 @@ fun log binding log_level ctxt message_f =
           Pretty.block (map Pretty.str ["Passed message: ", message_f ()])
         ] |> Pretty.block |> Pretty.string_of
       in
-        if binding = root
+        if serial_of binding = serial_of root
         then default_output WARN (warn_msg ())
         else log root WARN ctxt warn_msg
       end

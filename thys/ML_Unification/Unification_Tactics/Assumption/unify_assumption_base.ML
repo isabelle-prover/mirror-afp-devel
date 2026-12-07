@@ -18,73 +18,86 @@ struct
 
 val logger = Logger.setup_new_logger Unification_Base.logger "Unify_Assumption_Base"
 
-structure UBase = Unification_Base
+structure CU = Conversion_Util
 
 local
+fun protected_meta_allE ctxt n =
+  let
+    val suffix = suffix o string_of_int
+    val (Pn, Wn) = ("P", "W")
+    val ((ysN, ysT), ys) = map_range (fn i => Free (suffix i "y", TFree (suffix i "'a", []))) n
+      |> `(map_split dest_Free)
+    val P = list_comb (Free (Pn, ysT ---> propT), ys)
+    val cterm_of = Thm.cterm_of ctxt
+    val (major, minor) = apply2 cterm_of (fold_rev Logic.all ys P,
+      Logic.mk_implies (Logic.protect P, Free (Wn, propT)))
+  in
+    fold (cterm_of #> Thm.forall_elim) ys (Thm.assume major)
+    |> CU.apply_thm_conv CU.protect_conv
+    |> Thm.implies_elim (Thm.assume minor)
+    |> Drule.implies_intr_list [major, minor]
+    |> Thm.generalize (apply2 Names.make_set (map (dest_TFree #> fst) ysT, Pn :: Wn :: ysN)) 0
+  end
 
-fun unify_assumption norms unify ctxt i state =
-  case try (Term_Util.nth_subgoal i) state of
+fun unify_assumption norms unify ctxt i state = case try (Term_Util.nth_subgoal i) state of
     NONE => Seq.empty
   | SOME goal =>
     let
       val (rparams, body) = Term_Util.strip_all goal
-      val (prems, concl) = Logic.strip_horn body
+      val prems = Logic.strip_imp_prems body
       val nprems = length prems
-      val (binders, unif_ctxt) = Binders.fix_binders rparams ctxt
-      val maxidx = Thm.maxidx_of state
-      val bounds = map Bound (length rparams - 1 downto 0)
-      val params_Ts = Binders.binder_types binders |> rev
-      val protected_concl = Logic.protect concl
-      fun protect_suffix n = if n = nprems then protected_concl
-        else Logic.protect (funpow n (Logic.dest_implies #> snd) body)
-      fun close_subgoal state (env, eq_thm) =
-        (*rewrite conclusion to match the premise*)
-        Tactic_Unification.tac_from_env_tac (Tactic_Unification.rewrite_subgoal_eq_concl_env_tac
-          (#inst_norm_params norms)
-          (Unification_Util.inst_norm_subgoal (#inst_thm norms) (#conv norms))
-          (#inst_norm_unif_thm norms)
-          binders eq_thm ctxt i) env state
-        |> Seq.maps (eq_assume_tac i)
-      fun unify_prem (k, prem) =
+      fun protect_suffix n = Logic.protect (funpow n (Logic.dest_implies #> snd) body)
+      fun goal_conv conv = CU.apply_subgoal_conv (CU.params_conv ~1 conv) i
+      fun unify_close rparams tp maxidx state =
+        let val (binders, env) = Binders.fix_binders rparams (Envir.empty maxidx)
+        in
+          unify binders ctxt tp env
+          |> Seq.maps (fn (env, eq_thm) => Tactic_Unification.tac_from_env_tac
+            (Tactic_Unification.rewrite_subgoal_eq_concl_env_tac (#inst_norm_params norms)
+              (Unification_Util.inst_norm_subgoal (#inst_thm norms) (#conv norms))
+              (#inst_norm_unif_thm norms) binders eq_thm ctxt i) env (Lazy.force state))
+          |> Seq.maps (eq_assume_tac i)
+        end
+      fun unify_prem k prem =
         let
           val (yparams, prem_body) = Term_Util.strip_all prem
           val nasms = nprems - Logic.count_prems prem_body
         in
           if nasms < k then Seq.empty
+          else if null yparams then unify_close rparams (Logic.protect prem, protect_suffix nasms)
+            (Thm.maxidx_of state) (Lazy.lazy (fn _ => goal_conv
+              (Conv.concl_conv (k - 1) (Conv.implies_conv CU.protect_conv
+                (Conv.concl_conv (nasms - k) CU.protect_conv))) state))
           else
             let
-              val (yvars, maxidx') =
-                fold_map (fn (y, T) => Term_Util.fresh_var y (params_Ts ---> T)) yparams maxidx
-              val prem = Logic.protect
-                (Term.subst_bounds (map (fn y => list_comb (y, bounds)) yvars, prem_body))
-              val concl = protect_suffix nasms
-              val prepared_state = Lazy.lazy (fn _ => if null yparams
-                then Conversion_Util.apply_subgoal_conv (Conv.params_conv ~1 (K (Conv.concl_conv (k - 1)
-                  (Conv.implies_conv Conversion_Util.protect_conv
-                    (Conv.concl_conv (nasms - k) Conversion_Util.protect_conv)))) ctxt) i state
-                else Tactic_Util.focus_suffices (Logic.mk_implies (prem, concl))
-                  (fn {context, params, concl, schematics, ...} => fn asm =>
-                    let
-                      val cprems = Drule.strip_imp_prems concl
-                      val ps = map snd params
-                      val witness = Thm.cterm_of context #> Thm.instantiate_cterm schematics
-                        #> (fn cy => Drule.list_comb (cy, ps))
-                    in
-                      Thm.assume (nth cprems (k - 1))
-                      |> Drule.forall_elim_list (map witness (rev yvars))
-                      |> Thm_Util.protect
-                      |> Thm.implies_elim asm
-                      |> Goal.conclude
-                      |> Drule.implies_intr_list (take nasms cprems)
-                    end)
-                  ctxt i state)
+              val state = goal_conv (Conv.concl_conv nasms CU.protect_conv) state
+                |> Thm.rotate_rule (k - 1) i
+              val rule = protected_meta_allE ctxt (length yparams)
+                |> Thm.lift_rule (Thm.cprem_of state i)
+              val ((P, PT), (W, _)) = apply2 (Term.head_of #> dest_Var)
+                (Thm.major_prem_of rule, Logic.strip_assums_concl (Thm.concl_of rule))
+              val instT = map2 (fn T => fn (_, U) => (dest_TVar T, Thm.ctyp_of ctxt U))
+                  (drop (length rparams) (binder_types PT)) (rev yparams)
+                |> TVars.make
+              val inst = [(P, fold Term.abs (yparams @ rparams) prem_body),
+                  (W, fold Term.abs rparams (protect_suffix nasms))]
+                |> map (fn (x, t) => Thm.cterm_of ctxt t |> `Thm.typ_of_cterm |>> pair x)
+                |> Vars.make
             in
-              unify binders unif_ctxt (prem, concl) (Envir.empty maxidx')
-              |> Seq.maps (fn res => close_subgoal (Lazy.force prepared_state) res)
-              |> Seq.map (pair k)
+              SINGLE (Thm.bicompose (SOME ctxt) {flatten = true, match = true, incremented = true}
+                (true, Thm.instantiate_beta (instT, inst) rule, 2) i) state
+              |> the |> (fn state =>
+                let val (rparams, (prems, concl)) = Term_Util.strip_nth_subgoal i state
+                in
+                  unify_close rparams (List.last prems, concl) (Thm.maxidx_of state)
+                    (Lazy.value state)
+                end)
             end
         end
-    in tag_list 1 prems |> Seq.of_list |> Seq.maps unify_prem end
+    in
+      tag_list 1 prems |> Seq.of_list
+      |> Seq.maps (fn (k, prem) => unify_prem k prem |> Seq.map (pair k))
+    end
 in
 
 fun unify_assumption_tac_index norms unify ctxt i state = Seq.make (fn _ =>

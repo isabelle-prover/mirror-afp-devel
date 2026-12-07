@@ -118,11 +118,11 @@ fun cases_pattern_tac simp match opt_rule patterns facts ctxt =
       val params = Logic.strip_params subgoal
       val (paramTs, (binders, nbinders)) = fold_map
         (fn p => fn (rev_ps, i) => (snd p, (p :: rev_ps, i + 1))) params ([], 0)
-      val (binders, ctxt) = Binders.fix_binders binders ctxt
       val prepare_pattern = Logic.incr_indexes (paramTs, Thm.maxidx_of st + 1)
       val patterns = patterns
         |> map (Option.map (fn (p, no_ps) => (prepare_pattern p, map prepare_pattern no_ps)))
-      fun matches (p, t) = match binders ctxt (p, t) (Unification_Util.empty_envir (p, t))
+      fun matches (p, t) = Unification_Util.empty_envir (p, t)
+        |> Binders.fix_binders binders |-> (fn binders => match binders ctxt (p, t))
       fun select (p, no_ps) (t, _) = not (loose_bvar (t, nbinders)) andalso matches (p, t)
         andalso forall (fn p => not (matches (p, t))) no_ps
       val ps = map (Option.map select) patterns

@@ -148,7 +148,8 @@ fun pure x = A.pure (Seq.single x)
 
 local structure A = \<^eval>\<open>sfx_ParaT_nargs "Applicative"\<close>(A); open A
 in
-fun f <*> x = A.<*> (A.map (fn f => fn x => Seq.maps (fn f => Seq.map f x) f) f, x)
+fun f <*> x = A.<*> (A.map (fn f => fn x =>
+  let val x = General_Util.seq_memo x in Seq.maps (fn f => Seq.map f x) f end) f, x)
 end
 end
 
@@ -195,7 +196,7 @@ open F
 
 val pure = Seq.single
 
-fun f <*> x = Seq.maps (fn f => map f x) f
+fun f <*> x = let val x = General_Util.seq_memo x in Seq.maps (fn f => map f x) f end
 fun bind x f = Seq.maps f x
 end
 

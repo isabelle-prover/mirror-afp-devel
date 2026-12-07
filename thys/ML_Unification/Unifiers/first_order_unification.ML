@@ -141,9 +141,13 @@ fun e_unify unify_theory binders ctxt st env = Seq.make (fn _ =>
                   Util.pretty_unif_problem binders ctxt (norm_st env st)
                 ] |> Pretty.string_of);
                 raise FALLBACK)
-              val check = Util.norm_check {beta = false, occurs = SOME x, bounds = SOME []} env
-              val t = Same.commit check t
-                handle Util.OCCURS => fail "occurs check" | Util.OPEN => fail "open term"
+              val t = if is_Var t
+                then Same.commit (Util.norm_check {beta = false, occurs = SOME x,
+                  bounds = SOME []} env) t
+                  handle Util.OCCURS => fail "occurs check" | Util.OPEN => fail "open term"
+                else if Util.occurs x env t then fail "occurs check"
+                else if Term.is_open t then fail "open term"
+                else t
             (*Envir.vupdate does not assign x to itself*)
             in Seq.single (Envir.vupdate ((x, Tx), t) env, reflexive ctxt env t) end)
       | (_, Var _) => Comb.flip_unifier unif binders ctxt st env

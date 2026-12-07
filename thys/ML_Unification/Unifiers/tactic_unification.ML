@@ -83,7 +83,7 @@ val finish_subgoal_concl_env_tac = subgoal_concl_env_tac I Thm_Util.subgoal_thm_
 fun unify_eq_env_tac norms unify binders ctxt i (env, state) =
   case try (Term_Util.strip_nth_subgoal i #> apsnd (snd #> Logic.dest_equals)) state of
     NONE => Seq.empty
-  | SOME (params, tp) => let val (subgoal_binders, ctxt) = Binders.fix_binders params ctxt
+  | SOME (params, tp) => let val (subgoal_binders, env) = Binders.fix_binders params env
       in
         unify (Binders.add_binders subgoal_binders binders) ctxt tp env
         |> Seq.maps (fn (env, thm) => finish_subgoal_concl_env_tac (#inst_norm_params norms)

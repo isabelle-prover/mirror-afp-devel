@@ -11,10 +11,6 @@ begin
 paragraph \<open>Summary\<close>
 text \<open>Utilities for tactics.\<close>
 
-lemma meta_imp_trans:
-  assumes ab: "PROP A \<Longrightarrow> PROP B" and bc: "PROP B \<Longrightarrow> PROP C" and a: "PROP A"
-  shows "PROP C" by (rule bc[OF ab[OF a]])
-
 ML_file\<open>tactic_util.ML\<close>
 ML\<open>
 (*Isabelle's default ORELSE in tactical.ML is not lazy; we patch this behaviour here.*)

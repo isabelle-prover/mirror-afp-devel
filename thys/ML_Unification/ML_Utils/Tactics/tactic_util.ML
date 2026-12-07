@@ -43,8 +43,6 @@ sig
   val CSUBGOAL : (cterm -> int -> thm -> 'a Seq.seq) -> int -> thm -> 'a  Seq.seq
   val SUBGOAL : (term -> int -> thm -> 'a Seq.seq) -> int -> thm -> 'a  Seq.seq
   val CSUBGOAL_DATA : (cterm -> 'a) -> ('a -> int -> thm -> 'b Seq.seq) -> int -> thm -> 'b Seq.seq
-  val CSUBGOAL_STRIPPED : (cterm Binders.binders * (cterm list * cterm) -> 'a) ->
-    ('a -> int -> thm -> 'b Seq.seq) -> int -> thm -> 'b Seq.seq
   val SUBGOAL_DATA : (term -> 'a) -> ('a -> int -> thm -> 'b Seq.seq) -> int -> thm -> 'b Seq.seq
   val SUBGOAL_STRIPPED : (Term_Util.subgoal -> 'a) -> ('a -> int -> thm -> 'b Seq.seq) ->
     int -> thm -> 'b Seq.seq
@@ -58,10 +56,6 @@ sig
   val set_kernel_ho_unif_bound : int -> Proof.context -> Proof.context
   val silence_kernel_ho_bound_exceeded : Proof.context -> Proof.context
   val FLEX_PAIRS_UNCHANGED : tactic -> tactic
-
-  (*nth_eq_assume_tac n i solves ith subgoal by assumption, without unification,
-    preferring premise n*)
-  val nth_eq_assume_tac : int -> int -> tactic
 
   (*resolution without lifting of premises and parameters*)
   val no_lift_biresolve_tac : bool -> thm -> int -> Proof.context -> int -> tactic
@@ -85,9 +79,6 @@ sig
   (*focus_prems_tac and then deletes all focused premises*)
   val focus_delete_prems_tac : int list -> (Subgoal.focus -> int -> tactic) ->
     Proof.context -> int -> tactic
-  (*reduce subgoal \<And>x. G to \<And>x. body', where loose bounds in body' refer to x.
-  prove derives G from body' with x and the schematic variables of both goals fixed*)
-  val focus_suffices : term -> (Subgoal.focus -> thm -> thm) -> Proof.context -> int -> thm -> thm
 
   (*apply tactic to the specified subgoal, where the state is given as a cterm*)
   val apply_tac : (int -> tactic) -> int -> cterm -> thm Seq.seq
@@ -146,7 +137,6 @@ fun CSUBGOAL goalfun i st = case SOME (Thm.cprem_of st i) handle THM _ => NONE o
 fun SUBGOAL goalfun = CSUBGOAL (Thm.term_of #> goalfun)
 
 fun CSUBGOAL_DATA f tac = CSUBGOAL (tac o f)
-fun CSUBGOAL_STRIPPED f = CSUBGOAL_DATA (f o Term_Util.strip_csubgoal)
 fun SUBGOAL_DATA f tac = SUBGOAL (tac o f)
 fun SUBGOAL_STRIPPED f = SUBGOAL_DATA (f o Term_Util.strip_subgoal)
 
@@ -167,9 +157,6 @@ fun FLEX_PAIRS_UNCHANGED tac state =
     #> eq_list (eq_pair (op aconv) (op aconv))
   in tac state |> Seq.filter eq_flexps end
 
-fun nth_eq_assume_tac n = if n < 1 then K no_tac
-  else rotate_tac (n - 1) THEN' eq_assume_tac
-
 (*resolution*)
 fun no_lift_biresolve_tac eres brule nsubgoals ctxt =
   Thm.bicompose (SOME ctxt) {flatten = true, match = false, incremented = true}
@@ -181,36 +168,22 @@ val no_lift_eresolve_tac = no_lift_biresolve_tac true
 
 fun rewrite_subgoal_tac eq_thm = CONVERSION (K (Thm.symmetric eq_thm))
 
-fun protect_tac n ctxt =
-  let fun protect cbinders (cprems, cconcl) i =
-    let val nprems = length cprems
-    in
-      if nprems < n then
-        (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
-          Pretty.str "Not enough premises to protect. Given number: ",
-          Pretty.str (string_of_int n),
-          Pretty.str ". But there are only ",
-          Pretty.str (string_of_int nprems),
-          Pretty.str " premise(s) in subgoal ",
-          Pretty.str (string_of_int i),
-          Pretty.str ": ",
-          Logic.close_prop (map (apfst fst o apsnd Thm.term_of) cbinders) (map Thm.term_of cprems)
-            (Thm.term_of cconcl) |> Syntax.pretty_term ctxt
-        ] |> Pretty.string_of);
-        no_tac)
-      else
-        let
-          val (cprems_unprotected, cconcl_protected) = chop n cprems
-            ||> Drule.list_implies o rpair cconcl
-        in
-          @{thm Pure.prop_def}
-          |> Thm.instantiate' [] [SOME cconcl_protected]
-          |> Thm_Util.eq_subgoal_from_eq_concl cbinders cprems_unprotected ctxt
-          |> Option.map (fn protected_eq_thm => rewrite_subgoal_tac protected_eq_thm i)
-          |> the_default no_tac
-        end
-    end
-  in if n < 0 then K no_tac else CSUBGOAL_STRIPPED I (uncurry protect) end
+fun protect_tac n ctxt = if n < 0 then K no_tac
+  else SUBGOAL_STRIPPED (length o fst o snd) (fn nprems => fn i => fn state =>
+    if nprems < n then
+      (@{log Logger.WARN} ctxt (fn _ => Pretty.block [
+        Pretty.str "Not enough premises to protect. Given number: ",
+        Pretty.str (string_of_int n),
+        Pretty.str ". But there are only ",
+        Pretty.str (string_of_int nprems),
+        Pretty.str " premise(s) in subgoal ",
+        Pretty.str (string_of_int i),
+        Pretty.str ": ",
+        Thm_Util.pretty_nth_subgoal ctxt i state
+      ] |> Pretty.string_of);
+      Seq.empty)
+    else CONVERSION (Conversion_Util.params_conv ~1
+      (Conv.concl_conv n Conversion_Util.protect_conv)) i state)
 
 fun unprotect_tac ctxt = match_tac ctxt [Drule.protectI]
 
@@ -220,7 +193,7 @@ fun protected_tac n tac ctxt =
   THEN_ALL_NEW (unprotect_tac ctxt)
 
 fun focus_prems_tac is tac ctxt =
-  CONVERSION (Conv.params_conv ~1 (K (Conversion_Util.move_prems_to_front_conv is)) ctxt)
+  CONVERSION (Conversion_Util.params_conv ~1 (Conversion_Util.move_prems_to_front_conv is))
   THEN' protect_tac (length is) ctxt
   THEN' FOCUS_PREMS' (fn {context=ctxt, params=params, prems=prems,
     asms=asms, schematics=schematics, concl=concl} => unprotect_tac ctxt
@@ -231,36 +204,6 @@ fun focus_prems_tac is tac ctxt =
 fun focus_delete_prems_tac is tac ctxt =
   focus_prems_tac is tac ctxt
   THEN_ALL_NEW thin_tacs (1 upto length is)
-
-fun focus_suffices body' prove ctxt i state =
-  let
-    val goal = Term_Util.nth_subgoal i state
-    val goal' = Logic.list_all (Term.strip_all_vars goal, body')
-    val ts = [goal', goal]
-    val (inst as (instT, insts), ctxt1) = fold Variable.declare_term ts ctxt
-      |> Variable.import_inst true ts
-    val cert = Term_Subst.instantiate inst #> Thm.cterm_of ctxt1
-    val cgoal' = cert goal'
-    val ((params, concl), ctxt2) = Variable.focus_cterm NONE (cert goal) ctxt1
-    val ps = map snd params
-    val focus = {context = ctxt2, params = params, prems = [], asms = [], concl = concl,
-      schematics = (TVars.map (K (Thm.ctyp_of ctxt1)) instT,
-        Vars.map (K (Thm.cterm_of ctxt1)) insts)}
-    val (instT', inst') = Variable.import_inst_revert inst
-    fun replace rule st =
-      let
-        val (old_goal, rest) = Thm.dest_implies (Thm.cprop_of st)
-        val trans = Thm.instantiate' [] (map SOME [Thm.cprem_of rule 1, old_goal, rest])
-          @{thm meta_imp_trans}
-      in Drule.implies_elim_list trans [rule, st] end
-  in
-    prove focus (Drule.forall_elim_list ps (Thm.assume cgoal'))
-    |> Drule.forall_intr_list ps
-    |> Thm.implies_intr cgoal'
-    |> Thm.instantiate_frees (TFrees.map (K (Thm.ctyp_of ctxt)) instT',
-      Frees.map (K (Thm.cterm_of ctxt)) inst')
-    |> (fn rule => Drule.with_subgoal i (replace rule) state)
-  end
 
 fun apply_tac tac i = Seq.single #> Seq.map Goal.init #> Seq.maps (tac i) #> Seq.map Goal.conclude
 

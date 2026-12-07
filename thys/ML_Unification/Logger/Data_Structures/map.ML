@@ -14,6 +14,7 @@ sig
   val lookup: 'a map -> key -> 'a option
 
   val map : (key -> 'a -> 'b) -> 'a map -> 'b map
+  val fold : (key * 'a -> 'b -> 'b) -> 'a map -> 'b -> 'b
 
   (*returns the map unchanged if the entry is not found*)
   val map_entry : key -> ('a -> 'a) -> 'a map -> 'a map
@@ -35,6 +36,7 @@ val is_empty = T.is_empty
 val lookup = T.lookup
 
 val map = T.map
+val fold = T.fold
 
 val map_entry = T.map_entry
 val map_default = T.map_default

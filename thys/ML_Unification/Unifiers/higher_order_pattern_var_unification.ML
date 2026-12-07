@@ -52,8 +52,9 @@ fun e_unify unif_theory binders ctxt (st as (s, t)) env = Seq.make (fn _ =>
         (head as Var (x, _), args) =>
           (let
             val bs = HOP.distinct_bounds_unif env args
-            val t = Same.commit
-              (Util.norm_check {beta = true, occurs = SOME x, bounds = SOME bs} env) t
+            val t = if not (Util.occurs x env t) andalso subset (op =) (loose_bnos t, bs) then t
+              else Same.commit
+                (Util.norm_check {beta = true, occurs = SOME x, bounds = SOME bs} env) t
           in
             if (case t of Var (y, _) => x = y | _ => false) then NONE
             else SOME (list_comb (head, map Bound bs), t)

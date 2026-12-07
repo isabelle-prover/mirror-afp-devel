@@ -241,10 +241,10 @@ fun prepare_patterns match inst_patterns arbitrary_pattern ctxt i st =
     val subgoal = Thm.prem_of st i
     val params = Logic.strip_params subgoal
     val (paramTs, binders) = fold_map (fn p => fn rev_ps => (snd p, p :: rev_ps)) params []
-    val (binders, ctxt) = Binders.fix_binders binders ctxt
     val prepare_pattern = Logic.incr_indexes (paramTs, Thm.maxidx_of st + 1)
     fun prepare_entry (ps, no_ps) = (map prepare_pattern ps, map prepare_pattern no_ps)
-    fun matches (p, t) = match binders ctxt (p, t) (Unification_Util.empty_envir (p, t))
+    fun matches (p, t) = Unification_Util.empty_envir (p, t)
+      |> Binders.fix_binders binders |-> (fn binders => match binders ctxt (p, t))
     fun matches_pattern (ps, no_ps) t = exists (fn p => (matches (p, t))) ps
       andalso forall (fn p => not (matches (p, t))) no_ps
     fun inst_select p (t, _) = not (Term.is_open t) andalso not (exists_subterm is_Var t)
