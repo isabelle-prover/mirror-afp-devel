@@ -25,7 +25,7 @@ fun blast_tac f_timeout args ctxt i state =
   let val timeout = the_default 0.0 (PA.get_timeout_safe args)
   in
     Seq.make (fn _ => Blast.depth_tac ctxt (PA.get_depth args) i state |> Seq.pull)
-    |> General_Util.seq_with_timeout' false f_timeout (seconds timeout)
+    |> General_Util.seq_with_timeout' true f_timeout (seconds timeout)
   end
 
 val arg_parsers = {

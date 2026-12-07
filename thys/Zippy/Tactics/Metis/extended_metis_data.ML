@@ -38,7 +38,7 @@ fun metis_tac f_timeout args ctxt i state =
   in
     Seq.make (fn _ =>
       SELECT_GOAL (PARALLEL_CHOICE (List.map mk_tac (PA.get_runs args))) i state |> Seq.pull)
-    |> General_Util.seq_with_timeout' false f_timeout (seconds timeout)
+    |> General_Util.seq_with_timeout' true f_timeout (seconds timeout)
   end
 
 val parse_run = Scan.lift Metis_Tactic.parse_metis_options

@@ -29,7 +29,7 @@ fun wrap_simp_tac f_timeout tac args ctxt i state =
       |> the_default ctxt
   in
     Seq.make (fn _ => tac ctxt i state |> Seq.pull)
-    |> General_Util.seq_with_timeout' false f_timeout (seconds timeout)
+    |> General_Util.seq_with_timeout' true f_timeout (seconds timeout)
   end
 
 val arg_parsers = {
