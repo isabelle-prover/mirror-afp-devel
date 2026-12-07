@@ -87,7 +87,6 @@ lemma m_step_buffered_lift_to_tape_general:
     and pos_bp pos_bp' :: "nat \<Rightarrow> bp"
     and pos_n :: "nat \<Rightarrow> nat"
   assumes vM:        "valid_ktm M"
-      and lu:        "le_unique M"
       and cM_valid:  "valid_config_ktm M cM"
       and step:      "((q, blocks, pos_bp), (q', blocks', pos_bp'))
                          \<in> m_step_buffered m M"
@@ -96,9 +95,6 @@ lemma m_step_buffered_lift_to_tape_general:
                             (ktc_tape cM k) (ktc_pos cM k)
                             (pos_bp k) (blocks k) (pos_n k)
                             (le_ktm M)"
-      and bp_lt:     "\<forall>k. bp_linear m (pos_bp k)
-                              < 3 * m - 1"
-      and bp_pos:    "\<forall>k. 0 < bp_linear m (pos_bp k)"
       and no_le:     "\<forall>k<k_ktm M. (pos_n k = 0
                               \<longrightarrow> (\<forall>i. 0 < i
                                           \<and> i \<le> m
@@ -200,8 +196,6 @@ proof -
     have wi_gen_k: "ae_window_invariant_general m
         (ts_pre k) (n_pre k) (pos_bp k) (blocks k) (pos_n k) (le_ktm M)"
       using window klt tp_eq ps_eq by simp
-    have bp_lt_k:  "bp_linear m (pos_bp k) < 3 * ?c - 1" using bp_lt by blast
-    have bp_pos_k: "0 < bp_linear m (pos_bp k)" using bp_pos by blast
     \<comment> \<open>LE-discipline side conditions, derived from
       \<open>valid_ktm M\<close>; used in \<open>le0\<close> and \<open>le1\<close>
       branches.\<close>
@@ -212,13 +206,6 @@ proof -
       have a_LE: "a k = le_ktm M" using read_a_k LE by simp
       show "a' k = le_ktm M \<and> d k \<in> {MoveN, MoveR}"
         by (rule valid_ktm_deltaLE[OF vM delta_mem a_LE])
-    qed
-    have a_not_le_k: "ts_pre k (n_pre k) \<noteq> le_ktm M \<Longrightarrow> a' k \<noteq> le_ktm M"
-    proof
-      assume nLE: "ts_pre k (n_pre k) \<noteq> le_ktm M" and LE': "a' k = le_ktm M"
-      have a_LE: "a k = le_ktm M"
-        by (rule valid_ktm_deltaLE_no_write[OF lu delta_mem LE'])
-      from a_LE read_a_k nLE show False by simp
     qed
     \<comment> \<open>Dispatch on \<open>pos_n k\<close> regime.\<close>
     consider (steady) "pos_n k \<ge> 2" | (le1) "pos_n k = 1" | (le0) "pos_n k = 0"
@@ -285,9 +272,6 @@ proof -
                       (pos_bp k) (blocks k) (le_ktm M)"
         using wi_gen_k le0
         unfolding ae_window_invariant_general_def by simp
-      have no_le_win_k: "\<forall>i. 0 < i \<and> i \<le> ?c
-                                \<longrightarrow> ts_pre k i \<noteq> le_ktm M"
-        using no_le klt le0 tp_eq by simp
       have wi_post: "ae_window_invariant_le0 m
                         ((ts_pre k)(n_pre k := a' k))
                         (go_move (d k) (n_pre k))
@@ -637,8 +621,7 @@ next
                     (ktc_tape cM_n k) (ktc_pos cM_n k)
                     (end_pos_n k) (buf_n k) (pos k) (le_ktm M))"
     using m_step_buffered_lift_to_tape_general
-            [OF vM lu cM_n'_valid last_step st_n' window_n' bp_lt_n' bp_pos_n'
-                no_le_step2a] by blast
+            [OF vM cM_n'_valid last_step st_n' window_n' no_le_step2a] by blast
   have step_one:  "(cM_n', cM_n) \<in> ktm_step (delta_ktm M)"
     using step_extracted by simp
   have st_n_eq:   "ktc_state cM_n = qM_n"
@@ -821,9 +804,7 @@ next
     block is unchanged), giving \<open>fst (buf_n k) = fst (buf_n' k)\<close>;
     apply the IH (\<open>left_n'\<close>).\<close>
   from last_step obtain a_buf a'_buf d_buf where
-      delta_buf: "(qM_n', a_buf, qM_n, a'_buf, d_buf) \<in> delta_ktm M"
-    and read_buf: "\<forall>k. a_buf k = read_bp (buf_n' k) (end_pos_n' k)"
-    and write_buf: "\<forall>k. buf_n k
+      write_buf: "\<forall>k. buf_n k
                             = write_bp (buf_n' k) (end_pos_n' k) (a'_buf k)"
     and adv_buf: "\<forall>k. bp_advance_le m (le_ktm M) (a_buf k)
                               (end_pos_n' k) (d_buf k)
@@ -1006,20 +987,6 @@ lemma m_steps_buffered_lift_to_tape:
     and "\<forall>k<k_ktm M. ae_window_invariant_general m
                 (ktc_tape cM_end k) (ktc_pos cM_end k)
                 (end_pos_bp k) (buf_end k) (pos k) (le_ktm M)"
-    and "\<forall>k. (pos k = 0
-                 \<longrightarrow> (\<forall>i. i < m
-                           \<longrightarrow> ktc_tape cM_end k (Suc i) \<noteq> le_ktm M))
-              \<and> (pos k = 1
-                   \<longrightarrow> (\<forall>i. i < 2 * m
-                             \<longrightarrow> ktc_tape cM_end k (Suc i) \<noteq> le_ktm M))
-              \<and> (pos k \<ge> 2
-                   \<longrightarrow> (\<forall>i. i < 3 * m
-                             \<longrightarrow> ktc_tape cM_end k
-                                   ((pos k - 2) * m
-                                     + 1 + i)
-                                 \<noteq> le_ktm M))"
-    and "\<forall>k<k_ktm M. pos k = 0
-                \<longrightarrow> fst (buf_end k) \<noteq> LE_block m (le_ktm M)"
 proof -
   \<comment> \<open>Unfold \<open>m_steps_buffered\<close>'s existential.\<close>
   from steps obtain n where
@@ -1042,28 +1009,12 @@ proof -
         "\<forall>k<k_ktm M. ae_window_invariant_general m
                 (ktc_tape cM_end k) (ktc_pos cM_end k)
                 (end_pos_bp k) (buf_end k) (pos k) (le_ktm M)"
-    and no_le_n:
-        "\<forall>k. (pos k = 0
-                 \<longrightarrow> (\<forall>i. i < m
-                            \<longrightarrow> ktc_tape cM_end k (Suc i) \<noteq> le_ktm M))
-              \<and> (pos k = 1
-                   \<longrightarrow> (\<forall>i. i < 2 * m
-                              \<longrightarrow> ktc_tape cM_end k (Suc i) \<noteq> le_ktm M))
-              \<and> (pos k \<ge> 2
-                   \<longrightarrow> (\<forall>i. i < 3 * m
-                              \<longrightarrow> ktc_tape cM_end k
-                                    ((pos k - 2) * m
-                                      + 1 + i)
-                                  \<noteq> le_ktm M))"
-    and left_n:
-        "\<forall>k<k_ktm M. pos k = 0 \<longrightarrow> fst (buf_end k) \<noteq> LE_block m (le_ktm M)"
     by blast
   have halt_or_full_substrate:
       "n = m \<or> ktc_state cM_end \<in> {t_ktm M, r_ktm M}"
     using halt_or_full st_eq_n by simp
   show ?thesis
-    by (rule that[OF trace_n n_bnd halt_or_full_substrate
-                       st_eq_n window_n no_le_n left_n])
+    by (rule that[OF trace_n n_bnd halt_or_full_substrate st_eq_n window_n])
 qed
 
 
@@ -1099,17 +1050,6 @@ lemma ae_step_ss4_ss5_destruct_to_buffered:
                               else init_dest k, SS5)"
     and "buf' = (\<lambda>k. if k < k_ktm M then bufC k
                        else init_buffer m (le_ktm M) k)"
-    and "ktc_tape c' = ts"
-    and "ktc_pos c'
-           = (\<lambda>k. go_move (if k < k_ktm M
-                            then (if ts k (n k) = LE_block m (le_ktm M)
-                                    then MoveN else MoveL)
-                            else MoveN)
-                         (n k))"
-    and "q \<in> Q_ktm M"
-    and "q \<noteq> t_ktm M"
-    and "q \<noteq> r_ktm M"
-    and "\<forall>j\<ge>k_ktm M. ts j (n j) = bl_block m (bl_ktm M)"
     and "((q, \<lambda>k. (fst (buf k),
                     if k < k_ktm M then fst (snd (buf k)) else ts k (n k),
                     ts k (n k)),
@@ -1127,11 +1067,6 @@ proof -
                   buf_full end_pos bufC
     where s_eq: "s = (q, ofs, buf, dest_old, SS4)"
       and s'_eq: "s' = (q_out, ofs', buf', dest', SS5)"
-      and a_eq: "aP = (\<lambda>k. tsP k (nP k))"
-      and q_in_Q: "q \<in> Q_ktm M"
-      and q_neq_t_M: "q \<noteq> t_ktm M"
-      and q_neq_r_M: "q \<noteq> r_ktm M"
-      and supp: "\<forall>j\<ge>k_ktm M. tsP j (nP j) = bl_block m (bl_ktm M)"
       and buf_full_eq: "buf_full
                          = (\<lambda>k. (fst (buf k),
                                   if k < k_ktm M then fst (snd (buf k))
@@ -1146,13 +1081,7 @@ proof -
                                   else init_buffer m (le_ktm M) k)"
       and dest'_eq: "dest' = (\<lambda>k. if k < k_ktm M then fst (end_pos k)
                                    else init_dest k)"
-      and d_eq: "dP = (\<lambda>k. if k < k_ktm M
-                             then (if tsP k (nP k) = LE_block m (le_ktm M)
-                                     then MoveN else MoveL)
-                             else MoveN)"
     by (auto simp: ae_delta_ss4_ss5_def)
-  have ts_write_unchanged: "(\<lambda>k. (tsP k)(nP k := aP k)) = tsP"
-    using a_eq by (auto intro!: ext)
   show thesis
   proof (rule that[where q=q and ofs=ofs and buf=buf
                      and dest_old=dest_old and ts=tsP and n=nP
@@ -1170,19 +1099,6 @@ proof -
     show "buf' = (\<lambda>k. if k < k_ktm M then bufC k
                         else init_buffer m (le_ktm M) k)"
       by (rule buf'_eq)
-    show "ktc_tape c' = tsP"
-      using c'_eq ts_write_unchanged by simp
-    show "ktc_pos c'
-            = (\<lambda>k. go_move (if k < k_ktm M
-                             then (if tsP k (nP k) = LE_block m (le_ktm M)
-                                     then MoveN else MoveL)
-                             else MoveN)
-                          (nP k))"
-      using c'_eq d_eq by simp
-    show "q \<in> Q_ktm M" by (rule q_in_Q)
-    show "q \<noteq> t_ktm M" by (rule q_neq_t_M)
-    show "q \<noteq> r_ktm M" by (rule q_neq_r_M)
-    show "\<forall>j\<ge>k_ktm M. tsP j (nP j) = bl_block m (bl_ktm M)" by (rule supp)
     show "((q, \<lambda>k. (fst (buf k),
                      if k < k_ktm M then fst (snd (buf k)) else tsP k (nP k),
                      tsP k (nP k)),
@@ -1203,10 +1119,8 @@ text \<open>\<^emph>\<open>Reverse-direction counterpart of \<open>ae_forward_st
   SS3\<open>\<rightarrow>\<close>SS4), commits each peeled step to its
   canonical substep relation via
   \<open>ktm_step_ae_delta_ssN_only\<close>, and propagates the
-  invariant bundle (\<open>ae_inv_ss4\<close>,
-  \<open>ae_tape_in_gamma_block\<close>,
-  \<open>ae_buffer_in_gamma_block\<close>, state preservation,
-  \<open>ae_position_link\<close>) to \<open>c3\<close>.  Side-band
+  invariant \<open>ae_inv_ss4\<close> and \<open>ae_tape_in_gamma_block\<close>
+  to \<open>c3\<close>.  Side-band
   preservation reuses the direction-agnostic lemmas
   (\<open>ae_step_alphabet_enlarge_gamma_preserve\<close> etc.) from
   the forward direction.\<close>
@@ -1223,21 +1137,14 @@ lemma ae_backward_stage_load_chain:
       and c'_state:    "ktc_state c' = (qM', ofs, buf, dest, SS1)"
       and inv_ss1:     "ae_inv_ss1 M c'"
       and gamma_c':    "ae_tape_in_gamma_block m M c'"
-      and pos_link_c': "ae_position_link m M c'"
       and run:         "(c', c3)
                           \<in> ktm_step (alphabet_enlarge_delta m M) ^^ 3"
   obtains c1 c2 where
       "(c', c1) \<in> ktm_step (ae_delta_ss1_ss2 m M)"
-    and "(c', c1) \<in> ktm_step (alphabet_enlarge_delta m M)"
     and "(c1, c2) \<in> ktm_step (ae_delta_ss2_ss3 m M)"
-    and "(c1, c2) \<in> ktm_step (alphabet_enlarge_delta m M)"
     and "(c2, c3) \<in> ktm_step (ae_delta_ss3_ss4 m M)"
-    and "(c2, c3) \<in> ktm_step (alphabet_enlarge_delta m M)"
     and "ae_inv_ss4 M c3"
     and "ae_tape_in_gamma_block m M c3"
-    and "ae_buffer_in_gamma_block m M c3"
-    and "fst (ktc_state c3) = qM'"
-    and "ae_position_link m M c3"
 proof -
   \<comment> \<open>Peel the 3-step chain into three alphabet-enlarge steps
       through intermediates \<open>c1\<close>, \<open>c2\<close>.\<close>
@@ -1258,26 +1165,6 @@ proof -
     using ae_step_ss1_ss2_invariant[OF vM inv_ss1 step1_sub] .
   have gamma_c1: "ae_tape_in_gamma_block m M c1"
     using ae_step_alphabet_enlarge_gamma_preserve[OF gamma_c' step1] .
-  have buf_gamma_c1: "ae_buffer_in_gamma_block m M c1"
-    using ae_step_alphabet_enlarge_buffer_gamma_preserve[OF step1] .
-  have c1_fst_eq: "fst (ktc_state c1) = qM'"
-    using step1_sub c'_state
-    by (auto simp: ae_delta_ss1_ss2_def elim: ktm_step.cases)
-  have aux_45_at_c': "(c', c1) \<in> ktm_step (ae_delta_ss4_ss5 m M)
-                        \<Longrightarrow> ae_position_link m M c1"
-    using ae_pos_link_aux_void_ss4_ss5[where M = M and c_pre = c' and c_post = c1]
-          c'_idx_ss1 by simp
-  have aux_56_at_c': "(c', c1) \<in> ktm_step (ae_delta_ss5_ss6 m M)
-                        \<Longrightarrow> ae_position_link m M c1"
-    using ae_pos_link_aux_void_ss5_ss6[where M = M and c_pre = c' and c_post = c1]
-          c'_idx_ss1 by simp
-  have aux_78_at_c': "(c', c1) \<in> ktm_step (ae_delta_ss7_ss8 m M)
-                        \<Longrightarrow> ae_position_link m M c1"
-    using ae_pos_link_aux_void_ss7_ss8[where M = M and c_pre = c' and c_post = c1]
-          c'_idx_ss1 by simp
-  have pos_link_c1: "ae_position_link m M c1"
-    using ae_step_alphabet_enlarge_position_link_preserve[OF pos_link_c'
-            step1 aux_45_at_c' aux_56_at_c' aux_78_at_c'] .
 
   \<comment> \<open>Substep 2: SS2\<open>\<rightarrow>\<close>SS3.\<close>
   have c1_idx_ss2: "snd (snd (snd (snd (ktc_state c1)))) = SS2"
@@ -1288,27 +1175,6 @@ proof -
     using ae_step_ss2_ss3_invariant[OF vM inv_ss2 step2_sub] .
   have gamma_c2: "ae_tape_in_gamma_block m M c2"
     using ae_step_alphabet_enlarge_gamma_preserve[OF gamma_c1 step2] .
-  have buf_gamma_c2: "ae_buffer_in_gamma_block m M c2"
-    using ae_step_alphabet_enlarge_buffer_gamma_preserve[OF step2] .
-  have c2_fst_eq: "fst (ktc_state c2) = qM'"
-    using step2_sub c1_fst_eq
-    by (cases "ktc_state c1")
-       (auto simp: ae_delta_ss2_ss3_def elim: ktm_step.cases)
-  have aux_45_at_c1: "(c1, c2) \<in> ktm_step (ae_delta_ss4_ss5 m M)
-                        \<Longrightarrow> ae_position_link m M c2"
-    using ae_pos_link_aux_void_ss4_ss5[where M = M and c_pre = c1 and c_post = c2]
-          c1_idx_ss2 by simp
-  have aux_56_at_c1: "(c1, c2) \<in> ktm_step (ae_delta_ss5_ss6 m M)
-                        \<Longrightarrow> ae_position_link m M c2"
-    using ae_pos_link_aux_void_ss5_ss6[where M = M and c_pre = c1 and c_post = c2]
-          c1_idx_ss2 by simp
-  have aux_78_at_c1: "(c1, c2) \<in> ktm_step (ae_delta_ss7_ss8 m M)
-                        \<Longrightarrow> ae_position_link m M c2"
-    using ae_pos_link_aux_void_ss7_ss8[where M = M and c_pre = c1 and c_post = c2]
-          c1_idx_ss2 by simp
-  have pos_link_c2: "ae_position_link m M c2"
-    using ae_step_alphabet_enlarge_position_link_preserve[OF pos_link_c1
-            step2 aux_45_at_c1 aux_56_at_c1 aux_78_at_c1] .
 
   \<comment> \<open>Substep 3: SS3\<open>\<rightarrow>\<close>SS4.\<close>
   have c2_idx_ss3: "snd (snd (snd (snd (ktc_state c2)))) = SS3"
@@ -1319,31 +1185,9 @@ proof -
     using ae_step_ss3_ss4_invariant[OF vM inv_ss3 step3_sub] .
   have gamma_c3: "ae_tape_in_gamma_block m M c3"
     using ae_step_alphabet_enlarge_gamma_preserve[OF gamma_c2 step3] .
-  have buf_gamma_c3: "ae_buffer_in_gamma_block m M c3"
-    using ae_step_alphabet_enlarge_buffer_gamma_preserve[OF step3] .
-  have c3_fst_eq: "fst (ktc_state c3) = qM'"
-    using step3_sub c2_fst_eq
-    by (cases "ktc_state c2")
-       (auto simp: ae_delta_ss3_ss4_def elim: ktm_step.cases)
-  have aux_45_at_c2: "(c2, c3) \<in> ktm_step (ae_delta_ss4_ss5 m M)
-                        \<Longrightarrow> ae_position_link m M c3"
-    using ae_pos_link_aux_void_ss4_ss5[where M = M and c_pre = c2 and c_post = c3]
-          c2_idx_ss3 by simp
-  have aux_56_at_c2: "(c2, c3) \<in> ktm_step (ae_delta_ss5_ss6 m M)
-                        \<Longrightarrow> ae_position_link m M c3"
-    using ae_pos_link_aux_void_ss5_ss6[where M = M and c_pre = c2 and c_post = c3]
-          c2_idx_ss3 by simp
-  have aux_78_at_c2: "(c2, c3) \<in> ktm_step (ae_delta_ss7_ss8 m M)
-                        \<Longrightarrow> ae_position_link m M c3"
-    using ae_pos_link_aux_void_ss7_ss8[where M = M and c_pre = c2 and c_post = c3]
-          c2_idx_ss3 by simp
-  have pos_link_c3: "ae_position_link m M c3"
-    using ae_step_alphabet_enlarge_position_link_preserve[OF pos_link_c2
-            step3 aux_45_at_c2 aux_56_at_c2 aux_78_at_c2] .
 
   show ?thesis
-    by (rule that[OF step1_sub step1 step2_sub step2 step3_sub step3
-                     inv_ss4 gamma_c3 buf_gamma_c3 c3_fst_eq pos_link_c3])
+    by (rule that[OF step1_sub step2_sub step3_sub inv_ss4 gamma_c3])
 qed
 
 
@@ -1365,9 +1209,7 @@ text \<open>\<^emph>\<open>Reverse-direction SS4\<open>\<rightarrow>\<close>SS5 
     (Step 2b-wrapper) from the \<open>m_steps_buffered\<close> chain
     exposed by \<open>ae_step_ss4_ss5_destruct_to_buffered\<close>.
 
-  \<^enum> Threaded invariants at \<open>cM_new\<close>/\<open>c4\<close>: window
-    invariant carrying through, regime-aware no-LE, and the
-    \<open>fst (buf' k) \<noteq> LE_block\<close> guard for pos=0 tapes.
+  \<^enum> The window invariant at \<open>cM_new\<close>/\<open>c4\<close>.
 
   Composes the direction-agnostic helpers from the forward direction
   (\<open>ae_home_classification\<close>,
@@ -1425,24 +1267,9 @@ lemma ae_backward_stage_compute_extract:
                           buf',
                           \<lambda>k. if k < k_ktm M then fst (end_pos k)
                                 else init_dest k, SS5)"
-    and "ktc_tape c4 = ktc_tape c'"
     and "\<forall>k<k_ktm M. ae_window_invariant_general m
                 (ktc_tape cM_new k) (ktc_pos cM_new k)
                 (end_pos k) (buf' k) (ktc_pos c' k) (le_ktm M)"
-    and "\<forall>k. (ktc_pos c' k = 0
-                  \<longrightarrow> (\<forall>i. i < m
-                            \<longrightarrow> ktc_tape cM_new k (Suc i) \<noteq> le_ktm M))
-              \<and> (ktc_pos c' k = 1
-                  \<longrightarrow> (\<forall>i. i < 2 * m
-                            \<longrightarrow> ktc_tape cM_new k (Suc i) \<noteq> le_ktm M))
-              \<and> (ktc_pos c' k \<ge> 2
-                  \<longrightarrow> (\<forall>i. i < 3 * m
-                            \<longrightarrow> ktc_tape cM_new k
-                                  ((ktc_pos c' k - 2) * m
-                                     + 1 + i)
-                                \<noteq> le_ktm M))"
-    and "\<forall>k<k_ktm M. ktc_pos c' k = 0
-                \<longrightarrow> fst (buf' k) \<noteq> LE_block m (le_ktm M)"
 proof -
   have m_pos: "0 < m" by (rule ae_buffer_in_gamma_block_width_pos[OF bufv])
   have ofs_lt: "\<forall>k. ofs k < m"
@@ -1531,18 +1358,6 @@ proof -
                               else init_dest k, SS5)"
     and buf'_def: "buf' = (\<lambda>k. if k < k_ktm M then bufC k
                                  else init_buffer m (le_ktm M) k)"
-    and c4_tape_raw: "ktc_tape c4 = tsD"
-    and c4_pos_raw:
-        "ktc_pos c4
-           = (\<lambda>k. go_move (if k < k_ktm M
-                            then (if tsD k (nD k) = LE_block m (le_ktm M)
-                                    then MoveN else MoveL)
-                            else MoveN)
-                         (nD k))"
-    and qD_in: "qD \<in> Q_ktm M"
-    and qD_neq_t: "qD \<noteq> t_ktm M"
-    and qD_neq_r: "qD \<noteq> r_ktm M"
-    and tsD_supp: "\<forall>j\<ge>k_ktm M. tsD j (nD j) = bl_block m (bl_ktm M)"
     and m_steps:
         "((qD, \<lambda>k. (fst (bufD k),
                      if k < k_ktm M then fst (snd (bufD k)) else tsD k (nD k),
@@ -1716,22 +1531,6 @@ proof -
         "\<forall>k<k_ktm M. ae_window_invariant_general m
                 (ktc_tape cM_new k) (ktc_pos cM_new k)
                 (end_pos k) (bufC k) (ktc_pos c' k) (le_ktm M)"
-    and new_no_le:
-        "\<forall>k. (ktc_pos c' k = 0
-                  \<longrightarrow> (\<forall>i. i < m
-                            \<longrightarrow> ktc_tape cM_new k (Suc i) \<noteq> le_ktm M))
-              \<and> (ktc_pos c' k = 1
-                  \<longrightarrow> (\<forall>i. i < 2 * m
-                            \<longrightarrow> ktc_tape cM_new k (Suc i) \<noteq> le_ktm M))
-              \<and> (ktc_pos c' k \<ge> 2
-                  \<longrightarrow> (\<forall>i. i < 3 * m
-                            \<longrightarrow> ktc_tape cM_new k
-                                  ((ktc_pos c' k - 2) * m
-                                     + 1 + i)
-                                \<noteq> le_ktm M))"
-    and new_left_C:
-        "\<forall>k<k_ktm M. ktc_pos c' k = 0
-                \<longrightarrow> fst (bufC k) \<noteq> LE_block m (le_ktm M)"
     by (rule m_steps_buffered_lift_to_tape
           [OF vM lu cM_valid m_steps_src st_eq_cM window_at_cM_src
               no_le_per_tape_reordered left_not_le_pos0_buf_full ofs_lt])
@@ -1745,16 +1544,10 @@ proof -
               (ktc_tape cM_new k) (ktc_pos cM_new k)
               (end_pos k) (buf' k) (ktc_pos c' k) (le_ktm M)"
     using new_window_C buf'_active by simp
-  have new_left_not_le_pos0:
-      "\<forall>k<k_ktm M. ktc_pos c' k = 0
-              \<longrightarrow> fst (buf' k) \<noteq> LE_block m (le_ktm M)"
-    using new_left_C buf'_active by simp
 
   \<comment> \<open>Tape preservation through SS4\<open>\<rightarrow>\<close>SS5: the substep
       writes the same letter it reads (\<open>a' = a\<close>), so
       \<open>ktc_tape c4 = ktc_tape c3 = ktc_tape c'\<close>.\<close>
-  have c4_tape: "ktc_tape c4 = ktc_tape c'"
-    using c4_tape_raw tsD_eq by simp
 
   \<comment> \<open>Rewrite \<open>c4_state_raw\<close> to use \<open>ktc_state cM_new\<close>;
       offset / dest fields are guarded (frozen at \<open>init_*\<close> beyond
@@ -1785,27 +1578,10 @@ proof -
                           \<lambda>k. if k < k_ktm M then fst (end_pos k)
                                 else init_dest k, SS5)"
       by (rule c4_state)
-    show "ktc_tape c4 = ktc_tape c'" by (rule c4_tape)
     show "\<forall>k<k_ktm M. ae_window_invariant_general m
                 (ktc_tape cM_new k) (ktc_pos cM_new k)
                 (end_pos k) (buf' k) (ktc_pos c' k) (le_ktm M)"
       by (rule new_window)
-    show "\<forall>k. (ktc_pos c' k = 0
-                  \<longrightarrow> (\<forall>i. i < m
-                            \<longrightarrow> ktc_tape cM_new k (Suc i) \<noteq> le_ktm M))
-              \<and> (ktc_pos c' k = 1
-                  \<longrightarrow> (\<forall>i. i < 2 * m
-                            \<longrightarrow> ktc_tape cM_new k (Suc i) \<noteq> le_ktm M))
-              \<and> (ktc_pos c' k \<ge> 2
-                  \<longrightarrow> (\<forall>i. i < 3 * m
-                            \<longrightarrow> ktc_tape cM_new k
-                                  ((ktc_pos c' k - 2) * m
-                                     + 1 + i)
-                                \<noteq> le_ktm M))"
-      by (rule new_no_le)
-    show "\<forall>k<k_ktm M. ktc_pos c' k = 0
-                \<longrightarrow> fst (buf' k) \<noteq> LE_block m (le_ktm M)"
-      by (rule new_left_not_le_pos0)
   qed
 qed
 
@@ -1845,24 +1621,14 @@ lemma ae_backward_stage_writeback_chain:
     and q_out :: 'q
   assumes vM:           "valid_ktm M"
       and c4_inv:       "ae_inv_ss5 M c4"
-      and c4_q:         "fst (ktc_state c4) = q_out"
       and gamma_c4:     "ae_tape_in_gamma_block m M c4"
       and run:          "(c4, c'')
                            \<in> ktm_step (alphabet_enlarge_delta m M) ^^ 4"
   obtains c5 c6 c7 where
       "(c4, c5) \<in> ktm_step (ae_delta_ss5_ss6 m M)"
-    and "(c4, c5) \<in> ktm_step (alphabet_enlarge_delta m M)"
     and "(c5, c6) \<in> ktm_step (ae_delta_ss6_ss7 m M)"
-    and "(c5, c6) \<in> ktm_step (alphabet_enlarge_delta m M)"
     and "(c6, c7) \<in> ktm_step (ae_delta_ss7_ss8 m M)"
-    and "(c6, c7) \<in> ktm_step (alphabet_enlarge_delta m M)"
     and "(c7, c'') \<in> ktm_step (ae_delta_ss8_ss1 m M)"
-    and "(c7, c'') \<in> ktm_step (alphabet_enlarge_delta m M)"
-    and "q_out \<notin> {t_ktm M, r_ktm M} \<longrightarrow> ae_inv_ss1 M c''"
-    and "q_out \<in> {t_ktm M, r_ktm M}
-            \<longrightarrow> (case ktc_state c'' of (qH, _, _, _, idx)
-                  \<Rightarrow> qH \<in> {t_ktm M, r_ktm M} \<and> idx = VFwd)"
-    and "fst (ktc_state c'') = q_out"
     and "ae_tape_in_gamma_block m M c''"
     and "ae_buffer_in_gamma_block m M c''"
 proof -
@@ -1884,12 +1650,6 @@ proof -
     using ae_step_ss5_ss6_invariant[OF vM c4_inv step5_sub] .
   have gamma_c5: "ae_tape_in_gamma_block m M c5"
     using ae_step_alphabet_enlarge_gamma_preserve[OF gamma_c4 step5] .
-  have buf_gamma_c5: "ae_buffer_in_gamma_block m M c5"
-    using ae_step_alphabet_enlarge_buffer_gamma_preserve[OF step5] .
-  have c5_fst_eq: "fst (ktc_state c5) = q_out"
-    using step5_sub c4_q
-    by (cases "ktc_state c4")
-       (auto simp: ae_delta_ss5_ss6_def elim: ktm_step.cases)
 
   \<comment> \<open>Substep 6: SS6\<open>\<rightarrow>\<close>SS7.\<close>
   have c5_idx_ss6: "snd (snd (snd (snd (ktc_state c5)))) = SS6"
@@ -1901,12 +1661,6 @@ proof -
     using ae_step_ss6_ss7_invariant[OF vM inv_ss6 step6_sub] .
   have gamma_c6: "ae_tape_in_gamma_block m M c6"
     using ae_step_alphabet_enlarge_gamma_preserve[OF gamma_c5 step6] .
-  have buf_gamma_c6: "ae_buffer_in_gamma_block m M c6"
-    using ae_step_alphabet_enlarge_buffer_gamma_preserve[OF step6] .
-  have c6_fst_eq: "fst (ktc_state c6) = q_out"
-    using step6_sub c5_fst_eq
-    by (cases "ktc_state c5")
-       (auto simp: ae_delta_ss6_ss7_def elim: ktm_step.cases)
 
   \<comment> \<open>Substep 7: SS7\<open>\<rightarrow>\<close>SS8.\<close>
   have c6_idx_ss7: "snd (snd (snd (snd (ktc_state c6)))) = SS7"
@@ -1918,12 +1672,6 @@ proof -
     using ae_step_ss7_ss8_invariant[OF vM inv_ss7 step7_sub] .
   have gamma_c7: "ae_tape_in_gamma_block m M c7"
     using ae_step_alphabet_enlarge_gamma_preserve[OF gamma_c6 step7] .
-  have buf_gamma_c7: "ae_buffer_in_gamma_block m M c7"
-    using ae_step_alphabet_enlarge_buffer_gamma_preserve[OF step7] .
-  have c7_fst_eq: "fst (ktc_state c7) = q_out"
-    using step7_sub c6_fst_eq
-    by (cases "ktc_state c6")
-       (auto simp: ae_delta_ss7_ss8_def elim: ktm_step.cases)
 
   \<comment> \<open>Substep 8: SS8\<open>\<rightarrow>\<close>SS1 with halt-aware routing.
       The substep relation pins the q-component; the post-state
@@ -1935,10 +1683,6 @@ proof -
     by (cases "ktc_state c7") auto
   have step8_sub: "(c7, c'') \<in> ktm_step (ae_delta_ss8_ss1 m M)"
     by (rule ktm_step_ae_delta_ss8_only[OF step8 c7_idx_ss8])
-  have c''_fst_eq: "fst (ktc_state c'') = q_out"
-    using step8_sub c7_fst_eq
-    by (cases "ktc_state c7")
-       (auto simp: ae_delta_ss8_ss1_def elim: ktm_step.cases)
   have gamma_c'': "ae_tape_in_gamma_block m M c''"
     using ae_step_alphabet_enlarge_gamma_preserve[OF gamma_c7 step8] .
   have buf_gamma_c'': "ae_buffer_in_gamma_block m M c''"
@@ -1950,35 +1694,9 @@ proof -
       \<open>ae_step_ss8_ss1_invariant_halt\<close> gives the
       \<open>qH \<in> {t_ktm M, r_ktm M} \<and> idx = VFwd\<close> state shape
       at c''.\<close>
-  have non_halt_inv:
-      "q_out \<notin> {t_ktm M, r_ktm M} \<longrightarrow> ae_inv_ss1 M c''"
-  proof
-    assume nh: "q_out \<notin> {t_ktm M, r_ktm M}"
-    have non_halt_at_c7:
-        "case ktc_state c7 of (qM', _, _, _, _) \<Rightarrow>
-           qM' \<noteq> t_ktm M \<and> qM' \<noteq> r_ktm M"
-      using c7_fst_eq nh by (cases "ktc_state c7") auto
-    show "ae_inv_ss1 M c''"
-      using ae_step_ss8_ss1_invariant[OF vM inv_ss8 non_halt_at_c7 step8_sub] .
-  qed
-  have halt_inv:
-      "q_out \<in> {t_ktm M, r_ktm M}
-          \<longrightarrow> (case ktc_state c'' of (qH, _, _, _, idx)
-                  \<Rightarrow> qH \<in> {t_ktm M, r_ktm M} \<and> idx = VFwd)"
-  proof
-    assume h: "q_out \<in> {t_ktm M, r_ktm M}"
-    have halt_at_c7:
-        "case ktc_state c7 of (qM', _, _, _, _) \<Rightarrow>
-           qM' \<in> {t_ktm M, r_ktm M}"
-      using c7_fst_eq h by (cases "ktc_state c7") auto
-    show "case ktc_state c'' of (qH, _, _, _, idx)
-            \<Rightarrow> qH \<in> {t_ktm M, r_ktm M} \<and> idx = VFwd"
-      using ae_step_ss8_ss1_invariant_halt[OF halt_at_c7 step8_sub] .
-  qed
 
   show ?thesis
-    by (rule that[OF step5_sub step5 step6_sub step6 step7_sub step7
-                     step8_sub step8 non_halt_inv halt_inv c''_fst_eq
+    by (rule that[OF step5_sub step6_sub step7_sub step8_sub
                      gamma_c'' buf_gamma_c''])
 qed
 
@@ -3053,9 +2771,7 @@ lemma ae_simulates_transfer_halt:
   shows "ae_simulates m M cM c''"
 proof -
   obtain qM' ofs buf dest idx where
-      ust: "ktc_state c''' = (qM', ofs, buf, dest, idx)"
-    and qeq: "ktc_state cM = qM'"
-    and corr: "\<forall>k<k_ktm M. ae_tape_correspondence m (le_ktm M)
+      corr: "\<forall>k<k_ktm M. ae_tape_correspondence m (le_ktm M)
                             (ktc_tape cM k) (ktc_tape c''' k)"
     by (rule ae_simulates_state_disjunction[OF sim'])
   have corr2: "\<forall>k<k_ktm M. ae_tape_correspondence m (le_ktm M)
@@ -3403,7 +3119,6 @@ lemma ae_backward_stage_decompose:
       and inv_ss1:     "ae_inv_ss1 M c'"
       and gamma_c':    "ae_tape_in_gamma_block m M c'"
       and buf_gamma:   "ae_buffer_in_gamma_block m M c'"
-      and pos_link_c': "ae_position_link m M c'"
       and le_anchor:   "\<forall>k<k_ktm M. ktc_tape c' k 0 = LE_block m (le_ktm M)"
       and le_neq_bl:   "le_ktm M \<noteq> bl_ktm M"
       and no_le_per_tape:
@@ -3434,11 +3149,6 @@ lemma ae_backward_stage_decompose:
     and "n \<le> m"
     and "n = m
             \<or> ktc_state cM_new \<in> {t_ktm M, r_ktm M}"
-    and "fst (ktc_state c'') = ktc_state cM_new"
-    and "ktc_state cM_new \<notin> {t_ktm M, r_ktm M}
-            \<longrightarrow> ae_inv_ss1 M c''"
-    and "ktc_state cM_new \<in> {t_ktm M, r_ktm M}
-            \<longrightarrow> snd (snd (snd (snd (ktc_state c'')))) = VFwd"
     and "ae_tape_in_gamma_block m M c''"
     and "ae_buffer_in_gamma_block m M c''"
     and "ktc_state c4 = (ktc_state cM_new, ofs_r, buf_r, dest_r, SS5)"
@@ -3494,19 +3204,12 @@ proof -
       c1', c2' above, but we propagate forward using only c1, c2.\<close>
   obtain c1 c2 where
       step1_sub: "(c', c1) \<in> ktm_step (ae_delta_ss1_ss2 m M)"
-    and step1_full: "(c', c1) \<in> ?R"
     and step2_sub: "(c1, c2) \<in> ktm_step (ae_delta_ss2_ss3 m M)"
-    and step2_full: "(c1, c2) \<in> ?R"
     and step3_sub: "(c2, c3) \<in> ktm_step (ae_delta_ss3_ss4 m M)"
-    and step3_full: "(c2, c3) \<in> ?R"
     and inv_ss4_c3: "ae_inv_ss4 M c3"
     and gamma_c3: "ae_tape_in_gamma_block m M c3"
-    and buf_gamma_c3: "ae_buffer_in_gamma_block m M c3"
-    and c3_q_eq: "fst (ktc_state c3) = qM'"
-    and pos_link_c3: "ae_position_link m M c3"
     by (rule ae_backward_stage_load_chain
-                [OF vM c'_state inv_ss1 gamma_c' pos_link_c'
-                    load_run])
+                [OF vM c'_state inv_ss1 gamma_c' load_run])
 
   \<comment> \<open>Recover \<open>c3_idx_ss4\<close> for
       \<open>compute_extract\<close>.\<close>
@@ -3531,27 +3234,10 @@ proof -
                             buf',
                             \<lambda>k. if k < k_ktm M then fst (end_pos k)
                                   else init_dest k, SS5)"
-    and c4_tape: "ktc_tape c4 = ktc_tape c'"
     and window_cM_new:
           "\<forall>k<k_ktm M. ae_window_invariant_general m
                   (ktc_tape cM_new k) (ktc_pos cM_new k)
                   (end_pos k) (buf' k) (ktc_pos c' k) (le_ktm M)"
-    and no_le_cM_new:
-          "\<forall>k. (ktc_pos c' k = 0
-                  \<longrightarrow> (\<forall>i. i < m
-                            \<longrightarrow> ktc_tape cM_new k (Suc i) \<noteq> le_ktm M))
-              \<and> (ktc_pos c' k = 1
-                  \<longrightarrow> (\<forall>i. i < 2 * m
-                            \<longrightarrow> ktc_tape cM_new k (Suc i) \<noteq> le_ktm M))
-              \<and> (ktc_pos c' k \<ge> 2
-                  \<longrightarrow> (\<forall>i. i < 3 * m
-                            \<longrightarrow> ktc_tape cM_new k
-                                  ((ktc_pos c' k - 2) * m
-                                     + 1 + i)
-                                \<noteq> le_ktm M))"
-    and buf'_le_pos0:
-          "\<forall>k<k_ktm M. ktc_pos c' k = 0
-                  \<longrightarrow> fst (buf' k) \<noteq> LE_block m (le_ktm M)"
     by (rule ae_backward_stage_compute_extract
                 [OF vM lu val_cM sim c'_state le_anchor le_neq_bl no_le_per_tape
                     step1_sub step2_sub step3_sub step4_full c3_idx_ss4 buf_gamma])
@@ -3619,40 +3305,16 @@ proof -
       c'' status keyed on \<open>q_out\<close>.\<close>
   obtain c5 c6 c7 where
       step5_sub: "(c4, c5) \<in> ktm_step (ae_delta_ss5_ss6 m M)"
-    and step5_full: "(c4, c5) \<in> ?R"
     and step6_sub: "(c5, c6) \<in> ktm_step (ae_delta_ss6_ss7 m M)"
-    and step6_full: "(c5, c6) \<in> ?R"
     and step7_sub: "(c6, c7) \<in> ktm_step (ae_delta_ss7_ss8 m M)"
-    and step7_full: "(c6, c7) \<in> ?R"
     and step8_sub: "(c7, c'') \<in> ktm_step (ae_delta_ss8_ss1 m M)"
-    and step8_full: "(c7, c'') \<in> ?R"
-    and c''_non_halt:
-          "ktc_state cM_new \<notin> {t_ktm M, r_ktm M}
-              \<longrightarrow> ae_inv_ss1 M c''"
-    and c''_halt:
-          "ktc_state cM_new \<in> {t_ktm M, r_ktm M}
-              \<longrightarrow> (case ktc_state c'' of (qH, _, _, _, idx)
-                    \<Rightarrow> qH \<in> {t_ktm M, r_ktm M} \<and> idx = VFwd)"
-    and c''_q_eq: "fst (ktc_state c'') = ktc_state cM_new"
     and gamma_c'': "ae_tape_in_gamma_block m M c''"
     and buf_gamma_c'': "ae_buffer_in_gamma_block m M c''"
     by (rule ae_backward_stage_writeback_chain
-                [OF vM inv_ss5_c4 c4_q gamma_c4 writeback_run])
+                [OF vM inv_ss5_c4 gamma_c4 writeback_run])
 
   \<comment> \<open>Refine \<open>c''_halt\<close>'s tuple-case form to a
       first-order projection on \<open>snd^4 (ktc_state c'')\<close>.\<close>
-  have halt_inv_idx:
-      "ktc_state cM_new \<in> {t_ktm M, r_ktm M}
-          \<longrightarrow> snd (snd (snd (snd (ktc_state c'')))) = VFwd"
-  proof
-    assume h: "ktc_state cM_new \<in> {t_ktm M, r_ktm M}"
-    have shape:
-        "case ktc_state c'' of (qH, _, _, _, idx)
-              \<Rightarrow> qH \<in> {t_ktm M, r_ktm M} \<and> idx = VFwd"
-      using mp[OF c''_halt h] .
-    show "snd (snd (snd (snd (ktc_state c'')))) = VFwd"
-      using shape by (cases "ktc_state c''") auto
-  qed
 
   \<comment> \<open>SS5 exposure in the run phase, for the reverse direction without
       determinism.  Name the
@@ -3682,12 +3344,11 @@ proof -
       using window_cM_new[rule_format, OF klt] bp_eq by (simp add: buf_r_def)
   qed
 
-  \<comment> \<open>Final discharge: 19 first-order conjuncts, no HOU patterns.\<close>
+  \<comment> \<open>Final discharge: 17 first-order conjuncts, no HOU patterns.\<close>
   show ?thesis
     by (rule that[OF step1_sub step2_sub step3_sub step4_sub
                      step5_sub step6_sub step7_sub step8_sub
-                     cM_trace n_bnd halt_or_full c''_q_eq
-                     c''_non_halt halt_inv_idx gamma_c'' buf_gamma_c''
+                     cM_trace n_bnd halt_or_full gamma_c'' buf_gamma_c''
                      R_c4_state R_run_window buf_gamma_c4 q_in_Q])
 qed
 
@@ -3770,9 +3431,6 @@ lemma ae_backward_stage:
       and run:          "(c', c'') \<in> ktm_step (alphabet_enlarge_delta m M) ^^ 8"
   obtains cM_new n where
       "(cM, cM_new) \<in> ktm_step (delta_ktm M) ^^ n"
-    and "n \<le> m"
-    and "n = m
-            \<or> ktc_state cM_new \<in> {t_ktm M, r_ktm M}"
     and "ae_simulates m M cM_new c''"
     and "ae_buffer_in_gamma_block m M c''"
     and "\<forall>kk<k_ktm M. ktc_tape c'' kk 0 = LE_block m (le_ktm M)"
@@ -3791,16 +3449,8 @@ proof -
   \<comment> \<open>Unpack the simulation invariant at \<open>c'\<close>.\<close>
   obtain qM' ofs buf dest where
       c'_state:     "ktc_state c' = (qM', ofs, buf, dest, SS1)"
-    and qM_eq:      "ktc_state cM = qM'"
-    and qM'_in_Q:   "qM' \<in> Q_ktm M"
-    and qM'_neq_t:  "qM' \<noteq> t_ktm M"
-    and qM'_neq_r:  "qM' \<noteq> r_ktm M"
-    and tape_corr:  "\<forall>k<k_ktm M. ae_tape_correspondence m (le_ktm M)
-                            (ktc_tape cM k) (ktc_tape c' k)"
-    and pos_decode: "\<forall>k<k_ktm M. ktc_pos cM k = ae_decode_pos m (ktc_pos c' k) (ofs k)"
     and gamma_c':   "ae_tape_in_gamma_block m M c'"
     and inv_ss1:    "ae_inv_ss1 M c'"
-    and pos_link_c': "ae_position_link m M c'"
     by (rule ae_forward_stage_unpack_sim[OF sim qM_in_Q q_neq_t q_neq_r])
 
   \<comment> \<open>Decompose the 8-step chain.\<close>
@@ -3818,13 +3468,6 @@ proof -
     and halt_or_full:
           "n = m
               \<or> ktc_state cM_new \<in> {t_ktm M, r_ktm M}"
-    and c''_fst_eq: "fst (ktc_state c'') = ktc_state cM_new"
-    and c''_non_halt:
-          "ktc_state cM_new \<notin> {t_ktm M, r_ktm M}
-              \<longrightarrow> ae_inv_ss1 M c''"
-    and c''_halt_idx:
-          "ktc_state cM_new \<in> {t_ktm M, r_ktm M}
-              \<longrightarrow> snd (snd (snd (snd (ktc_state c'')))) = VFwd"
     and gamma_c'': "ae_tape_in_gamma_block m M c''"
     and buf_gamma_c'': "ae_buffer_in_gamma_block m M c''"
     and run_c4_state:
@@ -3837,7 +3480,7 @@ proof -
     and run_q_in_Q: "ktc_state cM_new \<in> Q_ktm M"
     by (rule ae_backward_stage_decompose
                 [OF vM lu sim val_cM c'_state inv_ss1 gamma_c' buf_gamma
-                    pos_link_c' le_anchor le_neq_bl no_le_per_tape run])
+                    le_anchor le_neq_bl no_le_per_tape run])
 
   \<comment> \<open>The \<open>le_anchor\<close>-at-\<open>c''\<close> conclusion collapses to a
       direct invocation of the substrate-level
@@ -3886,11 +3529,7 @@ proof -
     \<comment> \<open>Forward direction: a \<open>c'''\<close> simulating the same \<open>cM_new\<close>,
         with its full substep chain + SS5 exposure.\<close>
     obtain c''' c1f c2f c3f c4f c5f c6f c7f ofs_f buf_f dest_f where
-        fwd_chain: "(c', c''')
-                       \<in> ktm_step (alphabet_enlarge_delta m M) ^^ 8"
-      and sim_c''': "ae_simulates m M cM_new c'''"
-      and fwd_bufg_c''': "ae_buffer_in_gamma_block m M c'''"
-      and fwd_le_c''': "\<forall>kk<k_ktm M. ktc_tape c''' kk 0 = LE_block m (le_ktm M)"
+        sim_c''': "ae_simulates m M cM_new c'''"
       and f_step1: "(c', c1f) \<in> ktm_step (ae_delta_ss1_ss2 m M)"
       and f_step2: "(c1f, c2f) \<in> ktm_step (ae_delta_ss2_ss3 m M)"
       and f_step3: "(c2f, c3f) \<in> ktm_step (ae_delta_ss3_ss4 m M)"
@@ -3970,8 +3609,7 @@ proof -
   qed
 
   show ?thesis
-    by (rule that[OF cM_trace n_bnd halt_or_full ae_sim_c''
-                     buf_gamma_c'' le_anchor_c''])
+    by (rule that[OF cM_trace ae_sim_c'' buf_gamma_c'' le_anchor_c''])
 qed
 
 
@@ -4498,9 +4136,6 @@ proof (induction p arbitrary: cM c' rule: less_induct)
       obtain c'_1 where
           first_step:
               "(c', c'_1) \<in> ktm_step (alphabet_enlarge_delta m M)"
-        and rest_trace:
-              "(c'_1, c_acc) \<in> ktm_step (alphabet_enlarge_delta m M)
-                                    ^^ p'"
         using relpow_Suc_D2[OF trace_Suc] by blast
       have qM_in_tr: "qM' \<in> {t_ktm M, r_ktm M}" using halt by simp
       have False
@@ -4579,9 +4214,6 @@ proof (induction p arbitrary: cM c' rule: less_induct)
                    [OF vM lu w_sub le_neq_bl less.prems(1)])
       obtain cM_new n_M where
           cM_run:    "(cM, cM_new) \<in> ktm_step (delta_ktm M) ^^ n_M"
-        and n_M_le:   "n_M \<le> m"
-        and end_disj: "n_M = m
-                          \<or> ktc_state cM_new \<in> {t_ktm M, r_ktm M}"
         and sim_new:  "ae_simulates m M cM_new c_8"
         and buf_new:  "ae_buffer_in_gamma_block m M c_8"
         and le_new:   "\<forall>kk<k_ktm M. ktc_tape c_8 kk 0 = LE_block m (le_ktm M)"
@@ -4657,8 +4289,6 @@ theorem alphabet_enlarge_language:
 proof -
   from wf have vM:        "valid_ktm M"
            and lu:        "le_unique M"
-           and s_neq_t:   "s_ktm M \<noteq> t_ktm M"
-           and s_neq_r:   "s_ktm M \<noteq> r_ktm M"
            and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
     by auto
 
@@ -4805,10 +4435,6 @@ proof -
             first_step:
               "(c_acc, c_acc_1)
                   \<in> ktm_step (alphabet_enlarge_delta m M)"
-          and rest_step:
-              "(c_acc_1, c'_post)
-                  \<in> ktm_step (alphabet_enlarge_delta m M)
-                        ^^ m_extra_pred"
           using relpow_Suc_D2[OF step_from_acc_Suc] by blast
         have valM': "valid_ktm ?M'"
           by (rule alphabet_enlarge_wf[OF vM m_pos])

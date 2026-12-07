@@ -182,8 +182,11 @@ machines of every tape count.
 
 \section{The round-trip theorems}
 
-Throughout, $M$ is a source machine with $\mathrm{well\_formed\_ktm}\, M$
-and $|\Gamma_M| \geq 4$; $k = k_{\mathrm{tm}}\, M$ is its tape count;
+Throughout, $M$ is a source machine with $|\Gamma_M| \geq 4$.  Reducing
+first asks only that $M$ be valid with a start state that is not a halting
+state, as \sessAR{} does; enlarging first asks
+$\mathrm{well\_formed\_ktm}\, M$, as \sessAE{} does.
+$k = k_{\mathrm{tm}}\, M$ is its tape count;
 $m > 0$ is the enlargement block size; and
 $b = \max(1, \lceil \log_2 |\Gamma_M| \rceil)$.  Both combinators
 preserve the tape count (\texttt{alphabet\_reduce\_preserves\_tape\_count}
@@ -193,7 +196,7 @@ whole composition.
 \subsection{Language preservation}
 
 Each direction chains the two sibling equivalences, discharging one seam
-locally: the reduced machine is well-formed for any valid four-symbol
+locally: the reduced machine is well-formed for any valid
 source (\texttt{alphabet\_reduce\_well\_formed}), and the enlarged
 machine's four-symbol lower bound follows from the constant-cell embedding
 of the source alphabet into the block alphabet

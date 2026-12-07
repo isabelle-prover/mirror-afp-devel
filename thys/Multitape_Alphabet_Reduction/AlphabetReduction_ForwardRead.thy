@@ -257,7 +257,7 @@ proof -
   and st1: "ktc_state c1 = (q, AR_SimRead, tk, Suc 0, buf, dvec, posk)"
   and tp1: "ktc_tape c1 = ktc_tape c'"
   and pp1: "ktc_pos c1 = (ktc_pos c')(tk := ktc_pos c' tk - 1)"
-    using ar_read_lookback1_step[OF vM stg qQ posk_proper notLE vsrc pad0 src0]
+    using ar_read_lookback1_step[OF stg qQ posk_proper notLE vsrc pad0 src0]
     by blast
   have pos1_tk: "ktc_pos c1 tk = base - 1" using pp1 pos_base by simp
   have pad_c1: "\<forall>j \<ge> k_ktm M. ktc_tape c1 j (ktc_pos c1 j) = BLANK4"

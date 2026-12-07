@@ -19,8 +19,8 @@ text \<open>The two alphabet transformations compose \<^emph>\<open>as machines\
     bound its hypotheses require follows from the constant-cell embedding of
     the source alphabet into the block alphabet (\<open>card_gamma_block_ge_card\<close>).
   \<^item> \<^bold>\<open>enlarge after reduce\<close>: \<^term>\<open>alphabet_enlarge m (alphabet_reduce M)\<close>.
-    The reduced machine is well-formed for \<^emph>\<open>any\<close> valid source with a
-    four-symbol alphabet (\<open>alphabet_reduce_well_formed\<close>), which discharges the
+    The reduced machine is well-formed for \<^emph>\<open>any\<close> valid source
+    (\<open>alphabet_reduce_well_formed\<close>), which discharges the
     \<^const>\<open>well_formed_ktm\<close> hypothesis \<^const>\<open>alphabet_enlarge\<close> requires of its
     input -- the cut-tolerance payoff.\<close>
 
@@ -94,7 +94,7 @@ text \<open>Reduce \<open>M\<close> to the four-symbol machine \<^term>\<open>al
   per-symbol encoding \<^const>\<open>encode_input_ar\<close>) and \<open>alphabet_enlarge_language\<close>
   (from the reduced machine to its enlargement, under the block encoding
   \<^const>\<open>encode_input\<close>).  Two seams are discharged locally: the reduced machine
-  is well-formed for any valid four-symbol source
+  is well-formed for any valid source
   (\<open>alphabet_reduce_well_formed\<close>, the input hypothesis
   \<^const>\<open>alphabet_enlarge\<close> requires), and the encoded intermediate word lies in
   the reduced machine's input alphabet \<^term>\<open>{BIT0, BIT1}\<close>
@@ -105,7 +105,6 @@ theorem alphabet_reduce_enlarge_language:
   assumes vM: "valid_ktm M"
       and s_neq_t: "s_ktm M \<noteq> t_ktm M"
       and s_neq_r: "s_ktm M \<noteq> r_ktm M"
-      and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
       and card_ge: "card (\<Gamma>_ktm M) \<ge> 4"
       and m_pos: "0 < m"
   shows "\<forall>w. set w \<subseteq> Sigma_ktm M \<longrightarrow>
@@ -120,9 +119,9 @@ proof (intro allI impI)
   let ?Mr = "alphabet_reduce M :: ('q \<times> 'a ar_stage, sym4) ktm"
   let ?enc = "encode_input_ar (\<Gamma>_ktm M) (bl_ktm M) w"
   have wfr: "well_formed_ktm ?Mr"
-    by (rule alphabet_reduce_well_formed[OF vM card_ge])
+    by (rule alphabet_reduce_well_formed[OF vM])
   have red: "(?enc \<in> Lang_ktm ?Mr) = (w \<in> Lang_ktm M)"
-    using alphabet_reduce_language[OF vM s_neq_t s_neq_r le_neq_bl card_ge] w
+    using alphabet_reduce_language[OF vM s_neq_t s_neq_r card_ge] w
     by blast
   have guard: "set ?enc \<subseteq> Sigma_ktm ?Mr"
     using set_encode_input_ar[of "\<Gamma>_ktm M" "bl_ktm M" w]
@@ -163,7 +162,6 @@ theorem alphabet_reduce_enlarge_time_explicit:
   assumes vM: "valid_ktm M"
       and s_neq_t: "s_ktm M \<noteq> t_ktm M"
       and s_neq_r: "s_ktm M \<noteq> r_ktm M"
-      and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
       and card_ge: "card (\<Gamma>_ktm M) \<ge> 4"
       and m_pos: "0 < m"
   shows "\<forall>w. set w \<subseteq> Sigma_ktm M \<longrightarrow>
@@ -184,14 +182,14 @@ proof -
   let ?kf = "block_width (\<Gamma>_ktm M)"
   let ?c = "m"
   let ?d = "6 * k_ktm M + 1"
-  have wfr: "well_formed_ktm ?Mr" by (rule alphabet_reduce_well_formed[OF vM card_ge])
+  have wfr: "well_formed_ktm ?Mr" by (rule alphabet_reduce_well_formed[OF vM])
   have kfpos: "0 < ?kf" using block_width_pos[of "\<Gamma>_ktm M"] by simp
   have cpos: "0 < ?c" by (rule m_pos)
   have ar: "\<forall>w. set w \<subseteq> Sigma_ktm M \<longrightarrow>
                accepts_in_time_ktm M w (T (length w)) \<longrightarrow>
                accepts_in_time_ktm ?Mr (encode_input_ar (\<Gamma>_ktm M) (bl_ktm M) w)
                  (?d * ?kf * T (length w))"
-    by (rule alphabet_reduce_time_explicit[OF vM s_neq_t s_neq_r le_neq_bl card_ge])
+    by (rule alphabet_reduce_time_explicit[OF vM s_neq_t s_neq_r card_ge])
   \<comment> \<open>route the reduction bound in as the enlargement's per-input time function\<close>
   define Tr :: "nat \<Rightarrow> nat" where "Tr = (\<lambda>n. ?d * ?kf * T (n div ?kf))"
   have ae: "\<forall>v. set v \<subseteq> Sigma_ktm ?Mr \<longrightarrow>
@@ -260,7 +258,6 @@ theorem alphabet_reduce_enlarge_time:
   assumes vM: "valid_ktm M"
       and s_neq_t: "s_ktm M \<noteq> t_ktm M"
       and s_neq_r: "s_ktm M \<noteq> r_ktm M"
-      and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
       and card_ge: "card (\<Gamma>_ktm M) \<ge> 4"
       and m_pos: "0 < m"
   obtains A B C :: nat
@@ -285,7 +282,7 @@ proof (rule that[of "8 * (6 * k_ktm M + 1) * block_width (\<Gamma>_ktm M)"
                 (encode_input_ar (\<Gamma>_ktm M) (bl_ktm M) w))
              (8 * (6 * k_ktm M + 1) * block_width (\<Gamma>_ktm M) * T (length w)
                + 2 * block_width (\<Gamma>_ktm M) * length w + 4)"
-    by (rule alphabet_reduce_enlarge_time_explicit[OF vM s_neq_t s_neq_r le_neq_bl card_ge m_pos])
+    by (rule alphabet_reduce_enlarge_time_explicit[OF vM s_neq_t s_neq_r card_ge m_pos])
 qed
 
 subsection \<open>Reduce after enlarge\<close>
@@ -320,15 +317,14 @@ lemma k_ktm_alphabet_enlarge:
   by (cases M) (simp add: alphabet_enlarge_def)
 
 text \<open>Discharge of the reduction's input hypotheses on the enlarged machine
-  (validity, the three non-degeneracy conditions, and the four-symbol lower
-  bound), packaged for reuse by both the language and the time theorem.\<close>
+  (validity, a start state that is neither halting state, and the
+  four-symbol lower bound), packaged for reuse by both the language and the time theorem.\<close>
 
 lemma alphabet_enlarge_reduce_hyps:
   fixes M :: "('q, 'a) ktm"
   assumes vM: "valid_ktm M"
       and s_neq_t: "s_ktm M \<noteq> t_ktm M"
       and s_neq_r: "s_ktm M \<noteq> r_ktm M"
-      and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
       and card_ge: "card (\<Gamma>_ktm M) \<ge> 4"
       and m_pos: "0 < m"
   shows "valid_ktm (alphabet_enlarge m M
@@ -339,9 +335,6 @@ lemma alphabet_enlarge_reduce_hyps:
     and "s_ktm (alphabet_enlarge m M
             :: ('q \<times> 'a ae_stage, nat \<Rightarrow> 'a) ktm)
           \<noteq> r_ktm (alphabet_enlarge m M)"
-    and "le_ktm (alphabet_enlarge m M
-            :: ('q \<times> 'a ae_stage, nat \<Rightarrow> 'a) ktm)
-          \<noteq> bl_ktm (alphabet_enlarge m M)"
     and "card (\<Gamma>_ktm (alphabet_enlarge m M
             :: ('q \<times> 'a ae_stage, nat \<Rightarrow> 'a) ktm)) \<ge> 4"
 proof -
@@ -352,14 +345,6 @@ proof -
     using s_neq_t by (simp add: s_ktm_alphabet_enlarge t_ktm_alphabet_enlarge)
   show "s_ktm ?M' \<noteq> r_ktm ?M'"
     using s_neq_r by (simp add: s_ktm_alphabet_enlarge r_ktm_alphabet_enlarge)
-  show "le_ktm ?M' \<noteq> bl_ktm ?M'"
-  proof
-    assume "le_ktm ?M' = bl_ktm ?M'"
-    hence "(LE_block m (le_ktm M) :: nat \<Rightarrow> 'a) = bl_block m (bl_ktm M)"
-      by (simp add: le_ktm_alphabet_enlarge bl_ktm_alphabet_enlarge)
-    hence "le_ktm M = bl_ktm M" by (rule LE_block_eq_bl_block_imp_eq[OF _ m_pos])
-    with le_neq_bl show False by simp
-  qed
   have "card (\<Gamma>_ktm M) \<le> card (gamma_block m (\<Gamma>_ktm M) :: (nat \<Rightarrow> 'a) set)"
     by (rule card_gamma_block_ge_card[OF finG m_pos])
   hence "4 \<le> card (gamma_block m (\<Gamma>_ktm M) :: (nat \<Rightarrow> 'a) set)"
@@ -411,9 +396,8 @@ proof (intro allI impI)
   have vM: "valid_ktm M"
     and s_neq_t: "s_ktm M \<noteq> t_ktm M"
     and s_neq_r: "s_ktm M \<noteq> r_ktm M"
-    and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
     using wfM by auto
-  note hyps = alphabet_enlarge_reduce_hyps[OF vM s_neq_t s_neq_r le_neq_bl card_ge m_pos]
+  note hyps = alphabet_enlarge_reduce_hyps[OF vM s_neq_t s_neq_r card_ge m_pos]
   have enl: "(encode_input m (bl_ktm M) w \<in> Lang_ktm ?M') = (w \<in> Lang_ktm M)"
     using alphabet_enlarge_language[OF wfM m_pos] w by blast
   have guard: "set (encode_input m (bl_ktm M) w :: (nat \<Rightarrow> 'a) list) \<subseteq> Sigma_ktm ?M'"
@@ -422,7 +406,7 @@ proof (intro allI impI)
                 \<in> Lang_ktm (alphabet_reduce ?M'
                      :: ((('q \<times> 'a ae_stage) \<times> (nat \<Rightarrow> 'a) ar_stage), sym4) ktm))
              = (encode_input m (bl_ktm M) w \<in> Lang_ktm ?M')"
-    using alphabet_reduce_language[OF hyps(1) hyps(2) hyps(3) hyps(4) hyps(5)] guard
+    using alphabet_reduce_language[OF hyps(1) hyps(2) hyps(3) hyps(4)] guard
     by blast
   show "(encode_input_ar (\<Gamma>_ktm ?M') (bl_ktm ?M') (encode_input m (bl_ktm M) w)
             \<in> Lang_ktm (alphabet_reduce ?M'
@@ -484,11 +468,10 @@ proof -
   have vM: "valid_ktm M"
     and s_neq_t: "s_ktm M \<noteq> t_ktm M"
     and s_neq_r: "s_ktm M \<noteq> r_ktm M"
-    and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
     using wfM by auto
   have cpos: "0 < ?c" by (rule m_pos)
   have ktm: "k_ktm ?M' = k_ktm M" by (rule k_ktm_alphabet_enlarge)
-  note hyps = alphabet_enlarge_reduce_hyps[OF vM s_neq_t s_neq_r le_neq_bl card_ge m_pos]
+  note hyps = alphabet_enlarge_reduce_hyps[OF vM s_neq_t s_neq_r card_ge m_pos]
   \<comment> \<open>enlargement time constants (explicit: \<open>al = 2\<close>, \<open>fe = 4\<close>)\<close>
   have ae: "\<forall>w. set w \<subseteq> Sigma_ktm M \<longrightarrow>
         accepts_in_time_ktm M w (T (length w)) \<longrightarrow>
@@ -506,7 +489,7 @@ proof -
             :: ((('q \<times> 'a ae_stage) \<times> (nat \<Rightarrow> 'a) ar_stage), sym4) ktm)
           (encode_input_ar (\<Gamma>_ktm ?M') (bl_ktm ?M') v)
           ((6 * k_ktm ?M' + 1) * ?ke * Te (length v))"
-    by (rule alphabet_reduce_time_explicit[OF hyps(1) hyps(2) hyps(3) hyps(4) hyps(5)])
+    by (rule alphabet_reduce_time_explicit[OF hyps(1) hyps(2) hyps(3) hyps(4)])
   have ar: "\<forall>v. set v \<subseteq> Sigma_ktm ?M' \<longrightarrow>
         accepts_in_time_ktm ?M' v (Te (length v)) \<longrightarrow>
         accepts_in_time_ktm (alphabet_reduce ?M'

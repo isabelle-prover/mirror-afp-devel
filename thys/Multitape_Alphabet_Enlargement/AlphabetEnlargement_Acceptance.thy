@@ -137,8 +137,6 @@ proof (induction n arbitrary: cM cM_final c' rule: less_induct)
       using less.prems(2) Suc by simp
     obtain cM_1 where
         step_first: "(cM, cM_1) \<in> ktm_step (delta_ktm M)"
-      and rest_trace: "(cM_1, cM_final)
-                          \<in> ktm_step (delta_ktm M) ^^ n_minus_1"
       using relpow_Suc_D2[OF trace_Suc] by blast
     have cM_in_Q:  "ktc_state cM \<in> Q_ktm M"
       using ktm_step_src_in_Q[OF vM step_first] .

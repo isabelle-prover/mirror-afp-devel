@@ -101,7 +101,6 @@ lemma ae_forward_stage_step_chain:
       and "(c6, c7) \<in> ktm_step (ae_delta_ss7_ss8 m M)"
       and "(c6, c7) \<in> ktm_step (alphabet_enlarge_delta m M)"
       and "ae_tape_in_gamma_block m M c7"
-      and "ae_buffer_in_gamma_block m M c7"
       and "ktc_state c6 = (q6, ofs6, buf6, dest6, SS7)"
       and "ktc_state c7 = (q6, ofs6, buf6, dest6, SS8)"
       and "buf6 = buf5"
@@ -755,7 +754,7 @@ proof -
     using tape_c7_zero_le_pos1_dest_left by blast
   show thesis by (rule that[OF step5_sub step5 c4_state c5_state tape_c4_eq_c'
         buf5_not_le_per_tape right_not_le_c' c4_pos_all tape_c5_zero_le
-        c5_pos_for_pos1_all step6_sub step6 step7_sub step7 gamma_c7 buf_gamma_c7
+        c5_pos_for_pos1_all step6_sub step6 step7_sub step7 gamma_c7
         c6_state c7_state buf6_eq_buf5 q6_eq_q5 ofs6_eq_ofs5 dest6_eq_dest5
         c5_pos_for_pos1_dest_left_all tape_c5_at_one_pos1_all
         c6_pos_for_pos1_dest_left_all c7_pos_for_pos1_dest_left_all

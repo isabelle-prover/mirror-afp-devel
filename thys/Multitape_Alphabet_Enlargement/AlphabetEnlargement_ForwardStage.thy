@@ -171,7 +171,6 @@ proof -
       and step7_sub: "(c6, c7) \<in> ktm_step (ae_delta_ss7_ss8 m M)"
       and step7: "(c6, c7) \<in> ktm_step (alphabet_enlarge_delta m M)"
       and gamma_c7: "ae_tape_in_gamma_block m M c7"
-      and buf_gamma_c7: "ae_buffer_in_gamma_block m M c7"
       and c6_state: "ktc_state c6 = (q6, ofs6, buf6, dest6, SS7)"
       and c7_state: "ktc_state c7 = (q6, ofs6, buf6, dest6, SS8)"
       and buf6_eq_buf5: "buf6 = buf5"
@@ -199,17 +198,6 @@ proof -
           tape_corr step1_sub step2_sub step3_sub c_ge_1 c_eq_len
           home_classification c3_pos bl_neq_le step4_sub c4_buf_not_le_per_tape
           inv_ss5 gamma_c4 buf_gamma_c4])
-  \<comment> \<open>Recover the \<open>\<And>kk\<close> form of the per-tape facts
-      (the chain helper exposes them as \<open>\<forall>kk\<close> to survive
-      elim-resolution) so the per-tape
-      reconstruction below uses them unchanged.\<close>
-  note c4_pos = c4_pos_all[rule_format]
-  note c5_pos_for_pos1 = c5_pos_for_pos1_all[rule_format]
-  note c5_pos_for_pos1_dest_left = c5_pos_for_pos1_dest_left_all[rule_format]
-  note tape_c5_at_one_pos1 = tape_c5_at_one_pos1_all[rule_format]
-  note c6_pos_for_pos1_dest_left = c6_pos_for_pos1_dest_left_all[rule_format]
-  note c7_pos_for_pos1_dest_left = c7_pos_for_pos1_dest_left_all[rule_format]
-  note tape_c7_zero_le_pos1_dest_left = tape_c7_zero_le_pos1_dest_left_all[rule_format]
   \<comment> \<open>Sub-step 6a: chain composition + c8 state shape +
       arm-uniform reconstruction facts (\<open>sim_i\<close>, \<open>sim_ii\<close>, gamma, buf-gamma).
       The chain composition uses \<open>relpow_Suc_I\<close> Suc-by-Suc; the c8

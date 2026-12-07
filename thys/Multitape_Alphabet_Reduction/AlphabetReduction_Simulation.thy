@@ -31,7 +31,7 @@ text \<open>The proper-region tiling fact: the encoded cells are
   offset.\<close>
 lemma sim_pos_in_block_iff:
   fixes K p q j :: nat
-  assumes K1: "1 \<le> K" and p1: "1 \<le> p" and q1: "1 \<le> q" and jK: "j < K"
+  assumes p1: "1 \<le> p" and q1: "1 \<le> q" and jK: "j < K"
   shows "(sim_pos K q \<le> sim_pos K p + j \<and> sim_pos K p + j < sim_pos K q + K)
            \<longleftrightarrow> p = q"
 proof

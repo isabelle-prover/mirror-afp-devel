@@ -281,12 +281,9 @@ proof -
   let ?init = "init_config_ktm (encoding_wrap M pack c \<Sigma>u) (map Raw w)"
 
   from wrap_first_W_Run_decomp[OF trace accept]
-  obtain C_pre C_post where
+  obtain C_pre where
       pre_chain: "(?init, C_pre) \<in> ?R\<^sup>*"
     and pre_state: "ktc_state C_pre = W_Disp"
-    and pre_step: "(C_pre, C_post) \<in> ?R"
-    and post_state: "ktc_state C_post = W_Run (s_ktm M)"
-    and post_chain: "(C_post, C_acc) \<in> ?R\<^sup>*"
     by blast
 
   have C_pre_non_run: "\<forall>q. ktc_state C_pre \<noteq> W_Run q"
@@ -419,7 +416,6 @@ proof -
     have Y_to_pre_Suc: "(Y_N, C_pre) \<in> ?R ^^ Suc T'" by simp
     from Y_to_pre_Suc obtain Z_next where
         Y_to_Z: "(Y_N, Z_next) \<in> ?R"
-      and Z_to_pre: "(Z_next, C_pre) \<in> ?R ^^ T'"
       by (rule relpow_Suc_E2)
 
     have step_close:
@@ -460,9 +456,6 @@ proof -
   obtain C_pre C_post where
       pre_chain: "(?init, C_pre) \<in> ?R\<^sup>*"
     and pre_state: "ktc_state C_pre = W_Disp"
-    and pre_step: "(C_pre, C_post) \<in> ?R"
-    and post_state: "ktc_state C_post = W_Run (s_ktm M)"
-    and post_chain: "(C_post, C_acc) \<in> ?R\<^sup>*"
     by blast
 
   have C_pre_non_run: "\<forall>q. ktc_state C_pre \<noteq> W_Run q"
@@ -575,7 +568,6 @@ proof -
   have Y_to_pre_Suc: "(Y_N, C_pre) \<in> ?R ^^ Suc T'" by simp
   from Y_to_pre_Suc obtain Z_next where
       Y_to_Z: "(Y_N, Z_next) \<in> ?R"
-    and Z_to_pre: "(Z_next, C_pre) \<in> ?R ^^ T'"
     by (rule relpow_Suc_E2)
 
   have step_close:
@@ -740,7 +732,6 @@ proof -
       pre_chain: "(?init, C_pre) \<in> ?R\<^sup>*"
     and pre_state: "ktc_state C_pre = W_Disp"
     and pre_step: "(C_pre, C_post) \<in> ?R"
-    and post_state: "ktc_state C_post = W_Run (s_ktm M)"
     and post_chain: "(C_post, C_acc) \<in> ?R\<^sup>*"
     by blast
 

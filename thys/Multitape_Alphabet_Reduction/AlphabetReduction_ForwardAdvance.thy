@@ -7,8 +7,7 @@ subsection \<open>Advance phase\<close>
 lemma ar_advance_walk_loop:
   fixes M :: "('q, 'a) ktm"
     and c0 :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and qQ: "q \<in> Q_ktm M"
+  assumes qQ: "q \<in> Q_ktm M"
       and stg: "ktc_state c0 = (q, AR_SimAdvance, tk, 0, buf, dvec, posk)"
       and buf_valid: "\<forall>k. buf k \<in> \<Gamma>_ktm M \<union> {bl_ktm M}"
       and ndisp: "n < ar_disp (block_width (\<Gamma>_ktm M)) (dvec tk) (posk tk)"
@@ -70,7 +69,7 @@ proof -
       and bst_state: "ktc_state c'' = (q, AR_SimAdvance, tk, Suc j, buf, dvec, posk)"
       and bst_tape: "ktc_tape c'' = ktc_tape cc"
       and bst_pos: "ktc_pos c'' = (ktc_pos cc)(tk := ktc_pos cc tk - 1)"
-      using ar_advance_walk_step[OF vM st_cc qQ notLE_cc sucj_lt vsrc_cc pad_cc src_cc] by blast
+      using ar_advance_walk_step[OF st_cc qQ notLE_cc sucj_lt vsrc_cc pad_cc src_cc] by blast
     have pos_eq: "ktc_pos c'' tk = ?start - Suc j"
       using bst_pos pos_cc by simp
     have tape_eq: "ktc_tape c'' = ktc_tape c0" using bst_tape tape_cc by simp
@@ -103,8 +102,7 @@ qed
 lemma ar_advance_tape_step:
   fixes M :: "('q, 'a) ktm"
     and c0 :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and qQ: "q \<in> Q_ktm M"
+  assumes qQ: "q \<in> Q_ktm M"
       and kge2: "2 \<le> block_width (\<Gamma>_ktm M)"
       and notlast: "\<not> is_last_k M tk"
       and stg: "ktc_state c0 = (q, AR_SimAdvance, tk, 0, buf, dvec, posk)"
@@ -148,7 +146,7 @@ proof -
       and tp: "ktc_tape c' = ktc_tape c0"
       and ps: "ktc_pos c' = (if dvec tk = MoveR then ktc_pos c0
                   else (ktc_pos c0)(tk := ktc_pos c0 tk - 1))"
-      using ar_advance_boundary_step[OF vM stg qQ notlast fire vsrc0 pad0 src0] by blast
+      using ar_advance_boundary_step[OF stg qQ notlast fire vsrc0 pad0 src0] by blast
     show ?thesis
     proof (intro exI[where x = c'] conjI)
       show "(c0, c') \<in> ?R ^^ (if dvec tk = MoveR then 1 else ?D)"
@@ -177,7 +175,7 @@ proof -
       and lpos: "ktc_pos cmid tk = ?start - DD"
       and ltape: "ktc_tape cmid = ktc_tape c0"
       and lother: "\<forall>k'. k' \<noteq> tk \<longrightarrow> ktc_pos cmid k' = ktc_pos c0 k'"
-      using ar_advance_walk_loop[OF vM qQ stg buf_valid ndisp notLE_loop pad0 src0] by blast
+      using ar_advance_walk_loop[OF qQ stg buf_valid ndisp notLE_loop pad0 src0] by blast
     have DD_lt2k: "DD < 2 * ?k"
       using DD ar_disp_le_2k[OF kpos, of "dvec tk" "posk tk"] by linarith
     have vsrcmid: "ar_valid_stage (\<Gamma>_ktm M) (bl_ktm M)
@@ -209,7 +207,7 @@ proof -
       and btp: "ktc_tape c' = ktc_tape cmid"
       and bps: "ktc_pos c' = (if dvec tk = MoveR then ktc_pos cmid
                   else (ktc_pos cmid)(tk := ktc_pos cmid tk - 1))"
-      using ar_advance_boundary_step[OF vM lst qQ notlast fire vsrcmid pad_cmid src_cmid] by blast
+      using ar_advance_boundary_step[OF lst qQ notlast fire vsrcmid pad_cmid src_cmid] by blast
     have bps_ne: "ktc_pos c' = (ktc_pos cmid)(tk := ktc_pos cmid tk - 1)"
       using bps False by simp
     have chainD: "(c0, c') \<in> ?R ^^ ?D"
@@ -326,7 +324,7 @@ proof -
       and lpos: "ktc_pos cmid tk = ?start - DD"
       and ltape: "ktc_tape cmid = ktc_tape c0"
       and lother: "\<forall>k'. k' \<noteq> tk \<longrightarrow> ktc_pos cmid k' = ktc_pos c0 k'"
-      using ar_advance_walk_loop[OF vM qQ stg buf_valid ndisp notLE_loop pad0 src0] by blast
+      using ar_advance_walk_loop[OF qQ stg buf_valid ndisp notLE_loop pad0 src0] by blast
     have DD_lt2k: "DD < 2 * ?k"
       using DD ar_disp_le_2k[OF kpos, of "dvec tk" "posk tk"] by linarith
     have vsrcmid: "ar_valid_stage (\<Gamma>_ktm M) (bl_ktm M)
@@ -401,8 +399,7 @@ qed
 lemma ar_advance_prefix:
   fixes M :: "('q, 'a) ktm"
     and c0 :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and qQ: "q \<in> Q_ktm M"
+  assumes qQ: "q \<in> Q_ktm M"
       and kge2: "2 \<le> block_width (\<Gamma>_ktm M)"
       and stg0: "ktc_state c0 = (q, AR_SimAdvance, 0, 0, buf0, dvec, posk0)"
       and buf_valid: "\<forall>k. buf0 k \<in> \<Gamma>_ktm M \<union> {bl_ktm M}"
@@ -506,7 +503,7 @@ next
     and c'_ps: "ktc_pos c' = (if dvec ?tk = MoveR then ktc_pos c
                   else (ktc_pos c)(?tk := ktc_pos c ?tk
                          - ar_disp ?k (dvec ?tk) (?pk j ?tk)))"
-    using ar_advance_tape_step[OF vM qQ kge2 notlast c_st buf_valid tk_dge1 tk_notLE
+    using ar_advance_tape_step[OF qQ kge2 notlast c_st buf_valid tk_dge1 tk_notLE
                        pad_c src_c]
     by blast
   \<comment> \<open>the post-state descriptors coincide with the \<open>Suc j\<close> ones\<close>
@@ -622,7 +619,7 @@ proof -
     and c1_st: "ktc_state c1 = (q, AR_SimAdvance, ?tl, 0, buf0, dvec, ?pk)"
     and c1_tp: "ktc_tape c1 = ktc_tape c0"
     and c1_ps: "ktc_pos c1 = ?ps"
-    using ar_advance_prefix[OF vM qQ kge2 stg0 buf_valid dge1 notLE pad0 src0 m1le]
+    using ar_advance_prefix[OF qQ kge2 stg0 buf_valid dge1 notLE pad0 src0 m1le]
     by blast
   have pk_tl: "?pk ?tl = posk0 ?tl" using tlidx by simp
   have c1_pos_tl: "ktc_pos c1 ?tl = ktc_pos c0 ?tl" using c1_ps tlidx by simp

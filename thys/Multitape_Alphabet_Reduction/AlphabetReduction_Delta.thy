@@ -559,7 +559,8 @@ qed
 
 text \<open>The alphabet-reduction combinator.  Input: \<open>ktm\<close> over
   \<open>'a\<close>, with tape alphabet \<open>\<Gamma>_ktm M\<close> a finite subset of
-  \<open>'a\<close> (via \<open>valid_ktm\<close>) of cardinality \<open>\<ge> 4\<close>.
+  \<open>'a\<close> (via \<open>valid_ktm\<close>); the simulation theorems ask it to
+  have at least four symbols.
   Output: \<open>ktm\<close> over \<open>sym4\<close>, with state set
   \<open>'q \<times> 'a ar_stage\<close>.  Tape count \<open>k_ktm M\<close> is preserved.
 

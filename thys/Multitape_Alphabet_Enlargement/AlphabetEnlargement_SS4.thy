@@ -24,9 +24,8 @@ text \<open>Shared substep-tuple construction for the SS4\<open>\<rightarrow>\<c
   freshly-read tape value at the substrate head) and the arm-uniform
   preconditions \<open>q \<in> Q_ktm M\<close>, non-halt, and gamma-block, produces
   an SS5-stage config \<open>c''\<close> with both step relations
-  (substep-specific and full alphabet-enlarge), the expected state
-  shape, and unchanged substrate tape (SS4\<open>\<rightarrow>\<close>SS5 is a
-  no-write substep on the substrate).  Consumed by the three
+  (substep-specific and full alphabet-enlarge) and the expected state
+  shape.  Consumed by the three
   \<open>ae_step_ss4_ss5_exists_*_trace\<close> variants: the arm-specific
   difference lives only in the buffer non-LE claim and the
   arm-specific post-trace window predicate, both of which the
@@ -63,7 +62,6 @@ lemma ae_step_ss4_ss5_construct_from_buffered:
             \<lambda>k. if k < k_ktm M then snd (end_pos k) else init_offset k,
             \<lambda>k. if k < k_ktm M then buf' k else init_buffer m (le_ktm M) k,
             \<lambda>k. if k < k_ktm M then fst (end_pos k) else init_dest k, SS5)"
-    and "ktc_tape c'' = ts"
 proof -
   let ?a = "\<lambda>k. ts k (n k)"
   have a_support: "\<forall>j\<ge>k_ktm M. ?a j = bl_block m (bl_ktm M)"
@@ -122,7 +120,6 @@ proof -
     show "(c', ?c'') \<in> ktm_step (alphabet_enlarge_delta m M)"
       using step_full .
     show "ktc_state ?c'' = (q_out, ?ofs', ?buf'g, ?dest', SS5)" by simp
-    show "ktc_tape ?c'' = ts" by simp
   qed
 qed
 
@@ -524,7 +521,6 @@ proof -
             \<lambda>k. if k < k_ktm M then snd (end_pos k) else init_offset k,
             \<lambda>k. if k < k_ktm M then buf' k else init_buffer m (le_ktm M) k,
             \<lambda>k. if k < k_ktm M then fst (end_pos k) else init_dest k, SS5)"
-    and c''_tape:  "ktc_tape c'' = ts"
     by (rule ae_step_ss4_ss5_construct_from_buffered[OF vM c'_eq q_in nhalt gamma bufv mst_in])
   show thesis
   proof (rule that[where c''=c''])

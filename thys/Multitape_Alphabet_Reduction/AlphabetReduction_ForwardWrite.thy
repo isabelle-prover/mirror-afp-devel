@@ -7,9 +7,7 @@ subsection \<open>Write phase composition\<close>
 lemma ar_write_back_loop:
   fixes M :: "('q, 'a) ktm"
     and c0 :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and qQ: "q \<in> Q_ktm M"
-      and kge2: "2 \<le> block_width (\<Gamma>_ktm M)"
+  assumes qQ: "q \<in> Q_ktm M"
       and poskproper: "posk tk \<noteq> AR_AtLE"
       and stg: "ktc_state c0 = (q, AR_SimWrite, tk, 0, buf, dvec, posk)"
       and buf_valid: "\<forall>k. buf k \<in> \<Gamma>_ktm M \<union> {bl_ktm M}"
@@ -74,7 +72,7 @@ proof -
       and bst_tape: "ktc_tape c'' = ktc_tape cc"
       and bst_pos: "ktc_pos c'' = (ktc_pos cc)(tk := ktc_pos cc tk - 1)"
       using ar_write_walk_step
-              [OF vM st_cc qQ poskproper notLE_cc suc_le vsrc_cc pad_cc src_cc]
+              [OF st_cc qQ poskproper notLE_cc suc_le vsrc_cc pad_cc src_cc]
       by blast
     have pos_eq: "ktc_pos c'' tk = base + (?k - Suc j)"
       using bst_pos pos_cc ksub by simp
@@ -123,9 +121,7 @@ text \<open>The write forward bit-write loop, proper tape.  From an
 lemma ar_write_fwd_loop:
   fixes M :: "('q, 'a) ktm"
     and c0 :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and qQ: "q \<in> Q_ktm M"
-      and kge2: "2 \<le> block_width (\<Gamma>_ktm M)"
+  assumes qQ: "q \<in> Q_ktm M"
       and poskproper: "posk tk \<noteq> AR_AtLE"
       and stg: "ktc_state c0 = (q, AR_SimWrite, tk, block_width (\<Gamma>_ktm M),
                                  buf, dvec, posk)"
@@ -209,7 +205,7 @@ proof -
             (ktc_tape cc tk)(ktc_pos cc tk := ?wb (?k + j - ?k)))"
       and bst_pos: "ktc_pos c'' = (ktc_pos cc)(tk := Suc (ktc_pos cc tk))"
       using ar_write_bit_step
-              [OF vM st_cc qQ poskproper notLE_cc ilo ihi vsrc_cc pad_cc src_cc]
+              [OF st_cc qQ poskproper notLE_cc ilo ihi vsrc_cc pad_cc src_cc]
       by blast
     have state_eq: "ktc_state c'' = (q, AR_SimWrite, tk, ?k + Suc j, buf, dvec, posk)"
       using bst_state by simp
@@ -282,9 +278,7 @@ text \<open>The proper-cell single-tape write prefix: the part of a
 lemma ar_write_proper_prefix:
   fixes M :: "('q, 'a) ktm"
     and c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and qQ: "q \<in> Q_ktm M"
-      and kge2: "2 \<le> block_width (\<Gamma>_ktm M)"
+  assumes qQ: "q \<in> Q_ktm M"
       and poskproper: "posk tk \<noteq> AR_AtLE"
       and stg: "ktc_state c' = (q, AR_SimWrite, tk, 0, buf, dvec, posk)"
       and buf_valid: "\<forall>k. buf k \<in> \<Gamma>_ktm M \<union> {bl_ktm M}"
@@ -315,7 +309,7 @@ proof -
     and pos1: "ktc_pos c1 tk = base"
     and tape1: "ktc_tape c1 = ktc_tape c'"
     and opos1: "\<forall>k'. k' \<noteq> tk \<longrightarrow> ktc_pos c1 k' = ktc_pos c' k'"
-    using ar_write_back_loop[OF vM qQ kge2 poskproper stg buf_valid pos_base notLE_back
+    using ar_write_back_loop[OF qQ poskproper stg buf_valid pos_base notLE_back
                        pad0 src0]
     by blast
   have notLE_fwd: "\<And>m. m < ?k \<Longrightarrow> ktc_tape c1 tk (base + m) \<noteq> LE4"
@@ -347,7 +341,7 @@ proof -
           else ktc_tape c1 tk pos)"
     and otape2: "\<forall>k'. k' \<noteq> tk \<longrightarrow> ktc_tape c2 k' = ktc_tape c1 k'"
     and opos2: "\<forall>k'. k' \<noteq> tk \<longrightarrow> ktc_pos c2 k' = ktc_pos c1 k'"
-    using ar_write_fwd_loop[OF vM qQ kge2 poskproper st1 buf_valid pos1 notLE_fwd
+    using ar_write_fwd_loop[OF qQ poskproper st1 buf_valid pos1 notLE_fwd
                       pad_c1 src_c1]
     by blast
   have ch12: "(c', c2) \<in> ?R ^^ (?k + (?k - 1))"
@@ -462,8 +456,7 @@ text \<open>The proper-cell single-tape write, non-last tape: the prefix
 lemma ar_write_proper_step:
   fixes M :: "('q, 'a) ktm"
     and c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and qQ: "q \<in> Q_ktm M"
+  assumes qQ: "q \<in> Q_ktm M"
       and kge2: "2 \<le> block_width (\<Gamma>_ktm M)"
       and notlast: "\<not> is_last_k M tk"
       and poskproper: "posk tk \<noteq> AR_AtLE"
@@ -497,7 +490,7 @@ proof -
     and st2: "ktc_state c2 = (q, AR_SimWrite, tk, ?k + (?k - 1), buf, dvec, posk)"
     and tape2: "ktc_tape c2 = (ktc_tape c')(tk := ?part)"
     and pos2: "ktc_pos c2 = (ktc_pos c')(tk := base + (?k - 1))"
-    using ar_write_proper_prefix[OF vM qQ kge2 poskproper stg buf_valid pos_base notLE
+    using ar_write_proper_prefix[OF qQ poskproper stg buf_valid pos_base notLE
                          pad0 src0]
     by blast
   have c2tk: "ktc_tape c2 tk = ?part" using tape2 by simp
@@ -535,7 +528,7 @@ proof -
     and tape3: "ktc_tape c3 = (ktc_tape c2)(tk :=
           (ktc_tape c2 tk)(ktc_pos c2 tk := ?wb (?k + (?k - 1) - ?k)))"
     and pos3: "ktc_pos c3 = (ktc_pos c2)(tk := Suc (ktc_pos c2 tk))"
-    using ar_write_bit_boundary_step[OF vM st2 qQ poskproper notLE2 notlast ihi vsrc2
+    using ar_write_bit_boundary_step[OF st2 qQ poskproper notLE2 notlast ihi vsrc2
                            pad_c2 src_c2]
     by blast
   \<comment> \<open>chain: prefix \<open>b + (b - 1)\<close> then one boundary step = \<open>2b\<close>\<close>
@@ -630,7 +623,7 @@ proof -
     and st2: "ktc_state c2 = (q, AR_SimWrite, tk, ?k + (?k - 1), buf, dvec, posk)"
     and tape2: "ktc_tape c2 = (ktc_tape c')(tk := ?part)"
     and pos2: "ktc_pos c2 = (ktc_pos c')(tk := base + (?k - 1))"
-    using ar_write_proper_prefix[OF vM qQ kge2 poskproper stg buf_valid pos_base notLE
+    using ar_write_proper_prefix[OF qQ poskproper stg buf_valid pos_base notLE
                          pad0 src0]
     by blast
   have c2tk: "ktc_tape c2 tk = ?part" using tape2 by simp
@@ -737,8 +730,7 @@ lemma ar_write_tape_step:
   fixes M :: "('q, 'a) ktm"
     and c' :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
     and tM :: "nat \<Rightarrow> 'a"
-  assumes vM: "valid_ktm M"
-      and qQ: "q \<in> Q_ktm M"
+  assumes qQ: "q \<in> Q_ktm M"
       and kge2: "2 \<le> block_width (\<Gamma>_ktm M)"
       and notlast: "\<not> is_last_k M tk"
       and stg: "ktc_state c' = (q, AR_SimWrite, tk, 0, buf, dvec, posk)"
@@ -776,7 +768,7 @@ proof -
       and st: "ktc_state c'' = (q, AR_SimWrite, k_succ tk, 0, buf, dvec, posk)"
       and tp: "ktc_tape c'' = ktc_tape c'"
       and ps: "ktc_pos c'' = ktc_pos c'"
-      using ar_write_le_step[OF vM stg qQ poskLE notlast vsrc pad0 src0] by blast
+      using ar_write_le_step[OF stg qQ poskLE notlast vsrc pad0 src0] by blast
     show ?thesis
     proof (intro exI[where x = c''] conjI)
       show "(c', c'') \<in> ?R ^^ (if p = 0 then 1 else 2 * ?k)"
@@ -831,7 +823,7 @@ proof -
             then write_bit (\<Gamma>_ktm M) (bl_ktm M) (buf tk) (pos - ?base)
             else ktc_tape c' tk pos))"
       and ps: "ktc_pos c'' = (ktc_pos c')(tk := ?base + ?k)"
-      using ar_write_proper_step[OF vM qQ kge2 notlast poskproper stg buf_valid
+      using ar_write_proper_step[OF qQ kge2 notlast poskproper stg buf_valid
                                     pos_base notLE pad0 src0]
       by blast
     have ps': "ktc_pos c'' = ktc_pos c'"
@@ -1012,8 +1004,7 @@ lemma ar_write_prefix:
   fixes M :: "('q, 'a) ktm"
     and cM :: "('a, 'q) ktc_config"
     and c0 :: "(sym4, 'q \<times> 'a ar_stage) ktc_config"
-  assumes vM: "valid_ktm M"
-      and qQ: "q \<in> Q_ktm M"
+  assumes qQ: "q \<in> Q_ktm M"
       and kge2: "2 \<le> block_width (\<Gamma>_ktm M)"
       and stg0: "ktc_state c0 = (q, AR_SimWrite, 0, 0, buf, dvec, posk)"
       and tcorr: "\<forall>k < k_ktm M. ar_tape_correspondence (\<Gamma>_ktm M) (le_ktm M) (bl_ktm M)
@@ -1125,7 +1116,7 @@ next
                            (pos - sim_pos ?k ?p)
                     else ktc_tape c ?tk pos)))"
     and c'_ps: "ktc_pos c' = ktc_pos c"
-    using ar_write_tape_step[OF vM qQ kge2 notlast c_st tk_corr tk_ppos tk_poskle
+    using ar_write_tape_step[OF qQ kge2 notlast c_st tk_corr tk_ppos tk_poskle
                                 buf_valid tk_vsrc pad_c src_c]
     by blast
   \<comment> \<open>the post-state tape descriptor coincides with the \<open>Suc j\<close> one\<close>
@@ -1272,7 +1263,7 @@ proof -
     and c1_st: "ktc_state c1 = (q, AR_SimWrite, ?tl, 0, buf, dvec, posk)"
     and c1_tp: "ktc_tape c1 = ?tape ?m1"
     and c1_ps: "ktc_pos c1 = ktc_pos c0"
-    using ar_write_prefix[OF vM qQ kge2 stg0 tcorr ppos poskle buf_valid pad0 src0,
+    using ar_write_prefix[OF qQ kge2 stg0 tcorr ppos poskle buf_valid pad0 src0,
                           of ?m1]
     by auto
   have tc_tl: "ktc_tape c1 ?tl = ktc_tape c0 ?tl" using c1_tp tlidx by simp

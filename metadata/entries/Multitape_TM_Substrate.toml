@@ -72,6 +72,11 @@ duplicated HOL or each other.  Updated abstract.
 2026-11-10 = """
 Removed the theory Multitape_Enum_Type (enum_on_typedef).
 """
+2026-12-07 = """
+Removed premises their proofs did not use from 6 lemmas: clock_product_valid
+no longer requires the two machines to share a blank symbol, and widen_run and
+widen_run_rev no longer require the new tape count to be at least the old one.
+"""
 
 [extra]
 

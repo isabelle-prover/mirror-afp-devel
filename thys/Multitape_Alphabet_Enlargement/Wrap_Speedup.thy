@@ -146,10 +146,8 @@ proof -
     by (cases M) (simp add: alphabet_enlarge_def)
   have k2': "2 \<le> k_ktm ?M'" using k2 k_eq by simp
 
-  \<comment> \<open>The wrap preserves validity: \<open>wrap_wf\<close> needs only \<open>valid_ktm\<close> and
-     \<open>le \<noteq> bl\<close> of its input (not \<open>le_unique\<close>), both of which AE
-     preserves.\<close>
-  have le_neq_bl': "le_ktm ?M' \<noteq> bl_ktm ?M'" using bl_ne_le' by simp
+  \<comment> \<open>The wrap preserves validity: \<open>wrap_wf\<close> needs only \<open>valid_ktm\<close>
+     of its input (not \<open>le_unique\<close>), which AE preserves.\<close>
   have wf_wrap: "valid_ktm ?M''"
     by (rule wrap_wf[OF vM' finSigma c_pos k2'])
 
@@ -352,7 +350,6 @@ lemma linear_speedup_form_1_raw_dae:
                               div m)
                      + 4)"
 proof -
-  have c_pos: "0 < m" by (rule m_pos)
   from wf have vM: "valid_ktm M"
            and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
     by auto
@@ -378,14 +375,9 @@ proof -
     by (rule linear_speedup_form_1_raw_nae[OF wf k2 m_pos])+
 
   \<comment> \<open>Determinism is the one extra conjunct; it needs \<open>det_ktm M\<close>.\<close>
-  have vM': "valid_ktm ?M'" by (rule alphabet_enlarge_wf[OF vM m_pos])
   have detM': "det_ktm ?M'"
     unfolding det_ktm_def delta_ktm_alphabet_enlarge
     using alphabet_enlarge_delta_functional[OF vM det le_neq_bl] by blast
-  have finSigma: "finite (Sigma_ktm M)"
-    using valid_ktm_Sigma_sub_Gamma[OF vM]
-          valid_ktm_finite_Gamma[OF vM]
-          rev_finite_subset by blast
   have det_wrap: "det_ktm ?M''"
     by (rule wrap_det[OF detM'])
 
@@ -784,7 +776,6 @@ theorem linear_speedup_HU_12_4_dae:
                          w
                          (length w + length w div q + (28 + 8 * d_0 + 8 * b)))"
 proof -
-  have c_pos: "0 < m" by (rule m_pos)
   from wf have vM: "valid_ktm M"
            and le_neq_bl: "le_ktm M \<noteq> bl_ktm M"
     by auto
@@ -803,14 +794,9 @@ proof -
                               (length w + length w div q + (28 + 8 * d_0 + 8 * b)))"
     by (rule linear_speedup_HU_12_4_nae[OF wf T_linear q_pos k2 m_pos])+
 
-  have vM': "valid_ktm ?M'" by (rule alphabet_enlarge_wf[OF vM m_pos])
   have detM': "det_ktm ?M'"
     unfolding det_ktm_def delta_ktm_alphabet_enlarge
     using alphabet_enlarge_delta_functional[OF vM det le_neq_bl] by blast
-  have finSigma: "finite (Sigma_ktm M)"
-    using valid_ktm_Sigma_sub_Gamma[OF vM]
-          valid_ktm_finite_Gamma[OF vM]
-          rev_finite_subset by blast
   have det_wrap: "det_ktm ?M''"
     by (rule wrap_det[OF detM'])
 
@@ -1131,12 +1117,6 @@ proof -
   let ?pack = "ae_pack m (bl_ktm M) :: 'a list \<Rightarrow> (nat \<Rightarrow> 'a)"
   let ?M'' = "encoding_wrap ?M' ?pack ?c (Sigma_ktm M)"
 
-  have c_pos: "0 < ?c"
-  proof -
-    have "0 < 16 * q" using q_pos by simp
-    thus ?thesis using c_large by linarith
-  qed
-  have m_pos: "0 < m" by (rule c_pos)
 
   obtain K N0 :: nat where
       v: "valid_ktm ?M''"
@@ -1148,14 +1128,9 @@ proof -
                       (T (length w) div q + K)"
     by (rule linear_speedup_HU_12_3_nae[OF wf growth q_pos c_large k2])
 
-  have vM': "valid_ktm ?M'" by (rule alphabet_enlarge_wf[OF vM m_pos])
   have detM': "det_ktm ?M'"
     unfolding det_ktm_def delta_ktm_alphabet_enlarge
     using alphabet_enlarge_delta_functional[OF vM det le_neq_bl] by blast
-  have finSigma: "finite (Sigma_ktm M)"
-    using valid_ktm_Sigma_sub_Gamma[OF vM]
-          valid_ktm_finite_Gamma[OF vM]
-          rev_finite_subset by blast
   have det_wrap: "det_ktm ?M''"
     by (rule wrap_det[OF detM'])
 

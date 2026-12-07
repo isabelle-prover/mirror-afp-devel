@@ -135,7 +135,6 @@ lemma ae_forward_stage_unpack_sim:
   obtains qM' ofs buf dest where
       "ktc_state c' = (qM', ofs, buf, dest, SS1)"
     and "ktc_state cM = qM'"
-    and "qM' \<in> Q_ktm M"
     and "qM' \<noteq> t_ktm M"
     and "qM' \<noteq> r_ktm M"
     and "\<forall>k<k_ktm M. ae_tape_correspondence m (le_ktm M)
@@ -143,7 +142,6 @@ lemma ae_forward_stage_unpack_sim:
     and "\<forall>k<k_ktm M. ktc_pos cM k = ae_decode_pos m (ktc_pos c' k) (ofs k)"
     and "ae_tape_in_gamma_block m M c'"
     and "ae_inv_ss1 M c'"
-    and "ae_position_link m M c'"
 proof -
   obtain qM' ofs buf dest idx_init where
       state_comp: "ktc_state c' = (qM', ofs, buf, dest, idx_init)"
@@ -179,11 +177,9 @@ proof -
     using qM_in_Q qM_eq by simp
   have inv_ss1: "ae_inv_ss1 M c'"
     unfolding ae_inv_ss1_def using c'_state qM'_in_Q by simp
-  have pos_link_c': "ae_position_link m M c'"
-    using c'_state unfolding ae_position_link_def by simp
   show ?thesis
-    by (rule that[OF c'_state qM_eq qM'_in_Q qM'_neq_t qM'_neq_r
-                     tape_corr pos_corr gamma_c' inv_ss1 pos_link_c'])
+    by (rule that[OF c'_state qM_eq qM'_neq_t qM'_neq_r
+                     tape_corr pos_corr gamma_c' inv_ss1])
 qed
 
 text \<open>Auxiliary: the three buffer-load substeps SS1
@@ -222,7 +218,6 @@ lemma ae_forward_stage_load_chain:
       and inv_ss1:     "ae_inv_ss1 M c'"
       and gamma_c':    "ae_tape_in_gamma_block m M c'"
       and buf_gamma:   "ae_buffer_in_gamma_block m M c'"
-      and pos_link_c': "ae_position_link m M c'"
       and qM'_neq_t:   "qM' \<noteq> t_ktm M"
       and qM'_neq_r:   "qM' \<noteq> r_ktm M"
   obtains c1 c2 c3 where
@@ -236,7 +231,6 @@ lemma ae_forward_stage_load_chain:
     and "ae_tape_in_gamma_block m M c3"
     and "ae_buffer_in_gamma_block m M c3"
     and "fst (ktc_state c3) = qM'"
-    and "ae_position_link m M c3"
 proof -
   have c'_fst_neq_t: "fst (ktc_state c') \<noteq> t_ktm M"
     using c'_state qM'_neq_t by simp
@@ -261,23 +255,6 @@ proof -
     using c1_fst_eq qM'_neq_t by simp
   have c1_fst_neq_r: "fst (ktc_state c1) \<noteq> r_ktm M"
     using c1_fst_eq qM'_neq_r by simp
-  have c'_idx_ss1: "snd (snd (snd (snd (ktc_state c')))) = SS1"
-    using c'_state by simp
-  have aux_45_at_c': "(c', c1) \<in> ktm_step (ae_delta_ss4_ss5 m M)
-                        \<Longrightarrow> ae_position_link m M c1"
-    using ae_pos_link_aux_void_ss4_ss5[where M = M and c_pre = c' and c_post = c1]
-          c'_idx_ss1 by simp
-  have aux_56_at_c': "(c', c1) \<in> ktm_step (ae_delta_ss5_ss6 m M)
-                        \<Longrightarrow> ae_position_link m M c1"
-    using ae_pos_link_aux_void_ss5_ss6[where M = M and c_pre = c' and c_post = c1]
-          c'_idx_ss1 by simp
-  have aux_78_at_c': "(c', c1) \<in> ktm_step (ae_delta_ss7_ss8 m M)
-                        \<Longrightarrow> ae_position_link m M c1"
-    using ae_pos_link_aux_void_ss7_ss8[where M = M and c_pre = c' and c_post = c1]
-          c'_idx_ss1 by simp
-  have pos_link_c1: "ae_position_link m M c1"
-    using ae_step_alphabet_enlarge_position_link_preserve[OF pos_link_c'
-            step1 aux_45_at_c' aux_56_at_c' aux_78_at_c'] .
   \<comment> \<open>Substep 2: SS2\<open>\<rightarrow>\<close>SS3.\<close>
   obtain c2 where
       step2_sub: "(c1, c2) \<in> ktm_step (ae_delta_ss2_ss3 m M)"
@@ -298,23 +275,6 @@ proof -
     using c2_fst_eq qM'_neq_t by simp
   have c2_fst_neq_r: "fst (ktc_state c2) \<noteq> r_ktm M"
     using c2_fst_eq qM'_neq_r by simp
-  have c1_idx_ss2: "snd (snd (snd (snd (ktc_state c1)))) = SS2"
-    using inv_ss2 unfolding ae_inv_ss2_def by (cases "ktc_state c1") auto
-  have aux_45_at_c1: "(c1, c2) \<in> ktm_step (ae_delta_ss4_ss5 m M)
-                        \<Longrightarrow> ae_position_link m M c2"
-    using ae_pos_link_aux_void_ss4_ss5[where M = M and c_pre = c1 and c_post = c2]
-          c1_idx_ss2 by simp
-  have aux_56_at_c1: "(c1, c2) \<in> ktm_step (ae_delta_ss5_ss6 m M)
-                        \<Longrightarrow> ae_position_link m M c2"
-    using ae_pos_link_aux_void_ss5_ss6[where M = M and c_pre = c1 and c_post = c2]
-          c1_idx_ss2 by simp
-  have aux_78_at_c1: "(c1, c2) \<in> ktm_step (ae_delta_ss7_ss8 m M)
-                        \<Longrightarrow> ae_position_link m M c2"
-    using ae_pos_link_aux_void_ss7_ss8[where M = M and c_pre = c1 and c_post = c2]
-          c1_idx_ss2 by simp
-  have pos_link_c2: "ae_position_link m M c2"
-    using ae_step_alphabet_enlarge_position_link_preserve[OF pos_link_c1
-            step2 aux_45_at_c1 aux_56_at_c1 aux_78_at_c1] .
   \<comment> \<open>Substep 3: SS3\<open>\<rightarrow>\<close>SS4.\<close>
   obtain c3 where
       step3_sub: "(c2, c3) \<in> ktm_step (ae_delta_ss3_ss4 m M)"
@@ -331,26 +291,9 @@ proof -
     using step3_sub c2_fst_eq
     by (cases "ktc_state c2")
        (auto simp: ae_delta_ss3_ss4_def elim: ktm_step.cases)
-  have c2_idx_ss3: "snd (snd (snd (snd (ktc_state c2)))) = SS3"
-    using inv_ss3 unfolding ae_inv_ss3_def by (cases "ktc_state c2") auto
-  have aux_45_at_c2: "(c2, c3) \<in> ktm_step (ae_delta_ss4_ss5 m M)
-                        \<Longrightarrow> ae_position_link m M c3"
-    using ae_pos_link_aux_void_ss4_ss5[where M = M and c_pre = c2 and c_post = c3]
-          c2_idx_ss3 by simp
-  have aux_56_at_c2: "(c2, c3) \<in> ktm_step (ae_delta_ss5_ss6 m M)
-                        \<Longrightarrow> ae_position_link m M c3"
-    using ae_pos_link_aux_void_ss5_ss6[where M = M and c_pre = c2 and c_post = c3]
-          c2_idx_ss3 by simp
-  have aux_78_at_c2: "(c2, c3) \<in> ktm_step (ae_delta_ss7_ss8 m M)
-                        \<Longrightarrow> ae_position_link m M c3"
-    using ae_pos_link_aux_void_ss7_ss8[where M = M and c_pre = c2 and c_post = c3]
-          c2_idx_ss3 by simp
-  have pos_link_c3: "ae_position_link m M c3"
-    using ae_step_alphabet_enlarge_position_link_preserve[OF pos_link_c2
-            step3 aux_45_at_c2 aux_56_at_c2 aux_78_at_c2] .
   show ?thesis
     by (rule that[OF step1_sub step1 step2_sub step2 step3_sub step3
-                     inv_ss4 gamma_c3 buf_gamma_c3 c3_fst_eq pos_link_c3])
+                     inv_ss4 gamma_c3 buf_gamma_c3 c3_fst_eq])
 qed
 
 

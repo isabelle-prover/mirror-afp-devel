@@ -89,6 +89,12 @@ new theory AlphabetEnlargement_ForwardArms.  Removed premises their proofs did
 not use from 23 lemmas, among them wrap_wf, wrap_det and
 ae_tape_correspondence_init.
 """
+2026-12-07 = """
+Removed proof steps whose results were not used, conclusions of internal
+lemmas that no caller used (among them ae_backward_stage,
+ae_backward_stage_decompose and ae_forward_stage_unpack_sim), and premises
+that became unused with them.  Corrected the stated hypotheses of wrap_wf.
+"""
 
 [extra]
 

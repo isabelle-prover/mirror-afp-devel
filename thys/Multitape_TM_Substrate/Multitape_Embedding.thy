@@ -635,7 +635,6 @@ lemma embed_delta_det:
 proof -
   from tr\<^sub>1 obtain q\<^sub>1 a\<^sub>1 p\<^sub>1 b\<^sub>1 d\<^sub>1 c\<^sub>1
     where in\<^sub>1: "(q\<^sub>1, a\<^sub>1, p\<^sub>1, b\<^sub>1, d\<^sub>1) \<in> D"
-      and c\<^sub>1: "c\<^sub>1 \<in> free_context \<Gamma> bl k'"
       and Q\<^sub>1: "Q = q\<^sub>1"
       and T\<^sub>1: "Q\<^sub>1 = p\<^sub>1"
       and A\<^sub>1: "A = (\<lambda>j. if off \<le> j \<and> j < off + k
@@ -647,7 +646,6 @@ proof -
     by (auto simp: embed_delta_def)
   from tr\<^sub>2 obtain q\<^sub>2 a\<^sub>2 p\<^sub>2 b\<^sub>2 d\<^sub>2 c\<^sub>2
     where in\<^sub>2: "(q\<^sub>2, a\<^sub>2, p\<^sub>2, b\<^sub>2, d\<^sub>2) \<in> D"
-      and c\<^sub>2: "c\<^sub>2 \<in> free_context \<Gamma> bl k'"
       and Q\<^sub>2: "Q = q\<^sub>2"
       and T\<^sub>2: "Q\<^sub>2 = p\<^sub>2"
       and A\<^sub>2: "A = (\<lambda>j. if off \<le> j \<and> j < off + k

@@ -102,7 +102,6 @@ proof -
   obtain qM' ofs buf dest where
       c'_state: "ktc_state c' = (qM', ofs, buf, dest, SS1)"
     and qM_eq: "ktc_state cM = qM'"
-    and qM'_in_Q: "qM' \<in> Q_ktm M"
     and qM'_neq_t: "qM' \<noteq> t_ktm M"
     and qM'_neq_r: "qM' \<noteq> r_ktm M"
     and tape_corr: "\<forall>k<k_ktm M. ae_tape_correspondence m (le_ktm M)
@@ -110,7 +109,6 @@ proof -
     and pos_corr:  "\<forall>k<k_ktm M. ktc_pos cM k = ae_decode_pos m (ktc_pos c' k) (ofs k)"
     and gamma_c':  "ae_tape_in_gamma_block m M c'"
     and inv_ss1:   "ae_inv_ss1 M c'"
-    and pos_link_c': "ae_position_link m M c'"
     by (rule ae_forward_stage_unpack_sim[OF sim qM_in_Q q_neq_t q_neq_r])
 
   \<comment> \<open>Buffer-load substeps SS1\<open>\<rightarrow>\<close>SS2\<open>\<rightarrow>\<close>SS3
@@ -131,10 +129,8 @@ proof -
     and gamma_c3:    "ae_tape_in_gamma_block m M c3"
     and buf_gamma_c3: "ae_buffer_in_gamma_block m M c3"
     and c3_fst_eq:   "fst (ktc_state c3) = qM'"
-    and pos_link_c3: "ae_position_link m M c3"
     by (rule ae_forward_stage_load_chain[OF vM c'_state inv_ss1 gamma_c'
-                                            buf_gamma pos_link_c'
-                                            qM'_neq_t qM'_neq_r])
+                                            buf_gamma qM'_neq_t qM'_neq_r])
   have c3_fst_neq_t: "fst (ktc_state c3) \<noteq> t_ktm M"
     using c3_fst_eq qM'_neq_t by simp
   have c3_fst_neq_r: "fst (ktc_state c3) \<noteq> r_ktm M"
