@@ -66,7 +66,7 @@ functor Zippy_Instance_PAction(
 struct
 
 open Z; open MU
-structure ZLP = Zippy_Lists_Positions_Mixin(structure Z = ZLPC; structure Exn = Exn); open ZLP
+structure ZLP = Zippy_Lists_Positions_Mixin(structure Z = ZLPC); open ZLP
 structure Base_Mixins = struct structure Exn = Exn; structure Co = Co; structure Ctxt = Ctxt end
 structure ZL = Zippy_Lists(open Base_Mixins; structure Z = ZLP)
 structure ZN = Zippy_Node(open Base_Mixins; structure Z = ZLP)
@@ -146,8 +146,7 @@ fun copy_update_data_empty_changed x = wrap Goals_Pos_Copy.copy_update_data_empt
 end
 
 fun init_copy_parents mk_cud prio result = init prio result
-  >>> (fn z => mk_cud result z
-  >>= (fn cud => ECopy.copy_parents mk_exn cud z))
+  >>> (fn z => mk_cud result z >>= (fn cud => ECopy.copy_parents cud z))
 
 fun action update mk_cud result prio = init_copy_parents mk_cud prio result
   >>> update result

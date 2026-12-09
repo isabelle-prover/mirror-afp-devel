@@ -15,4 +15,5 @@ sig
   val delete_min: 'a t -> 'a t option
   val min_elem: 'a t -> ((prio * 'a) * 'a t) option
   val merge: 'a t * 'a t -> 'a t
+  val filter: ('a -> bool) -> 'a t -> 'a t
 end

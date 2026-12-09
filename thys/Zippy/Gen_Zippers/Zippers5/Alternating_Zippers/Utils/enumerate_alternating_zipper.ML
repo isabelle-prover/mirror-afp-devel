@@ -17,4 +17,8 @@ sig
     (@{ParaT_args} @{AllT_args} Z.Z{i}.zipper, @{AllT_args} Z.Z1.zipper *
       (@{ParaT_args} @{AllT_args} Z.Z1.zipper, @{AllT_args} Z.Z1.zipper) Co.coroutine) Z.morph
   \<close> start: 2\<close>
+  (*fold over the zippers enumerated by enum_zipper{i} in the same order*)
+  \<^imap>\<open>\<open>{i}\<close> => \<open>
+  val fold_zipper{i} : (@{AllT_args} Z.Z1.zipper -> (@{ParaT_args} 'a) Z.emorph) ->
+    @{AllT_args} Z.Z{i}.zipper -> (@{ParaT_args} 'a) Z.emorph\<close>\<close>
 end

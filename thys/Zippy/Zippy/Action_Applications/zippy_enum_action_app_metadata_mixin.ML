@@ -15,6 +15,9 @@ sig
   val enum_df_post_promising_children{i} : (unit -> @{ParaT_args encl: "(" ")"} Co.ME.exn) ->
     (@{ParaT_args} @{AllT_args} zipper{i},
       (@{ParaT_args} unit, @{AllT_args} zipper1) Co.Co.coroutine) morph\<close> start: 2\<close>
+  \<^imap>\<open>\<open>{i}\<close> => \<open>
+  val fold_df_post_promising_children{i} : (@{AllT_args} zipper1 -> (@{ParaT_args} 'a) emorph) ->
+    @{AllT_args} zipper{i} -> (@{ParaT_args} 'a) emorph\<close> start: 2\<close>
 end
 
 functor Zippy_Enum_Action_App_Metadata_Mixin(
@@ -48,6 +51,18 @@ and enum_df_post_promising_children5 mk_exn z = z |>
   (if Progress.getter z = Meta.P.promising
   then Down5.morph >>> arr (Co.enum_co (DF_Post1.enum_zipper mk_exn))
   else K (Co.throw (mk_exn ())))
+
+local fun move_fold move fold z x = AE.optional move z >>= AC.opt (K x) (fn z => fold z x)
+in
+fun \<^imap>\<open>\<open>{i}\<close> => \<open>
+fold_df_post_promising_children{i} f = move_fold Down{i}.morph
+  (DF_Post\<^eval>\<open>succ_mod_nzippers {i} ^ "."\<close>fold_zipper
+    (fold_df_post_promising_children\<^eval>\<open>succ_mod_nzippers {i}\<close> f))\<close>
+sep: "and" start: 2 stop: 4\<close>
+and fold_df_post_promising_children5 f z = if Progress.getter z = Meta.P.promising
+  then move_fold Down5.morph (DF_Post1.fold_zipper f) z
+  else pure
+end
 end
 
 end

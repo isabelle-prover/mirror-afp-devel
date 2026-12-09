@@ -52,7 +52,7 @@ functor Zippy_Instance_PResults(
 struct
 
 open Z; open ZLPC MU
-structure ZP = Zippy_Positions_Mixin(structure Z = ZP; structure Exn = Exn)
+structure ZP = Zippy_Positions_Mixin(structure Z = ZP)
 
 structure PResults = Zippy_PResults_Mixin(Zippy_PResults_Mixin_Base(
   structure M = ZLPC

@@ -1,8 +1,6 @@
 (*  Title:      Zippy/df_postorder_enumerate_alternating_zipper.ML
     Author:     Kevin Kappelmann
 *)
-(*preconditions:
-1) Down{i}.morph moves to leftmost, topmost child*)
 functor \<^eval>\<open>mk_name ["DF_Postorder_Enumerate", pfx_sfx_nargs "Alternating_Zipper"]\<close>(
     structure Z : \<^eval>\<open>pfx_sfx_nargs "ALTERNATING_ZIPPER"\<close>
     \<^imap>\<open>\<open>{i}\<close> => \<open>
@@ -57,6 +55,18 @@ and \<^eval>\<open>"enum_zipper" ^ ML_Gen.nzippers' ()\<close> mk_exn =
     \<^eval>\<open>implode ["Down", ML_Gen.nzippers' (), ".morph"]\<close> Up1.morph
     (Co.resume (enum_zipper1 mk_exn))
 
+local
+  structure AC = \<^eval>\<open>sfx_ParaT_nargs "Kleisli_Arrow_Choice"\<close>(Z.M)
+  fun move_fold move fold z x = Co.AE.optional move z >>= AC.opt (K x) (fn z => fold z x)
+  fun visit1 f z = move_fold Down1.morph (E2.fold_zipper (visit2 f)) z >>> f z
+  \<^imap>\<open>\<open>{i}\<close> => \<open>
+  and visit{i} f = move_fold Down{i}.morph
+    (E\<^eval>\<open>succ_mod_nzippers {i} ^ "."\<close>fold_zipper
+      (visit\<^eval>\<open>succ_mod_nzippers {i}\<close> f))\<close> start: 2\<close>
+in
+\<^imap>\<open>\<open>{i}\<close> => \<open>
+fun fold_zipper{i} f = E{i}.fold_zipper (visit{i} f)\<close>\<close>
+end
 end
 
 end

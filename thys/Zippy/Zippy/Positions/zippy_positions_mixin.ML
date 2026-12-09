@@ -13,8 +13,8 @@ sig
 
   \<^imap>\<open>\<open>{i}\<close> => \<open>
   val path_from_zipper{i} : @{AllT_args} Z{i}.zipper -> path{i}
-  val move_zipper{i} : @{AllT_args} Z{i}.zipper ->
-    (@{ParaT_args} @{AllT_args} Z1.zipper, @{AllT_args} Z{i}.zipper) morph\<close>\<close>
+  val move_zipper{i} : @{AllT_args} updates -> @{AllT_args} Z{i}.zipper ->
+    (@{ParaT_args} @{AllT_args} Z1.zipper, @{AllT_args} Z{i}.zipper option) morph\<close>\<close>
 
   \<^imap>\<open>\<open>{i}\<close> => \<open>
   structure ZZGPos_Co{i} : \<^eval>\<open>sfx_T_nargs "SSTRUCTURED_LENS"\<close>
@@ -32,21 +32,16 @@ end
 
 functor Zippy_Positions_Mixin(
     structure Z : ZIPPY_POSITIONS_MIXIN_BASE
-    structure Exn : ZIPPY_EXCEPTION_MIXIN
-    sharing type Exn.M.t = Z.M.t
   ) : ZIPPY_POSITIONS_MIXIN =
 struct
 
 open Z
-structure MU = Zippy_Monad_Util(Z.M); open MU
 structure Path_Util = \<^eval>\<open>pfx_sfx_nargs "Alternating_Zipper_Path_Util"\<close>(Z); open Path_Util
 
-local open Mo
-in
 \<^imap>\<open>\<open>{i}\<close> => \<open>
 fun path_from_zipper{i} z = SZGPos.SZ{i}.Zipper.getter z |> path_from_root_rev{i}
-fun move_zipper{i} z_to = path_from_zipper{i} z_to |> move_path{i}\<close>\<close>
-end
+fun move_zipper{i} updates z_to =
+  SZGPos.SZ{i}.Zipper.getter z_to |> move_path_from_root_rev{i} updates\<close>\<close>
 
 \<^imap>\<open>\<open>{i}\<close> => \<open>
 structure ZZGPos_Co{i} = \<^eval>\<open>sfx_T_nargs "Comp_Structured_Lens"\<close>(

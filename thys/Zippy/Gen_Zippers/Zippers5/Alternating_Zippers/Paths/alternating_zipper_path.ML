@@ -17,7 +17,8 @@ sig
   val path_from_root_rev{i} : Zipper_Position.pos list -> path{i}
   (*create path from nested list of x-positions, where x-positions and positions are stored from
   left to right.*)
-  val path_from_root{i} : Zipper_Position.pos list -> path{i}\<close>\<close>
+  val path_from_root{i} : Zipper_Position.pos list -> path{i}
+  val path_to_root_rev{i} : path{i} -> Zipper_Position.pos list\<close>\<close>
 end
 
 structure \<^eval>\<open>pfx_sfx_nargs "Alternating_Zipper_Path"\<close>
@@ -39,5 +40,11 @@ and path_from_root_rev{i} [] = error "Invalid path length."
 
 \<^imap>\<open>\<open>{i}\<close> => \<open>
 val path_from_root{i} = List.map List.rev #> List.rev #> path_from_root_rev{i}\<close>\<close>
+
+fun path_to_root_rev1 (Pos pos) = [pos]
+  | path_to_root_rev1 (Path1 (pos, p)) = pos :: \<^eval>\<open>"path_to_root_rev" ^ pred_mod_nzippers 1\<close> p
+\<^imap>\<open>\<open>{i}\<close> => \<open>
+and path_to_root_rev{i} (Path{i} (pos, p)) = pos :: path_to_root_rev\<^eval>\<open>pred_mod_nzippers {i}\<close> p
+\<close> start: 2\<close>
 
 end

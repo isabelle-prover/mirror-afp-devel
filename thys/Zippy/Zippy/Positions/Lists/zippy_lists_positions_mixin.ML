@@ -14,13 +14,11 @@ end
 
 functor Zippy_Lists_Positions_Mixin(
     structure Z : ZIPPY_LISTS_POSITIONS_MIXIN_BASE
-    structure Exn : ZIPPY_EXCEPTION_MIXIN
-    sharing type Exn.M.t = Z.M.t
   ) : ZIPPY_LISTS_POSITIONS_MIXIN
   =
 struct
 open Z
-structure ZP = Zippy_Positions_Mixin(structure Z = Z.ZP; structure Exn = Exn)
+structure ZP = Zippy_Positions_Mixin(structure Z = Z.ZP)
 structure Show = SpecCheck_Show
 
 val compact_path = List.map (List.length #> General_Util.pred)

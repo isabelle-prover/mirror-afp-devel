@@ -225,8 +225,7 @@ local structure ZN = Zippy_Node(structure Z = ZL; structure Exn = Exn)
 in
 (*the final zipper*)
 structure ZLPC = Zippy_Lists_Positions_Collect_Trace_Mixin_Base5(
-  structure Z = Zippy_Lists_Positions_Mixin(
-    structure Z = struct open ZL; structure ZP = ZP end; structure Exn = Exn)
+  structure Z = Zippy_Lists_Positions_Mixin(structure Z = struct open ZL; structure ZP = ZP end)
   type @{AllT_args} data = cost
   fun update z = ZN.Node_Co5.getter z |> NCB5.get_meta |> Base_Data.AAMeta.Cost.getter |> update_cost
   structure Exn = Exn)

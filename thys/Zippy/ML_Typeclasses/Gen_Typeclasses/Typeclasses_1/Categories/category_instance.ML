@@ -215,6 +215,7 @@ open AE
 fun throw' exn _ = ME.throw exn
 fun catch' f g x = ME.catch (f x) (fn _ => g x)
 fun try f = catch' f (id ())
+fun optional f = catch' (comp (arr SOME) f) (arr (K NONE))
 end
 
 signature \<^eval>\<open>sfx_ParaT_nargs "KLEISLI_ARROW_CHOICE_BASE"\<close> =

@@ -158,6 +158,7 @@ sig
   val throw' : @{ParaT_args encl: "(" ")"} exn -> (@{ParaT_args} 'a, 'b) morph
   val catch' : (@{ParaT_args} 'a, 'b) morph -> (@{ParaT_args} 'a, 'b) morph -> (@{ParaT_args} 'a, 'b) morph
   val try : (@{ParaT_args} 'a) emorph -> (@{ParaT_args} 'a) emorph
+  val optional : (@{ParaT_args} 'a, 'b) morph -> (@{ParaT_args} 'a, 'b option) morph
 end
 
 functor \<^eval>\<open>sfx_ParaT_nargs "Arrow_Exception"\<close>(
@@ -170,6 +171,7 @@ open A
 fun throw' x = comp throw (arr (K x))
 fun catch' f g = catch f (comp g (arr fst))
 fun try f = catch' f (id ())
+fun optional f = catch' (comp (arr SOME) f) (arr (K NONE))
 
 end
 

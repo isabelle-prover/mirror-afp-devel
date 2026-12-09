@@ -46,6 +46,11 @@ fun merge (h, Empty) = h
 
 fun insert x h = merge (Heap (1, x, Empty, Empty), h);
 
+fun filter _ Empty = Empty
+  | filter p (Heap (_, x as (_, a), l, r)) =
+      let val l = filter p l; val r = filter p r
+      in if p a then heap x l r else merge (l, r) end
+
 end;
 
 

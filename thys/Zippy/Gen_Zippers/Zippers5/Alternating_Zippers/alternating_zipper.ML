@@ -39,6 +39,7 @@ signature \<^eval>\<open>pfx_sfx_nargs "ALTERNATING_ZIPPER"\<close> =
 sig
   include \<^eval>\<open>pfx_sfx_nargs "LINKED_ZIPPER"\<close>
 
+  (*the laws of linked zippers also holding with indices modulo the number of zippers*)
   \<^imap>\<open>\<open>{i}\<close> => \<open>
   structure Down{i} : \<^eval>\<open>sfx_T_nargs "MORPH"\<close>
   sharing type Down{i}.from = Z{i}.zipper

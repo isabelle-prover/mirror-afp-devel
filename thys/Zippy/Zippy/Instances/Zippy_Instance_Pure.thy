@@ -227,12 +227,12 @@ struct
     end
     structure PAction_Queue = Zippy_PAction_Queue_Mixin(open Base_Mixins
       structure Z = ZE; structure PAction_Queue = PAction_Queue
-      val mk_exn = Util.mk_exn; structure Log = Logging.PAction_Queue
+      structure Log = Logging.PAction_Queue
       structure Show_Queue_Entry = Show.Queue_Entry; structure Show_Prio = Show.Prio)
     structure Step = Zippy_Step_Mixin(open Base_Mixins
       structure Step = Zippy_Step_Mixin_Base(open Goals_Results_TMV
         structure PAction_Queue = PAction_Queue)
-      val mk_exn = Util.mk_exn; structure Log = Logging.Step
+      structure Log = Logging.Step
       structure Log_LGoals = Zippy.Logging.LGoals
       structure Log_PAction_Queue = Logging.PAction_Queue
       structure Show_Queue_Entry = Show.Queue_Entry; structure Show_Prio = Show.Prio)
@@ -269,12 +269,12 @@ struct
     end
     structure PAction_Queue = Zippy_PAction_Queue_Mixin(open Base_Mixins
       structure Z = ZE; structure PAction_Queue = PAction_Queue
-      val mk_exn = Util.mk_exn; structure Log = Logging.PAction_Queue
+      structure Log = Logging.PAction_Queue
       structure Show_Queue_Entry = Show.Queue_Entry; structure Show_Prio = Show.Prio)
     structure Step = Zippy_Step_Mixin(open Base_Mixins
       structure Step = Zippy_Step_Mixin_Base(open Goals_Results_TMV
         structure PAction_Queue = PAction_Queue)
-      val mk_exn = Util.mk_exn; structure Log = Logging.Step
+      structure Log = Logging.Step
       structure Log_LGoals = Zippy.Logging.LGoals
       structure Log_PAction_Queue = Logging.PAction_Queue
       structure Show_Queue_Entry = Show.Queue_Entry; structure Show_Prio = Show.Prio)
@@ -317,12 +317,12 @@ struct
     end
     structure PAction_Queue = Zippy_PAction_Queue_Mixin(open Base_Mixins
       structure Z = ZE; structure PAction_Queue = PAction_Queue
-      val mk_exn = Util.mk_exn; structure Log = Logging.PAction_Queue
+      structure Log = Logging.PAction_Queue
       structure Show_Queue_Entry = Show.Queue_Entry; structure Show_Prio = Show.Prio)
     structure Step = Zippy_Step_Mixin(open Base_Mixins
       structure Step = Zippy_Step_Mixin_Base(open Goals_Results_TMV
         structure PAction_Queue = PAction_Queue)
-      val mk_exn = Util.mk_exn; structure Log = Logging.Step
+      structure Log = Logging.Step
       structure Log_LGoals = Zippy.Logging.LGoals
       structure Log_PAction_Queue = Logging.PAction_Queue
       structure Show_Queue_Entry = Show.Queue_Entry; structure Show_Prio = Show.Prio)
@@ -356,12 +356,12 @@ struct
     end
     structure PAction_Queue = Zippy_PAction_Queue_Mixin(open Base_Mixins
       structure Z = ZE; structure PAction_Queue = PAction_Queue
-      val mk_exn = Util.mk_exn; structure Log = Logging.PAction_Queue
+      structure Log = Logging.PAction_Queue
       structure Show_Queue_Entry = Show.Queue_Entry; structure Show_Prio = Show.Prio)
     structure Step = Zippy_Step_Mixin(open Base_Mixins
       structure Step = Zippy_Step_Mixin_Base(open Goals_Results_TMV
         structure PAction_Queue = PAction_Queue)
-      val mk_exn = Util.mk_exn; structure Log = Logging.Step
+      structure Log = Logging.Step
       structure Log_LGoals = Zippy.Logging.LGoals
       structure Log_PAction_Queue = Logging.PAction_Queue
       structure Show_Queue_Entry = Show.Queue_Entry; structure Show_Prio = Show.Prio)
@@ -394,21 +394,26 @@ local
     structure Meta = Zippy_Action_App_Metadata_Mixin(Zippy.Mixin_Base5.Meta))
 in
 fun run_statesq init_sstate step finish fuel c = init_sstate c
-  >>= with_state (fn ms => arr (fn ss => repeat_step step finish finish fuel ss ms c
+  >>= with_state (fn ms => arr (fn s => repeat_step step finish finish fuel ms s
     |> Seq.maps (Zippy_Run_Result.cases #thm_states I)))
-fun run_statesq' init_sstate step mk_unreturned_statesq = run_statesq init_sstate step (fn _ => fn _ =>
-  ZLPC.Z1.ZM.Zip.morph >>> mk_unreturned_statesq >>> arr (Zippy_Run_Result.Unfinished #> Seq.single))
+fun run_statesq' init_sstate step mk_unreturned_statesq = run_statesq init_sstate step
+  (fn _ => arr snd >>> Zippy_Action_Result.merge ZLPC.top4 ZLPC.top5 ZLPC.top1
+    >>> ZLPC.Z1.ZM.Unzip.morph >>> ZLPC.Z1.ZM.Zip.morph >>> mk_unreturned_statesq
+    >>> arr (Zippy_Run_Result.Unfinished #> Seq.single))
 fun mk_df_post_unreturned_statesq x = mk_unreturned_statesq (Ctxt.with_ctxt
-  (LGoals_Results_TMV.mk_statesq (LGoals_Results_TMV.enum_df_post_children2 Util.mk_exn))) x
+  (LGoals_Results_TMV.mk_statesq LGoals_Results_TMV.fold_df_post_children2)) x
 fun mk_df_post_unreturned_promising_statesq x = mk_unreturned_statesq (Ctxt.with_ctxt
-  (LGoals_Results_TMV.mk_statesq (EAction_App_Meta.enum_df_post_promising_children2 Util.mk_exn))) x
+  (LGoals_Results_TMV.mk_statesq EAction_App_Meta.fold_df_post_promising_children2)) x
 
 local
   fun mk_funs mk_prio_depth_limit init_pactions_queue step_queue =
   let
-    fun gen finish opt_depth_limit =
-      let val mk_prio = mk_prio_depth_limit opt_depth_limit
-      in run_statesq' (init_pactions_queue mk_prio) (step_queue mk_prio) finish end
+    fun gen finish opt_depth_limit = let val mk_prio = mk_prio_depth_limit opt_depth_limit
+      in
+        run_statesq' (init_pactions_queue mk_prio &&&
+            (ZLPC.Z1.ZM.Zip.morph >>> arr Zippy_Action_Result.Changed))
+          (uncurry (step_queue mk_prio)) finish
+      end
     fun mk_limit_variants f = (gen f, SOME #> gen f, gen f NONE)
   in
     (gen,

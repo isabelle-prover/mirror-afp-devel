@@ -208,7 +208,7 @@ functor Zippy_Instance(
 struct
 
 open Z
-structure ZLP = Zippy_Lists_Positions_Mixin(structure Z = ZLPC; structure Exn = Exn); open ZLP
+structure ZLP = Zippy_Lists_Positions_Mixin(structure Z = ZLPC); open ZLP
 structure ZN = Zippy_Node(structure Z = ZLP; structure Exn = Exn)
 
 (* lenses *)

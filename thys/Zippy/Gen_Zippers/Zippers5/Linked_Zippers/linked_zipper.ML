@@ -54,6 +54,10 @@ sig
   sharing type Z{j}.M.t = M.t\<close>
   stop: {i}\<close>
 
+  (*laws for m in {Up, Down, Left, Right} if the left-hand side succeeds:
+  (1) Down{k} >>> Up{k+1} = id
+  (2) Z{k}.ZM.m >>> Up{k} = Up{k}
+  (3) Down{k} >>> Z{k+1}.ZM.Unzip >>> Z{k+1}.ZM.Zip = Down{k}*)
   \<^imap>\<open>\<open>{j}\<close> => \<open>
   structure Down{j} : \<^eval>\<open>sfx_T_nargs "MORPH"\<close>
   sharing type Down{j}.from = Z{j}.zipper

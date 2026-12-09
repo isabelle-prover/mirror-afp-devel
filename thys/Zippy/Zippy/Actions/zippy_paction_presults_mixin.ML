@@ -51,11 +51,10 @@ type prio = PAction.prio
 local open SC Mo A PResults.Co Exn
 in
 fun gen_paction_from_presults empty_action result_tail_presults_action presults =
-  let fun update_action rp_aco prio = AE.catch'
-    (fn z => Co.resume rp_aco z
-      >>= (apsnd PResults.presults #> (fn rpress => result_tail_presults_action rpress prio z)))
-    (Ctxt.with_ctxt (fn ctxt => (@{log Logger.DEBUG} ctxt (fn _ => "PResults empty.");
-      empty_action prio)))
+  let fun update_action rp_aco prio z = AE.optional (Co.resume rp_aco) z
+    >>= AC.opt (Ctxt.with_ctxt (fn ctxt => fn _ =>
+        (@{log Logger.DEBUG} ctxt (fn _ => "PResults empty."); empty_action prio z)))
+      (apsnd PResults.presults #> (fn rpress => result_tail_presults_action rpress prio z))
   in PResults.run_presults presults >>> second (arr update_action) |> PAction.paction end
 
 fun paction_from_presults empty_action update_tail_presults result_action =

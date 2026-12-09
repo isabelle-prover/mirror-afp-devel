@@ -148,6 +148,7 @@ sig
   val catch' : (@{ParaT_args} 'i, 'j, 'a, 'b) morph -> (@{ParaT_args} 'i, 'j, 'a, 'b) morph ->
     (@{ParaT_args} 'i, 'j, 'a, 'b) morph
   val try : (@{ParaT_args} 'i, 'i, 'a) emorph -> (@{ParaT_args} 'i, 'i, 'a) emorph
+  val optional : (@{ParaT_args} 'i, 'i, 'a, 'b) morph -> (@{ParaT_args} 'i, 'i, 'a, 'b option) morph
 end
 
 functor \<^eval>\<open>sfx_ParaT_nargs "IArrow_Exception"\<close>(
@@ -159,6 +160,7 @@ open A
 fun throw' x = comp throw (arr (K x))
 fun catch' f g = catch f (comp g (arr fst))
 fun try f = catch' f (id ())
+fun optional f = catch' (comp (arr SOME) f) (arr (K NONE))
 end
 
 signature \<^eval>\<open>sfx_ParaT_nargs "IARROW_CHOICE_BASE"\<close> =

@@ -5,7 +5,7 @@ signature ZIPPY_ACTION_RESULT =
 sig
   datatype ('u, 'e, 'c) result = Unchanged of 'u (*stay at node without structural changes*)
     | Expanded of 'e (*expand node without changing existing node paths*)
-    | Changed of 'c (*other structural or relevant content changes*)
+    | Changed of 'c (*other structural or relevant content changes below the node's container*)
   val merge : ('u -> 'a) -> ('e -> 'a) -> ('c -> 'a) -> ('u, 'e, 'c) result -> 'a
 end
 

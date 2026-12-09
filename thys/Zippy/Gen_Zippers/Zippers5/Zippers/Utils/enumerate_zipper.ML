@@ -14,4 +14,9 @@ sig
   (*enumerate zippers below and including the first passed zipper*)
   val enum_zipper_down : (unit -> @{ParaT_args encl: "(" ")"} Co.AE.exn) ->
     (@{ParaT_args} @{AllT_args} Z.zipper, @{AllT_args} Z.zipper) Co.coroutine
+  (*fold over the zippers enumerated by enum_zipper/enum_zipper_down in the same order*)
+  val fold_zipper : (@{AllT_args} Z.zipper -> (@{ParaT_args} 'a) Z.emorph) ->
+    @{AllT_args} Z.zipper -> (@{ParaT_args} 'a) Z.emorph
+  val fold_zipper_down : (@{AllT_args} Z.zipper -> (@{ParaT_args} 'a) Z.emorph) ->
+    @{AllT_args} Z.zipper -> (@{ParaT_args} 'a) Z.emorph
 end

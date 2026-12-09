@@ -97,6 +97,13 @@ sig
   type @{AllT_args} container
   type @{AllT_args} zipper
 
+  (*laws for m in {Up, Down, Left, Right} if the left-hand side succeeds:
+  (1) Zip >>> Unzip = id
+  (2) m >>> Unzip = Unzip
+  (3) Left >>> Right = id, Right >>> Left = id, Down >>> Up = id
+  (4) Left >>> Up = Up, Right >>> Up = Up
+  (5) Unzip >>> Zip = repeat Up >>> repeat Left
+  (6) Up >>> Down = repeat Left*)
   structure Zip : \<^eval>\<open>sfx_T_nargs "MORPH"\<close>
   sharing type Zip.from = container
   sharing type Zip.to = zipper

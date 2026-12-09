@@ -65,6 +65,7 @@ local
   structure SC = \<^eval>\<open>sfx_ParaT_nargs "Semi_Category"\<close>(AE); open SC
   structure M = \<^eval>\<open>sfx_ParaT_nargs "Monad"\<close>(AE.K.M); open M
   structure A = \<^eval>\<open>sfx_ParaT_nargs "Arrow"\<close>(AE); open A
+  structure AC = \<^eval>\<open>sfx_ParaT_nargs "Kleisli_Arrow_Choice"\<close>(AE.K.M)
 in
 fun throw e = AE.throw' e |> acoroutine
 
@@ -103,23 +104,24 @@ fun map_res f (Stop x) = Stop (f x)
   | map_res f (Continue x) = Continue (f x)
 
 fun repeat_res_step _ _ (res as Stop _, _) = M.pure res
-  | repeat_res_step step cont (x, co) = AE.catch' (arr dest_res >>> step >>> cont co) (id ()) x
+  | repeat_res_step step cont (res, co) = res |>
+      (AE.optional (arr dest_res >>> step >>> Co.resume co) >>> AC.opt (K res) cont)
 
-fun repeat_res step update co = Co.resume co
-  >>> first update
-  >>> repeat_res_step step (repeat_res step update)
+fun repeat_res_cont step update x = x |>
+  (first update >>> repeat_res_step step (repeat_res_cont step update))
+fun repeat_res step update co = Co.resume co >>> repeat_res_cont step update
 
-fun repeat_step_res step update =
-  let fun update_co co = first (Co.resume co)
+local
+  fun update_co co = first (Co.resume co)
     >>> arr (fn ((x, co), r) => ((x, r), update_co co)) |> coroutine
-  in
-    update_co
-    #> repeat_res (step &&& arr snd) (fn p as (x, _) => update p >>= arr (map_res (pair x)))
-  end
-
+  fun update_pair update (p as (x, _)) = update p >>= arr (map_res (pair x))
+in
+fun repeat_step_res step update = update_co #> repeat_res (step &&& arr snd) (update_pair update)
 fun repeat_step_res_init step update init_step init co = Co.resume co
   >>> AE.try_step (first (fn x => init x >>= arr (map_res (pair x))))
     (first init_step >>> (fn (x, co) => Co.resume co x))
-  >>> repeat_res_step (step &&& arr snd) (repeat_step_res step update)
+  >>> (fn (res, co) => let val step = step &&& arr snd
+    in repeat_res_step step (repeat_res_cont step (update_pair update)) (res, update_co co) end)
+end
 end
 end
