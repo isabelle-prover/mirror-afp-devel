@@ -69,10 +69,10 @@ struct
   fun setup_zipper_args' (opt_ParaT_nargs, opt_ParaT_arg) (opt_nzippers, opt_zipperT_arg) context =
     let
       val ParaT_nargs = \<^if_none>\<open>ParaT.nargs context\<close> opt_ParaT_nargs
-      val ParaT_arg = \<^if_none>\<open>string_of_int #> prefix "'p"\<close> opt_ParaT_arg
+      val ParaT_arg = \<^if_none>\<open>(fn i => "'p" ^ string_of_int (i + 1))\<close> opt_ParaT_arg
       val ParaT_args = map_range ParaT_arg ParaT_nargs
       val nzippers = \<^if_none>\<open>nzippers ()\<close> opt_nzippers
-      val zipperT_arg = \<^if_none>\<open>string_of_int #> prefix "'a"\<close> opt_zipperT_arg
+      val zipperT_arg = \<^if_none>\<open>(fn i => "'a" ^ string_of_int (i + 1))\<close> opt_zipperT_arg
       val zipperT_args = map_range zipperT_arg nzippers
     in setup_zipper_args ParaT_args zipperT_args context end
 

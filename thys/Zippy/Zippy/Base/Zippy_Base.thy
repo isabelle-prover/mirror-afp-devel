@@ -16,17 +16,24 @@ ML_file\<open>zippy_base.ML\<close>
 
 ML\<open>
 (*Grounding utilities needed to store zippy data/functions as context data (since only monomorphic
-data can be stored in the generic context). Note that both ParaT and ZipperT arguments are grounded.
+data can be stored in the generic context).*)
+signature ZIPPY_GROUND_TYPES =
+sig
+  \<^imap>\<open>\<open>{i}\<close> => \<open>type p{i}\<close> stop: \<open>ML_Gen.ParaT_nargs ()\<close>\<close>
+  \<^imap>\<open>\<open>{i}\<close> => \<open>type a{i}\<close>\<close>
+end
 
-FIXME: generalise loading of ML code dependent on the grounding such that it can be re-loaded with
-different ground types.
-*)
-structure ML_Gen =
+structure Zippy_Unit_Ground_Types : ZIPPY_GROUND_TYPES =
 struct
-open ML_Gen
-val ground_zipper_types =
-  let val mk_groundT = K "unit"
-  in ML_Gen.setup_zipper_args' (NONE, SOME mk_groundT) (NONE, SOME mk_groundT) end
+  \<^imap>\<open>\<open>{i}\<close> => \<open>type p{i} = unit\<close> stop: \<open>ML_Gen.ParaT_nargs ()\<close>\<close>
+  \<^imap>\<open>\<open>{i}\<close> => \<open>type a{i} = unit\<close>\<close>
+end
+
+structure ML_Gen =
+struct open ML_Gen
+val ground_zipper_types = ML_Gen.setup_zipper_args'
+  (NONE, SOME (fn i => \<^unchecked_name>\<open>GroundT.p\<close> ^ string_of_int (i + 1)))
+  (NONE, SOME (fn i => \<^unchecked_name>\<open>GroundT.a\<close> ^ string_of_int (i + 1)))
 val reset_zipper_types = ML_Gen.setup_zipper_args' (NONE, NONE) (NONE, NONE)
 end
 \<close>

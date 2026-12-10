@@ -15,7 +15,7 @@ functor Zippy_Enum_Copy_Mixin(
     sharing type Copy.zipper_from = Z.Z3.zipper
     sharing type Copy.zipper_to = Z.Z1.zipper
     sharing type Copy.M.t = Z.M.t
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Copy.M.t
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
     structure Show_To : ZIPPY_SHOW_MIXIN_BASE
@@ -28,7 +28,7 @@ structure MU = Zippy_Monad_Util(M); open MU
 
 local open SC Mo
 in
-fun copy_parents cud z1 = Ctxt.get_ctxt () >>= (fn ctxt =>
+fun copy_parents cud z1 = Ctxt.get () >>= (fn ctxt =>
   (@{log Logger.TRACE} ctxt (fn _ => [
       Pretty.block [Pretty.str "Copying parents of ", Show_To.pretty ctxt z1]
     ] |> Pretty.breaks |> Pretty.block |> Pretty.string_of);

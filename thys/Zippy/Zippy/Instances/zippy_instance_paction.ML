@@ -53,7 +53,7 @@ end
 functor Zippy_Instance_PAction(
     structure Z : ZIPPY_INSTANCE
     val mk_exn : (unit -> @{ParaT_args encl: "(" ")"} Z.Exn.ME.exn)
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
     structure Log_Base : ZIPPY_LOGGER_MIXIN_BASE
     structure Log_PAction : ZIPPY_LOGGER_MIXIN_BASE
@@ -150,7 +150,7 @@ fun init_copy_parents mk_cud prio result = init prio result
 
 fun action update mk_cud result prio = init_copy_parents mk_cud prio result
   >>> update result
-  >>> Ctxt.with_ctxt (fn ctxt => fn z =>
+  >>> Ctxt.access (fn ctxt => fn z =>
     (@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
         Pretty.str "Initialising goal results downwards from",
         Show.Zipper1.pretty ctxt z

@@ -236,7 +236,7 @@ local
         | fast _ _ (Free (_, T)) = Pattern T
         | fast n Ts (Bound i) = ((if i < n then Pattern else Target) (nth Ts i)
             handle General.Subscript => raise TERM ("fastype_match_lhs: Bound", [Bound i]))
-        | fast n Ts (t as _ $ _) = strip_comb t |> (fn (h, us) => fast_app n Ts t h us)
+        | fast n Ts (t as _ $ _) = strip_comb t |-> fast_app n Ts t
         | fast n Ts (Abs (_, T, u)) = Fun (T, fast (n + 1) (T :: Ts) u)
       and fast_app n Ts t (Abs (_, T, b)) (_ :: us) = fast_app (n + 1) (T :: Ts) t b us
         | fast_app n Ts t h us = fold (K (range t)) us (fast n Ts h)
@@ -478,7 +478,7 @@ fun comb_comb norm_thm_types unify ctxt (f, x) (g, y) env = Seq.make (fn _ =>
     fun combine (env, thmp) =
       (*normalise types for the combination theorem to succeed*)
       apfst (norm_thm_types ctxt (Envir.type_env env)) thmp
-      |> uncurry UBase.combination
+      |-> UBase.combination
       |> pair env
   in Seq.map combine env_thmq |> Seq.pull end)
 

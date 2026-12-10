@@ -44,7 +44,7 @@ functor Zippy_Lists_Goals_Mixin(
     structure Goals : ZIPPY_GOALS_MIXIN_BASE
     sharing type Goals.GClusters.L.container = Z.Z1.zipper
     sharing type Goals.GCluster.L.container = Z.Z2.zipper
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
   ) : ZIPPY_LISTS_GOALS_MIXIN =
@@ -64,7 +64,7 @@ fun set_gcluster_list mk_node gcs z = List.map mk_node gcs
   |> (fn c => L.set_modify ZNU.Node_Next1.modifier (pure c, z))
 
 (* initialisation *)
-fun init_state init_gcs mk_gc_node state = Ctxt.get_ctxt () >>= (fn ctxt =>
+fun init_state init_gcs mk_gc_node state = Ctxt.get () >>= (fn ctxt =>
   let
     val (gcs, gc_list) = GCluster.GC.init_state state
     val _ = @{log Logger.TRACE} ctxt (fn _ => Pretty.breaks [

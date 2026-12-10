@@ -3,6 +3,7 @@
 *)
 signature ZIPPY_UPDATE_GOAL_CLUSTER_MIXIN_BASE =
 sig
+  structure GroundT : ZIPPY_GROUND_TYPES
   include ZIPPY_GOALS_POS_MIXIN_BASE
   include \<^eval>\<open>sfx_ParaT_nargs "MORPH_BASE"\<close>
 
@@ -17,6 +18,7 @@ end
 
 functor Zippy_Update_Goal_Cluster_Mixin_Base(A :
   sig
+    structure GroundT : ZIPPY_GROUND_TYPES
     include ZIPPY_GOALS_POS_MIXIN_BASE
     structure M : \<^eval>\<open>sfx_ParaT_nargs "MORPH_BASE"\<close>
     structure FI : FUNCTOR_INSTANCE_BASE

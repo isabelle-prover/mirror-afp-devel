@@ -31,7 +31,7 @@ end
 
 functor Zippy_Instance_Classical(
     structure Z : ZIPPY_INSTANCE_TACTIC
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
   ) : ZIPPY_INSTANCE_CLASSICAL =
 struct
@@ -54,7 +54,7 @@ fun slow_step_data exn id update_result mk_cud madd_safe mk_meta_safe mk_meta_in
 
     fun unsafe_step_tac ctxt = Classical.appWrappers ctxt (Classical.unsafe_step_tac ctxt)
     fun unsafe_step_ztac z focus = mk_meta_unsafe z
-      >>= Ctxt.with_ctxt (fn ctxt => arr (fn mk_meta => Tac_AAM.Tac.zSOME_GOAL_FOCUS
+      >>= Ctxt.access (fn ctxt => arr (fn mk_meta => Tac_AAM.Tac.zSOME_GOAL_FOCUS
         (Tac_AAM.lift_tac mk_meta (unsafe_step_tac ctxt)) focus))
     val unsafe_step_data = {
       empty_action = Library.K empty_action,
@@ -66,7 +66,7 @@ fun slow_step_data exn id update_result mk_cud madd_safe mk_meta_safe mk_meta_in
 
     fun instp_step_tac ctxt = Classical.appWrappers ctxt (Classical.instp_step_tac ctxt)
     fun instp_step_ztac z focus = mk_meta_instp z
-      >>= Ctxt.with_ctxt (fn ctxt => arr (fn mk_meta => Tac_AAM.Tac.zSOME_GOAL_FOCUS
+      >>= Ctxt.access (fn ctxt => arr (fn mk_meta => Tac_AAM.Tac.zSOME_GOAL_FOCUS
         (Tac_AAM.lift_tac mk_meta (instp_step_tac ctxt)) focus))
     val instp_step_data = {
       empty_action = Library.K (PAction.update_action unsafe_step_data),
@@ -78,7 +78,7 @@ fun slow_step_data exn id update_result mk_cud madd_safe mk_meta_safe mk_meta_in
 
     fun inst0_step_tac ctxt = Classical.appWrappers ctxt (Classical.inst0_step_tac ctxt)
     fun inst0_step_ztac z focus = mk_meta_inst0 z
-      >>= Ctxt.with_ctxt (fn ctxt => arr (fn mk_meta => Tac_AAM.Tac.zSOME_GOAL_FOCUS
+      >>= Ctxt.access (fn ctxt => arr (fn mk_meta => Tac_AAM.Tac.zSOME_GOAL_FOCUS
         (Tac_AAM.lift_tac mk_meta (inst0_step_tac ctxt)) focus))
     val inst0_step_data = {
       empty_action = Library.K (PAction.update_action instp_step_data),
@@ -90,7 +90,7 @@ fun slow_step_data exn id update_result mk_cud madd_safe mk_meta_safe mk_meta_in
 
     val safe_tac = Classical.safe_tac #> SELECT_GOAL
     fun safe_ztac z focus = mk_meta_safe z
-      >>= Ctxt.with_ctxt (fn ctxt => arr (fn mk_meta => Tac_AAM.Tac.zTRY_EVERY_FOCUS1 madd_safe
+      >>= Ctxt.access (fn ctxt => arr (fn mk_meta => Tac_AAM.Tac.zTRY_EVERY_FOCUS1 madd_safe
         (Tac_AAM.lift_tac mk_meta (safe_tac ctxt)) focus))
     val data = {
       empty_action = PResults.orelse_update_action empty_action inst0_step_data,
@@ -107,7 +107,7 @@ fun atomize_prems_data id update_result mk_cud madd mk_meta presultsq =
 
     fun tac ctxt = Object_Logic.atomize_prems_tac ctxt #> CHANGED
     fun ztac z focus = mk_meta z
-      >>= Ctxt.with_ctxt (fn ctxt => arr (fn mk_meta => Tac_AAM.Tac.zTRY_EVERY_FOCUS1 madd
+      >>= Ctxt.access (fn ctxt => arr (fn mk_meta => Tac_AAM.Tac.zTRY_EVERY_FOCUS1 madd
         (Tac_AAM.lift_tac mk_meta (tac ctxt)) focus))
     val data = {
       empty_action = Library.K empty_action,

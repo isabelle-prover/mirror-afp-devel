@@ -29,7 +29,7 @@ fun gen_enum_zipper enum_zipper down back_up enum_zipper_down =
       (fn (z, co) => down z
         >>= enum_zipper_down
         >>= second (arr (fn co1 => Co.append_co co1 (back_up >>> enum co |> Co.coroutine))))
-      (fn (z, co) => enum co z)
+      (swap #-> enum)
   in enum enum_zipper end
 fun enum_zipper1 mk_exn =
   let

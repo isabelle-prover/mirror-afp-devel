@@ -18,6 +18,7 @@ val parse_mode = PM.parse_key
 end
 
 functor Zippy_Instance_Subst_Data(
+    structure GroundT : ZIPPY_GROUND_TYPES
     structure FI : FUNCTOR_INSTANCE_BASE
     structure Z : ZIPPY_INSTANCE_TACTIC
     structure TI : TERM_INDEX
@@ -37,6 +38,7 @@ functor Zippy_Instance_Subst_Data(
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
   ) =
 struct
+structure GroundT = GroundT
 local structure FI =  Functor_Instance(FI)
 in
 structure Logging =
@@ -57,6 +59,7 @@ in
   id: \<open>FI.prefix_id "subst_asm"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>open Base
+    structure GroundT = GroundT
     val key_of_thm = Thm.concl_of
     val num_new_goals = Thm.nprems_of #> General_Util.succ
     structure Log = Logging.Asm\<close>\<close>
@@ -67,6 +70,7 @@ structure Asm = Asm.Hom_Changed_Goals_Data
   id: \<open>FI.prefix_id "subst_concl"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>open Base
+    structure GroundT = GroundT
     val key_of_thm = Thm.concl_of
     val num_new_goals = Thm.nprems_of #> General_Util.succ
     structure Log = Logging.Concl\<close>\<close>

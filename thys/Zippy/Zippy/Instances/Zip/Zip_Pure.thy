@@ -37,6 +37,7 @@ in
   functor_name: Zippy_Instance_Resolves_Simp
   id: \<open>"zip"\<close>
   more_args: \<open>open Resolve_Base; open Z
+    structure GroundT = Zippy_Unit_Ground_Types
     val resolve_init_args = init_args Zippy_Instance_Hom_Changed_Goals_Data_Args.PD.get_thm
     val simp_init_args = {timeout = SOME 10.0, depth = NONE}
     structure Log_Base = Z.Logging.Base\<close>\<close>
@@ -65,6 +66,7 @@ val _ = Theory.setup (Rule.Resolve.map_default_update (K default_update)
   id: \<open>FI.prefix_id "urule"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>open Resolve_Base
+    structure GroundT = Zippy_Unit_Ground_Types
     structure PDC = Zippy_Instance_Hom_Changed_Goals_Data_Args.PDC
     val init_args = init_args Zippy_Instance_UResolve_Data_Args.PD.get_rule |> (fn args => {
       norms = SOME Mixed_Comb_Unification.norms_fo_hop_comb_unify,
@@ -117,6 +119,7 @@ fun init st = st |>
   id: \<open>FI.prefix_id "run"\<close>
   path: \<open>FI.struct_op "Run"\<close>
   more_args: \<open>
+    structure GroundT = Zippy_Unit_Ground_Types
     structure Z = ZLPC
     structure Ctxt = Ctxt
     structure Seq_From_Monad = Seq_From_Monad
@@ -124,9 +127,10 @@ fun init st = st |>
     val init_args = {
       init = SOME init,
       exec = SOME Run.AStar.promising',
-      post = SOME (fn st => Ctxt.with_ctxt (fn ctxt =>
+      post = SOME (fn st => Ctxt.access (fn ctxt =>
         arr (Run.changed_uniquesq st #> Seq.maps (Simplifier.prune_params_tac ctxt))))}\<close>\<close>
-fun tac fuel ctxt = Data.tac fuel {ctxt = ctxt}
+fun tac fuel ctxt = Data.tac fuel (Zippy_Monad_State.init ctxt)
+  (*{state = Zippy_Monad_State.init ctxt, pstate = ()}*)
 end
 end
 
@@ -139,13 +143,13 @@ structure Best_First = Zippy.Run.Best_First
 structure Try =
 struct
 local open Zippy; open MU
-  fun exec_all fs ctxt =
+  fun exec_all fs state =
     let fun run (who, f) = Timing.timing
-        (Seq_From_Monad.seq_from_monad {ctxt = ctxt} #> Seq.filter Thm.no_prems #> Seq.pull) f
+        (Seq_From_Monad.seq_from_monad state #> Seq.filter Thm.no_prems #> Seq.pull) f
       |> (fn (_, NONE) => NONE
         | (timing, x) => (warning (who ^ " finished. Timing: " ^ Timing.message timing); x))
       |> Library.K |> Seq.make
-    in Par_List.map run fs |> Seq.of_list |> Seq.flat |> (fn sq => Mo.pure sq ctxt) end
+    in Par_List.map run fs |> Seq.of_list |> Seq.flat |> (fn sq => Mo.pure sq state) end
 in
 val execs = ["AStar", "Depth_First", "Breadth_First", "Best_First"]
 fun gen post depth fuel c = [AStar.gen, Depth_First.gen, Breadth_First.gen, Best_First.gen]
@@ -190,14 +194,14 @@ declare [[zip_init_gc \<open>
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "resolution with higher-order unification on first possible goal")
     val tac = resolve_tac
-    fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac ctxt [thm]
+    fun ztac mk_meta thm _ = Ctxt.access (fn ctxt => tac ctxt [thm]
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       |> arr)
     val retrieval = Data.TI.unifiables
     fun lookup_goal ctxt = snd #> snd #> Same.commit Data.TI.norm_term
       #> General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt)
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals =
         lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
@@ -216,14 +220,14 @@ declare [[zip_init_gc \<open>
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "resolution with higher-order matching on first possible goal")
     val tac = match_tac
-    fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac ctxt [thm]
+    fun ztac mk_meta thm _ = Ctxt.access (fn ctxt => tac ctxt [thm]
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       |> arr)
     val retrieval = Data.TI.generalisations
     fun lookup_goal ctxt = snd #> snd #> Same.commit Data.TI.norm_term
       #> General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt)
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -241,7 +245,7 @@ declare [[zip_init_gc \<open>
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "resolution with proof-producing unification on first possible goal")
     val tac = Unify_Resolve_Base.unify_resolve_tac
-    fun ztac norms unifier mk_meta thm _ = Ctxt.with_ctxt (tac norms unifier thm
+    fun ztac norms unifier mk_meta thm _ = Ctxt.access (tac norms unifier thm
       #> Tac_AAM.lift_tac mk_meta
       #> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       #> arr)
@@ -252,7 +256,7 @@ declare [[zip_init_gc \<open>
     val retrieval = Data.TI.content #> Library.K
     fun lookup_goal ctxt = snd #> snd
       #> General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt)
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -272,14 +276,14 @@ declare [[zip_init_gc
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "e-resolution with higher-order unification on first possible goal")
     val tac = eresolve_tac
-    fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac ctxt [thm]
+    fun ztac mk_meta thm _ = Ctxt.access (fn ctxt => tac ctxt [thm]
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       |> arr)
     val retrieval = Data.TI.unifiables
     fun lookup_goal ctxt = snd #> fst #> maps (Same.commit Data.TI.norm_term
       #> General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt))
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -296,14 +300,14 @@ declare [[zip_init_gc
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "e-resolution with higher-order matching on first possible goal")
     val tac = ematch_tac
-    fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac ctxt [thm]
+    fun ztac mk_meta thm _ = Ctxt.access (fn ctxt => tac ctxt [thm]
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       |> arr)
     val retrieval = Data.TI.generalisations
     fun lookup_goal ctxt = snd #> fst #> maps (Same.commit Data.TI.norm_term
       #> General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt))
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -321,14 +325,14 @@ declare [[zip_init_gc
       Lazy.value "e-resolution with proof-producing unification on first possible goal")
     fun tac norms unify = Unify_Resolve_Base.unify_eresolve_tac norms unify
       (Unification_Util.joint_norms_of_norms norms) unify
-    fun ztac norms unifier mk_meta thm _ = Ctxt.with_ctxt (tac norms unifier thm
+    fun ztac norms unifier mk_meta thm _ = Ctxt.access (tac norms unifier thm
       #> Tac_AAM.lift_tac mk_meta
       #> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       #> arr)
     val retrieval = Data.TI.content #> Library.K
     fun lookup_goal ctxt = snd #> fst #> try hd
       #> Option.map (General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt)) #> these
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -346,14 +350,14 @@ declare [[zip_init_gc
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "d-resolution with higher-order unification on first possible goal")
     fun tac ctxt = List.map (Thm_Util.make_elim ctxt) #> eresolve_tac ctxt
-    fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac ctxt [thm]
+    fun ztac mk_meta thm _ = Ctxt.access (fn ctxt => tac ctxt [thm]
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       |> arr)
     val retrieval = Data.TI.unifiables
     fun lookup_goal ctxt = snd #> fst #> maps (Same.commit Data.TI.norm_term
       #> General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt))
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -370,14 +374,14 @@ declare [[zip_init_gc
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "d-resolution with higher-order matching on first possible goal")
     fun tac ctxt = List.map (Thm_Util.make_elim ctxt) #> ematch_tac ctxt
-    fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac ctxt [thm]
+    fun ztac mk_meta thm _ = Ctxt.access (fn ctxt => tac ctxt [thm]
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       |> arr)
     val retrieval = Data.TI.generalisations
     fun lookup_goal ctxt = snd #> fst #> maps (Same.commit Data.TI.norm_term
       #> General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt))
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -394,14 +398,14 @@ declare [[zip_init_gc
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "d-resolution with proof-producing unification on first possible goal")
     val tac = Unify_Resolve_Base.unify_dresolve_tac o Unification_Util.joint_norms_of_norms
-    fun ztac norms unifier mk_meta thm _ = Ctxt.with_ctxt (tac norms unifier thm
+    fun ztac norms unifier mk_meta thm _ = Ctxt.access (tac norms unifier thm
       #> Tac_AAM.lift_tac mk_meta
       #> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       #> arr)
     val retrieval = Data.TI.content #> Library.K
     fun lookup_goal ctxt = snd #> fst #> try hd
       #> Option.map (General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt)) #> these
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -421,14 +425,14 @@ declare [[zip_init_gc
     val tac = Unify_Resolve_Base.unify_fresolve_tac
       (Unification_Util.joint_norms_of_norms Higher_Order_Unification.norms_unify)
       Higher_Order_Unification.unify
-    fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac thm ctxt
+    fun ztac mk_meta thm _ = Ctxt.access (fn ctxt => tac thm ctxt
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       |> arr)
     val retrieval = Data.TI.unifiables
     fun lookup_goal ctxt = snd #> fst #> maps (Same.commit Data.TI.norm_term
       #> General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt))
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -448,14 +452,14 @@ declare [[zip_init_gc
     val tac = Unify_Resolve_Base.unify_fresolve_tac
       (Unification_Util.joint_norms_of_norms Mixed_Unification.norms_fo_hop_match)
       Mixed_Unification.fo_hop_match
-    fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac thm ctxt
+    fun ztac mk_meta thm _ = Ctxt.access (fn ctxt => tac thm ctxt
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       |> arr)
     val retrieval = Data.TI.generalisations
     fun lookup_goal ctxt = snd #> fst #> maps (Same.commit Data.TI.norm_term
       #> General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt))
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -472,14 +476,14 @@ declare [[zip_init_gc
     val meta = Base_Data.ACMeta.metadata (id,
       Lazy.value "f-resolution with proof-producing unification on first possible goal")
     val tac = Unify_Resolve_Base.unify_fresolve_tac o Unification_Util.joint_norms_of_norms
-    fun ztac norms unifier mk_meta thm _ = Ctxt.with_ctxt (tac norms unifier thm
+    fun ztac norms unifier mk_meta thm _ = Ctxt.access (tac norms unifier thm
       #> Tac_AAM.lift_tac mk_meta
       #> Tac_AAM.Tac.zFIRST_GOAL_FOCUS
       #> arr)
     val retrieval = Data.TI.content #> Library.K
     fun lookup_goal ctxt = snd #> fst #> try hd
       #> Option.map (General_Util.flip (Data.retrieve retrieval) (Context.Proof ctxt)) #> these
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+    fun cons_actions focus = Ctxt.access (fn ctxt => fn z =>
       let fun lookup_cons_goals goals = lookup_each_focused_data (lookup_goal ctxt) goals focus
         |> map_index (fn (i, (focus, data)) =>
           cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)

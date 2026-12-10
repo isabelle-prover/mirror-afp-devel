@@ -53,7 +53,7 @@ functor Zippy_Lists_Goals_Pos_Copy_Mixin(
     sharing type GPC.Copy.zipper_from = Z.Z3.zipper
     sharing type GPC.Copy.zipper_to = Z.Z1.zipper
     sharing type GPC.Copy.M.t = Z.M.t
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
     structure Log_Base : ZIPPY_LOGGER_MIXIN_BASE
@@ -115,7 +115,7 @@ fun update_hom_changed_goals_gclusters_gclusters updates = update_changed_goals_
 
 type @{AllT_args} node_co = @{AllT_args} ZN.N3.content
 fun cons_action_cluster exn mk_node update_focus_list = if null update_focus_list
-  then Ctxt.with_ctxt (fn ctxt => fn z => (@{log Logger.TRACE} ctxt (fn _ => Pretty.breaks [
+  then Ctxt.access (fn ctxt => fn z => (@{log Logger.TRACE} ctxt (fn _ => Pretty.breaks [
       Pretty.str "Skipping consing of action cluster with empty updates list",
       Show2.pretty ctxt z
     ] |> Pretty.block |> Pretty.string_of);

@@ -20,7 +20,7 @@ functor Zippy_Update_Goal_Cluster_Mixin(
     structure UGC : ZIPPY_UPDATE_GOAL_CLUSTER_MIXIN_BASE
     sharing type UGC.GCluster.L.container = Z.Z2.zipper
     sharing type UGC.M.t = Z.M.t
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
     structure Log_Base : ZIPPY_LOGGER_MIXIN_BASE
@@ -41,7 +41,7 @@ type container2 = @{AllT_args} Z.Z2.ZM.container
 
 local open SC Mo A
 in
-fun update focus = Ctxt.with_ctxt (fn ctxt => fn z =>
+fun update focus = Ctxt.access (fn ctxt => fn z =>
   let
     val state = GCluster.get_state z
     val goals = GCluster.get_stripped_goals z

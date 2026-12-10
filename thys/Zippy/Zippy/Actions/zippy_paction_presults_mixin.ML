@@ -29,7 +29,7 @@ end
 
 functor Zippy_PAction_PResults_Mixin(
     structure PAction_PResults : ZIPPY_PACTION_PRESULTS_MIXIN_BASE
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = PAction_PResults.PAction.M.t
     structure Show_PAction_Zipper : ZIPPY_SHOW_MIXIN_BASE
     sharing type Show_PAction_Zipper.t = PAction_PResults.PAction.zipper
@@ -52,7 +52,7 @@ local open SC Mo A PResults.Co Exn
 in
 fun gen_paction_from_presults empty_action result_tail_presults_action presults =
   let fun update_action rp_aco prio z = AE.optional (Co.resume rp_aco) z
-    >>= AC.opt (Ctxt.with_ctxt (fn ctxt => fn _ =>
+    >>= AC.opt (Ctxt.access (fn ctxt => fn _ =>
         (@{log Logger.DEBUG} ctxt (fn _ => "PResults empty."); empty_action prio z)))
       (apsnd PResults.presults #> (fn rpress => result_tail_presults_action rpress prio z))
   in PResults.run_presults presults >>> second (arr update_action) |> PAction.paction end

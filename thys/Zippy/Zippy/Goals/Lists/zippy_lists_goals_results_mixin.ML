@@ -29,7 +29,7 @@ functor Zippy_Lists_Goals_Results_Mixin(
     structure Goals_Results : ZIPPY_GOALS_RESULTS_MIXIN_BASE
     sharing type Goals_Results.GClusters.L.container = Z.Z1.zipper
     sharing type Goals_Results.GCluster.L.container = Z.Z2.zipper
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t =Z.M.t
     structure Log_LGoals : ZIPPY_LOGGER_MIXIN_BASE
   ) : ZIPPY_LISTS_GOALS_RESULTS_MIXIN =

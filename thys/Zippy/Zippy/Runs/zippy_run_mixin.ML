@@ -34,7 +34,7 @@ functor Zippy_Run_Mixin(
     sharing type Exn.M.t = Run.Seq_From_Monad.M.t
     val with_state : (@{AllT_args} Run.Seq_From_Monad.state -> (@{ParaT_args} 'a, 'b) Exn.morph) ->
       (@{ParaT_args} 'a, 'b) Exn.morph
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Run.Seq_From_Monad.M.t
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
   ) : ZIPPY_RUN_MIXIN =
@@ -61,7 +61,7 @@ local open SC Mo A
     step_state = step_state, monad_state = monad_state, thm_states = thm_states}
 in
 fun repeat_step step finish_empty_fuel finish_no_steps =
-  let fun run steps opt_fuel ms s = Seq.make (fn _ => Ctxt.get_ctxt () >>= (fn ctxt => s |>
+  let fun run steps opt_fuel ms s = Seq.make (fn _ => Ctxt.get () >>= (fn ctxt => s |>
     (if the_default 1 opt_fuel <= 0
     then (@{log Logger.DEBUG} ctxt (fn _ => Pretty.block [
           Pretty.str "Ran out of fuel after ", Show.int steps, Pretty.str " step(s)."
@@ -77,15 +77,15 @@ fun repeat_step step finish_empty_fuel finish_no_steps =
       >>= (fn x => x |>
         let val steps = steps + 1
         in AC.opt
-          (Ctxt.with_ctxt (fn ctxt => fn _ => (@{log Logger.DEBUG} ctxt (fn _ => "No more steps left.");
+          (Ctxt.access (fn ctxt => fn _ => (@{log Logger.DEBUG} ctxt (fn _ => "No more steps left.");
             finish_no_steps steps s)))
           (with_state (fn ms => fn (opt_results, s) =>
             let val nextsq = run steps (Option.map General_Util.pred opt_fuel) ms
             in case opt_results of
-              NONE => Ctxt.get_ctxt () >>= (fn ctxt =>
+              NONE => Ctxt.get () >>= (fn ctxt =>
                 (@{log Logger.DEBUG} ctxt (fn _ => "No step result. Continuing with next step.");
                 arr nextsq s))
-            | SOME results => s |> Ctxt.with_ctxt (fn ctxt => arr (nextsq #>
+            | SOME results => s |> Ctxt.access (fn ctxt => arr (nextsq #>
                 (if Results.has_results results
                 then (@{log Logger.DEBUG} ctxt (fn _ => "Returning new results.");
                   Seq.cons (RR.Finished (finished_data steps s ms (Results.get_states results))))

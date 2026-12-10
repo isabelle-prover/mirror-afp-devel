@@ -14,7 +14,7 @@ functor Zippy_Copy_Mixin(
     structure Copy : ZIPPY_COPY_MIXIN_BASE
     structure Exn : ZIPPY_EXCEPTION_MIXIN
     sharing type Exn.M.t = Copy.M.t
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Copy.M.t
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
     structure Show_From : ZIPPY_SHOW_MIXIN_BASE
@@ -29,7 +29,7 @@ structure MU = Zippy_Monad_Util(M); open MU
 
 local open Mo
 in
-fun get_run_copy cud z3 z1 = Ctxt.get_ctxt () >>= (fn ctxt =>
+fun get_run_copy cud z3 z1 = Ctxt.get () >>= (fn ctxt =>
   (@{log Logger.TRACE} ctxt (fn _ => Pretty.breaks [
       Pretty.block [Pretty.str "Running copy from ", Show_From.pretty ctxt z3],
       Pretty.block [Pretty.str "to ", Show_To.pretty ctxt z1]

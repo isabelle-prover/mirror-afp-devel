@@ -39,7 +39,7 @@ functor Zippy_PAction_Queue_Mixin(
     sharing type PAction_Queue.PAction.zipper = Z.Z4.zipper
     sharing type PAction_Queue.PAction.zipper_expanded = Z.Z5.zipper
     sharing type PAction_Queue.PAction.M.t = Z.M.t
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t =Z.M.t
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
     structure Show_Container1 : ZIPPY_SHOW_MIXIN_BASE
@@ -58,7 +58,7 @@ structure MU = Zippy_Monad_Util(PAction.M); open MU
 
 local open SC Mo A PAction.Exn
 in
-fun mk_entry zipper = Ctxt.get_ctxt () >>= (fn ctxt =>
+fun mk_entry zipper = Ctxt.get () >>= (fn ctxt =>
   (@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
       Pretty.str "Creating entry for",
       Show4.pretty ctxt zipper
@@ -67,7 +67,7 @@ fun mk_entry zipper = Ctxt.get_ctxt () >>= (fn ctxt =>
   >>= arr (fn (prio, action) => {prio = prio, action = action, zipper = zipper})
 fun run_entry entry = PAction.run_action (#prio entry, #action entry)
 
-fun insert (prio, entry) = Ctxt.with_ctxt (fn ctxt => arr (fn queue =>
+fun insert (prio, entry) = Ctxt.access (fn ctxt => arr (fn queue =>
   (@{log Logger.TRACE} ctxt (fn _ => Pretty.breaks [
       Pretty.str "Inserting entry",
       Show_Queue_Entry.pretty ctxt entry,
@@ -81,7 +81,7 @@ fun mk_entry_insert mk_prio z queue =
 
 type @{AllT_args} container1 = @{AllT_args} Z1.ZM.container
 (*FIXME: could be made more efficient: only add pactions of goals that may take more results*)
-fun insert_descendant_pactions_queue mk_prio c queue = Ctxt.get_ctxt () >>= (fn ctxt =>
+fun insert_descendant_pactions_queue mk_prio c queue = Ctxt.get () >>= (fn ctxt =>
   (@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
       Pretty.str "Inserting descendant pactions of",
       Show_Container1.pretty ctxt c,
@@ -94,7 +94,7 @@ fun init_pactions_queue mk_prio c = insert_descendant_pactions_queue mk_prio c Q
 
 local fun mk_entry_insert_safe mk_prio z = AE.try (mk_entry_insert mk_prio z)
 in
-fun update_unchanged mk_prio z = Ctxt.with_ctxt (fn ctxt => fn queue =>
+fun update_unchanged mk_prio z = Ctxt.access (fn ctxt => fn queue =>
   (@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
       Pretty.str "Inserting paction of unchanged action's zipper",
       Show4.pretty ctxt z,

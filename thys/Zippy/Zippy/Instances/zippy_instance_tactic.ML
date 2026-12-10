@@ -39,7 +39,7 @@ end
 
 functor Zippy_Instance_Tactic(
     structure Z : ZIPPY_INSTANCE_PRESULTS
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
     structure Log_PAction : ZIPPY_LOGGER_MIXIN_BASE
   ) : ZIPPY_INSTANCE_TACTIC =

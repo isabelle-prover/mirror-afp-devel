@@ -101,7 +101,7 @@ val setup_attribute = Attrib.local_setup binding (Parse.!!!! parse_attribute) o
   the_default ("configure eval antiquotation data " ^ enclose "(" ")" FI.long_name)
 
 val setup_antiquotation =
-  ML_Antiquotation.declaration binding (`(fst #> eval) #> (fn (parser, x) => parser x))
+  ML_Antiquotation.declaration binding (`(fst #> eval) #-> I)
   (K (fn mk_code => pair ((K mk_code) #> pair "")))
 
 end

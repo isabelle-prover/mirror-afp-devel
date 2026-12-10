@@ -15,6 +15,7 @@ end
 
 signature ZIPPY_RUN_DATA =
 sig
+  structure GroundT : ZIPPY_GROUND_TYPES
   include \<^eval>\<open>sfx_ParaT_nargs "MORPH_BASE"\<close>
   type container1
   type exec_config
@@ -61,9 +62,10 @@ sig
 end
 
 functor Zippy_Run_Data(
+    structure GroundT : ZIPPY_GROUND_TYPES
     structure FI : FUNCTOR_INSTANCE_BASE
     structure Z : ZIPPY_BASE_BASE
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
     structure Seq_From_Monad : ZIPPY_SEQ_FROM_MONAD_MIXIN_BASE
     sharing type Seq_From_Monad.M.t = Z.M.t
@@ -76,6 +78,7 @@ functor Zippy_Run_Data(
       Zippy_Run_Data_Args.PA.entries
   ) : ZIPPY_RUN_DATA =
 struct
+structure GroundT = GroundT
 open Z
 
 structure FI = Functor_Instance(FI)
@@ -110,9 +113,9 @@ val map_post = map_data o PA.map_post
 
 local structure M = \<^eval>\<open>sfx_ParaT_nargs "Monad"\<close>(M); open M
 in
-fun exec exec_config st = Ctxt.with_context get_init st
-  >>= Ctxt.with_context (fn context => get_exec context exec_config)
-  >>= Ctxt.with_context (fn context => get_post context st)
+fun exec exec_config st = Ctxt.access_context get_init st
+  >>= Ctxt.access_context (fn context => get_exec context exec_config)
+  >>= Ctxt.access_context (fn context => get_post context st)
 end
 type state = @{AllT_args} Seq_From_Monad.state
 fun tac exec_config s = exec exec_config #> Seq_From_Monad.seq_from_monad s

@@ -2,6 +2,7 @@
     Author:     Kevin Kappelmann
 *)
 functor Zippy_Instance_UResolves_Data(
+    structure GroundT : ZIPPY_GROUND_TYPES
     structure FI : FUNCTOR_INSTANCE_BASE
     structure Z : ZIPPY_INSTANCE_TACTIC
     structure TI : TERM_INDEX
@@ -25,6 +26,7 @@ functor Zippy_Instance_UResolves_Data(
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
   ) =
 struct
+structure GroundT = GroundT
 local structure FI =  Functor_Instance(FI)
 in
 structure Logging =
@@ -47,6 +49,7 @@ in
   id: \<open>FI.prefix_id "resolve"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>open Base
+    structure GroundT = GroundT
     val key_of_thm = Thm.concl_of
     val num_new_goals = Thm.nprems_of
     structure Log = Logging.Resolve\<close>\<close>
@@ -58,6 +61,7 @@ structure Resolve = Resolve.UResolve_Data
   id: \<open>FI.prefix_id "eresolve"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>open Base
+    structure GroundT = GroundT
     val key_of_thm = Thm.major_prem_of
     val num_new_goals = Thm.nprems_of #> General_Util.pred
     structure Log = Logging.EResolve\<close>\<close>
@@ -69,6 +73,7 @@ structure EResolve = EResolve.UResolve_Data
   id: \<open>FI.prefix_id "dresolve"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>open Base
+    structure GroundT = GroundT
     val key_of_thm = Thm.major_prem_of
     val num_new_goals = Thm.nprems_of
     structure Log = Logging.DResolve\<close>\<close>
@@ -80,6 +85,7 @@ structure DResolve = DResolve.UResolve_Data
   id: \<open>FI.prefix_id "fresolve"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>open Base
+    structure GroundT = GroundT
     val key_of_thm = Thm.major_prem_of
     val num_new_goals = Thm.nprems_of
     structure Log = Logging.FResolve\<close>\<close>

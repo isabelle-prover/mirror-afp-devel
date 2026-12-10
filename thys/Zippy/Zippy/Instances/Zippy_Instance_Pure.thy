@@ -16,30 +16,35 @@ local
     \<^eval>\<open>sfx_ParaT_nargs "Option_Monad_Or_Trans"\<close>(
     \<^eval>\<open>sfx_ParaT_nargs "Identity_Monad"\<close>))
 
-  (** proof context **)
-  structure Ctxt_MSTrans = \<^eval>\<open>sfx_ParaT_nargs "State_Trans"\<close>(
-    type s = Proof.context; structure M = ME; structure SR = Pair_State_Result_Base)
+  (** state: proof context and ground data **)
+  structure State_MSTrans = \<^eval>\<open>sfx_ParaT_nargs "State_Trans"\<close>(
+    type s = Zippy_Monad_State.state; structure M = ME; structure SR = Pair_State_Result_Base)
   structure ME = \<^eval>\<open>sfx_ParaT_nargs "Monad_Exception_State_Trans"\<close>(
-    structure M = ME; structure S = Ctxt_MSTrans)
+    structure M = ME; structure S = State_MSTrans)
+  structure State_MS = State_MSTrans
 
-  (** arbitrary state (not needed for now) **)
-  (* structure MS = \<^eval>\<open>sfx_ParaT_nargs "IState_Trans"\<close>(
-    structure M = Ctxt_MSTrans; structure SR = Pair_State_Result_Base)
+  (** polymorphic state (not needed for now) **)
+  (* structure PState_MSTrans = \<^eval>\<open>sfx_ParaT_nargs "IState_Trans"\<close>(
+    structure M = State_MSTrans; structure SR = Pair_State_Result_Base)
   structure ME = \<^eval>\<open>sfx_ParaT_nargs "IMonad_Exception_State_Trans"\<close>(
-    structure M = ME; structure S = MS)
+    structure M = ME; structure S = PState_MSTrans)
   structure ME : \<^eval>\<open>sfx_ParaT_nargs "MONAD_EXCEPTION_BASE"\<close> =
   struct open ME; type (@{ParaT_args} 'a) t = (unit, @{ParaT_arg 0}, @{ParaT_arg 0}, 'a) t end
-  structure MCtxt = \<^eval>\<open>sfx_ParaT_nargs "IMonad_State_State_Trans"\<close>(
-    type ParaT = unit; structure M = Ctxt_MSTrans; structure S = ME) *)
+  structure State_MS = \<^eval>\<open>sfx_ParaT_nargs "IMonad_State_State_Trans"\<close>(
+    type ParaT = unit; structure M = State_MSTrans; structure S = PState_MSTrans) *)
 
-  structure Ctxt = Zippy_Ctxt_State_Mixin(Zippy_Ctxt_State_Mixin_Base(Ctxt_MSTrans))
+  structure State = \<^eval>\<open>sfx_ParaT_nargs "Kleisli_Arrow_State"\<close>(State_MS)
+  structure Ctxt = Zippy_Ctxt_State_Lens_Mixin(Zippy_Ctxt_State_Lens_Mixin_Base(
+    structure MS = State_MS; structure L = Zippy_Monad_State.Ctxt))
 
   (** possibility to extract sequences from monad **)
   structure Seq_From_Monad = Zippy_Seq_From_Monad_Mixin_Base(structure M = ME
-    type @{AllT_args} state = {ctxt : Proof.context(*, state : @{ParaT_arg 0}*)}
-    fun seq_from_monad {ctxt(*, state*)} m = Seq.make (fn _ =>
-      (*State_MSTrans.eval state m |>*) Ctxt_MSTrans.eval ctxt m |> the_default Seq.empty
-      |> Seq.pull))
+    type @{AllT_args} state =
+      Zippy_Monad_State.state
+      (*{state : Zippy_Monad_State.state, pstate : @{ParaT_arg 0}}*)
+    fun seq_from_monad state (*{state, pstate}*) m = Seq.make (fn _ =>
+      (*PState_MSTrans.eval pstate m |>*)
+      State_MSTrans.eval state m |> the_default Seq.empty |> Seq.pull))
 
 (* instance and utilities *)
   val exn : @{ParaT_args encl: "(" ")"} ME.exn = ()
@@ -92,9 +97,11 @@ open Zippy_Base Zippy Zippy_PAction Zippy_PResults Zippy_Tactic
 (** add loggers **)
 structure Logging = Logging
 (** add monads **)
-(* structure State_MSTrans = MS
-structure State = Zippy_State_Mixin(Zippy_State_Mixin_Base(MS)) *)
-structure Ctxt_MSTrans = Ctxt_MSTrans
+structure State_MSTrans = State_MSTrans
+structure State_MS = State_MS
+structure State = State
+(* structure PState_MSTrans = PState_MSTrans
+structure PState = \<^eval>\<open>sfx_ParaT_nargs "IKleisli_Arrow_State"\<close>(PState_MSTrans) *)
 structure Ctxt = Ctxt
 structure Seq_From_Monad = Seq_From_Monad
 (** add base data **)
@@ -154,16 +161,18 @@ struct
     fun node_no_next2 parent_top_meta_vars gcluster = ZN.node_no_next2 exn
       (Node.co2 parent_top_meta_vars gcluster)
   in
-  fun run_monad {ctxt : Proof.context(*, state : @{ParaT_arg 0}*)} :
-    (@{ParaT_args} 'a) M.t -> {ctxt : Proof.context(*, state : @{ParaT_arg 0}*), result : 'a} option =
-    (*State_MSTrans.run state #>*) Ctxt_MSTrans.run ctxt #> Option.map (fn x =>
-      let
-        val ctxt = Ctxt_MSTrans.SR.state x
-        (* val x = Ctxt_MSTrans.SR.value x
-        val state = State_MSTrans.SR.state x
-        val result = State_MSTrans.SR.value x *)
-        val result = Ctxt_MSTrans.SR.value x
-      in {ctxt = ctxt(*, state = state*), result = result} end)
+  fun run_monad state : (@{ParaT_args} 'a) M.t ->
+    {state : Zippy_Monad_State.state, result : 'a} option =
+    State_MSTrans.run state #> Option.map (fn x =>
+      {state = State_MSTrans.SR.state x, result = State_MSTrans.SR.value x})
+  (* fun run_monad {state, pstate} : (@{ParaT_args} 'a) M.t ->
+    {state : Zippy_Monad_State.state, pstate : @{ParaT_arg 0}, result : 'a} option =
+    PState_MSTrans.run pstate #> State_MSTrans.run state #> Option.map (fn x =>
+      let val y = State_MSTrans.SR.value x
+      in
+        {state = State_MSTrans.SR.state x, pstate = PState_MSTrans.SR.state y,
+          result = PState_MSTrans.SR.value y}
+      end) *)
   fun init_thm_state (st : Zippy_Thm_State.state) : (@{ParaT_args} @{AllT_args} Z1.zipper) M.t =
     LGoals.init_state
       (node_no_next1 #> ZN.container_no_parent exn #> Container.init_container1 #> Z1.ZM.Zip.morph)
@@ -374,8 +383,9 @@ end
 structure Run =
 struct
 (** base **)
-fun with_state f = Ctxt.with_ctxt (fn ctxt => (*State.with_state (fn state =>*)
-  f {ctxt = ctxt(*, state = state*)})
+fun with_state f = State.access (swap #-> f)
+(* fun with_state f = PState.access (swap #-> (fn pstate =>
+  State.access (swap #-> (fn state => f {state = state, pstate = pstate})))) *)
 local structure Run = Zippy_Run_Mixin(open Base_Mixins
   structure Run = Zippy_Run_Mixin_Base(open Goals_Results
     structure Seq_From_Monad = Seq_From_Monad)
@@ -400,9 +410,9 @@ fun run_statesq' init_sstate step mk_unreturned_statesq = run_statesq init_sstat
   (fn _ => arr snd >>> Zippy_Action_Result.merge ZLPC.top4 ZLPC.top5 ZLPC.top1
     >>> ZLPC.Z1.ZM.Unzip.morph >>> ZLPC.Z1.ZM.Zip.morph >>> mk_unreturned_statesq
     >>> arr (Zippy_Run_Result.Unfinished #> Seq.single))
-fun mk_df_post_unreturned_statesq x = mk_unreturned_statesq (Ctxt.with_ctxt
+fun mk_df_post_unreturned_statesq x = mk_unreturned_statesq (Ctxt.access
   (LGoals_Results_TMV.mk_statesq LGoals_Results_TMV.fold_df_post_children2)) x
-fun mk_df_post_unreturned_promising_statesq x = mk_unreturned_statesq (Ctxt.with_ctxt
+fun mk_df_post_unreturned_promising_statesq x = mk_unreturned_statesq (Ctxt.access
   (LGoals_Results_TMV.mk_statesq EAction_App_Meta.fold_df_post_promising_children2)) x
 
 local

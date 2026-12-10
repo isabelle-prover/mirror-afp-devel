@@ -22,7 +22,7 @@ end
 
 functor Zippy_Base(
     structure Z : ZIPPY_BASE_BASE
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
     structure Exn : ZIPPY_EXCEPTION_MIXIN
     sharing type Exn.M.t = Z.M.t
@@ -49,7 +49,7 @@ structure LF = \<^eval>\<open>sfx_ParaT_nargs "Foldable_Monad"\<close>(
 local open SC Mo A
 in
 \<^imap>\<open>\<open>{i}\<close> => \<open>
-fun update_zipper{i} updates z = Ctxt.get_ctxt () >>= (fn ctxt => if null updates
+fun update_zipper{i} updates z = Ctxt.get () >>= (fn ctxt => if null updates
   then (@{log Logger.TRACE} ctxt (fn _ => Pretty.breaks [
       Pretty.str "Skipping empty updates for zipper{i}",
       Show{i}.pretty ctxt z

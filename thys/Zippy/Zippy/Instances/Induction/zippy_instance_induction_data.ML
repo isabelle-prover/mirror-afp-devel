@@ -62,6 +62,7 @@ end
 
 signature ZIPPY_INSTANCE_INDUCTION_DATA =
 sig
+  structure GroundT : ZIPPY_GROUND_TYPES
   include ZIPPY_INSTANCE_TACTIC
 
   structure Induction_Data :
@@ -231,9 +232,10 @@ sig
 end
 
 functor Zippy_Instance_Induction_Data(
+    structure GroundT : ZIPPY_GROUND_TYPES
     structure FI_Induction_Data : FUNCTOR_INSTANCE_BASE (*target path for Induction_Data*)
     structure Z : ZIPPY_INSTANCE_TACTIC
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
     val init_args : (bool, Cases_Data_Args.match,
       Z.Tac_AAM.mk_meta,
@@ -247,6 +249,7 @@ functor Zippy_Instance_Induction_Data(
     structure Log_LGoals_Pos_Copy : ZIPPY_LOGGER_MIXIN_BASE
   ) : ZIPPY_INSTANCE_INDUCTION_DATA =
 struct
+structure GroundT = GroundT
 open Z
 
 structure MCU = ML_Code_Util
@@ -588,7 +591,7 @@ in
 fun tac_data_from_data meta tac opt_default_update_action data =
   let val result_action = case PD.get_updates data of
       NONE => (case opt_default_update_action of
-        NONE => (fn x => fn y => fn z => Ctxt.with_ctxt (fn ctxt =>
+        NONE => (fn x => fn y => fn z => Ctxt.access (fn ctxt =>
           let
             val default_update = get_default_update (Context.Proof ctxt)
             val partition_update = Library.maps snd

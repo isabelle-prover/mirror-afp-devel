@@ -409,7 +409,7 @@ lemma
       val id = @{binding "refl"}
       val a_meta = AMeta.metadata (id, Lazy.value "proof by reflexivity")
       fun mk_aa_meta _ _ = AAMeta.metadata {cost = Cost.VERY_LOW, progress = AAMeta.P.Promising}
-      fun ztac _ = Ctxt.with_ctxt (fn ctxt => arr (resolve_tac ctxt @{thms refl}
+      fun ztac _ = Ctxt.access (fn ctxt => arr (resolve_tac ctxt @{thms refl}
         |> Tac_AAM.lift_tac mk_aa_meta |> Tac_AAM.Tac.zSOME_GOAL_FOCUS))
     in
       Tac.cons_action_cluster Util.exn (ACMeta.no_descr id) [(GFocus.single i, {
@@ -475,7 +475,7 @@ declare [[zip_init_gc \<open>
     (*action application metadata*)
     fun mk_aa_meta _ _ = AAMeta.metadata {cost = Cost.VERY_LOW, (*cost of the action's result*)
       progress = AAMeta.P.Promising} (*is it a promising expansion?*)
-    fun ztac _ = Ctxt.with_ctxt (fn ctxt => arr (resolve_tac ctxt @{thms refl}
+    fun ztac _ = Ctxt.access (fn ctxt => arr (resolve_tac ctxt @{thms refl}
       |> Tac_AAM.lift_tac mk_aa_meta |> Tac_AAM.Tac.zSOME_GOAL_FOCUS))
     val data = {
       (*disable the action once the tactic returns no results*)

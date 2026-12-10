@@ -68,7 +68,7 @@ declare [[zip_init_gc \<open>
           ] |> Pretty.block |> Pretty.string_of);
           Extended_Metis_Data_Args.metis_tac f_timeout args ctxt i)) state
       end
-    fun ztac args _ = Ctxt.with_ctxt (tac args
+    fun ztac args _ = Ctxt.access (tac args
       #> Tac_AAM.lift_tac mk_meta
       #> Tac_AAM.Tac.zTRY_EVERY_FOCUS1 madd
       #> arr)
@@ -79,7 +79,7 @@ declare [[zip_init_gc \<open>
       result_action = Result_Action.action (Library.K (C.id ())) Result_Action.copy_update_data,
       presultsq = presultsq,
       tac = ztac args}
-    fun init _ focus z = Ctxt.get_ctxt () >>= (fn ctxt =>
+    fun init _ focus z = Ctxt.get () >>= (fn ctxt =>
       let
         val args = Zip.Metis.get_args (Context.Proof ctxt)
         val focus_data = if null (Extended_Metis_Data_Args.PA.get_runs args) then []

@@ -44,7 +44,7 @@ end
 
 functor Zippy_Instance_PResults(
     structure Z : ZIPPY_INSTANCE_PACTION
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
     structure Log_PAction : ZIPPY_LOGGER_MIXIN_BASE
     structure Log_PAction_PResults : ZIPPY_LOGGER_MIXIN_BASE

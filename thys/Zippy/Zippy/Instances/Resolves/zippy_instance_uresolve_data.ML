@@ -51,6 +51,7 @@ end
 
 signature ZIPPY_INSTANCE_URESOLVE_DATA =
 sig
+  structure GroundT : ZIPPY_GROUND_TYPES
   include ZIPPY_INSTANCE_TACTIC
 
   structure UResolve_Data :
@@ -206,6 +207,7 @@ end
 
 
 functor Zippy_Instance_UResolve_Data(
+    structure GroundT : ZIPPY_GROUND_TYPES
     structure FI_UResolve_Data : FUNCTOR_INSTANCE_BASE (*target path for UResolve_Data*)
     structure Z : ZIPPY_INSTANCE_TACTIC
     structure TI : TERM_INDEX
@@ -231,6 +233,7 @@ functor Zippy_Instance_UResolve_Data(
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
   ) : ZIPPY_INSTANCE_URESOLVE_DATA =
 struct
+structure GroundT = GroundT
 open Z
 structure MCU = ML_Code_Util
 structure PU = Parse_Util
@@ -506,7 +509,7 @@ val parse_context_update = Parse.and_list1' parse_entry_context_update >> K ()
 
 (* action data *)
 fun lookup_each_focused_data lookup x focus = GFocus.focused_data focus x
-  |> maps (apsnd lookup #> (fn (i, datas) => List.map (snd #> pair (GFocus.single i)) datas))
+  |> maps (apsnd lookup #-> (fn i => List.map (snd #> pair (GFocus.single i))))
 
 fun tac_data_from_data meta tac data = {
   meta = meta,

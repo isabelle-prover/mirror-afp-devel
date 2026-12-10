@@ -91,7 +91,7 @@ declare [[zip_init_gc \<open>
     val madd = fst
     val mk_meta = Library.K (Library.K (AAMeta.metadata {cost = cost, progress = progress}))
     val tac = Blast.blast_tac
-    fun ztac _ = Ctxt.with_ctxt (fn ctxt => arr (Tac_AAM.Tac.zTRY_EVERY_FOCUS1 madd
+    fun ztac _ = Ctxt.access (fn ctxt => arr (Tac_AAM.Tac.zTRY_EVERY_FOCUS1 madd
       (Tac_AAM.lift_tac mk_meta (tac ctxt))))
     val presultsq = Zip.PResults.enum_scale_presultsq_default prio
     val data = {
@@ -118,6 +118,7 @@ in
   id: \<open>FI.prefix_id "subst"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>
+    structure GroundT = Zippy_Unit_Ground_Types
     structure Z = Zippy
     structure TI = Discrimination_Tree
     val cost = Cost.MEDIUM
@@ -147,12 +148,12 @@ declare [[zip_init_gc \<open>
           (EqSubst.skip_first_occs_search occ EqSubst.searchf_lr_unify_valid) r
           (Thm.nprems_of st) st)
       in Seq.EVERY (List.map apply_occ_tac [0]) end)
-    fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac ctxt [thm]
+    fun ztac mk_meta thm _ = Ctxt.access (fn ctxt => tac ctxt [thm]
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zSOME_GOAL_FOCUS
       |> arr)
     val retrieval = Data.TI.content #> Library.K
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt =>
+    fun cons_actions focus = Ctxt.access (fn ctxt =>
       Data.retrieve (Data.TI.content #> Library.K) Term.dummy (Context.Proof ctxt)
       |> map_index (fn (i, (_, data)) =>
         cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -171,11 +172,11 @@ declare [[zip_init_gc \<open>
           (EqSubst.skip_first_asm_occs_search EqSubst.searchf_lr_unify_valid) occ r
           (Thm.nprems_of st) st)
       in Seq.EVERY (List.map apply_occ_tac [0]) end)
-    fun ztac mk_meta thm _ = Ctxt.with_ctxt (fn ctxt => tac ctxt [thm]
+    fun ztac mk_meta thm _ = Ctxt.access (fn ctxt => tac ctxt [thm]
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zSOME_GOAL_FOCUS
       |> arr)
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt =>
+    fun cons_actions focus = Ctxt.access (fn ctxt =>
       Data.retrieve (Data.TI.content #> Library.K) Term.dummy (Context.Proof ctxt)
       |> map_index (fn (i, (_, data)) =>
         cons_nth_action Util.exn meta ztac ctxt i data focus >>> Up4.morph)
@@ -218,6 +219,7 @@ in
   id: \<open>FI.prefix_id "cases"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>open Base_Args
+    structure GroundT = Zippy_Unit_Ground_Types
     val init_args = mk_init_args Cost.MEDIUM
   \<close>\<close>
 structure Cases = Cases.Cases_Data
@@ -227,6 +229,7 @@ structure Cases = Cases.Cases_Data
   id: \<open>FI.prefix_id "induct"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>open Base_Args
+    structure GroundT = Zippy_Unit_Ground_Types
     val init_args = mk_init_args Cost.HIGH
   \<close>\<close>
 structure Induction = Induction.Induction_Data
@@ -242,12 +245,12 @@ declare [[zip_init_gc \<open>
     val meta = Base_Data.ACMeta.metadata (id, Lazy.value "cases on some goal")
     val tac = Cases_Data_Args_Tactic_HOL.cases_tac (fn simp => fn opt_rule => fn insts =>
       fn facts => fn ctxt => Induct.cases_tac ctxt simp [insts] opt_rule facts)
-    fun ztac mk_meta data _ = Ctxt.with_ctxt (fn ctxt => tac data ctxt
+    fun ztac mk_meta data _ = Ctxt.access (fn ctxt => tac data ctxt
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zSOME_GOAL_FOCUS
       |> arr)
     val opt_default_update_action = NONE
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => Data.get_datas (Context.Proof ctxt)
+    fun cons_actions focus = Ctxt.access (fn ctxt => Data.get_datas (Context.Proof ctxt)
       |> map_index (fn (i, data) =>
         cons_nth_action Util.exn meta ztac opt_default_update_action ctxt i data focus >>> Up4.morph)
       |> ZB.update_zipper3)
@@ -258,12 +261,12 @@ declare [[zip_init_gc \<open>let open Zippy Zip.Induction; open ZLPC MU; open SC
     val id = @{binding induct_some}
     val meta = Base_Data.ACMeta.metadata (id, Lazy.value "induction on some goal")
     val tac = Induction_Data_Args_Tactic_HOL.induct_tac false
-    fun ztac mk_meta data _ = Ctxt.with_ctxt (fn ctxt => tac data ctxt
+    fun ztac mk_meta data _ = Ctxt.access (fn ctxt => tac data ctxt
       |> Tac_AAM.lift_tac mk_meta
       |> Tac_AAM.Tac.zSOME_GOAL_FOCUS
       |> arr)
     val opt_default_update_action = NONE
-    fun cons_actions focus = Ctxt.with_ctxt (fn ctxt => Data.get_datas (Context.Proof ctxt)
+    fun cons_actions focus = Ctxt.access (fn ctxt => Data.get_datas (Context.Proof ctxt)
       |> map_index (fn (i, data) =>
         cons_nth_action Util.exn meta ztac opt_default_update_action ctxt i data focus >>> Up4.morph)
       |> ZB.update_zipper3)

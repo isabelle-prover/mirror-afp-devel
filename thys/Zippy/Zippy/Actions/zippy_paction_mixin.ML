@@ -25,7 +25,7 @@ functor Zippy_PAction_Mixin(
     structure PAction : ZIPPY_PACTION_MIXIN_BASE
     structure Exn : ZIPPY_EXCEPTION_MIXIN
     sharing type Exn.M.t = PAction.M.t
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = PAction.M.t
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
     structure Show : ZIPPY_SHOW_MIXIN_BASE
@@ -44,21 +44,21 @@ local open Mo SC A
 in
 fun set_paction paction z = L.set_modify L.modifier (paction, z)
 
-fun disable_paction exn z = Ctxt.get_ctxt () >>= arr (fn ctxt =>
+fun disable_paction exn z = Ctxt.get () >>= arr (fn ctxt =>
   (@{log Logger.TRACE} ctxt (fn _ => Pretty.breaks [
       Pretty.str "Disabling paction of",
       Show.pretty ctxt z
     ] |> Pretty.block |> Pretty.string_of);
   set_paction (no_paction exn) z))
 
-fun get_run_paction z = Ctxt.get_ctxt () >>= (fn ctxt =>
+fun get_run_paction z = Ctxt.get () >>= (fn ctxt =>
   (@{log Logger.TRACE} ctxt (fn _ => Pretty.breaks [
       Pretty.str "Running paction of",
       Show.pretty ctxt z
     ] |> Pretty.block |> Pretty.string_of);
   L.getter z |> (fn paction => PAction.run_paction paction z)))
 
-fun run_action (p, action) z = Ctxt.get_ctxt () >>= (fn ctxt =>
+fun run_action (p, action) z = Ctxt.get () >>= (fn ctxt =>
   (@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
       Pretty.str "Running action of",
       Show.pretty ctxt z

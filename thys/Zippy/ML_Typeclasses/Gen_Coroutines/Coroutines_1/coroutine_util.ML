@@ -88,7 +88,7 @@ fun map_co f = map f f
 
 fun enum next init = init >>> arr (fn x => (x, enum next (fn _ => next x))) |> coroutine
 fun enum' next = next >>> arr (fn x => (x, enum' next)) |> coroutine
-fun enum_co co x = (fn _ => Co.resume co x >>= (arr fst &&& arr (fn (x, co) => enum_co co x)))
+fun enum_co co x = (fn _ => Co.resume co x >>= (arr fst &&& arr (swap #-> enum_co)))
   |> Co.coroutine
 
 fun flat coco = (fn x => Co.resume coco x >>= (fn (co, coco) => resume (append_co co (flat coco)) x))
@@ -119,7 +119,7 @@ in
 fun repeat_step_res step update = update_co #> repeat_res (step &&& arr snd) (update_pair update)
 fun repeat_step_res_init step update init_step init co = Co.resume co
   >>> AE.try_step (first (fn x => init x >>= arr (map_res (pair x))))
-    (first init_step >>> (fn (x, co) => Co.resume co x))
+    (first init_step >>> (swap #-> Co.resume))
   >>> (fn (res, co) => let val step = step &&& arr snd
     in repeat_res_step step (repeat_res_cont step (update_pair update)) (res, update_co co) end)
 end

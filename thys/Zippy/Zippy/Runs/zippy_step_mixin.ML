@@ -52,7 +52,7 @@ functor Zippy_Step_Mixin(
     sharing type Step.PAction_Queue.PAction.M.t = Z.M.t
     structure Co : ZIPPY_COROUTINE_MIXIN_BASE
     sharing type Co.M.t = Z.M.t
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t =Z.M.t
     structure Log : ZIPPY_LOGGER_MIXIN_BASE
     structure Log_LGoals : ZIPPY_LOGGER_MIXIN_BASE
@@ -95,7 +95,7 @@ in
 fun update_goal_results_up_unchanged z = pure (AResult.Unchanged z, Results.empty)
 fun update_goal_results_up_expanded z = Down5.morph z
   >>= (fn z1 => if GClusters_Results.has_results z1
-    then Ctxt.get_ctxt () >>= (fn ctxt => (@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
+    then Ctxt.get () >>= (fn ctxt => (@{log Logger.DEBUG} ctxt (fn _ => Pretty.breaks [
           Pretty.str "Updating goal results upwards from",
           Show1.pretty ctxt z1
         ] |> Pretty.block |> Pretty.string_of);
@@ -132,7 +132,7 @@ local
       (ZP.SZGPos.SZ\<^eval>\<open>succ_mod_nzippers {i} ^ "."\<close>Zipper.getter z) (queue_entry_path entry) z\<close>
   start: 3\<close>
 in
-fun step_queue mk_prio queue = Ctxt.with_ctxt (fn ctxt => fn s =>
+fun step_queue mk_prio queue = Ctxt.access (fn ctxt => fn s =>
   let val _ = @{log Logger.TRACE} ctxt (fn _ => "Pulling minimal entry from queue.")
   in case PAction_Queue.Queue.min_elem queue of
     NONE => (@{log Logger.DEBUG} ctxt (fn _ => "No more entries in queue."); pure NONE)
@@ -145,7 +145,7 @@ fun step_queue mk_prio queue = Ctxt.with_ctxt (fn ctxt => fn s =>
       AResult.merge (move_entry_if_may_take_more_results4 entry)
         (move_entry_if_may_take_more_results5 entry)
         (move_entry_if_may_take_more_results1 entry) s
-      >>= Ctxt.with_ctxt (fn ctxt => AC.opt
+      >>= Ctxt.access (fn ctxt => AC.opt
         (fn _ => (@{log Logger.DEBUG} ctxt (fn _ => "Entry takes no further results.");
           pure (SOME (NONE, (queue, s)))))
         (@{log Logger.TRACE} ctxt (fn _ => "Running entry.");

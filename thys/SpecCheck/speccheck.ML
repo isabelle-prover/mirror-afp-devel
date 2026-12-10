@@ -187,7 +187,7 @@ fun test output_style init_stats show_opt shrink opt_gen name prop ctxt state =
         end
   in
     Timing.timing (fn _ => run_tests opt_gen state init_stats []) ()
-    |> uncurry (apfst o output_style show_opt ctxt name)
+    |-> (apfst o output_style show_opt ctxt name)
     |> snd
   end
 

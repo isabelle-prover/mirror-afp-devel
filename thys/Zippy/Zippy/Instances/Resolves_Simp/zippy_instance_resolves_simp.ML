@@ -4,6 +4,7 @@
 Basic setup for a prover supporting resolution and simplification.
 *)
 functor Zippy_Instance_Resolves_Simp(
+    structure GroundT : ZIPPY_GROUND_TYPES
     structure FI : FUNCTOR_INSTANCE_BASE
     structure Z : ZIPPY_INSTANCE_TACTIC
     structure TI : TERM_INDEX
@@ -21,11 +22,12 @@ functor Zippy_Instance_Resolves_Simp(
         Zippy_Instance_Hom_Changed_Goals_Data_Args.PD.entries) -> bool)
         Zippy_Instance_Hom_Changed_Goals_Data_Args.PDC.entries
     val simp_init_args : Extended_Simp_Data_Args.args
-    structure Ctxt : ZIPPY_CTXT_STATE_MIXIN
+    structure Ctxt : ZIPPY_CTXT_STATE_LENS_MIXIN
     sharing type Ctxt.M.t = Z.M.t
     structure Log_Base : ZIPPY_LOGGER_MIXIN_BASE
   ) =
 struct
+structure GroundT = GroundT
 structure FI =  Functor_Instance(FI)
 structure Logging =
 struct
@@ -44,6 +46,7 @@ val binding = Binding.make (FI.id, FI.pos)
   id: \<open>FI.prefix_id "rule"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>
+    structure GroundT = GroundT
     structure Z = Z
     structure TI = Discrimination_Tree
     val init_args = resolve_init_args
@@ -55,6 +58,7 @@ val binding = Binding.make (FI.id, FI.pos)
   id: \<open>FI.prefix_id "match"\<close>
   path: \<open>FI.long_name\<close>
   more_args: \<open>
+    structure GroundT = GroundT
     structure Z = Z
     structure TI = Discrimination_Tree
     val init_args = resolve_init_args
@@ -107,6 +111,7 @@ structure Init_Goal_Cluster = Zippy_Update_Goal_Cluster_Mixin(
     id: \<open>FI.prefix_id "init_gc"\<close>
     path: \<open>FI.struct_op \<^unchecked_name>\<open>Run.Init_Goal_Cluster\<close>\<close>
     more_args: \<open>open Goals_Pos
+      structure GroundT = GroundT
       structure M = Z
       structure Log = Logging.Update_Goal_Cluster\<close>\<close>
   structure Ctxt = Ctxt; structure Log = Logging; structure Log_Base = Log_Base

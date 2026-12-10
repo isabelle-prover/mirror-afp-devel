@@ -65,7 +65,7 @@ fun parse method = let val parse_fuel = Parse_Util.option Parse.nat
     Parse_Util.position' (Scan.lift (Scan.option (Parse.nat -- Parse.nat)) (*for auto*)
     -- Scan.lift parse_fuel (*for zippy*)
     --| Zip.Context_Parsers.parse) (*for all*)
-    >> (fn (args, pos) => method args pos)
+    >> uncurry method
   end
 fun setup_method method descr binding = Method.local_setup binding (parse method) descr
 
