@@ -278,27 +278,6 @@
   "year": "2026"
  },
  {
-  "abstract": "We formalize real path lifts of based loops in the circle and prove that their integer endpoints classify these loops up to path homotopy. For the torus, the two coordinate lifts give a classification by pairs of integers and an explicit fundamental-group isomorphism with \\(\\mathbb{Z}\\times\\mathbb{Z}\\). Every continuous circle self-map acts on first singular homology by multiplication by its winding number. We construct a radial deformation retraction of the punctured complex plane onto the circle and compute the reduced homology of both spaces: it is isomorphic to the additive group of integers in degree one and trivial in every other degree. Neither space is contractible. The development also provides a reusable interface for path lifting in covering spaces.",
-  "authors": [
-   "Arthur Freitas Ramos",
-   "David Barros Hulak",
-   "Ruy Jose Guerra Barretto de Queiroz"
-  ],
-  "date": "2026-10-27",
-  "link": "../entries/Circle_Fundamental_Group_Sequel.html",
-  "permalink": "https://isa-afp.org/entries/Circle_Fundamental_Group_Sequel.html",
-  "related": [],
-  "shortname": "Circle_Fundamental_Group_Sequel",
-  "title": "Path Lifting and Homology of the Circle and Punctured Plane",
-  "topic_links": [
-   "../topics/mathematics/topology/"
-  ],
-  "topics": [
-   "Mathematics/Topology"
-  ],
-  "year": "2026"
- },
- {
   "abstract": "We formalise the proof that $\\zeta(5)$ is irrational from A. Fauzan's 2026 preprint (Zenodo, doi:10.5281/zenodo.22826419), following the Lean 4/Mathlib formalisation of the same argument by domino14 (github.com/domino14/zeta5), of which this entry is a port. The argument builds integer polynomials $Q_n$ with $0 \u0026lt; Q_n(\\zeta(5)) \u0026lt; e^{-cn^2}$ as Hankel determinants of a rational functional: a positive moment representation of $\\zeta(5)$ gives positivity, $p$-adic estimates through unimodular bases in two prime ranges and a uniform asymptotic for the valuations give the integrality factor, and a logarithmic-energy estimate for an explicit measure gives the archimedean bound, proving irrationality. The main theorem is zeta 5 ∉ ℚ for the zeta of the AFP entry Zeta_Function; the only oracle is holds, from the 72 numeric inequalities discharged by approximation. The port is not exact, as Lean's dependently typed Fin n matrices and $\\Sigma$-indexed bases become Jordan_Normal_Form matrices over explicit index lists, and the $p$-adic field $\\mathbb{Q}_p$ is replaced by truncated rational series with congruences modulo powers of $p$, so that the whole development lives in HOL over $\\mathbb{Q}$ without Types-To-Sets; Lean's kernel computation on 1052 dyadic intervals becomes approximation with splitting.\nThirteen theories are independent of the proof and reusable: a calculus for lower bounds on $p$-adic valuations of rationals and polynomials with a mod-$p$ unimodularity criterion (unimodular_criterion), the Vandermonde determinant for Jordan_Normal_Form matrices (det_vandermonde_jnf) and positivity of Gram determinants, Riemann-sum limits (outer_prime_sum_bound) of sums over primes from the prime number theorem, the log-sine integral and the circle average of $\\ln|z-a|$ (ln_sin_integral, circle_avg_log), the arcsine law and its potential (arcsine_potential), Andr\u0026eacute;ief's identity for $\\sigma$-finite measures (andreief), and the zero-mass logarithmic energy inequality on $\\mathbb{C}$ (log_energy_zero_mass_nonpos).\n",
   "authors": [
    "Alex Raymond Hyman"
