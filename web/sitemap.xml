@@ -14,6 +14,9 @@
     <loc>https://isa-afp.org/entries/Term_Indexing.html</loc>
     <lastmod>2026-11-27T00:00:00+00:00</lastmod>
   </url><url>
+    <loc>https://isa-afp.org/entries/Abstract_Argumentation.html</loc>
+    <lastmod>2026-11-26T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://isa-afp.org/entries/Brownian_Motion.html</loc>
     <lastmod>2026-11-26T00:00:00+00:00</lastmod>
   </url><url>
@@ -3259,6 +3262,30 @@
     <loc>https://isa-afp.org/thys/Abs_Int_ITP2012/Collecting.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Abs_Int_ITP2012/Complete_Lattice_ix.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Argumentation_Adequacy.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Argumentation_Base.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Argumentation_Misc.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Correspondence.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Ext_Properties.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Ext_Relationships.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Extensions.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Lab_Order.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Lab_Properties.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Lab_Relationships.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Labellings.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Argumentation/Zorn_Lemma.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Abstract_Completeness/Abstract_Completeness.html</loc>
   </url><url>

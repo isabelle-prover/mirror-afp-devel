@@ -27,6 +27,14 @@
     <category>Mathematics/Measure and integration</category>
 </item>
 <item>
+  <title>Abstract Argumentation</title>
+  <link>https://isa-afp.org/entries/Abstract_Argumentation.html</link>
+  <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Abstract Argumentation in the AFP</description>
+    <category>Computer science/Artificial intelligence</category>
+    <category>Computer science/Semantics and reasoning</category>
+</item>
+<item>
   <title>Formalization of Lexicographic Breadth-First Search</title>
   <link>https://isa-afp.org/entries/Lexicographic_BFS.html</link>
   <pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate>
