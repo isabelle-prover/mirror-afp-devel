@@ -3203,43 +3203,133 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Abstract_Consistency_Property/Example_SOL.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Critical_Pairs/Abstract_Critical_Pairs_Notation.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Critical_Pairs/Context.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Critical_Pairs/Context_Rewriting.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Critical_Pairs/Ground_Critical_Pairs.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Critical_Pairs/HOL_Extra.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Critical_Pairs/Nonground_Context.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Critical_Pairs/Nonground_Critical_Pairs.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Critical_Pairs/Typed_Context.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Abstract_Reduction_Order_Notation.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Abstract_Rewriting_Extra.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Compatible_Preordering.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Context_Compatible_Order.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Ground_Rewrite_Order.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Grounded_Multiset_Extension.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Grounded_Order.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Grounded_Reduction_Order.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Lexicographic_Extensions.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Maximal_Element.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Multiset_Extension.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Reduction_Order.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Restricted_Order.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Substitution_Stability.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Subterm_Property.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Term_Order_Notation.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Reduction_Order/Transitive_Closure_Extra.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Abstract_Soundness/Finite_Proof_Soundness.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Abstract_Soundness/Infinite_Proof_Soundness.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution_Examples/Locale_Ext_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution_Examples/Substitution_Lifting_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution_Examples/Typed_Substitution_Lifting_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution_Instances/Substitution_First_Order_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution_Instances/Substitution_HOL_ex_Unification.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution_Instances/Substitution_HOL_ex_Unification_Definitions.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution_Instances/Typed_Substitution_First_Order_Term.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Abstract_Substitution/Abstract_Substitution.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Based_Substitution.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Abstract_Substitution_Lifting.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Based_Substitution_Lifting.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Abstract_Substitution_Lifting_Composition.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Finite_Map_Extra.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Abstract_Substitution_Notation.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Fun_Extra.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Encoded_Abstract_Substitution_Lifting.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/List_Extra.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Endomap_Abstract_Substitution_Lifting.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Monoid_Action.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Generalization_Size_Lifting.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Natural_Functor.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Single_Type_Substitution.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Natural_Magma.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Sorted_Abstract_Substitution.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Natural_Magma_Functor.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Sorted_Substitution.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Noop_Substitution.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Sorted_Substitution_Action.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Option_Extra.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Sorted_Typed_Substitution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Sorted_Variable_Substitution.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Abstract_Substitution/Substitution.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Substitution_First_Order_Term.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Substitution_Action.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Substitution_HOL_ex_Unification.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Substitution_Action_Lifting.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Abstract_Substitution/Substitution_Lifting.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Abstract_Substitution/Substitution_Lifting_Example.html</loc>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Substitution_Lifting_To_Multiset.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Substitution_Operation.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Trivial_Substitution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Two_Sorted_Substitution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Typed_Abstract_Substitution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Typed_Substitution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Typed_Substitution_Action.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Typed_Substitution_Lifting.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Typed_Variable_Substitution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Typing.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Variable_Substitution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Variable_Substitution_Lifting.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Abstract_Substitution/Wellfounded_Generalization.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Abstract-Hoare-Logics/Hoare.html</loc>
   </url><url>
@@ -10267,191 +10357,73 @@
   </url><url>
     <loc>https://isa-afp.org/authors/nielsen/</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Abstract_Context.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Clause_Generalization.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Clause_Typing.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Clause_Order.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Clause_Typing_Generic.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Clause_Order_Lifting.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Clause_Typing_With_Equality.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Clause_Substitution_Lifting.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Collect_Extra.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Context_Compatible_Order.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Context_Functor.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Context_Notation.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Entailment_Congruence.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Entailment_Lifting.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Equational_Clause.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Equational_Typed_Clause.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/First_Order_Clause_Notation.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Fold_Extra.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Generic_Context.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Ground_Congruence.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Generic_Term.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Groundable_Typed_Clause.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Generic_Term_Context.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Grounded_Clause_Order.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Ground_Critical_Pairs.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Ground_Order.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Ground_Order_Generic.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Ground_Order_With_Equality.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Ground_Term_Order.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Ground_Term_Rewrite_System.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Ground_Term_Typing.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Grounded_Multiset_Extension.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Grounded_Order.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Grounded_Equational_Clause_Order.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Grounded_Selection_Function.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/HOL_Extra.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Grounded_Typed_Clause_Calculus.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Inference_Functor.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Infinite_Variables.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Infinite_Variables_Per_Type.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/IsaFoR_Abstract_Context.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/IsaFoR_Ground_Context.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/IsaFoR_Ground_Term.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/IsaFoR_Ground_Term_Compatibility.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/IsaFoR_KBO.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/IsaFoR_Nonground_Clause.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/IsaFoR_Nonground_Clause_With_Equality.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/IsaFoR_Nonground_Context.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/IsaFoR_Nonground_Term.html</loc>
-  </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Literal_Functor.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Literal_Substitution_Lifting.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Maximal_Literal.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Monomorphic_Typing.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Monomorphic_Typing_Compatibility.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Multiset_Extension.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Multiset_Extra.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Multiset_Grounding_Lifting.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Multiset_Typing_Lifting.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Natural_Functor_To_Multiset.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Natural_Magma_Typing_Lifting.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Abstract_Context.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Clause.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Clause_Generic.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Clause_With_Equality.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Context.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Entailment.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Inference.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Order.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Order_Generic.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Order_With_Equality.html</loc>
-  </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Selection_Function.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Term.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Term_Order.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Term_Typing.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Typing.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Typing_Generic.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Nonground_Typing_With_Equality.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Parallel_Induct.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Parallel_Rewrite.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Polymorphic_Context.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Polymorphic_Ground_Context.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Polymorphic_Ground_Term.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Polymorphic_Term.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Restricted_Order.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Selection_Function.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Selection_Function_Select_Max.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Sorted_Terms_Typing.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Term_Order_Lifting.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Term_Order_Notation.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Term_Typing.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Standard_Redundancy_Extra.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Tiebreakers.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Transitive_Closure_Extra.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Type_Arguments.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Typed_IMGU.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Typed_Substitution.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Typed_Substitution_Example.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Typed_Substitution_Lifting.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Typed_Substitution_Lifting_Example.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Typed_Clause.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Typed_Tiebreakers.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Typing.html</loc>
-  </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Untyped_Calculus.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Untyped_Typed_Clause_Calculus.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Uprod_Extra.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Clause/Uprod_Literal_Functor.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Weak_Typing.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Weak_Typing_Magma.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Weak_Typing_Multiset.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/First_Order_Clause/Weakly_Typed_Substitution.html</loc>
+    <loc>https://isa-afp.org/thys/First_Order_Clause/Uprod_Literal_Substitution_Lifting.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/First_Order_Rewriting/Critical_Pairs.html</loc>
   </url><url>
@@ -12204,6 +12176,8 @@
     <loc>https://isa-afp.org/thys/HOL_in_HOL_Deep/Consistency.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/HOL_in_HOL_Deep/Footprint_Checks.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/HOL_in_HOL_Deep/Footprint_Deps.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/HOL_in_HOL_Deep/Main_Results.html</loc>
   </url><url>
@@ -18203,8 +18177,6 @@
   </url><url>
     <loc>https://isa-afp.org/authors/loibl/</loc>
   </url><url>
-    <loc>https://isa-afp.org/authors/rincion/</loc>
-  </url><url>
     <loc>https://isa-afp.org/authors/rincon/</loc>
   </url><url>
     <loc>https://isa-afp.org/authors/jaskelioff/</loc>
@@ -18597,8 +18569,6 @@
   </url><url>
     <loc>https://isa-afp.org/thys/ML_Unification/Higher_Order_Pattern_ML_Unification_Tests.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/ML_Unification/ML_Attribute_Utils.html</loc>
-  </url><url>
     <loc>https://isa-afp.org/thys/ML_Unification/ML_Attributes.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/ML_Unification/ML_Binders.html</loc>
@@ -18655,7 +18625,7 @@
   </url><url>
     <loc>https://isa-afp.org/thys/ML_Unification/ML_Utils.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/ML_Unification/Setup_Result_Commands.html</loc>
+    <loc>https://isa-afp.org/thys/ML_Unification/Setup_Result_Command.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/ML_Unification/Simps_To.html</loc>
   </url><url>
@@ -18746,6 +18716,8 @@
     <loc>https://isa-afp.org/thys/Modal_Logics_for_NTS/Equivalence_Implies_Bisimilarity.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Modal_Logics_for_NTS/Expressive_Completeness.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Modal_Logics_for_NTS/Extended_Weak_Formula.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Modal_Logics_for_NTS/FL_Bisimilarity_Implies_Equivalence.html</loc>
   </url><url>
@@ -18945,6 +18917,66 @@
   </url><url>
     <loc>https://isa-afp.org/thys/MonoBoolTranAlgebra/Statements.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Bipointed.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/BNF_Setup.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Const_Function.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Element_Lifting.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Encoded_Monoid_Action.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Encoded_Natural_Functor.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Endomap_Natural_Bifunctor.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Endomap_Natural_Functor.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Indexed_Monoid_Action.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Injection.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Levelled_View.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Locale_Ext.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Locale_Witness.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Monoid_Action.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Monoid_Action_Morphism.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Monoid_Action_Notation.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Monoid_Semidirect_Prod.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Multiset_Extra.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Named_Notation.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Natural_Bifunctor.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Natural_Functor.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Natural_Functor_To_Multiset.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Natural_Magma.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Natural_Magma_Functor.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Sorted_Monoid_Action.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Sorted_View.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Two_Sorted_Semidirect_Prod.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/Two_Sorted_View.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/View.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Monoid_Action/View_Lifting.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/MonoidalCategory/CartesianMonoidalCategory.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/MonoidalCategory/FreeMonoidalCategory.html</loc>
@@ -19131,6 +19163,8 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/AlphabetEnlargement_Delta.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/AlphabetEnlargement_ForwardArms.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/AlphabetEnlargement_ForwardCells.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/AlphabetEnlargement_ForwardStage.html</loc>
@@ -19157,6 +19191,8 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/AlphabetEnlargement_Window.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Band_Speedup.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Base.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Canonical.html</loc>
@@ -19171,11 +19207,17 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Language.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Prefix_Patch.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Prefix_Runs.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Reset.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Run.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Speedup.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Speedup_Arithmetic.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Enlargement/Wrap_Time.html</loc>
   </url><url>
@@ -19205,11 +19247,27 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_Alphabet_Roundtrip/AlphabetRoundtrip.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Binary_Codec.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Clock_Interface.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Clock_Product.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Embedding.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Endmarker_Normal.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Finite_Control.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Finite_Patch.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_One_Tape_Clocks.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Origin_Float.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Relabelling.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Run_Facts.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Multitape_TM_Substrate/Multitape_Substrate.html</loc>
   </url><url>
@@ -19829,9 +19887,15 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Nominal_Myhill_Nerode/Nominal_Myhill_Nerode.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Nominal_Unification/NU.html</loc>
-  </url><url>
     <loc>https://isa-afp.org/thys/Nominal_Unification/NU_Atoms.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Nominal_Unification/NU_Completeness.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Nominal_Unification/NU_Computable.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Nominal_Unification/NU_Computable_Completeness.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Nominal_Unification/NU_Computable_Soundness.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Nominal_Unification/NU_Disagreement.html</loc>
   </url><url>
@@ -19842,6 +19906,8 @@
     <loc>https://isa-afp.org/thys/Nominal_Unification/NU_Mgu.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Nominal_Unification/NU_PreEqu.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Nominal_Unification/NU_Soundness.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Nominal_Unification/NU_Substs.html</loc>
   </url><url>
@@ -23167,13 +23233,11 @@
   </url><url>
     <loc>https://isa-afp.org/thys/SCL_Simulates_Ground_Resolution/Full_Run.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/SCL_Simulates_Ground_Resolution/Ground_Ordered_Resolution.html</loc>
+    <loc>https://isa-afp.org/thys/SCL_Simulates_Ground_Resolution/Ground_Ordered_Resolution_Extra.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/SCL_Simulates_Ground_Resolution/HOL_Extra_Extra.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/SCL_Simulates_Ground_Resolution/Implicit_Exhaustive_Factorization.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/SCL_Simulates_Ground_Resolution/Isabelle_2024_Compatibility.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/SCL_Simulates_Ground_Resolution/Lower_Set.html</loc>
   </url><url>
@@ -24184,6 +24248,122 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Sort_Encodings/U.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Examples/Levelled_Nonground_Term_Type_System_Examples.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Examples/Monomorphic_HOL_ex_Nonground_Term_Examples.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Examples/Monomorphic_Nonground_Term_Examples.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Examples/Polymorphic_Nonground_Term_Metalogic_Examples.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Examples/Polymorphic_Nonground_Term_Type_System_Examples.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Critical_Pair_Theorem_Sanity.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Ground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/HOL_ex_Ground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/HOL_ex_Nonground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/HOL_ex_Nonground_Term_Unification.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/HOL_ex_Term_Node.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Levelled_Ground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Levelled_Nonground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Levelled_Nonground_Term_Type_System.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Levelled_Term_Node.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Metalogic_Nonground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Metalogic_Nonground_Term_Type_System.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Metalogic_Term_Node.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Monomorphic_Ground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Monomorphic_HOL_ex_Nonground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Monomorphic_Nonground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Monomorphic_Nonground_Term_Sorted_Terms.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Nonground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Nonground_Term_KBO.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Nonground_Term_Unification.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Polymorphic_Ground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Polymorphic_Nonground_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Polymorphic_Nonground_Term_Metalogic.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Polymorphic_Nonground_Term_Type_System.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Polymorphic_Term_Node.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Sorted_Free_Term_Instances_Notation.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Term_Frame.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Term_Node.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term_Instances/Untyped_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Node_Functor.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Rigid_Sorted_Free_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Base.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Context.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Context_Critical_Pairs.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Critical_Pairs.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Generalization.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_KBO.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Monomorphic_Type_System.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Notation.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Order.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Pi_Type_System.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Positions.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Renaming_Apart.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Rewriting.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_TF1_Type_System.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Type_System.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Typed_Context.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Typed_Substitution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Typed_Unification.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Sorted_Free_Term_Unification.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Two_Sorted_Free_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Sorted_Free_Term/Two_Sorted_Node_Functor.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Sorted_Rewriting/Algebra_Extensions.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Sorted_Rewriting/Binary_Relations_More.html</loc>
@@ -24778,49 +24958,61 @@
   </url><url>
     <loc>https://isa-afp.org/thys/SuperCalc/well_founded_continued.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Abstract_Rewriting_Extra.html</loc>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Examples/Levelled_Superposition_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Examples/Monomorphic_HOL_ex_Superposition_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Examples/Monomorphic_Superposition_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Examples/Polymorphic_Superposition_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Examples/Superposition_Ground_Degeneration_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Examples/Untyped_Superposition_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Instances/Levelled_Superposition.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Instances/Monomorphic_HOL_ex_Superposition.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Instances/Monomorphic_Superposition.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Instances/Polymorphic_Superposition.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus_Instances/Superposition_Ground_Term_Degeneration.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Superposition_Calculus/Ground_Superposition.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Ground_Superposition_Compatibility.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Superposition_Calculus/Ground_Superposition_Completeness.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Superposition_Calculus/Ground_Superposition_Soundness.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Ground_Term_Context.html</loc>
-  </url><url>
     <loc>https://isa-afp.org/thys/Superposition_Calculus/Grounded_Superposition.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/IsaFoR_Ground_Superposition_Compatibility.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Monomorphic_Superposition.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Relation_Extra.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Sorted_Terms_Superposition.html</loc>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus/Single_Sorted_Superposition.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Alternative_Rules.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Clause.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Completeness.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Example.html</loc>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Generalization.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Ground_Degeneration.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Order.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Soundness.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Term.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Type_System.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Superposition_Calculus/Superposition_Welltypedness_Preservation.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Typed_Ground_Superposition.html</loc>
-  </url><url>
     <loc>https://isa-afp.org/thys/Superposition_Calculus/Untyped_Superposition.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Untyped_Superposition_Completeness.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Untyped_Superposition_Inference_System.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Superposition_Calculus/Untyped_Superposition_Soundness.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Suppes_Theorem/Probability_Logic.html</loc>
   </url><url>
@@ -25852,6 +26044,30 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Tycon/Writer_Transformer.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Examples/Levelled_Ordered_Resolution_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Examples/Monomorphic_HOL_ex_Ordered_Resolution_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Examples/Monomorphic_Ordered_Resolution_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Examples/Ordered_Resolution_Ground_Degeneration_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Examples/Polymorphic_Ordered_Resolution_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Examples/Untyped_Ordered_Resolution_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Instances/Ground_Term_Ground_Ordered_Resolution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Instances/Levelled_Ordered_Resolution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Instances/Monomorphic_HOL_ex_Ordered_Resolution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Instances/Monomorphic_Ordered_Resolution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Instances/Ordered_Resolution_Ground_Term_Degeneration.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution_Instances/Polymorphic_Ordered_Resolution.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ground_Ordered_Resolution.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ground_Ordered_Resolution_Completeness.html</loc>
@@ -25860,29 +26076,25 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Grounded_Ordered_Resolution.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Monomorphic_Ordered_Resolution.html</loc>
-  </url><url>
     <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ordered_Resolution.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ordered_Resolution_Clause.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ordered_Resolution_Completeness.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ordered_Resolution_Example.html</loc>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ordered_Resolution_Generalization.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ordered_Resolution_Ground_Degeneration.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ordered_Resolution_Order.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ordered_Resolution_Soundness.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Ordered_Resolution_Welltypedness_Preservation.html</loc>
   </url><url>
-    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Relation_Extra.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Sorted_Terms_Ordered_Resolution.html</loc>
+    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Single_Sorted_Ordered_Resolution.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Untyped_Ordered_Resolution.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Untyped_Ordered_Resolution_Completeness.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Untyped_Ordered_Resolution_Inference_System.html</loc>
-  </url><url>
-    <loc>https://isa-afp.org/thys/Typed_Ordered_Resolution/Untyped_Ordered_Resolution_Soundness.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Types_Tableaus_and_Goedels_God/AndersonProof.html</loc>
   </url><url>

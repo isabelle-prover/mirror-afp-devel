@@ -15,6 +15,13 @@
     <category>Logic/General logic/Mechanization of proofs</category>
 </item>
 <item>
+  <title>Nominal Unification</title>
+  <link>https://isa-afp.org/entries/Nominal_Unification.html</link>
+  <pubDate>Thu, 23 Apr 2026 00:00:00 +0000</pubDate>
+  <description>Nominal Unification in the AFP</description>
+    <category>Computer science/Algorithms</category>
+</item>
+<item>
   <title>Compactness Theorem for Propositional Logic and Combinatorial Applications</title>
   <link>https://isa-afp.org/entries/Prop_Compactness.html</link>
   <pubDate>Mon, 19 Aug 2024 00:00:00 +0000</pubDate>
