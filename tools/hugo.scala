@@ -61,7 +61,7 @@ object Hugo {
 
   /* hugo project */
 
-  def project(src_dir: Path, theme: String): Project = new Project(src_dir, theme)
+  def project(src_dir: Path, theme: String = "default"): Project = new Project(src_dir, theme)
 
   class Project private[Hugo](val dir: Path, theme: String) {
     override def toString: String = "Hugo.Project(" + dir + ")"

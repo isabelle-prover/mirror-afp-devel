@@ -216,9 +216,6 @@ object AFP_Site_Gen {
 
   /** site generation **/
 
-  val theme = "afp"
-
-
   /* init from sources */
 
   def init_project(
@@ -503,7 +500,7 @@ object AFP_Site_Gen {
         val dir1 = write_dir.getOrElse(dir).absolute
         if (clean && write_dir.nonEmpty) Isabelle_System.rm_tree(dir1)
 
-        val hugo = Hugo.project(dir1, theme)
+        val hugo = Hugo.project(dir1)
         afp_hugo_gen(hugo, cache, status_file = status_file, symlinks = devel,
           progress = progress)
       }
@@ -512,7 +509,7 @@ object AFP_Site_Gen {
         val dir1 = read_dir.getOrElse(dir).absolute
         val out_dir1 = (if (devel) dir + Path.basic("out") else out_dir).absolute
 
-        val hugo = Hugo.project(dir1, theme)
+        val hugo = Hugo.project(dir1)
         afp_build_site(out_dir1, hugo, server = devel, clean = clean, progress = progress)
       }
     }
