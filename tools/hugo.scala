@@ -71,6 +71,25 @@ object Hugo {
     val static_dir: Path = dir + Path.basic("static")
     val content_dir: Path = dir + Path.basic("content")
 
+    def init(site_dir: Path, symlinks: Boolean): Unit = {
+      Isabelle_System.make_directory(dir)
+      Isabelle_System.make_directory(themes_dir)
+
+      val config_file = site_dir + Path.basic("hugo").ext("toml")
+      val theme_dir = site_dir + Path.basic("theme")
+
+      if (symlinks) {
+        Isabelle_System.symlink(config_file, dir)
+        Isabelle_System.symlink(theme_dir, themes_dir + Path.basic(theme))
+      }
+      else {
+        Isabelle_System.copy_file(config_file, dir)
+        Isabelle_System.copy_dir(theme_dir, themes_dir + Path.basic(theme), direct = true)
+      }
+
+      Isabelle_System.copy_dir(site_dir + Path.basic("content"), content_dir, direct = true)
+    }
+
     private def write(file: Path, content: String): Unit = {
       Isabelle_System.make_directory(file.dir)
       File.write(file, content)

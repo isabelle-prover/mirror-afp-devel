@@ -214,33 +214,6 @@ object AFP_Site_Gen {
   }
 
 
-  /** site generation **/
-
-  /* init from sources */
-
-  def init_project(
-    hugo: Hugo.Project,
-    symlinks: Boolean = false
-  ): Unit = {
-    Isabelle_System.make_directory(hugo.dir)
-    Isabelle_System.make_directory(hugo.themes_dir)
-
-    val config_file = AFP_Structure.site_dir + Path.basic("hugo").ext("toml")
-    val theme_dir = AFP_Structure.site_dir + Path.basic("theme")
-    val content_dir = AFP_Structure.site_dir + Path.basic("content")
-
-    if (symlinks) {
-      Isabelle_System.symlink(config_file, hugo.dir)
-      Isabelle_System.symlink(theme_dir, hugo.themes_dir + Path.basic(theme))
-    }
-    else {
-      Isabelle_System.copy_file(config_file, hugo.dir)
-      Isabelle_System.copy_dir(theme_dir, hugo.themes_dir + Path.basic(theme), direct = true)
-    }
-    Isabelle_System.copy_dir(content_dir, hugo.content_dir, direct = true)
-  }
-
-
   /** generate hugo project **/
 
   def afp_hugo_gen(
@@ -252,7 +225,7 @@ object AFP_Site_Gen {
   ): Unit = {
     /* initialize project with dynamic Isabelle assets */
 
-    init_project(hugo, symlinks)
+    hugo.init(AFP_Structure.site_dir, symlinks)
     HTML.init_fonts(hugo.static_dir)
 
     val css_dir = Isabelle_System.make_directory(hugo.static_dir + Path.basic("css"))
