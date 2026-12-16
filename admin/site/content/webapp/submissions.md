@@ -1,7 +1,7 @@
 +++
 title = "Submission"
 
-[_build]
+[build]
 list = "never"
 publishResources = false
 +++
