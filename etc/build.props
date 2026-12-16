@@ -14,7 +14,6 @@ sources = \
   tools/afp_submit.scala \
   tools/afp_system.scala \
   tools/afp_tools.scala \
-  tools/hugo.scala \
   tools/metadata.scala \
   tools/rake.scala \
   tools/utils.scala
