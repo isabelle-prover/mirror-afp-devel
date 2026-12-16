@@ -28,6 +28,7 @@ for
   pure: "pure_filter"
   ap: "ap_filter"
   rel: "rel_filter"
+  set: "\<lambda>_::'a filter. UNIV :: 'a set"
 proof -
   show "ap_filter (pure_filter f) (pure_filter x) = pure_filter (f x)" for f :: "'a \<Rightarrow> 'b" and x
     by(simp add: ap_filter_def pure_filter_def principal_prod_principal)
