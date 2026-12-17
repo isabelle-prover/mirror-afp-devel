@@ -1,0 +1,40 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{isabelle,isabellesym}
+\usepackage{amssymb}
+\usepackage[only,bigsqcap]{stmaryrd}
+\usepackage[pdfpagelabels, pageanchor=false, plainpages=false]{hyperref}
+\isabellestyle{it}
+\urlstyle{rm}
+
+\begin{document}
+
+\title{Ehrenfeucht--Fra\"iss\'e Games for First-Order Logic}
+\author{Hrishikesh Khade}
+\maketitle
+
+\begin{abstract}
+We formalise Ehrenfeucht--Fra\"iss\'e games on top of the first-order syntax and semantics
+of the AFP entry \emph{Compactness Theorem for First-Order Logic}. Positions are pairs of
+tuples, the duplicator wins an $n$-round game from a position if she can answer every move
+of the spoiler while preserving the atomic type of the tuples. We prove the soundness of
+the method for the relational fragment: a duplicator win in $n$ rounds implies agreement on
+all formulas of quantifier depth at most $n$, even for formulas that reuse variable names.
+For finite vocabularies we prove the converse (Fra\"iss\'e's theorem) via Hintikka formulas,
+and derive that two structures are elementarily equivalent for the relational fragment iff
+the duplicator wins the game for every $n$. As an application, equality is encoded by a
+reserved predicate, and we show that pure sets with at least $n$ elements are $n$-round
+equivalent, so that evenness of the cardinality is not first-order definable.
+\end{abstract}
+
+\tableofcontents
+
+\parindent 0pt\parskip 0.5ex
+
+\input{session}
+
+\nocite{Harrison1998,FOL_Compactness-AFP,Ehrenfeucht1961,Fraisse1954}
+\bibliographystyle{abbrv}
+\bibliography{root}
+
+\end{document}

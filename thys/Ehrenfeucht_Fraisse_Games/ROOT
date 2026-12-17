@@ -1,0 +1,13 @@
+chapter AFP
+
+session Ehrenfeucht_Fraisse_Games = HOL +
+  options [timeout = 600]
+  sessions
+    FOL_Compactness
+  theories
+    EF_Games
+    EF_Hintikka
+    EF_Applications
+  document_files
+    "root.tex"
+    "root.bib"
