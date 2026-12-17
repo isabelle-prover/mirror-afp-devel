@@ -93,6 +93,25 @@
   "year": "2026"
  },
  {
+  "abstract": "We formalise Ehrenfeucht-Fraïssé games on top of the first-order syntax and semantics of the AFP entry \"Compactness Theorem for First-Order Logic\". The duplicator wins an $n$-round game from a position of two tuples if there is an answer for every spoiler move while preserving atomic types. We prove soundness of the method for the relational fragment (even for formulas that reuse variable names), and, for finite vocabularies, the converse (Fraïssé's theorem) via Hintikka formulas. Consequently two structures satisfy the same relational sentences iff the duplicator wins for every number of rounds. As an application, equality is encoded by a reserved predicate and we show that pure sets with at least $n$ elements are $n$-round equivalent, hence evenness is not first-order definable.",
+  "authors": [
+   "Hrishikesh Khade"
+  ],
+  "date": "2026-11-26",
+  "link": "../entries/Ehrenfeucht_Fraisse_Games.html",
+  "permalink": "https://isa-afp.org/entries/Ehrenfeucht_Fraisse_Games.html",
+  "related": [],
+  "shortname": "Ehrenfeucht_Fraisse_Games",
+  "title": "Ehrenfeucht-Fraïssé Games for First-Order Logic",
+  "topic_links": [
+   "../topics/logic/general-logic/classical-first-order-logic/"
+  ],
+  "topics": [
+   "Logic/General logic/Classical first-order logic"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "Despite widespread use of the lexicographic breadth-first search graph ordering algorithm, the literature lacks a complete proof characterizing its output. We verify that the standard characterization provides a sound and complete specification. Our approach introduces a binary reformulation of the label function, exposing intermediate states and enabling proof through monadic refinement.",
   "authors": [
    "Thomas Holme Surlykke",

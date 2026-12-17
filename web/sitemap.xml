@@ -20,6 +20,9 @@
     <loc>https://isa-afp.org/entries/Brownian_Motion.html</loc>
     <lastmod>2026-11-26T00:00:00+00:00</lastmod>
   </url><url>
+    <loc>https://isa-afp.org/entries/Ehrenfeucht_Fraisse_Games.html</loc>
+    <lastmod>2026-11-26T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://isa-afp.org/entries/Lexicographic_BFS.html</loc>
     <lastmod>2026-11-18T00:00:00+00:00</lastmod>
   </url><url>
@@ -9824,6 +9827,12 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Efficient-Mergesort/Natural_Mergesort.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Ehrenfeucht_Fraisse_Games/EF_Applications.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Ehrenfeucht_Fraisse_Games/EF_Games.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Ehrenfeucht_Fraisse_Games/EF_Hintikka.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Elementary_Ultrametric_Spaces/Elementary_Ultrametric_Spaces.html</loc>
   </url><url>
     <loc>https://isa-afp.org/authors/wenninger/</loc>
@@ -15007,6 +15016,8 @@
     <loc>https://isa-afp.org/thys/HRB-Slicing/WellFormed.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/HRB-Slicing/WellFormProgs.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/authors/khade/</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Huffman/Huffman.html</loc>
   </url><url>

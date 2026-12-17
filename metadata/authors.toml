@@ -4142,6 +4142,24 @@ host = [
 
 [ketland.homepages]
 
+[khade]
+name = "Hrishikesh Khade"
+
+[khade.emails]
+
+[khade.emails.khade_email]
+user = [
+  "hrishikeshhk",
+  "mcs2025",
+]
+host = [
+  "cmi",
+  "ac",
+  "in",
+]
+
+[khade.homepages]
+
 [khu]
 name = "Derek Khu"
 orcid = "0009-0000-0293-0664"

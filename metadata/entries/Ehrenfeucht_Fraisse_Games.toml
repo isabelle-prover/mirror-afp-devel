@@ -1,0 +1,38 @@
+title = "Ehrenfeucht-Fraïssé Games for First-Order Logic"
+date = 2026-11-26
+topics = [
+  "Logic/General logic/Classical first-order logic",
+]
+abstract = """
+We formalise Ehrenfeucht-Fraïssé games on top of the first-order syntax and semantics of the
+AFP entry \"Compactness Theorem for First-Order Logic\". The duplicator wins an $n$-round game
+from a position of two tuples if there is an answer for every spoiler move while preserving atomic
+types. We prove soundness of the method for the relational fragment (even for formulas that
+reuse variable names), and, for finite vocabularies, the converse (Fraïssé's theorem) via
+Hintikka formulas. Consequently two structures satisfy the same relational sentences iff the
+duplicator wins for every number of rounds. As an application, equality is encoded by a
+reserved predicate and we show that pure sets with at least $n$ elements are $n$-round
+equivalent, hence evenness is not first-order definable."""
+license = "bsd"
+note = ""
+creation_note = """
+Generative AI tools (Claude Sonnet 5.5 and ChatGPT-6) assisted in generating portions of the code and translating mathematical proofs into formal proofs. All generated material was reviewed and incorporated by the authors.
+"""
+
+[authors]
+
+[authors.khade]
+email = "khade_email"
+
+[contributors]
+
+[notify]
+khade = "khade_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = []
+pubs = []
