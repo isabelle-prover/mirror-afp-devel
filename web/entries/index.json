@@ -3253,7 +3253,7 @@
  {
   "abstract": "This theory presents a proof that two-way DFAs are as powerful as DFAs, i.e. they accept exactly the regular languages. The formalization follows Kozen.",
   "authors": [
-   "Felipe Escallón",
+   "Felipe Escallón Tapias",
    "Tobias Nipkow"
   ],
   "date": "2025-07-29",
