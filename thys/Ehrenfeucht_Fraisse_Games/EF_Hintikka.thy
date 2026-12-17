@@ -18,33 +18,15 @@ text \<open>
 
 subsection \<open>Derived connectives\<close>
 
-definition ef_neg :: "form \<Rightarrow> form" where
-  "ef_neg \<phi> = form.Implies \<phi> form.Bot"
-
-definition ef_conj :: "form \<Rightarrow> form \<Rightarrow> form" where
-  "ef_conj \<phi> \<psi> = ef_neg (form.Implies \<phi> (ef_neg \<psi>))"
-
-definition ef_ex :: "nat \<Rightarrow> form \<Rightarrow> form" where
-  "ef_ex x \<phi> = ef_neg (form.Forall x (ef_neg \<phi>))"
-
 primrec ef_big_and :: "form list \<Rightarrow> form" where
-  "ef_big_and [] = ef_neg form.Bot"
-| "ef_big_and (f # fs) = ef_conj f (ef_big_and fs)"
+  "ef_big_and [] = \<^bold>\<top>"
+| "ef_big_and (f # fs) = f \<^bold>\<and> ef_big_and fs"
 
 definition ef_big_or :: "form list \<Rightarrow> form" where
-  "ef_big_or fs = ef_neg (ef_big_and (map ef_neg fs))"
-
-lemma holds_neg [simp]: "holds M \<beta> (ef_neg \<phi>) \<longleftrightarrow> \<not> holds M \<beta> \<phi>"
-  by (simp add: ef_neg_def)
-
-lemma holds_conj [simp]: "holds M \<beta> (ef_conj \<phi> \<psi>) \<longleftrightarrow> holds M \<beta> \<phi> \<and> holds M \<beta> \<psi>"
-  by (simp add: ef_conj_def)
-
-lemma holds_ex [simp]: "holds M \<beta> (ef_ex x \<phi>) \<longleftrightarrow> (\<exists>a\<in>dom_of M. holds M (\<beta>(x := a)) \<phi>)"
-  by (simp add: ef_ex_def)
+  "ef_big_or fs = \<^bold>\<not> ef_big_and (map (\<lambda>\<phi>. \<^bold>\<not> \<phi>) fs)"
 
 lemma holds_big_and: "holds M \<beta> (ef_big_and fs) \<longleftrightarrow> (\<forall>f\<in>set fs. holds M \<beta> f)"
-  by (induction fs) simp_all
+  by (induction fs) auto
 
 lemma holds_big_or: "holds M \<beta> (ef_big_or fs) \<longleftrightarrow> (\<exists>f\<in>set fs. holds M \<beta> f)"
   by (simp add: ef_big_or_def holds_big_and)
@@ -55,17 +37,17 @@ definition good :: "(nat \<times> nat) set \<Rightarrow> nat \<Rightarrow> nat \
   "good V k n \<phi> \<longleftrightarrow>
      qdepth \<phi> \<le> n \<and> is_relational \<phi> \<and> predicates_form \<phi> \<subseteq> V \<and> FV \<phi> \<subseteq> {..<k}"
 
-lemma good_bot: "good V k n form.Bot"
+lemma good_bot: "good V k n \<^bold>\<bottom>"
   by (simp add: good_def)
 
 lemma good_mono: "good V k n \<phi> \<Longrightarrow> n \<le> m \<Longrightarrow> good V k m \<phi>"
   by (auto simp: good_def)
 
-lemma good_neg: "good V k n \<phi> \<Longrightarrow> good V k n (ef_neg \<phi>)"
-  by (auto simp: good_def ef_neg_def max.bounded_iff)
+lemma good_neg: "good V k n \<phi> \<Longrightarrow> good V k n (\<^bold>\<not> \<phi>)"
+  by (auto simp: good_def max.bounded_iff)
 
-lemma good_conj: "good V k n \<phi> \<Longrightarrow> good V k n \<psi> \<Longrightarrow> good V k n (ef_conj \<phi> \<psi>)"
-  by (auto simp: good_def ef_conj_def ef_neg_def max.bounded_iff)
+lemma good_conj: "good V k n \<phi> \<Longrightarrow> good V k n \<psi> \<Longrightarrow> good V k n (\<phi> \<^bold>\<and> \<psi>)"
+  by (auto simp: good_def max.bounded_iff)
 
 lemma good_big_and:
   "\<forall>f\<in>set fs. good V k n f \<Longrightarrow> good V k n (ef_big_and fs)"
@@ -77,13 +59,13 @@ lemma good_big_or:
 
 lemma good_all:
   assumes "good V (Suc k) n \<phi>"
-  shows "good V k (Suc n) (form.Forall k \<phi>)"
+  shows "good V k (Suc n) (\<^bold>\<forall>k\<^bold>. \<phi>)"
   using assms by (auto simp: good_def)
 
 lemma good_ex:
   assumes "good V (Suc k) n \<phi>"
-  shows "good V k (Suc n) (ef_ex k \<phi>)"
-  unfolding ef_ex_def by (intro good_neg good_all good_neg assms)
+  shows "good V k (Suc n) (\<^bold>\<exists>k\<^bold>. \<phi>)"
+  by (intro good_neg good_all good_neg assms)
 
 subsection \<open>Atomic formulas and atomic types\<close>
 
@@ -91,7 +73,7 @@ definition atm :: "nat \<times> nat list \<Rightarrow> form" where
   "atm q = form.Atom (fst q) (map Var (snd q))"
 
 definition lit :: "(nat \<times> nat list) set \<Rightarrow> nat \<times> nat list \<Rightarrow> form" where
-  "lit S q = (if q \<in> S then atm q else ef_neg (atm q))"
+  "lit S q = (if q \<in> S then atm q else \<^bold>\<not> atm q)"
 
 text \<open>An arbitrary enumeration of a finite set.\<close>
 
@@ -204,9 +186,9 @@ subsection \<open>Hintikka formulas\<close>
 definition chi ::
   "(nat \<times> nat) set \<Rightarrow> nat \<Rightarrow> (nat \<times> nat list) set \<Rightarrow> form set \<Rightarrow> form" where
   "chi V k S Th =
-     ef_conj (atp_form V k S)
-       (ef_conj (ef_big_and (map (ef_ex k) (fl Th)))
-                (form.Forall k (ef_big_or (fl Th))))"
+     atp_form V k S \<^bold>\<and>
+       (ef_big_and (map (\<lambda>\<theta>. \<^bold>\<exists>k\<^bold>. \<theta>) (fl Th)) \<^bold>\<and>
+        (\<^bold>\<forall>k\<^bold>. ef_big_or (fl Th)))"
 
 lemma holds_chi:
   assumes "finite Th"
@@ -214,7 +196,7 @@ lemma holds_chi:
      holds N \<beta> (atp_form V k S) \<and>
      (\<forall>\<theta>\<in>Th. \<exists>b\<in>dom_of N. holds N (\<beta>(k := b)) \<theta>) \<and>
      (\<forall>b\<in>dom_of N. \<exists>\<theta>\<in>Th. holds N (\<beta>(k := b)) \<theta>)"
-  by (simp add: chi_def holds_big_and holds_big_or set_fl[OF assms])
+  by (auto simp add: chi_def holds_big_and holds_big_or set_fl[OF assms])
 
 text \<open>
   @{text "hint n V M xs"} is the Hintikka formula of the tuple @{text xs}. At level
@@ -323,13 +305,13 @@ next
   qed
   have g1: "good V k (Suc n) (atp_form V k (fst p))"
     by (rule good_mono[OF good_atp[OF assms(1) S, where n = 0]]) simp
-  have g2: "good V k (Suc n) (ef_big_and (map (ef_ex k) (fl (snd p))))"
+  have g2: "good V k (Suc n) (ef_big_and (map (\<lambda>\<theta>. \<^bold>\<exists>k\<^bold>. \<theta>) (fl (snd p))))"
   proof (rule good_big_and, intro ballI)
-    fix f assume "f \<in> set (map (ef_ex k) (fl (snd p)))"
-    then obtain \<theta> where "\<theta> \<in> set (fl (snd p))" and "f = ef_ex k \<theta>" by auto
+    fix f assume "f \<in> set (map (\<lambda>\<theta>. \<^bold>\<exists>k\<^bold>. \<theta>) (fl (snd p)))"
+    then obtain \<theta> where "\<theta> \<in> set (fl (snd p))" and "f = \<^bold>\<exists>k\<^bold>. \<theta>" by auto
     then show "good V k (Suc n) f" using gth good_ex by blast
   qed
-  have g3: "good V k (Suc n) (form.Forall k (ef_big_or (fl (snd p))))"
+  have g3: "good V k (Suc n) (\<^bold>\<forall>k\<^bold>. ef_big_or (fl (snd p)))"
     by (rule good_all, rule good_big_or) (use gth in blast)
   show ?case unfolding \<phi> chi_def
     by (intro good_conj g1 g2 g3)

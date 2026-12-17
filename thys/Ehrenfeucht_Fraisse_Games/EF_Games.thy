@@ -25,16 +25,16 @@ abbreviation dom_of :: "'m intrp \<Rightarrow> 'm set" where
 subsection \<open>Quantifier depth and the relational fragment\<close>
 
 fun qdepth :: "form \<Rightarrow> nat" where
-  "qdepth form.Bot = 0"
+  "qdepth \<^bold>\<bottom> = 0"
 | "qdepth (form.Atom p ts) = 0"
-| "qdepth (form.Implies \<phi> \<psi>) = max (qdepth \<phi>) (qdepth \<psi>)"
-| "qdepth (form.Forall x \<phi>) = Suc (qdepth \<phi>)"
+| "qdepth (\<phi> \<^bold>\<longrightarrow> \<psi>) = max (qdepth \<phi>) (qdepth \<psi>)"
+| "qdepth (\<^bold>\<forall>x\<^bold>. \<phi>) = Suc (qdepth \<phi>)"
 
 fun is_relational :: "form \<Rightarrow> bool" where
-  "is_relational form.Bot = True"
+  "is_relational \<^bold>\<bottom> = True"
 | "is_relational (form.Atom p ts) = (\<exists>xs. ts = map Var xs)"
-| "is_relational (form.Implies \<phi> \<psi>) = (is_relational \<phi> \<and> is_relational \<psi>)"
-| "is_relational (form.Forall x \<phi>) = is_relational \<phi>"
+| "is_relational (\<phi> \<^bold>\<longrightarrow> \<psi>) = (is_relational \<phi> \<and> is_relational \<psi>)"
+| "is_relational (\<^bold>\<forall>x\<^bold>. \<phi>) = is_relational \<phi>"
 
 lemma holds_Atom_vars:
   "holds M \<beta> (form.Atom p (map Var js)) \<longleftrightarrow> map \<beta> js \<in> intrp_rel M p"
@@ -292,7 +292,7 @@ text \<open>
 
 lemma val_ext:
   assumes "length ys = length xs"
-    and "\<forall>z\<in>FV (form.Forall x \<phi>). \<rho> z < length xs \<and> \<beta> z = xs ! \<rho> z \<and> \<gamma> z = ys ! \<rho> z"
+    and "\<forall>z\<in>FV (\<^bold>\<forall>x\<^bold>. \<phi>). \<rho> z < length xs \<and> \<beta> z = xs ! \<rho> z \<and> \<gamma> z = ys ! \<rho> z"
   shows "\<forall>z\<in>FV \<phi>. (\<rho>(x := length xs)) z < length (xs @ [a]) \<and>
            (\<beta>(x := a)) z = (xs @ [a]) ! ((\<rho>(x := length xs)) z) \<and>
            (\<gamma>(x := b)) z = (ys @ [b]) ! ((\<rho>(x := length xs)) z)"
@@ -306,7 +306,7 @@ proof
     then show ?thesis using assms(1) by (simp add: nth_append)
   next
     case False
-    then have zin: "z \<in> FV (form.Forall x \<phi>)" using zF by simp
+    then have zin: "z \<in> FV (\<^bold>\<forall>x\<^bold>. \<phi>)" using zF by simp
     with assms(2) have h: "\<rho> z < length xs \<and> \<beta> z = xs ! \<rho> z \<and> \<gamma> z = ys ! \<rho> z" by blast
     then show ?thesis using False assms(1) by (simp add: nth_append)
   qed
