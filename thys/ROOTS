@@ -787,8 +787,9 @@ Quasi_Borel_Spaces
 Quaternions
 Query_Optimization
 Quick_Sort_Cost
-RG_VDM_Garbage_Collector
+RG_CLH_MCS_Locks
 RG_Locks
+RG_VDM_Garbage_Collector
 RIPEMD-160-SPARK
 ROBDD
 RSAPSS
