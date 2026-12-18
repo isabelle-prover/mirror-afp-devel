@@ -1,0 +1,41 @@
+title = "Rely-Guarantee Verification of the CLH and MCS Locks"
+date = 2026-12-11
+topics = [
+  "Computer science/Concurrency",
+  "Computer science/Programming languages/Logics",
+  "Computer science/Algorithms/Concurrent",
+]
+abstract = "The CLH and MCS Locks are first-in first-out queue locks, whose queues are implemented as linked lists. We model the CLH and MCS Locks under the rely-guarantee reasoning paradigm, using existing tool-support in Isabelle/HOL, and verify that these locks implement the specification of the abstract queue lock."
+license = "bsd"
+note = ""
+creation_note = "An LLM was used on two subgoals, to find alternatives to Sledgehammer-found SMT proofs. An LLM was also used to unify the formatting of the theory files."
+
+[authors]
+
+[authors.colvin]
+
+[authors.heiner]
+
+[authors.hoefner]
+email = "hoefner_email"
+
+[authors.su]
+email = "su_email"
+
+[contributors]
+
+[notify]
+hoefner = "hoefner_email"
+su = "su_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = [
+  "10.1007/978-3-031-66676-6_4",
+]
+pubs = [
+  "arXiv:2612.04726",
+]

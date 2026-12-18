@@ -4,6 +4,15 @@
     <title>Computer science/Programming languages/Logics</title>
     <link>https://isa-afp.org/topics/computer-science/programming-languages/logics/</link>
     <description>AFP entries in Logics</description><item>
+  <title>Rely-Guarantee Verification of the CLH and MCS Locks</title>
+  <link>https://isa-afp.org/entries/RG_CLH_MCS_Locks.html</link>
+  <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Rely-Guarantee Verification of the CLH and MCS Locks in the AFP</description>
+    <category>Computer science/Concurrency</category>
+    <category>Computer science/Programming languages/Logics</category>
+    <category>Computer science/Algorithms/Concurrent</category>
+</item>
+<item>
   <title>Monadic Second-Order Logic in HOL: Deep and Shallow Embeddings with Automated Faithfulness (Isabelle/HOL dataset)</title>
   <link>https://isa-afp.org/entries/MSOinHOL.html</link>
   <pubDate>Mon, 13 Jul 2026 00:00:00 +0000</pubDate>

@@ -1,5 +1,38 @@
 [
  {
+  "abstract": "The CLH and MCS Locks are first-in first-out queue locks, whose queues are implemented as linked lists. We model the CLH and MCS Locks under the rely-guarantee reasoning paradigm, using existing tool-support in Isabelle/HOL, and verify that these locks implement the specification of the abstract queue lock.",
+  "authors": [
+   "Robert J. Colvin",
+   "Scott Heiner",
+   "Peter Höfner",
+   "Roger C. Su"
+  ],
+  "date": "2026-12-11",
+  "link": "../entries/RG_CLH_MCS_Locks.html",
+  "permalink": "https://isa-afp.org/entries/RG_CLH_MCS_Locks.html",
+  "related": [
+   {
+    "doi": "10.1007/978-3-031-66676-6_4"
+   },
+   {
+    "html": "arXiv:2612.04726"
+   }
+  ],
+  "shortname": "RG_CLH_MCS_Locks",
+  "title": "Rely-Guarantee Verification of the CLH and MCS Locks",
+  "topic_links": [
+   "../topics/computer-science/concurrency/",
+   "../topics/computer-science/programming-languages/logics/",
+   "../topics/computer-science/algorithms/concurrent/"
+  ],
+  "topics": [
+   "Computer science/Concurrency",
+   "Computer science/Programming languages/Logics",
+   "Computer science/Algorithms/Concurrent"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "We provide refine, an alternative to transfer_prover that proves theorems in a top-down rather than bottom-up manner. This makes the machinery amenable to refinement proofs between pure HOL functions, rather than just proving parametricity theorems following the type structure. Refinement theorems have exactly the same shape as transfer rules, making refine backwards compatible with transfer. One possible application is to refine Cryptol programs to abstract cryptographic specifications.\n",
   "authors": [
    "Simon Wimmer"

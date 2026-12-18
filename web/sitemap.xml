@@ -3,10 +3,13 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://isa-afp.org/entries/index.json</loc>
-    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/</loc>
-    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://isa-afp.org/entries/RG_CLH_MCS_Locks.html</loc>
+    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/entries/Nano_Refine.html</loc>
     <lastmod>2026-12-02T00:00:00+00:00</lastmod>
@@ -23290,6 +23293,14 @@
     <loc>https://isa-afp.org/thys/Rewriting_Z/Lambda_Z.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Rewriting_Z/Z.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/RG_CLH_MCS_Locks/CLH.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/RG_CLH_MCS_Locks/MCS_0.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/RG_CLH_MCS_Locks/MCS_2.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/RG_CLH_MCS_Locks/Pointers.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/RG_Locks/Concurrent_Queue_Contract.html</loc>
   </url><url>
