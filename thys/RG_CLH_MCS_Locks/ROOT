@@ -1,0 +1,23 @@
+
+chapter AFP
+
+session RG_CLH_MCS_Locks = HOL +
+
+  options
+    [timeout = 600]
+
+  sessions
+    "HOL-Library"
+    "HOL-Hoare_Parallel"
+    "HOL-Eisbach"
+    "RG_Locks"
+
+  theories
+    "Pointers"
+    "CLH"
+    "MCS_0"
+    "MCS_2"
+
+  document_files
+    "root.tex"
+    "root.bib"
