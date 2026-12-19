@@ -866,9 +866,11 @@ lemma intvl_no_overflow:
   assumes no_overflow: "unat a + b < 2 ^ len_of TYPE('a::len)"
   shows "(x \<in> {(a :: 'a word) ..+ b}) = (a \<le> x \<and> x < (a + of_nat b))"
 proof -
-  obtain "sk" :: "'a word \<Rightarrow> 'a word \<Rightarrow> nat \<Rightarrow> nat"
+  have "\<forall>x y z. \<exists>k. x \<notin> {y..+z} \<or> x = y + of_nat k \<and> k < z"
+    using intvlD by blast
+  then obtain "sk" :: "'a word \<Rightarrow> 'a word \<Rightarrow> nat \<Rightarrow> nat"
       where f1: "\<And>x y z. x \<notin> {y..+z} \<or> x = y + of_nat (sk x y z) \<and> sk x y z < z"
-    using [[metis_new_skolem]] by (metis intvlD)
+    unfolding choice_iff by blast
 
   have f2: "\<And>x. a + x < a + of_nat b \<or> \<not> x < of_nat b"
     using no_overflow
