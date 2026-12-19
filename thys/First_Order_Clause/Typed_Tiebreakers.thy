@@ -14,7 +14,7 @@ text \<open>The typed tiebreakers are the pullback of the tiebreakers along the 
 sublocale typed_tiebreakers: wellfounded_strict_order_pullback where
   R = "tiebreakers C\<^sub>G" and lift = snd and less = "typed_tiebreakers C\<^sub>G" for C\<^sub>G
 proof unfold_locales
-  fix C C'
+  fix C C' :: "'\<V> \<times> 'a clause"
 
   show "typed_tiebreakers C\<^sub>G C C' \<longleftrightarrow> tiebreakers C\<^sub>G (snd C) (snd C')"
     by (rule refl)

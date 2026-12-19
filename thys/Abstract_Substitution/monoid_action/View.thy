@@ -120,4 +120,66 @@ locale arrow_view =
     to_arrow_eq: "\<And>a. apply_to a to_arrow = to a" and
     from_arrow_eq: "\<And>b. apply_from b from_arrow = from b"
 
+
+subsection \<open>Homomorphisms of views\<close>
+
+text \<open>A homomorphism of two views maps the views along a map of their bases: the base of the image
+  of a view is the image of its base.\<close>
+
+locale view_homomorphism =
+  view where to = to and "from" = "from" and is_viewable = is_viewable +
+  target: view where to = to' and "from" = from' and is_viewable = is_viewable'
+  for
+    to :: "'b \<Rightarrow> 'e" and
+    "from" :: "'e \<Rightarrow> 'b" and
+    is_viewable :: "'b \<Rightarrow> bool" and
+    to' :: "'b' \<Rightarrow> 'e'" and
+    from' :: "'e' \<Rightarrow> 'b'" and
+    is_viewable' :: "'b' \<Rightarrow> bool" +
+  fixes
+    embed :: "'e \<Rightarrow> 'e'" and
+    base_embed :: "'b \<Rightarrow> 'b'"
+  assumes from_embed: "\<And>e. from' (embed e) = base_embed (from e)"
+begin
+
+lemma embed_eq: "embed e = to' (base_embed (from e))"
+  by (metis from_embed target.to_from)
+
+lemma is_viewable_base_embed:
+  assumes "is_viewable b"
+  shows "is_viewable' (base_embed b)"
+  by (metis assms from_embed from_to target.from_is_viewable)
+
+end
+
+text \<open>A homomorphism of the actions on the bases restricts to the views.\<close>
+
+locale view_action_homomorphism =
+  view_homomorphism +
+  base: right_action_homomorphism where
+    action = base_action and action' = base_action' and embed = base_embed
+  for
+    base_action :: "'b \<Rightarrow> 'm \<Rightarrow> 'b" and
+    base_action' :: "'b' \<Rightarrow> 'n \<Rightarrow> 'b'" +
+  fixes
+    action :: "'e \<Rightarrow> 'm \<Rightarrow> 'e" and
+    action' :: "'e' \<Rightarrow> 'n \<Rightarrow> 'e'"
+  assumes
+    from_action: "\<And>e a. from (action e a) = base_action (from e) a" and
+    from'_action': "\<And>e a. from' (action' e a) = base_action' (from' e) a"
+begin
+
+sublocale right_action_homomorphism where action = action and action' = action' and embed = embed
+proof unfold_locales
+  fix e a
+
+  have "from' (embed (action e a)) = from' (action' (embed e) (monoid_embed a))"
+    by (simp add: from_embed from_action from'_action' base.embed_action)
+
+  then show "embed (action e a) = action' (embed e) (monoid_embed a)"
+    by (metis target.to_from)
+qed
+
+end
+
 end

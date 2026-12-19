@@ -28,9 +28,6 @@ begin
 sublocale typing "welltyped \<Gamma>" for \<Gamma>
   by (rule typing)
 
-sublocale typed_abstract_substitution where is_welltyped = is_welltyped
-  by unfold_locales
-
 named_notation type_subst_option: type.subst_option
 
 sublocale type_option: right_monoid_action comp_subst id_subst type.subst_option

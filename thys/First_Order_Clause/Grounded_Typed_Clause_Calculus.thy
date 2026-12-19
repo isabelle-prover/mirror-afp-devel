@@ -379,6 +379,15 @@ next
     by unfold_locales
 qed
 
+lemma redundant_iff:
+  "C \<in> Red_F_\<G> N \<longleftrightarrow>
+    (\<forall>C\<^sub>G \<in> ground_instances C.
+      C\<^sub>G \<in> GRed_F (\<Union> (ground_instances ` N)) \<or>
+      (\<exists>E \<in> N. typed_tiebreakers C\<^sub>G E C \<and> C\<^sub>G \<in> ground_instances E))"
+  using Q_nonempty
+  unfolding Red_F_\<G>_def Red_F_\<G>_q_def
+  by blast
+
 end
 
 text \<open>The lifted calculus is statically complete if the ground calculi are and if every ground

@@ -44,16 +44,7 @@ begin
 
 subsection \<open>Groundings\<close>
 
-sublocale_ext atom: uprod_grounding_lifting
-  via "term": generic_grounding \<mapsto> sub: generic_grounding
-  by unfold_locales
-
-sublocale_ext uprod_literal_grounding_lifting
-  via atom: uprod_grounding_lifting
-  by unfold_locales
-
-sublocale_ext clause_grounding_lifting
-  via literal: literal_grounding_lifting
+sublocale grounded_equational_clause
   by unfold_locales
 
 

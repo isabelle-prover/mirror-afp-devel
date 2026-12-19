@@ -1,7 +1,6 @@
 theory Clause_Generalization
   imports
     Clause_Substitution_Lifting
-    Abstract_Substitution.Generalization_Size_Lifting
     Tiebreakers
 begin
 

@@ -22,8 +22,7 @@ type_synonym ('tyf, 'tyv, 'f, 'v) pexpr_node =
 
 fun pterm_out ::
   "('tyf, 'tyv, 'f, 'v) pterm \<Rightarrow>
-    'v + ('f, ('tyf, 'tyv) term, ('tyf, 'tyv, 'f, 'v) pterm) pterm_term_node"
-  where
+    'v + ('f, ('tyf, 'tyv) term, ('tyf, 'tyv, 'f, 'v) pterm) pterm_term_node" where
   "pterm_out (PVar x) = Inl x"
 | "pterm_out (PFun f \<tau>s ts) = Inr (Term_Node f \<tau>s ts)"
 
@@ -34,8 +33,7 @@ abbreviation pexpr_Node :: "('tyf, 'tyv, 'f, 'v) pexpr_node \<Rightarrow> ('tyf,
   "pexpr_Node \<equiv> pnode_expr Fun PFun"
 
 abbreviation pexpr_out ::
-  "('tyf, 'tyv, 'f, 'v) pexpr \<Rightarrow> ('tyv + 'v) + ('tyf, 'tyv, 'f, 'v) pexpr_node"
-  where
+  "('tyf, 'tyv, 'f, 'v) pexpr \<Rightarrow> ('tyv + 'v) + ('tyf, 'tyv, 'f, 'v) pexpr_node" where
   "pexpr_out \<equiv> out_sum term_out pterm_out"
 
 lemma has_vars_pterm_out [simp]: "\<exists>e x. pterm_out e = Inl x"
@@ -107,6 +105,20 @@ lemma pterm_lifted_apply_simps [simp]:
   using pterm.lifted_apply_return[of x \<sigma>] pterm.lifted_apply_Node[of "Term_Node f \<tau>s ts" \<sigma>]
   by simp_all
 
+text \<open>A substitution acts on types and on the type arguments of the symbols by its type part, and
+  on the term variables by its term part.\<close>
+
+lemma pterm_arrow_type: "fst (pterm.arrow \<sigma>) \<tau> = \<tau> \<cdot> fst \<sigma>"
+  by (simp add: pterm.arrow_def)
+
+lemma pterm_arrow_PVar: "snd (pterm.arrow \<sigma>) (PVar x) = snd \<sigma> x"
+  by (simp add: pterm.arrow_def)
+
+lemma pterm_arrow_PFun:
+  "snd (pterm.arrow \<sigma>) (PFun f \<tau>s ts) =
+    PFun f (map (\<lambda>\<tau>. \<tau> \<cdot> fst \<sigma>) \<tau>s) (map (snd (pterm.arrow \<sigma>)) ts)"
+  by (simp add: pterm.arrow_def)
+
 interpretation_ext pterm: pterm_base where
   TFun = Fun and PFun = PFun and TGFun = GFun and PGFun = PGFun and
   type_to_ground = gterm_of_term and term_to_ground = pgterm_of_pterm and
@@ -137,6 +149,11 @@ next
     by (rule pgterm.Node_surj)
 qed
 
+text \<open>Not every expression is ground.\<close>
+
+lemma pterm_exists_nonground: "\<exists>e :: ('tyf, 'tyv, 'f, 'v) pexpr. \<not> pterm.is_ground e"
+  by (rule pterm.exists_nonground_iff_vars_exist[THEN iffD2, OF has_vars_pexpr_out])
+
 interpretation_ext pterm: sorted_free_term_context_view_critical_pairs where
   return =
     "pexpr_return :: 'tyv :: infinite + 'v :: infinite \<Rightarrow> ('tyf, 'tyv, 'f, 'v) pexpr"
@@ -145,6 +162,14 @@ interpretation_ext pterm: sorted_free_term_context_view_critical_pairs where
     generic_create_renaming,
     sorted_free_term_unification
   by unfold_locales (rule pterm_sort.infinite_sort[OF infinite_UNIV infinite_UNIV])
+
+text \<open>The expressions have variables (\<^locale>\<open>sorted_free_term_view_var\<close>).\<close>
+
+interpretation_ext pterm: sorted_free_term_view_var where
+  return =
+    "pexpr_return :: 'tyv :: infinite + 'v :: infinite \<Rightarrow> ('tyf, 'tyv, 'f, 'v) pexpr"
+  via sorted_free_term_view
+  by unfold_locales (rule has_vars_pexpr_out)
 
 locale_ext pterm_ground_total_kbo =
   pterm: sorted_free_term_base_total_kbo where

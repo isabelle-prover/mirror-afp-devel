@@ -21,7 +21,7 @@ locale natural_functor_to_multiset = natural_functor where to_set = to_set
 
 locale conditional_natural_functor_conversion_to_multiset =
   natural_functor_to_multiset where to_set = to_set +
-  functor': natural_functor_to_multiset where
+  target: natural_functor_to_multiset where
     comp = comp' and id = id' and "apply" = apply' and map = map' and
     to_set = to_set' and to_mset = to_mset' +
   conditional_natural_functor_conversion where
@@ -71,7 +71,7 @@ interpretation_ext id_natural_functor_multiset: natural_functor_conversion_to_mu
   apply_to = fun_apply and map_to = "fun_map image_mset" and map_from = "fun_map image_mset"
   via registered
     natural_functor_to_multiset,
-    natural_functor_to_multiset \<mapsto> functor': natural_functor_to_multiset
+    natural_functor_to_multiset \<mapsto> target: natural_functor_to_multiset
   by unfold_locales (simp_all add: multiset.map_comp cong: image_mset_cong)
 
 natural_functor_interpretations multiset
@@ -125,13 +125,13 @@ begin
 sublocale natural_functor_to_multiset_composition
   by unfold_locales
 
-sublocale_ext functor': natural_functor_to_multiset_composition where
+sublocale_ext target: natural_functor_to_multiset_composition where
   sub_to_mset = sub_to_mset' and to_mset = to_mset'
-  via functor': natural_functor_composition
+  via target: natural_functor_composition
   by unfold_locales
 
 sublocale_ext composition: conditional_natural_functor_conversion_to_multiset where
-  to_mset = composed_to_mset and to_mset' = functor'.composed_to_mset
+  to_mset = composed_to_mset and to_mset' = target.composed_to_mset
   via composition: conditional_natural_functor_conversion
   by
     unfold_locales

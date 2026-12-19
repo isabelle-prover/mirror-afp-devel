@@ -178,14 +178,11 @@ end
 
 subsection \<open>Total on ground expressions\<close>
 
-locale ground_total_multiset_extension =
+locale_ext ground_total_multiset_extension =
   grounded_multiset_extension +
-  sub: total_strict_order_restriction where lift = sub_from_ground and less\<^sub>r = "(\<prec>\<^sub>G)"
-begin
-
-sublocale_ext sub: ground_total_order
+  sub: ground_total_order
   via sub: grounded_order
-  by unfold_locales
+begin
 
 sublocale_ext ground_total_order
   via grounded_order
@@ -530,7 +527,7 @@ subsection \<open>Substitution update stability\<close>
 
 locale subst_update_stable_multiset_extension =
   generic_subst_update_lifting where apply_subst = apply_subst +
-  grounded_multiset_extension +
+  substitution_multiset_extension +
   sub: subst_update_stable_order where
     vars = sub_vars and subst = sub_subst and is_ground = sub_is_ground and
     apply_subst = apply_subst

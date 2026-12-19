@@ -3,8 +3,8 @@ theory Ground_Superposition
     Abstract_Critical_Pairs.Ground_Critical_Pairs
     Abstract_Reduction_Order.Reduction_Order
     First_Order_Clause.Clause_Order
+    First_Order_Clause.Ground_Congruence_Entailment
     First_Order_Clause.Selection_Function
-    First_Order_Clause.Uprod_Literal_Functor
 begin
 
 
@@ -23,13 +23,85 @@ locale ground_superposition_order =
   for less\<^sub>t :: "'t \<Rightarrow> 't \<Rightarrow> bool"
 
 
+subsection \<open>Redundancy\<close>
+
+text \<open>The entailment by congruences on the ground terms and the clause order give the standard
+  redundancy of clauses. Neither depends on the selection function.\<close>
+
+locale ground_superposition_redundancy =
+  ground_congruence_entailment where apply_context = apply_context +
+  ground_superposition_order where less\<^sub>t = less\<^sub>t and apply_context = apply_context
+  for
+    apply_context :: "'c \<Rightarrow> 't \<Rightarrow> 't" and
+    less\<^sub>t :: "'t \<Rightarrow> 't \<Rightarrow> bool"
+begin
+
+abbreviation G_Bot :: "'t clause set" where
+  "G_Bot \<equiv> {{#}}"
+
+sublocale consequence_relation where Bot = G_Bot and entails = G_entails
+proof unfold_locales
+
+  show "G_Bot \<noteq> {}"
+    by simp
+next
+
+  show "\<And>B N. B \<in> G_Bot \<Longrightarrow> G_entails {B} N"
+    by (simp add: G_entails_def)
+next
+
+  show "\<And>N2 N1. N2 \<subseteq> N1 \<Longrightarrow> G_entails N1 N2"
+    by (auto simp: G_entails_def elim!: true_clss_mono[rotated])
+next
+  fix N1 N2 assume ball_G_entails: "\<forall>C \<in> N2. G_entails N1 {C}"
+
+  show "G_entails N1 N2"
+    unfolding G_entails_def
+  proof (intro allI impI)
+    fix I :: "'t rel"
+    assume
+      "refl I" "trans I" "sym I" "compatible_with_context I"
+      "(\<lambda>(x, y). Upair x y) ` I \<TTurnstile>s N1"
+
+    then have "\<forall>C \<in> N2. (\<lambda>(x, y). Upair x y) ` I \<TTurnstile>s {C}"
+      using ball_G_entails
+      by (simp add: G_entails_def)
+
+    then show "(\<lambda>(x, y). Upair x y) ` I \<TTurnstile>s N2"
+      by (simp add: true_clss_def)
+  qed
+next
+
+  show "\<And>N1 N2 N3. G_entails N1 N2 \<Longrightarrow> G_entails N2 N3 \<Longrightarrow> G_entails N1 N3"
+    using G_entails_def
+    by simp
+qed
+
+sublocale finitary_standard_formula_redundancy where
+  Bot = G_Bot and entails = G_entails and less = "(\<prec>\<^sub>c)"
+proof unfold_locales
+
+  show "transp (\<prec>\<^sub>c)"
+    by simp
+next
+
+  show "wfP (\<prec>\<^sub>c)"
+    by auto
+qed
+
+abbreviation GRed_F :: "'t clause set \<Rightarrow> 't clause set" where
+  "GRed_F \<equiv> Red_F"
+
+end
+
+
 subsection \<open>Calculus\<close>
 
 text \<open>The rewrite systems over the ground terms satisfy the critical pair theorem.\<close>
 
 locale ground_superposition_calculus =
   ground_critical_pairs where apply_context = apply_context +
-  ground_superposition_order where less\<^sub>t = less\<^sub>t and apply_context = apply_context +
+  ground_superposition_redundancy where apply_context = apply_context and less\<^sub>t = less\<^sub>t +
   selection_function select
   for
     apply_context :: "'c \<Rightarrow> 't \<Rightarrow> 't" and
@@ -230,13 +302,6 @@ definition G_Inf :: "'t clause inference set" where
     {Infer [P] C | P C. eq_resolution P C} \<union>
     {Infer [P] C | P C. eq_factoring P C}"
 
-abbreviation G_Bot :: "'t clause set" where
-  "G_Bot \<equiv> {{#}}"
-
-definition G_entails :: "'t clause set \<Rightarrow> 't clause set \<Rightarrow> bool" where
-  "G_entails N\<^sub>1 N\<^sub>2 \<longleftrightarrow> (\<forall>(I :: 't rel). refl I \<longrightarrow> trans I \<longrightarrow> sym I \<longrightarrow>
-    compatible_with_context I \<longrightarrow> upair ` I \<TTurnstile>s N\<^sub>1 \<longrightarrow> upair ` I \<TTurnstile>s N\<^sub>2)"
-
 lemma superposition_smaller_conclusion:
   assumes
     step: "superposition P1 P2 C"
@@ -365,6 +430,7 @@ proof (cases P1 P2 C rule: superposition.cases)
               literal.order.multp_if_maximal_less_that_maximal
               superpositionI
               that
+              literal.order.less_irrefl
             unfolding less\<^sub>c_def
             by blast
 
@@ -513,44 +579,6 @@ proof (cases P C rule: eq_factoring.cases)
     by argo
 qed
 
-sublocale consequence_relation where Bot = G_Bot and entails = G_entails
-proof unfold_locales
-
-  show "G_Bot \<noteq> {}"
-    by simp
-next
-
-  show "\<And>B N. B \<in> G_Bot \<Longrightarrow> G_entails {B} N"
-    by (simp add: G_entails_def)
-next
-
-  show "\<And>N2 N1. N2 \<subseteq> N1 \<Longrightarrow> G_entails N1 N2"
-    by (auto simp: G_entails_def elim!: true_clss_mono[rotated])
-next
-  fix N1 N2 assume ball_G_entails: "\<forall>C \<in> N2. G_entails N1 {C}"
-
-  show "G_entails N1 N2"
-    unfolding G_entails_def
-  proof (intro allI impI)
-    fix I :: "'t rel"
-    assume
-      "refl I" "trans I" "sym I" "compatible_with_context I"
-      "(\<lambda>(x, y). Upair x y) ` I \<TTurnstile>s N1"
-
-    then have "\<forall>C \<in> N2. (\<lambda>(x, y). Upair x y) ` I \<TTurnstile>s {C}"
-      using ball_G_entails
-      by (simp add: G_entails_def)
-
-    then show "(\<lambda>(x, y). Upair x y) ` I \<TTurnstile>s N2"
-      by (simp add: true_clss_def)
-  qed
-next
-
-  show "\<And>N1 N2 N3. G_entails N1 N2 \<Longrightarrow> G_entails N2 N3 \<Longrightarrow> G_entails N1 N3"
-    using G_entails_def
-    by simp
-qed
-
 
 subsection \<open>Redundancy Criterion\<close>
 
@@ -559,16 +587,8 @@ sublocale calculus_with_finitary_standard_redundancy where
   Bot = G_Bot and
   entails = G_entails and
   less = "(\<prec>\<^sub>c)"
-  defines GRed_I = Red_I and GRed_F = Red_F
+  defines GRed_I = Red_I
 proof unfold_locales
-
-  show "transp (\<prec>\<^sub>c)"
-    by simp
-next
-
-  show "wfP (\<prec>\<^sub>c)"
-    by auto
-next
 
   show "\<And>\<iota>. \<iota> \<in> G_Inf \<Longrightarrow> prems_of \<iota> \<noteq> []"
     by (auto simp: G_Inf_def)

@@ -353,6 +353,228 @@ qed
 end
 
 
+subsection \<open>Expressions of a single type\<close>
+
+locale_ext base_single_typed_substitution =
+  base_typed_substitution +
+  vars_id_subst +
+  welltyped_id_subst +
+  variables_in_base_imgu +
+  exists_imgu
+  via based_substitution_action +
+  fixes the_type
+  assumes
+    welltyped_the_type: "\<And>\<V> e. \<forall>x \<in> vars e. \<V> x = Some the_type \<Longrightarrow> \<V> \<turnstile> e : the_type" and
+    welltyped_imp_the_type: "\<And>\<V> e \<tau>. \<V> \<turnstile> e : \<tau> \<Longrightarrow> \<tau> = the_type" and
+    type_is_ground_the_type: "type_is_ground the_type"
+begin
+
+text \<open>The environment that gives every variable the type.\<close>
+
+abbreviation the_type_env where
+  "the_type_env \<equiv> \<lambda>_. Some the_type"
+
+lemma type_subst_the_type_env [simp]: "the_type_env \<cdot>\<V> \<sigma> = the_type_env"
+  using type_is_ground_the_type
+  by (simp add: type_subst_env_def)
+
+lemma not_depends_on_single_type: "\<not> depends_on \<V> x y"
+  using welltyped_imp_the_type type.is_ground_imp[OF type_is_ground_the_type]
+  unfolding depends_on_def
+  by blast
+
+lemma dependency_closure_single_type [simp]: "dependency_closure \<V> X = X"
+  using not_depends_on_single_type
+  unfolding dependency_closure_def
+  by (blast elim: converse_rtranclpE)
+
+lemma welltyped_env_on_the_type:
+  assumes "\<forall>x \<in> X. \<V> x = Some the_type"
+  shows "welltyped_env_on X \<V>"
+proof (intro ballI)
+  fix x
+  assume "x \<in> dependency_closure \<V> X"
+
+  then have "\<forall>y \<in> vars (x \<cdot>v id_subst). \<V> y = Some the_type"
+    using assms vars_id_subst is_ground_imp
+    by (cases exists_nonground) auto
+
+  then show "is_welltyped \<V> (x \<cdot>v id_subst)"
+    using welltyped_the_type
+    by blast
+qed
+
+lemma type_preserving_on_the_type_env: "type_preserving_on X \<V> the_type_env \<sigma>"
+  using type_is_ground_the_type welltyped_the_type
+  by (auto dest: welltyped_imp_the_type)
+
+sublocale_ext generic_type_preserving_if_is_imgu
+  via generic_typed_abstract_substitution
+proof unfold_locales
+  fix \<Gamma> \<Gamma>' \<Gamma>'' \<upsilon> \<sigma> \<mu> e e' d
+  assume
+    e: "\<Gamma> \<turnstile> \<upsilon> : \<Gamma>' on e" and
+    e': "\<Gamma> \<turnstile> \<upsilon> : \<Gamma>' on e'" and
+    "e \<cdot> \<upsilon> = e' \<cdot> \<upsilon>" and
+    \<mu>: "is_imgu \<mu> {{e, e'}}" and
+    d: "\<Gamma> \<turnstile> \<sigma> : \<Gamma>'' on d"
+
+  have \<Gamma>: "\<Gamma> y = Some the_type" if "y \<in> vars d \<union> vars e \<union> vars e'" for y
+  proof -
+
+    have exists_nonground
+      using that is_ground_imp
+      by blast
+
+    moreover have "is_welltyped \<Gamma> (y \<cdot>v id_subst)"
+      using that d e e'
+      by auto
+
+    ultimately show ?thesis
+      using welltyped_id_subst_type welltyped_imp_the_type
+      by blast
+  qed
+
+  have vars_subst_\<mu>: "vars (d' \<cdot> \<mu>) \<subseteq> vars d' \<union> vars e \<union> vars e'" for d'
+    using variables_in_base_imgu[OF \<mu>]
+    by auto
+
+  show "\<Gamma> \<turnstile> \<mu> : \<Gamma> \<cdot>\<V> \<mu> on d"
+  proof (rule conjI)
+
+    show "welltyped_env_on (vars d) \<Gamma>"
+      using d
+      by blast
+  next
+
+    show "type_preserving_on (dependency_closure \<Gamma> (vars d)) \<Gamma> (\<Gamma> \<cdot>\<V> \<mu>) \<mu>"
+    proof (intro ballI allI impI)
+      fix x \<tau>
+      assume "x \<in> dependency_closure \<Gamma> (vars d)" and x_\<tau>: "\<Gamma> \<turnstile> x \<cdot>v id_subst : \<tau>"
+
+      then have x: "x \<in> vars d"
+        by simp
+
+      have "vars (x \<cdot>v \<mu>) \<subseteq> vars d \<union> vars e \<union> vars e'"
+      proof (cases exists_nonground)
+        case True
+
+        then have "vars (x \<cdot>v \<mu>) = vars (x \<cdot>v id_subst \<cdot> \<mu>)"
+          by (simp add: apply_subst_subst)
+
+        then show ?thesis
+          using vars_subst_\<mu>[of "x \<cdot>v id_subst"] x vars_id_subst[OF True]
+          by auto
+      next
+        case False
+
+        then show ?thesis
+          using is_ground_imp
+          by auto
+      qed
+
+      then have "\<Gamma> \<cdot>\<V> \<mu> \<turnstile> x \<cdot>v \<mu> : the_type"
+        using \<Gamma> type_is_ground_the_type
+        by (intro welltyped_the_type) auto
+
+      then show "\<Gamma> \<cdot>\<V> \<mu> \<turnstile> x \<cdot>v \<mu> : \<tau> \<cdot>\<tau> \<mu>"
+        using welltyped_imp_the_type[OF x_\<tau>] type_is_ground_the_type
+        by simp
+    qed
+  qed
+qed
+
+end
+
+text \<open>Expressions viewing a base of a single type, e.g.\ untyped terms, are welltyped in the
+  environment of the type. Their typed IMGUs are their IMGUs, and their IMGUs are typed IMGUs in
+  the environment of the type.\<close>
+
+locale_ext based_single_typed_substitution =
+  based_typed_substitution +
+  base: base_single_typed_substitution
+  via base: base_typed_substitution
+begin
+
+lemma is_welltyped_the_type_env [simp]: "is_welltyped base.the_type_env e"
+  by (auto intro: base.welltyped_the_type simp flip: base_welltyped_from_view)
+
+lemma base_is_imgu_from_view: "base.is_imgu \<mu> {{from_view e, from_view e'}} \<longleftrightarrow> is_imgu \<mu> {{e, e'}}"
+  unfolding is_imgu_def base.is_imgu_def base_is_unifier_set_from_view ..
+
+lemma is_imgu_if_is_typed_imgu:
+  assumes \<mu>: "is_typed_imgu \<V> \<mu> {{e, e'}}"
+  shows "is_imgu \<mu> {{e, e'}}"
+proof -
+
+  have unifier: "from_view e \<cdot>b \<mu> = from_view e' \<cdot>b \<mu>"
+    using is_typed_imgu_unifies_pair[OF \<mu>]
+    unfolding from_view_subst[symmetric]
+    by simp
+
+  have
+    e: "base.type_preserving_on_dependencies \<V> \<mu> (\<V> \<cdot>\<V> \<mu>) (from_view e)" and
+    e': "base.type_preserving_on_dependencies \<V> \<mu> (\<V> \<cdot>\<V> \<mu>) (from_view e')"
+    using is_typed_imgu_type_preserving[OF \<mu>, of e] is_typed_imgu_type_preserving[OF \<mu>, of e']
+    unfolding base_vars_from_view
+    by simp_all
+
+  obtain \<mu>' where \<mu>': "base.is_imgu \<mu>' {{from_view e, from_view e'}}"
+    using unifier
+    by (rule base.obtains_imgu)
+
+  have "\<mu> \<odot> \<mu>' = \<mu>'"
+  proof (rule is_typed_imgu_absorption[OF \<mu>])
+
+    show "is_unifier_set \<mu>' {{e, e'}}"
+      using \<mu>'
+      unfolding base.is_imgu_def base_is_unifier_set_from_view
+      by blast
+  next
+
+    show "\<forall>d \<in> \<Union>{{e, e'}}. \<V> \<turnstile> \<mu>' : \<V> \<cdot>\<V> \<mu>' on d"
+      using
+        base.type_preserving_if_is_imgu[OF e e' unifier \<mu>' e]
+        base.type_preserving_if_is_imgu[OF e e' unifier \<mu>' e']
+      unfolding base_vars_from_view
+      by auto
+  qed
+
+  then show ?thesis
+    using \<mu>' is_typed_imgu_is_unifier_set[OF \<mu>]
+    unfolding is_imgu_def base.is_imgu_def base_is_unifier_set_from_view
+    by (metis assoc)
+qed
+
+lemma is_typed_imgu_the_type_env_if_is_imgu:
+  assumes "is_imgu \<mu> {{e, e'}}"
+  shows "is_typed_imgu base.the_type_env \<mu> {{e, e'}}"
+proof (rule base_is_typed_imgu_from_view)
+
+  show "base.is_typed_imgu base.the_type_env \<mu> {{from_view e, from_view e'}}"
+  proof (rule base.is_typed_imgu_if_is_imgu)
+
+    show
+      "base.type_preserving_on_dependencies base.the_type_env \<mu> base.the_type_env (from_view e)"
+      "base.type_preserving_on_dependencies base.the_type_env \<mu> base.the_type_env (from_view e')"
+      by (simp_all add: base.welltyped_env_on_the_type base.type_preserving_on_the_type_env)
+  next
+
+    show "from_view e \<cdot>b \<mu> = from_view e' \<cdot>b \<mu>"
+      using is_imgu_unifies_pair[OF assms]
+      unfolding from_view_subst[symmetric]
+      by simp
+  next
+
+    show "base.is_imgu \<mu> {{from_view e, from_view e'}}"
+      using assms
+      unfolding base_is_imgu_from_view .
+  qed
+qed
+
+end
+
+
 subsection \<open>Properties of typed substitutions\<close>
 
 locale welltyped_dependencies =
@@ -1927,6 +2149,57 @@ qed
 end
 
 
+subsection \<open>Dependencies of the variables of types\<close>
+
+text \<open>The variables of the type of an expression are dependencies of its variables.\<close>
+
+locale type_vars_dependencies =
+  typed_environment_transport +
+  base_welltyped_vars +
+  type_vars_subset
+begin
+
+lemma type_vars_subset_dependency_closure:
+  assumes exists_nonground: exists_nonground and e: "\<V> \<turnstile> e : \<tau>"
+  shows "type_vars \<tau> \<subseteq> dependency_closure \<V> (vars e)"
+proof (rule subsetI)
+  fix y
+  assume "y \<in> type_vars \<tau>"
+
+  then consider
+    "y \<in> vars e" |
+    x \<tau>\<^sub>x where "x \<in> vars e" "\<V> x = Some \<tau>\<^sub>x" "y \<in> type_vars \<tau>\<^sub>x"
+    using type_vars_subset[OF e] ran_restrictD
+    by fast
+
+  then show "y \<in> dependency_closure \<V> (vars e)"
+  proof cases
+    case 1
+
+    then show ?thesis
+      using subset_dependency_closure
+      by blast
+  next
+    case 2
+
+    have x: "x \<in> dependency_closure \<V> (vars e)"
+      using 2(1) subset_dependency_closure
+      by blast
+
+    have "\<V> \<turnstile> x \<cdot>v id_subst : \<tau>\<^sub>x"
+      using
+        welltyped_id_subst_if_type[OF exists_nonground x welltyped_env_on_if_welltyped[OF e] 2(2)] .
+
+    then show ?thesis
+      using dependency_closure_closed[OF x] 2(3)
+      unfolding depends_on_def
+      by blast
+  qed
+qed
+
+end
+
+
 subsection \<open>Typed ground instances\<close>
 
 text \<open>Expressions over a typed base with inhabited types. A typed ground instance of an instance
@@ -1944,6 +2217,10 @@ locale_ext typed_ground_instances =
   base: generic_base_typed_subst_stability
   via base: base_typed_substitution, base: generic_typed_abstract_substitution
 begin
+
+sublocale_ext base: type_vars_dependencies
+  via base: base_typed_substitution
+  by unfold_locales
 
 text \<open>A type-preserving substitution maps the dependencies of variables to variables that the
   instances of the variables depend on.\<close>
@@ -1982,44 +2259,14 @@ proof (rule base.dependency_closure_least)
         using \<sigma> step.hyps(1) y
         by blast
 
-      show ?case
-      proof (rule subsetI)
-        fix u
-        assume "u \<in> base_vars (z \<cdot>v \<sigma>)"
+      have "base_vars (z \<cdot>v \<sigma>) \<subseteq> base.dependency_closure \<V>' (base_vars (y \<cdot>v \<sigma>))"
+        using z base.type_vars_subset_dependency_closure[OF exists_nonground y_\<sigma>]
+        unfolding base.type.vars_subst
+        by blast
 
-        then have "u \<in> base_vars (y \<cdot>v \<sigma>) \<union> \<Union> (type_vars ` ran (\<V>' |` base_vars (y \<cdot>v \<sigma>)))"
-          using z base.type_vars_subset[OF y_\<sigma>]
-          unfolding base.type.vars_subst
-          by blast
-
-        then show "u \<in> ?closure"
-        proof (elim UnE)
-          assume "u \<in> base_vars (y \<cdot>v \<sigma>)"
-
-          then show ?thesis
-            using step.IH
-            by blast
-        next
-          assume "u \<in> \<Union> (type_vars ` ran (\<V>' |` base_vars (y \<cdot>v \<sigma>)))"
-
-          then obtain w \<tau>\<^sub>w where
-            w: "w \<in> base_vars (y \<cdot>v \<sigma>)" and w_\<tau>\<^sub>w: "\<V>' w = Some \<tau>\<^sub>w" and u: "u \<in> type_vars \<tau>\<^sub>w"
-            by (auto simp: ran_def restrict_map_def split: if_splits)
-
-          have "base.is_welltyped \<V>' (w \<cdot>v id_subst)"
-            using y_\<sigma> w
-            by (rule base.welltyped_vars)
-
-          then have "base.depends_on \<V>' w u"
-            using base.welltyped_id_subst_type[OF exists_nonground] w_\<tau>\<^sub>w u
-            unfolding base.depends_on_def
-            by fastforce
-
-          then show ?thesis
-            using step.IH w base.dependency_closure_closed
-            by blast
-        qed
-      qed
+      then show ?case
+        using base.dependency_closure_mono[OF step.IH]
+        by fastforce
     qed
   qed
 next
@@ -2411,5 +2658,462 @@ proof -
 qed
 
 end
+
+
+subsection \<open>Homomorphisms of typed substitutions\<close>
+
+locale welltyped_embed =
+  type_embed: injection where f = type_embed
+  for
+    welltyped :: "('v \<rightharpoonup> 'ty) \<Rightarrow> 'e \<Rightarrow> 'ty \<Rightarrow> bool" (\<open>_ \<turnstile> _ : _\<close> [50, 0, 50] 50) and
+    welltyped' :: "('v \<rightharpoonup> 'ty') \<Rightarrow> 'e' \<Rightarrow> 'ty' \<Rightarrow> bool" and
+    embed :: "'e \<Rightarrow> 'e'" and
+    type_embed :: "'ty \<Rightarrow> 'ty'" and
+    exists_nonground :: bool +
+  assumes welltyped_embed_iff:
+    "\<And>\<V> e \<tau>'. exists_nonground \<Longrightarrow>
+      welltyped' (map_option type_embed \<circ> \<V>) (embed e) \<tau>' \<longleftrightarrow> (\<exists>\<tau>. \<tau>' = type_embed \<tau> \<and> \<V> \<turnstile> e : \<tau>)"
+begin
+
+lemma same_type_embed_iff:
+  assumes exists_nonground
+  shows
+    "(\<exists>\<tau>'. \<forall>e \<in> E. welltyped' (map_option type_embed \<circ> \<V>) (embed e) \<tau>') \<longleftrightarrow>
+      (\<exists>\<tau>. \<forall>e \<in> E. \<V> \<turnstile> e : \<tau>)"
+  using assms type_embed.inj welltyped_embed_iff
+  by (metis (mono_tags, opaque_lifting) the_inv_f_f)
+
+end
+
+text \<open>A homomorphism of typed substitutions maps the expressions and the types of one typed base to
+  those of another one, over the same variables, along one map of the substitutions. Typing is
+  preserved and reflected: an image is welltyped in the image of an environment exactly with the
+  images of the types of its preimage. The map of the types is injective, so expressions have a
+  common type exactly if their images have one.\<close>
+
+locale base_typed_substitution_homomorphism =
+  base_substitution_homomorphism +
+  base_typed_substitution +
+  type: substitution_action_homomorphism where
+    subst = type_subst and is_ground = type_is_ground and vars = type_vars and
+    subst' = type_subst' and is_ground' = type_is_ground' and vars' = type_vars' and
+    embed = type_embed +
+  welltyped_embed where
+    welltyped' = welltyped' and type_embed = type_embed and
+    exists_nonground = exists_nonground +
+  target: base_typed_substitution where
+    comp_subst = comp_subst' and id_subst = id_subst' and subst = subst' and
+    is_ground = is_ground' and vars = vars' and apply_subst = apply_subst' and
+    type_subst = type_subst' and type_vars = type_vars' and type_is_ground = type_is_ground' and
+    welltyped = welltyped'
+  for type_subst' type_vars' type_is_ground' type_embed welltyped'
+begin
+
+abbreviation env_embed where
+  "env_embed \<V> \<equiv> map_option type_embed \<circ> \<V>"
+
+lemma welltyped_embed_var_iff:
+  assumes exists_nonground
+  shows
+    "welltyped' (env_embed \<V>) (apply_subst' x id_subst') \<tau>' \<longleftrightarrow>
+      (\<exists>\<tau>. \<tau>' = type_embed \<tau> \<and> \<V> \<turnstile> x \<cdot>v id_subst : \<tau>)"
+  using welltyped_embed_iff[OF assms, of \<V> "x \<cdot>v id_subst"]
+  unfolding embed_var[OF assms] .
+
+lemma depends_on_env_embed:
+  assumes exists_nonground
+  shows "target.depends_on (env_embed \<V>) = depends_on \<V>"
+  unfolding target.depends_on_def depends_on_def welltyped_embed_var_iff[OF assms] fun_eq_iff
+  by (fastforce simp: type.vars_embed)
+
+lemma dependency_closure_env_embed:
+  assumes exists_nonground
+  shows "target.dependency_closure (env_embed \<V>) X = dependency_closure \<V> X"
+  unfolding target.dependency_closure_def dependency_closure_def depends_on_env_embed[OF assms] ..
+
+lemma is_welltyped_embed_var_iff:
+  assumes exists_nonground
+  shows
+    "target.is_welltyped (env_embed \<V>) (apply_subst' x id_subst') \<longleftrightarrow>
+      is_welltyped \<V> (x \<cdot>v id_subst)"
+  unfolding welltyped_embed_var_iff[OF assms]
+  by blast
+
+end
+
+text \<open>On expressions over a typed base, the homomorphism of the bases determines the types: an
+  image is welltyped in the image of an environment exactly if its preimage is welltyped.\<close>
+
+locale typed_substitution_homomorphism =
+  typed_substitution +
+  base: base_typed_substitution_homomorphism where
+    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
+    welltyped = base_welltyped and subst' = base_subst' and vars' = base_vars' and
+    is_ground' = base_is_ground' and welltyped' = base_welltyped' and embed = base_embed +
+  substitution_action_homomorphism +
+  target: typed_substitution where
+    comp_subst = comp_subst' and id_subst = id_subst' and is_ground = is_ground' and
+    vars = vars' and subst = subst' and apply_subst = apply_subst' and
+    base_subst = base_subst' and base_vars = base_vars' and base_is_ground = base_is_ground' and
+    type_subst = type_subst' and type_vars = type_vars' and type_is_ground = type_is_ground' and
+    base_welltyped = base_welltyped' and is_welltyped = is_welltyped'
+  for base_subst' base_vars' base_is_ground' base_welltyped' base_embed is_welltyped' +
+  assumes is_welltyped_embed_iff:
+    "\<And>\<V> e. base.exists_nonground \<Longrightarrow>
+      is_welltyped' (map_option type_embed \<circ> \<V>) (embed e) \<longleftrightarrow> is_welltyped \<V> e"
+
+locale based_typed_substitution_homomorphism =
+  based_typed_substitution +
+  base: base_typed_substitution_homomorphism where
+    subst = base_subst and vars = base_vars and is_ground = base_is_ground and
+    welltyped = base_welltyped and subst' = base_subst' and vars' = base_vars' and
+    is_ground' = base_is_ground' and welltyped' = base_welltyped' and embed = base_embed +
+  view_homomorphism where
+    to = to_view and "from" = from_view and is_viewable = is_viewable and
+    to' = to_view' and from' = from_view' and is_viewable' = is_viewable' and
+    base_embed = base_embed +
+  target: based_typed_substitution where
+    comp_subst = comp_subst' and id_subst = id_subst' and is_ground = is_ground' and
+    vars = vars' and base_subst = base_subst' and base_is_ground = base_is_ground' and
+    base_vars = base_vars' and is_viewable = is_viewable' and to_view = to_view' and
+    from_view = from_view' and subst_to_view = subst_to_view' and
+    subst_from_view = subst_from_view' and type_subst = type_subst' and
+    type_is_ground = type_is_ground' and type_vars = type_vars' and apply_subst = apply_subst' and
+    base_welltyped = base_welltyped' and welltyped = welltyped' and subst = subst'
+  for base_subst' base_vars' base_is_ground' base_welltyped' base_embed to_view' from_view'
+    is_viewable' is_ground' vars' subst_to_view' subst_from_view' welltyped' subst'
+begin
+
+sublocale view_action_homomorphism where
+  to = to_view and "from" = from_view and is_viewable = is_viewable and
+  to' = to_view' and from' = from_view' and is_viewable' = is_viewable' and
+  base_action = base_subst and base_action' = base_subst' and monoid_embed = subst_embed and
+  action = subst and action' = subst'
+  by unfold_locales (simp_all add: from_view_subst target.from_view_subst base.embed_subst)
+
+sublocale welltyped_embed where exists_nonground = base.exists_nonground
+proof unfold_locales
+  fix \<V> e \<tau>'
+  assume base.exists_nonground
+
+  then show
+    "welltyped' (base.env_embed \<V>) (embed e) \<tau>' \<longleftrightarrow> (\<exists>\<tau>. \<tau>' = type_embed \<tau> \<and> \<V> \<turnstile> e : \<tau>)"
+    unfolding target.base_welltyped_from_view[symmetric] base_welltyped_from_view[symmetric]
+      from_embed
+    by (rule base.welltyped_embed_iff)
+qed
+
+sublocale typed_substitution_homomorphism where
+  is_welltyped = is_welltyped and is_welltyped' = target.is_welltyped
+proof unfold_locales
+  fix e
+
+  show "vars' (embed e) = vars e"
+    unfolding target.base_vars_from_view[symmetric] base_vars_from_view[symmetric] from_embed
+      base.vars_embed ..
+
+  show "is_ground' (embed e) \<longleftrightarrow> is_ground e"
+    unfolding base.view_is_ground_eq target.base.view_is_ground_eq from_embed
+      base.is_ground_embed ..
+next
+  fix \<V> e
+  assume base.exists_nonground
+
+  then show "target.is_welltyped (base.env_embed \<V>) (embed e) \<longleftrightarrow> is_welltyped \<V> e"
+    by (simp add: welltyped_embed_iff)
+qed
+
+end
+
+context base_typed_substitution_homomorphism
+begin
+
+sublocale_ext based_typed_substitution_homomorphism where
+  to_view = id and from_view = id and subst_to_view = subst and subst_from_view = subst and
+  is_viewable = "single_sort_viewable the_sort" and to_view' = id and from_view' = id and
+  subst_to_view' = subst' and subst_from_view' = subst' and
+  is_viewable' = "single_sort_viewable the_sort"
+  for the_sort :: 'sort
+  via base_typed_substitution_homomorphism
+  by unfold_locales simp
+
+end
+
+
+subsection \<open>Typed evaluation\<close>
+
+locale typed_valuation =
+  base_typed_substitution where
+    subst = subst and vars = vars and apply_subst = apply_subst and welltyped = welltyped +
+  evaluation where subst = subst and vars = vars and apply_subst = apply_subst and eval = eval
+  for
+    subst :: "'base \<Rightarrow> 'subst \<Rightarrow> 'base" (infixl \<open>\<cdot>\<close> 69) and
+    vars :: "'base \<Rightarrow> 'v set" and
+    apply_subst :: "'v \<Rightarrow> 'subst \<Rightarrow> 'base" (infixl \<open>\<cdot>v\<close> 69) and
+    welltyped :: "('v \<rightharpoonup> 'ty) \<Rightarrow> 'base \<Rightarrow> 'ty \<Rightarrow> bool" (\<open>_ \<turnstile> _ : _\<close> [50, 0, 50] 50) and
+    eval :: "'base \<Rightarrow> ('v \<Rightarrow> 'a) \<Rightarrow> 'a" +
+  fixes has_type :: "('v \<Rightarrow> 'a) \<Rightarrow> 'a \<Rightarrow> 'ty \<Rightarrow> bool"
+begin
+
+text \<open>A typed valuation mirrors \<^term>\<open>type_preserving_on\<close>.\<close>
+
+definition typed_valuation_on :: "'v set \<Rightarrow> ('v \<rightharpoonup> 'ty) \<Rightarrow> ('v \<Rightarrow> 'a) \<Rightarrow> bool" where
+  "typed_valuation_on X \<V> \<alpha> \<longleftrightarrow>
+    (\<forall>x \<in> X. is_valid_value x (\<alpha> x) \<and> (\<forall>\<tau>. \<V> \<turnstile> x \<cdot>v id_subst : \<tau> \<longrightarrow> has_type \<alpha> (\<alpha> x) \<tau>))"
+
+text \<open>The types are non-empty if the type of every variable has a value that is valid for the
+  variable, under every typed valuation of the variables of the type and their dependencies. This
+  is a predicate, not a law: a typed evaluation may have a type without values.\<close>
+
+definition nonempty_types :: bool where
+  "nonempty_types \<longleftrightarrow>
+    (\<forall>\<V> x \<tau> \<alpha>. \<V> \<turnstile> x \<cdot>v id_subst : \<tau> \<longrightarrow>
+      typed_valuation_on (dependency_closure \<V> (type_vars \<tau>)) \<V> \<alpha> \<longrightarrow>
+      (\<exists>a. is_valid_value x a \<and> has_type \<alpha> a \<tau>))"
+
+lemma nonempty_typesI:
+  assumes
+    "\<And>\<V> x \<tau> \<alpha>. \<V> \<turnstile> x \<cdot>v id_subst : \<tau> \<Longrightarrow>
+      typed_valuation_on (dependency_closure \<V> (type_vars \<tau>)) \<V> \<alpha> \<Longrightarrow>
+      \<exists>a. is_valid_value x a \<and> has_type \<alpha> a \<tau>"
+  shows nonempty_types
+  using assms
+  by (simp add: nonempty_types_def)
+
+lemma nonempty_typesD:
+  assumes
+    nonempty_types
+    "\<V> \<turnstile> x \<cdot>v id_subst : \<tau>"
+    "typed_valuation_on (dependency_closure \<V> (type_vars \<tau>)) \<V> \<alpha>"
+  obtains a where "is_valid_value x a" "has_type \<alpha> a \<tau>"
+  using assms nonempty_types_def
+  by blast
+
+end
+
+text \<open>A typed valuation whose types are non-empty.\<close>
+
+locale nonempty_typed_valuation =
+  typed_valuation +
+  assumes nonempty_types: nonempty_types
+
+text \<open>A typed evaluation: a substitution of a type commutes with the evaluation, and the value of
+  a welltyped expression has its type.\<close>
+
+locale typed_evaluation =
+  typed_valuation +
+  assumes
+    has_type_subst:
+      "\<And>\<V> x \<tau> \<sigma> \<alpha> a. exists_nonground \<Longrightarrow> \<V> \<turnstile> x \<cdot>v id_subst : \<tau> \<Longrightarrow>
+        (\<And>x. x \<in> type_vars (\<tau> \<cdot>\<tau> \<sigma>) \<Longrightarrow> is_valid_value x (\<alpha> x)) \<Longrightarrow>
+        has_type \<alpha> a (\<tau> \<cdot>\<tau> \<sigma>) \<longleftrightarrow> has_type (\<lambda>x. eval (x \<cdot>v \<sigma>) \<alpha>) a \<tau>" and
+    eval_welltyped:
+      "\<And>\<V> e \<tau> \<alpha>. exists_nonground \<Longrightarrow> \<V> \<turnstile> e : \<tau> \<Longrightarrow>
+        typed_valuation_on (dependency_closure \<V> (vars e)) \<V> \<alpha> \<Longrightarrow>
+        has_type \<alpha> (eval e \<alpha>) \<tau>"
+
+text \<open>A typed evaluation of the target of a homomorphism restricts to the source: an expression has
+  the value of its image, and a value has a type if it has the image of the type. The restriction
+  is a typed evaluation.\<close>
+
+locale_ext typed_evaluation_restriction =
+  base_typed_substitution_homomorphism +
+  target: typed_evaluation
+  via target: base_typed_substitution
+begin
+
+definition restrict_eval where
+  "restrict_eval e = eval (embed e)"
+
+definition restrict_has_type where
+  "restrict_has_type \<alpha> a \<tau> = has_type \<alpha> a (type_embed \<tau>)"
+
+sublocale restrict: typed_valuation where eval = restrict_eval and has_type = restrict_has_type
+proof unfold_locales
+  fix x \<alpha>
+  assume exists_nonground "is_valid_value x (\<alpha> x)"
+
+  then show "restrict_eval (x \<cdot>v id_subst) \<alpha> = \<alpha> x"
+    using target.eval_var[OF target_exists_nonground]
+    unfolding restrict_eval_def
+    by (simp add: embed_var)
+next
+  fix e \<sigma> \<alpha>
+  assume valid: "\<And>x. x \<in> vars (e \<cdot> \<sigma>) \<Longrightarrow> is_valid_value x (\<alpha> x)"
+
+  have
+    "eval (embed e) (\<lambda>x. eval (apply_subst' x (subst_embed \<sigma>)) \<alpha>) =
+      eval (embed e) (\<lambda>x. eval (embed (x \<cdot>v \<sigma>)) \<alpha>)"
+    by
+      (cases exists_nonground)
+      (auto simp: is_ground_imp vars_embed apply_subst_embed intro: target.eval_cong)
+
+  then show "restrict_eval (e \<cdot> \<sigma>) \<alpha> = restrict_eval e (\<lambda>x. restrict_eval (x \<cdot>v \<sigma>) \<alpha>)"
+    using target.eval_subst[of "embed e" "subst_embed \<sigma>" \<alpha>, folded embed_subst]  valid
+    unfolding restrict_eval_def
+    by (simp add: vars_embed)
+next
+
+  show "restrict_eval e \<alpha> = restrict_eval e \<alpha>'" if "\<And>x. x \<in> vars e \<Longrightarrow> \<alpha> x = \<alpha>' x" for e \<alpha> \<alpha>'
+    using that
+    unfolding restrict_eval_def
+    by (auto intro: target.eval_cong simp: vars_embed)
+next
+  fix x \<sigma> \<alpha>
+  assume
+    exists_nonground: exists_nonground and
+    valid: "\<And>y. y \<in> vars (x \<cdot>v \<sigma>) \<Longrightarrow> is_valid_value y (\<alpha> y)"
+
+  show "is_valid_value x (restrict_eval (x \<cdot>v \<sigma>) \<alpha>)"
+    using
+      valid
+      target.is_valid_value_eval[
+        OF target_exists_nonground[OF exists_nonground], of x "subst_embed \<sigma>" \<alpha>]
+    unfolding restrict_eval_def apply_subst_embed[OF exists_nonground]
+    by (simp add: vars_embed)
+qed
+
+lemma typed_valuation_on_restrict_iff:
+  assumes exists_nonground
+  shows "restrict.typed_valuation_on X \<V> \<alpha> \<longleftrightarrow> target.typed_valuation_on X (env_embed \<V>) \<alpha>"
+  unfolding restrict.typed_valuation_on_def target.typed_valuation_on_def
+    welltyped_embed_var_iff[OF assms] restrict_has_type_def
+  by fast
+
+text \<open>The restriction is a typed evaluation: its laws are those of the evaluation at the
+  images.\<close>
+
+sublocale_ext restrict: typed_evaluation
+  via restrict: typed_valuation
+proof unfold_locales
+
+  show
+    "restrict_has_type \<alpha> a (\<tau> \<cdot>\<tau> \<sigma>) \<longleftrightarrow>
+      restrict_has_type (\<lambda>y. restrict_eval (y \<cdot>v \<sigma>) \<alpha>) a \<tau>"
+    if
+      exists_nonground: exists_nonground and
+      x: "\<V> \<turnstile> x \<cdot>v id_subst : \<tau>" and
+      valid: "\<And>y. y \<in> type_vars (\<tau> \<cdot>\<tau> \<sigma>) \<Longrightarrow> is_valid_value y (\<alpha> y)"
+    for \<V> x \<tau> \<sigma> \<alpha> a
+  proof -
+
+    have "welltyped' (env_embed \<V>) (apply_subst' x id_subst') (type_embed \<tau>)"
+      using x welltyped_embed_var_iff[OF exists_nonground]
+      by fast
+
+    then show ?thesis
+      using
+        valid
+        target.has_type_subst[
+          OF target_exists_nonground[OF exists_nonground],
+          of "env_embed \<V>" x "type_embed \<tau>" "subst_embed \<sigma>" \<alpha> a,
+          folded type.embed_subst, unfolded apply_subst_embed[OF exists_nonground]]
+      unfolding restrict_has_type_def restrict_eval_def
+      by (simp add: type.vars_embed)
+  qed
+next
+
+  show "restrict_has_type \<alpha> (restrict_eval e \<alpha>) \<tau>"
+    if
+      exists_nonground: exists_nonground and
+      e: "\<V> \<turnstile> e : \<tau>" and
+      typed: "restrict.typed_valuation_on (dependency_closure \<V> (vars e)) \<V> \<alpha>"
+    for \<V> e \<tau> \<alpha>
+  proof -
+
+    have "welltyped' (env_embed \<V>) (embed e) (type_embed \<tau>)"
+      using e welltyped_embed_iff[OF exists_nonground]
+      by fast
+
+    moreover have
+      "target.typed_valuation_on
+        (target.dependency_closure (env_embed \<V>) (vars' (embed e))) (env_embed \<V>) \<alpha>"
+      using typed
+      unfolding typed_valuation_on_restrict_iff[OF exists_nonground]
+        dependency_closure_env_embed[OF exists_nonground] vars_embed .
+
+    ultimately show ?thesis
+      unfolding restrict_has_type_def restrict_eval_def
+      by (rule target.eval_welltyped[OF target_exists_nonground[OF exists_nonground]])
+  qed
+qed
+
+lemma nonempty_types_restrict:
+  assumes exists_nonground: exists_nonground and nonempty: target.nonempty_types
+  shows restrict.nonempty_types
+proof (rule restrict.nonempty_typesI)
+  fix \<V> x \<tau> \<alpha>
+  assume
+    x: "\<V> \<turnstile> x \<cdot>v id_subst : \<tau>" and
+    typed: "restrict.typed_valuation_on (dependency_closure \<V> (type_vars \<tau>)) \<V> \<alpha>"
+
+  have "welltyped' (env_embed \<V>) (apply_subst' x id_subst') (type_embed \<tau>)"
+    using x welltyped_embed_var_iff[OF exists_nonground]
+    by fast
+
+  moreover have
+    "target.typed_valuation_on
+      (target.dependency_closure (env_embed \<V>) (type_vars' (type_embed \<tau>))) (env_embed \<V>) \<alpha>"
+    using typed
+    unfolding
+      typed_valuation_on_restrict_iff[OF exists_nonground]
+      dependency_closure_env_embed[OF exists_nonground] type.vars_embed .
+
+  ultimately obtain a where "is_valid_value x a" "has_type \<alpha> a (type_embed \<tau>)"
+    using target.nonempty_typesD[OF nonempty]
+    by blast
+
+  then show "\<exists>a. is_valid_value x a \<and> restrict_has_type \<alpha> a \<tau>"
+    unfolding restrict_has_type_def
+    by blast
+qed
+
+end
+
+text \<open>A typed evaluation of the target expands a typed evaluation of the source, if its
+  restriction is the evaluation of the source. With variables, the types of the source are then
+  non-empty if those of the target are.\<close>
+
+locale typed_evaluation_expansion =
+  typed_evaluation_restriction +
+  fixes source_eval source_has_type
+  assumes
+    restrict_eval_eq: "restrict_eval = source_eval" and
+    restrict_has_type_eq: "restrict_has_type = source_has_type"
+begin
+
+sublocale_ext source: typed_evaluation where eval = source_eval and has_type = source_has_type
+  via base_typed_substitution
+  unfolding restrict_eval_eq[symmetric] restrict_has_type_eq[symmetric]
+  by unfold_locales
+
+lemma nonempty_types_if_target_nonempty_types:
+  assumes exists_nonground target.nonempty_types
+  shows source.nonempty_types
+  using nonempty_types_restrict[OF assms]
+  unfolding restrict_eval_eq restrict_has_type_eq .
+
+end
+
+text \<open>Two typed valuations of the same expressions agree if a typed valuation of the first is one
+  of the second on the dependencies of variables with types, and the evaluations have the same
+  value under a valuation whose values are valid for the second.\<close>
+
+locale typed_evaluation_agreement =
+  typed_valuation where subst = subst and eval = eval +
+  other: typed_valuation where
+    subst = subst and eval = other_eval and is_valid_value = other_is_valid_value and
+    has_type = other_has_type
+  for
+    subst :: "'base \<Rightarrow> 'subst \<Rightarrow> 'base" (infixl \<open>\<cdot>\<close> 69) and
+    eval :: "'base \<Rightarrow> ('v \<Rightarrow> 'a) \<Rightarrow> 'a" and
+    other_eval :: "'base \<Rightarrow> ('v \<Rightarrow> 'a) \<Rightarrow> 'a" and
+    other_is_valid_value other_has_type +
+  assumes
+    typed_valuation_on_other:
+      "\<And>X \<V> \<alpha>. welltyped_env_on X \<V> \<Longrightarrow> typed_valuation_on (dependency_closure \<V> X) \<V> \<alpha> \<Longrightarrow>
+        other.typed_valuation_on (dependency_closure \<V> X) \<V> \<alpha>" and
+    eval_other:
+      "\<And>e \<alpha>. (\<And>x. x \<in> vars e \<Longrightarrow> other_is_valid_value x (\<alpha> x)) \<Longrightarrow> eval e \<alpha> = other_eval e \<alpha>"
 
 end

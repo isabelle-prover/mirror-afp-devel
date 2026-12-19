@@ -35,33 +35,28 @@ abbreviation nat_type :: "(example_symbol, nat) lterm" (\<open>Nat\<close>) wher
   "Nat \<equiv> LFun Nat_type []"
 
 abbreviation list_type :: "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm"
-  (\<open>List _\<close> [1000] 1000)
-where
+  (\<open>List _\<close> [1000] 1000) where
   "List \<tau> \<equiv> LFun List_type [(0, \<tau>)]"
 
 abbreviation nat_zero :: "(example_symbol, nat) lterm" (\<open>zero\<close>) where
   "zero \<equiv> LFun Nat_zero []"
 
 abbreviation nat_suc :: "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm"
-  (\<open>suc'(_')\<close>)
-where
+  (\<open>suc'(_')\<close>) where
   "suc(n) \<equiv> LFun Nat_suc [(0, n)]"
 
 abbreviation list_nil :: "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm"
-  (\<open>nil\<langle>_\<rangle>\<close>)
-where
+  (\<open>nil\<langle>_\<rangle>\<close>) where
   "nil\<langle>\<tau>\<rangle> \<equiv> LFun List_nil [(1, \<tau>)]"
 
 abbreviation list_cons ::
   "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm \<Rightarrow>
     (example_symbol, nat) lterm"
-  (\<open>cons\<langle>_\<rangle>'(_,/ _')\<close>)
-where
+  (\<open>cons\<langle>_\<rangle>'(_,/ _')\<close>) where
   "cons\<langle>\<tau>\<rangle>(t, ts) \<equiv> LFun List_cons [(1, \<tau>), (0, t), (0, ts)]"
 
 abbreviation hlist_type :: "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm"
-  (\<open>HList _\<close> [1000] 1000)
-where
+  (\<open>HList _\<close> [1000] 1000) where
   "HList \<tau>s \<equiv> LFun HList_type [(0, \<tau>s)]"
 
 abbreviation hlist_nil :: "(example_symbol, nat) lterm" (\<open>hnil\<close>) where
@@ -70,39 +65,33 @@ abbreviation hlist_nil :: "(example_symbol, nat) lterm" (\<open>hnil\<close>) wh
 abbreviation hlist_cons ::
   "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm \<Rightarrow>
     (example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm"
-  (\<open>hcons\<langle>_,/ _\<rangle>'(_,/ _')\<close>)
-where
+  (\<open>hcons\<langle>_,/ _\<rangle>'(_,/ _')\<close>) where
   "hcons\<langle>\<tau>, \<tau>s\<rangle>(t, ts) \<equiv> LFun HList_cons [(1, \<tau>), (1, \<tau>s), (0, t), (0, ts)]"
 
 abbreviation len_type ::
   "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm"
-  (\<open>Len\<langle>_\<rangle>'(_')\<close>)
-where
+  (\<open>Len\<langle>_\<rangle>'(_')\<close>) where
   "Len\<langle>\<kappa>\<rangle>(\<alpha>s) \<equiv> LFun Len_type [(1, \<kappa>), (0, \<alpha>s)]"
 
 abbreviation len_nil :: "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm"
-  (\<open>nil'_len\<langle>_\<rangle>\<close>)
-where
+  (\<open>nil'_len\<langle>_\<rangle>\<close>) where
   "nil_len\<langle>\<kappa>\<rangle> \<equiv> LFun Len_nil [(2, \<kappa>)]"
 
 abbreviation len_cons ::
   "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm \<Rightarrow>
     (example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm"
-  (\<open>cons'_len\<langle>_,/ _,/ _\<rangle>'(_')\<close>)
-where
+  (\<open>cons'_len\<langle>_,/ _,/ _\<rangle>'(_')\<close>) where
   "cons_len\<langle>\<kappa>, \<alpha>, \<alpha>s\<rangle>(n) \<equiv> LFun Len_cons [(2, \<kappa>), (1, \<alpha>), (1, \<alpha>s), (0, n)]"
 
 abbreviation hlist_length ::
   "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm"
-  (\<open>hlength\<langle>_\<rangle>'(_')\<close>)
-where
+  (\<open>hlength\<langle>_\<rangle>'(_')\<close>) where
   "hlength\<langle>\<alpha>s\<rangle>(ts) \<equiv> LFun HList_length [(1, \<alpha>s), (0, ts)]"
 
 abbreviation len_nat ::
   "(example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm \<Rightarrow> (example_symbol, nat) lterm \<Rightarrow>
     (example_symbol, nat) lterm"
-  (\<open>len'_nat\<langle>_,/ _\<rangle>'(_')\<close>)
-where
+  (\<open>len'_nat\<langle>_,/ _\<rangle>'(_')\<close>) where
   "len_nat\<langle>\<kappa>, \<alpha>s\<rangle>(n) \<equiv> LFun Len_nat [(2, \<kappa>), (1, \<alpha>s), (0, n)]"
 
 syntax
@@ -129,7 +118,7 @@ text \<open>A declaration lists the arguments with their offsets, binders and ty
 fun example_ldecl ::
   "nat \<Rightarrow> example_symbol \<Rightarrow>
     ((nat \<times> nat option \<times> (example_symbol, nat) lterm) list \<times> (example_symbol, nat) lterm) option"
-where
+  where
   "example_ldecl l Univ = Some ([], \<U>)"
 | "example_ldecl l Nat_type = Some ([], \<U>)"
 | "example_ldecl l Nat_zero = Some ([], Nat)"
@@ -179,9 +168,9 @@ interpretation example: lterm_tf1_welltyped_signature example_ldecl
       simp add: example.lparams_def example.is_welltyped_LFun_iff example.welltyped_LVar_iff
         example.welltyped_LFun_inst_iff)
 
-text \<open>The typing judgement: on level @{text l}, the term @{text t} has the type @{text \<tau>} one
-  level up. A variable has the type that the environment gives it, so assumptions about the
-  environment are judgements about variables.\<close>
+text \<open>The typing judgement: on level @{text l}, the term @{text t} has the type @{text \<tau>} one level
+  up. Variables are typed by the environment, as in
+  \<open>Polymorphic_Nonground_Term_Type_System_Examples\<close>.\<close>
 
 named_notation welltyped_on: example.welltyped_on
 
@@ -190,14 +179,13 @@ text \<open>@{text \<U>} has the type @{text \<U>} one level up, on every level.
 lemma "\<V> \<turnstile>\<^bsub>l\<^esub> \<U> : \<U>"
   by (simp add: example.welltyped_LFun_iff)
 
-text \<open>A list of natural numbers is welltyped in every environment, since it has no variables.\<close>
+text \<open>A list of natural numbers is welltyped in every environment, as in
+  \<open>Polymorphic_Nonground_Term_Type_System_Examples\<close>.\<close>
 
 lemma "\<V> \<turnstile>\<^bsub>0\<^esub> cons\<langle>Nat\<rangle>(zero, nil\<langle>Nat\<rangle>) : List Nat"
   by (simp add: example.welltyped_LFun_inst_iff)
 
-text \<open>A list with a variable element type: if @{text \<alpha>} is a type, @{text x} an element of type
-  @{text \<alpha>} and @{text xs} a list of type @{text "List \<alpha>"}, then @{text "cons\<langle>\<alpha>\<rangle>(x, xs)"} is a list
-  of type @{text "List \<alpha>"}.\<close>
+text \<open>A list with a variable element type, as in \<open>Polymorphic_Nonground_Term_Type_System_Examples\<close>.\<close>
 
 lemma
   assumes
@@ -214,8 +202,8 @@ lemma
   using assms
   by (auto simp: example.welltyped_LFun_iff example.welltyped_LVar_iff)
 
-text \<open>The type argument fixes the types of the arguments: @{text "cons\<langle>Nat\<rangle>"} does not take a list
-  as its first argument.\<close>
+text \<open>As in \<open>Polymorphic_Nonground_Term_Type_System_Examples\<close>, @{text "cons\<langle>Nat\<rangle>"} does not take a
+  list as its first argument.\<close>
 
 lemma "\<not> \<V> \<turnstile>\<^bsub>0\<^esub> cons\<langle>Nat\<rangle>(nil\<langle>Nat\<rangle>, nil\<langle>Nat\<rangle>) : \<tau>"
   by (auto simp: example.welltyped_LFun_iff)
@@ -316,9 +304,8 @@ lemma
 section \<open>A Knuth--Bendix order for the example\<close>
 
 text \<open>The precedence compares the shapes by their levels, their symbols and the offsets of their
-  arguments: it is the lexicographic extension of @{term "(<) :: nat \<Rightarrow> nat \<Rightarrow> bool"} along keys of
-  the shapes, which distinct shapes do not share, with the length-lexicographic extension on the
-  offsets.\<close>
+  arguments, along keys of the shapes as in \<open>Monomorphic_Nonground_Term_Examples\<close>, with the
+  length-lexicographic extension on the offsets.\<close>
 
 fun symbol_rank :: "example_symbol \<Rightarrow> nat" where
   "symbol_rank Univ = 0"
@@ -371,8 +358,8 @@ interpretation example: lterm_ground_total_kbo where
   var_weight = 1
   by unfold_locales simp_all
 
-text \<open>With infinitely many variables, the terms of level @{text 0} are renamed apart. This comes
-  after the order, whose instances are more general in the type of the variables.\<close>
+text \<open>With infinitely many variables, the terms of level @{text 0} are renamed apart, after the
+  order as in \<open>Polymorphic_Nonground_Term_Type_System_Examples\<close>.\<close>
 
 interpretation example: lterm_tf1_infinite_type_system example_ldecl
   by unfold_locales

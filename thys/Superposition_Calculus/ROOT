@@ -18,6 +18,25 @@ session Superposition_Calculus = First_Order_Clause +
     "root.bib"
     "root.tex"
 
+session Superposition_Calculus_Simplification in simplification = Superposition_Calculus +
+  options [timeout = 600]
+  sessions
+    First_Order_Clause_Simplification
+  theories
+    Superposition_Subsumption
+    Superposition_Demodulation
+    Superposition_Simplification
+
+session Superposition_Calculus_Models in models = Superposition_Calculus_Simplification +
+  options [timeout = 900]
+  sessions
+    First_Order_Clause_Models
+  theories
+    Superposition_Models
+    Single_Sorted_Superposition_Models
+    Superposition_Extension
+    Superposition_Saturation_Models
+
 session Superposition_Calculus_Instances in instances = Sorted_Free_Term_Instances +
   options [timeout = 1800]
   sessions
@@ -29,8 +48,21 @@ session Superposition_Calculus_Instances in instances = Sorted_Free_Term_Instanc
     Levelled_Superposition
     Superposition_Ground_Term_Degeneration
 
+session Superposition_Calculus_Instances_Models in "instances/models" = Superposition_Calculus_Instances +
+  options [timeout = 3600]
+  sessions
+    Superposition_Calculus_Models
+    Sorted_Free_Term_Models
+    Sorted_Free_Term_Instances_Models
+  theories
+    Monomorphic_Superposition_Models
+    Polymorphic_Superposition_Models
+    Polymorphic_Superposition_Witness
+    Monomorphic_Superposition_Witness
+    Levelled_Superposition_Models
+
 session Superposition_Calculus_Examples in examples = Superposition_Calculus_Instances +
-  options [timeout = 1800]
+  options [timeout = 1200]
   sessions
     Sorted_Free_Term_Examples
   theories
@@ -40,3 +72,25 @@ session Superposition_Calculus_Examples in examples = Superposition_Calculus_Ins
     Levelled_Superposition_Example
     Untyped_Superposition_Example
     Superposition_Ground_Degeneration_Example
+
+session Superposition_Calculus_Simplification_Examples in "examples/simplification" =
+  Superposition_Calculus_Examples +
+  options [timeout = 900]
+  sessions
+    Superposition_Calculus_Simplification
+  theories
+    Monomorphic_Superposition_Simplification_Example
+    Monomorphic_HOL_ex_Superposition_Simplification_Example
+    Levelled_Superposition_Simplification_Example
+    Polymorphic_Superposition_Simplification_Example
+
+session Superposition_Calculus_Models_Examples in "examples/models" =
+  Superposition_Calculus_Instances_Models +
+  options [timeout = 3600]
+  sessions
+    Sorted_Free_Term_Examples
+    Sorted_Free_Term_Models_Examples
+  theories
+    Monomorphic_Superposition_Models_Example
+    Polymorphic_Superposition_Models_Example
+    Levelled_Superposition_Models_Example

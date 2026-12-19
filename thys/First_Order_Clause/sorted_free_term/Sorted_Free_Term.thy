@@ -2,7 +2,6 @@ theory Sorted_Free_Term
   imports
     Node_Functor
     Abstract_Substitution.Trivial_Substitution
-    Monoid_Action.Monoid_Action_Morphism
     Abstract_Critical_Pairs.HOL_Extra
 begin
 
@@ -717,10 +716,10 @@ locale sorted_free_term_view =
     to = to and "from" = "from" and sort = term_sort and view_sort = view_sort +
   var_view: sort_view where
     to = to_var and "from" = from_var and sort = var_sort and view_sort = view_sort +
-  view: right_monoid_action_morphism where
+  view: right_monoid_action_homomorphism where
     comp = comp_subst and neutral = id_subst and action = view_subst and
-    comp' = comp_subst and neutral' = id_subst and action' = subst and monoid_map = id and
-    map = "from" +
+    comp' = comp_subst and neutral' = id_subst and action' = subst and monoid_embed = id and
+    embed = "from" +
   generic_view_apply_subst where
     apply_subst = apply_subst and view_apply_subst = view_apply_subst and from_var = from_var and
     from_base = "from" and guard = "\<exists>t. \<not> is_ground (from t)" +
@@ -757,7 +756,7 @@ named_notation sorted_apply_subst: apply_subst
 named_notation apply_subst: view_apply_subst
 
 lemma from_view_subst: "from (t \<cdot>t \<sigma>) = from t \<cdot>ts \<sigma>"
-  using view.map_action
+  using view.embed_action
   by simp
 
 sublocale_ext abstract_substitution_sort_view where view_is_ground = view_is_ground
@@ -908,6 +907,30 @@ proof
 
   with assms show False
     by (simp add: out_return[OF vars_exist])
+qed
+
+end
+
+text \<open>If some term is a variable, the view has a term variable (\<^locale>\<open>view_var\<close>): the
+  variables of the view sort.\<close>
+
+locale sorted_free_term_view_var =
+  sorted_free_term_view +
+  assumes vars_exist: vars_exist
+begin
+
+sublocale_ext all_vars.view: view_var
+  via all_vars.view: based_substitution_all_vars_view
+proof unfold_locales
+
+  show view.exists_nonground
+    using vars_exist view_exists_nonground_iff_vars_exist
+    by simp
+next
+
+  show "\<exists>x. view.is_view_sort (x \<cdot>vs id_subst)"
+    using var_view.exists_viewable apply_subst_id_subst[OF vars_exist] sort_return[OF vars_exist]
+    by simp
 qed
 
 end

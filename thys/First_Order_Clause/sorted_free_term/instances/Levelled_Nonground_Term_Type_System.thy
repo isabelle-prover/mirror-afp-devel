@@ -113,28 +113,26 @@ text \<open>As a \<open>\<Pi>\<close>-signature of the free term stack, a parame
 
 definition lparams ::
   "nat \<Rightarrow> (nat \<times> 'v option \<times> ('f, 'v) lterm) list \<Rightarrow>
-    ('v lvar option \<times> (lconst + ('f, 'v) lexpr)) list"
-where
+    ('v lvar option \<times> (lconst + ('f, 'v) lexpr)) list" where
   "lparams l as = map (\<lambda>(d, \<alpha>, A). (map_option (Pair (l + d)) \<alpha>, Inr (Suc (l + d), A))) as"
 
 fun lterm_decl ::
   "nat \<times> 'f \<times> nat list \<Rightarrow>
-    (('v lvar option \<times> (lconst + ('f, 'v) lexpr)) list \<times> ('f, 'v) lexpr) option"
-  where
-  "lterm_decl (l, f, ds) =
+    (('v lvar option \<times> (lconst + ('f, 'v) lexpr)) list \<times> ('f, 'v) lexpr) option" where
+  "lterm_decl (l, f, _) =
     (case ldecl l f of
       None \<Rightarrow> None
-    | Some (as, B) \<Rightarrow> if map fst as = ds then Some (lparams l as, (Suc l, B)) else None)"
+    | Some (as, B) \<Rightarrow> Some (lparams l as, (Suc l, B)))"
 
 lemma lterm_decl_eq_Some_iff:
   "lterm_decl (l, f, ds) = Some (as', B') \<longleftrightarrow>
-    (\<exists>as B. ldecl l f = Some (as, B) \<and> map fst as = ds \<and> as' = lparams l as \<and> B' = (Suc l, B))"
+    (\<exists>as B. ldecl l f = Some (as, B) \<and> as' = lparams l as \<and> B' = (Suc l, B))"
   by (auto split: option.splits)
 
 lemma lterm_decl_SomeE:
   assumes "lterm_decl sh = Some (as', B')"
-  obtains l f as B where
-    "sh = (l, f, map fst as)" "ldecl l f = Some (as, B)"
+  obtains l f ds as B where
+    "sh = (l, f, ds)" "ldecl l f = Some (as, B)"
     "as' = lparams l as" "B' = (Suc l, B)"
 proof -
 
@@ -150,6 +148,31 @@ qed
 lemma lbinders_eq: "\<Union> (set_option ` set (map fst (lparams l as))) = lbinders l as"
   unfolding lparams_def lbinders_def
   by force
+
+text \<open>A binder of a declaration is above the level of its symbol.\<close>
+
+lemma lparams_binder_level:
+  assumes "ldecl l f = Some (as, B)" "Some y \<in> fst ` set (lparams l as)"
+  shows "l < level y"
+proof -
+
+  obtain d \<alpha>' A where "(d, \<alpha>', A) \<in> set as" and y: "Some y = map_option (Pair (l + d)) \<alpha>'"
+    using assms(2)
+    unfolding lparams_def
+    by auto
+
+  moreover obtain \<alpha> where "\<alpha>' = Some \<alpha>" and y: "y = (l + d, \<alpha>)"
+    using y[symmetric]
+    by blast
+
+  ultimately have "0 < d"
+    using ldecl_binder_levels[OF assms(1)]
+    by blast
+
+  then show ?thesis
+    unfolding y
+    by simp
+qed
 
 text \<open>The terms of every level are typed with their contexts, and the ground terms as the terms
   they stand for.\<close>
@@ -215,39 +238,21 @@ next
   then show "lterm_type_sort (lnode_level n) = Some (level B')"
     by (elim lterm_decl_SomeE) (cases n; simp add: lterm_type_sort_def)
 next
-  fix k f ds as' B' i
-  assume decl: "lterm_decl (k, f, ds) = Some (as', B')" and i: "i < length as'" and d: "ds ! i = 0"
+  fix k f ds as' B' y A
+  assume "lterm_decl (k, f, ds) = Some (as', B')" and y: "(Some y, A) \<in> set as'"
 
-  then obtain as B where
-    ldecl: "ldecl k f = Some (as, B)" and ds: "map fst as = ds" and as': "as' = lparams k as"
+  then obtain as B where ldecl: "ldecl k f = Some (as, B)" and as': "as' = lparams k as"
     unfolding lterm_decl_eq_Some_iff
     by blast
 
-  have i_as: "i < length as"
-    using i
+  have "Some y \<in> fst ` set (lparams k as)"
+    using y
     unfolding as'
-    by (simp add: lparams_def)
+    by force
 
-  obtain d' \<alpha> A where a: "as ! i = (d', \<alpha>, A)"
-    by (cases "as ! i")
-
-  have "(d', \<alpha>, A) \<in> set as"
-    using nth_mem[OF i_as]
-    unfolding a .
-
-  moreover have "d' = 0"
-    using d i_as
-    unfolding ds[symmetric]
-    by (simp add: a)
-
-  ultimately have "\<alpha> = None"
-    using ldecl_binder_levels[OF ldecl]
-    by (cases \<alpha>) auto
-
-  then show "fst (as' ! i) = None"
-    using i_as
-    unfolding as'
-    by (simp add: lparams_def a)
+  then show "level y \<noteq> k"
+    using lparams_binder_level[OF ldecl]
+    by blast
 qed simp_all
 
 text \<open>The typing judgement: on level @{text l}, the term @{text t} has the type @{text \<tau>} one
@@ -337,15 +342,41 @@ next
       types: "list_all2 (\<lambda>t a. lterm.welltyped \<V> t (lterm.type.subst (snd a) \<sigma>))
         (largs (LNode l f ts)) as'" and
       b: "b = lapply_arrow B' (lterm_subst \<sigma>)"
-      unfolding Inr node lterm.welltyped_Node_Inr_iff
+      unfolding Inr node lterm.welltyped_Node_Inr_iff[OF has_vars_lexpr_out]
       by blast
 
     obtain as B where
-      ldecl: "ldecl l f = Some (as, B)" and offsets: "map fst as = map fst ts" and
-      as': "as' = lparams l as" and B': "B' = (Suc l, B)"
+      ldecl: "ldecl l f = Some (as, B)" and as': "as' = lparams l as" and B': "B' = (Suc l, B)"
       using decl
       unfolding lshape.simps lterm_decl_eq_Some_iff
       by blast
+
+    text \<open>The arguments are on the levels of the parameters.\<close>
+
+    have fits: "list_all2 lterm.fits (map ((+) l) (map fst ts)) (map snd as')"
+      using lterm.list_all2_fits_shape_sorts[of \<V> "LNode l f ts" \<sigma> "map snd as'"] types
+      by (simp add: list_all2_map2)
+
+    have length: "length ts = length as"
+      using list_all2_lengthD[OF fits]
+      unfolding as' lparams_def
+      by simp
+
+    have offsets: "map fst as = map fst ts"
+    proof (rule nth_equalityI)
+
+      show "length (map fst as) = length (map fst ts)"
+        using length
+        by simp
+    next
+      fix i
+      assume "i < length (map fst as)"
+
+      then show "map fst as ! i = map fst ts ! i"
+        using list_all2_nthD[OF fits, of i] length
+        unfolding as' lparams_def lterm.fits_def
+        by (simp add: lterm_type_sort_def case_prod_beta)
+    qed
 
     show ?tf1
     proof (intro exI conjI)
@@ -378,12 +409,27 @@ next
       by blast
 
     have "lterm.welltyped \<V> (lexpr_Node (LNode l f ts)) (Inr (Suc l, lterm_subst \<sigma> (Suc l) B))"
-      unfolding lterm.welltyped_Node_Inr_iff
+      unfolding lterm.welltyped_Node_Inr_iff[OF has_vars_lexpr_out]
     proof (intro exI conjI)
 
       show "lterm_decl (lshape (LNode l f ts)) = Some (lparams l as, (Suc l, B))"
-        using ldecl offsets
+        using ldecl
         by simp
+
+      show "\<forall>y. Some y \<in> fst ` set (lparams l as) \<longrightarrow> (\<exists>s. lterm_type_sort s = Some (level y))"
+      proof (intro allI impI)
+        fix y
+        assume "Some y \<in> fst ` set (lparams l as)"
+
+        then have "l < level y"
+          by (rule lparams_binder_level[OF ldecl])
+
+        then have "lterm_type_sort (level y - 1) = Some (level y)"
+          by (simp add: lterm_type_sort_def)
+
+        then show "\<exists>s. lterm_type_sort s = Some (level y)"
+          by blast
+      qed
 
       show
         "list_all2 (\<lambda>a t. pred_option (\<lambda>\<alpha>. lapply \<alpha> \<sigma> = t) (fst a)) (lparams l as)
@@ -574,6 +620,13 @@ lemma is_welltyped_LFun_inst_iff:
   using welltyped_LFun_inst_iff[of \<V> l f ts]
   by simp
 
+text \<open>The types of a level are on the next level, so a type decides the sort, and the nodes
+  realize the signature.\<close>
+
+sublocale_ext lterm: sorted_free_term_pi_sort_deciding_type_system
+  via lterm: sorted_free_term_pi_type_system
+  by unfold_locales (simp add: lterm_type_sort_def)
+
 end
 
 text \<open>With infinitely many variables, the terms of level @{text 0} are renamed apart. Only this
@@ -615,28 +668,8 @@ locale lterm_tf1_welltyped_signature =
       lterm.is_welltyped (map_of (lparams l as) \<circ> Some) (Suc l, B)"
 begin
 
-sublocale lterm: sorted_free_term_pi_welltyped_signature where
-  apply_arrow = lapply_arrow and
-  id_arrow = lid_arrow and
-  comp_arrow = lcomp_arrow and
-  node_to_set = lnode_to_set and
-  map_node = lnode_map and
-  term_sort = level and
-  node_sort = lnode_level and
-  return = lexpr_return and
-  Node = lexpr_Node and
-  out = lexpr_out and
-  var_sort = level and
-  apply_subst = lapply and
-  subst_arrow = lterm_subst and
-  comp_subst = lcomp and
-  id_subst = lid and
-  node_shape = lshape and
-  node_args = largs and
-  subst_of = "lupdate lid" and
-  type_sort = lterm_type_sort and
-  \<F> = "\<lambda>_ _. None" and
-  decl = lterm_decl
+sublocale_ext lterm: sorted_free_term_pi_welltyped_signature
+  via lterm: sorted_free_term_pi_type_system
 proof unfold_locales
   fix sh as' B'
   assume "lterm_decl sh = Some (as', B')"
@@ -676,7 +709,7 @@ begin
 
 sublocale_ext lterm: sorted_free_term_pi_inhabited_type_system where
   type_sort = lterm_type_sort and \<F> = "\<lambda>_ _. None" and decl = lterm_decl
-  via registered sorted_free_term_unification, sorted_free_term_update
+  via registered rigid_sorted_free_term, sorted_free_term_update, shaped_node_functor
 proof unfold_locales
   fix \<V> and x :: "'v lvar" and \<kappa>
   assume "lterm_type_sort (level x) = None"

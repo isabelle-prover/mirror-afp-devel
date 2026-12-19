@@ -1,18 +1,17 @@
 theory Ground_Superposition_Soundness
-  imports
-    Ground_Superposition
-    First_Order_Clause.Ground_Congruence
+  imports Ground_Superposition
 begin
 
 
 section \<open>Soundness\<close>
 
-context ground_superposition_calculus
+context ground_congruence_entailment
 begin
 
-text \<open>The conclusions of the rules follow from their premises independently of the side
-  conditions. An interpretation is a congruence on the ground terms. Replacing the left-hand side
-  of a true equation by its right-hand side in a context keeps the truth of a literal.\<close>
+text \<open>The conclusions of the rules of superposition follow from their premises independently of
+  the side conditions. An interpretation is a congruence on the ground terms. Replacing the
+  left-hand side of a true equation by its right-hand side in a context keeps the truth of a
+  literal.\<close>
 
 lemma superposition_entails:
   assumes "\<P> \<in> {Pos, Neg}"
@@ -69,6 +68,14 @@ lemma eq_factoring_entails:
     {add_mset (t' !\<approx> t'') (add_mset (t \<approx> t'') D)}"
   unfolding G_entails_def true_clss_singleton
   by (auto dest: transD)
+
+end
+
+context ground_superposition_calculus
+begin
+
+text \<open>The conclusions of the rules follow from their premises
+  (\<^locale>\<open>ground_congruence_entailment\<close>).\<close>
 
 lemma soundness_ground_superposition:
   assumes "superposition D E C"

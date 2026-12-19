@@ -125,6 +125,40 @@ locale_ext term_context_view =
   via registered term_node_functor: natural_framed_node_functor
 begin
 
+text \<open>A shape is a symbol with a number of arguments, all of the one sort, and every list of that
+  number of arguments makes a node of the shape.\<close>
+
+sublocale_ext constructible_node_functor where shape_sorts = "\<lambda>(_, n). replicate n ()"
+  via rigid_node_functor
+proof unfold_locales
+  fix n :: "('f, 't) term_node"
+
+  obtain f ts where n: "n = Node f ts"
+    by (cases n)
+
+  show "map (const ()) (node_args n) = (\<lambda>(_, n). replicate n ()) (node_shape n)"
+    unfolding n
+    by (simp add: list_eq_iff_nth_eq)
+next
+  fix sh :: "'f \<times> nat" and ts :: "'t list"
+  assume ts: "map (const ()) ts = (\<lambda>(_, n). replicate n ()) sh"
+
+  obtain f m where sh: "sh = (f, m)"
+    by (cases sh)
+
+  have "length ts = m"
+    using ts
+    unfolding sh
+    by (auto dest: arg_cong[where f = length])
+
+  then have "node_shape (Node f ts) = sh \<and> node_args (Node f ts) = ts"
+    unfolding sh
+    by simp
+
+  then show "\<exists>n. node_shape n = sh \<and> node_args n = ts"
+    by blast
+qed
+
 lemma context_subst_eq: "context.encoded_map c \<sigma> = map (map_term_frame (subst_arrow \<sigma>)) c"
   by (simp add: functor_encoding.encoded_map_def)
 

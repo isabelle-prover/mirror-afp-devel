@@ -2,8 +2,6 @@ theory Nonground_Context
   imports
     Context_Rewriting
     Abstract_Substitution.Substitution
-    Abstract_Substitution.Substitution_Operation
-    Monoid_Action.Monoid_Action_Morphism
 begin
 
 
@@ -82,9 +80,9 @@ lemma hole_simps [simp]: "context_from_ground \<box>\<^sub>G = \<box>" "context_
   using from_ground_hole
   by fastforce+
 
-sublocale context_from_ground: monoid_morphism where
+sublocale context_from_ground: monoid_homomorphism where
   comp = "(\<circ>\<^sub>c\<^sub>G)" and neutral = "\<box>\<^sub>G" and comp' = "(\<circ>\<^sub>c)" and neutral' = "\<box>" and
-  monoid_map = context_from_ground
+  monoid_embed = context_from_ground
   by unfold_locales simp_all
 
 lemma to_ground_compose [simp]:
@@ -105,7 +103,7 @@ locale context_substitution =
   "term": abstract_substitution where subst = subst +
   "context": abstract_substitution where subst = context_subst and is_ground = context_is_ground +
   context_ident_iff_hole where apply_context = apply_context +
-  apply_context: substitution_operation where
+  apply_context: abstract_substitution_operation where
     left_subst = context_subst and left_is_ground = context_is_ground and subst = subst and
     operation = apply_context
   for
@@ -167,5 +165,36 @@ locale based_subst_update_rewriting =
         is_viewable (x \<cdot>v id_subst) \<Longrightarrow>
         (to_ground (t \<cdot>t \<gamma>\<lbrakk>x := from_view u\<rbrakk>), to_ground (t \<cdot>t \<gamma>)) \<in>
           (rewrite_in_context {(to_ground u, to_ground (to_view (x \<cdot>v \<gamma>)))})\<^sup>+"
+begin
+
+text \<open>So a transitive relation compatible with the ground contexts relates the updated instance to
+  the old one if it relates the new value to the old one.\<close>
+
+lemma subst_update_mem_if_compatible_with_context:
+  assumes
+    trans: "trans R" and
+    compatible: "compatible_with_context R" and
+    t_grounding: "is_ground (t \<cdot>t \<gamma>)" and
+    u_is_ground: "is_ground u" and
+    x_in_t: "x \<in> vars t" and
+    x_is_viewable: "is_viewable (x \<cdot>v id_subst)" and
+    u_x: "(to_ground u, to_ground (to_view (x \<cdot>v \<gamma>))) \<in> R"
+  shows "(to_ground (t \<cdot>t \<gamma>\<lbrakk>x := from_view u\<rbrakk>), to_ground (t \<cdot>t \<gamma>)) \<in> R"
+proof -
+
+  have "rewrite_in_context {(to_ground u, to_ground (to_view (x \<cdot>v \<gamma>)))} \<subseteq> R"
+    using u_x compatible compatible_with_contextD rewrite_in_context_def
+    by auto
+
+  then have "(rewrite_in_context {(to_ground u, to_ground (to_view (x \<cdot>v \<gamma>)))})\<^sup>+ \<subseteq> R"
+    using trans
+    by (metis trancl_id trancl_mono_subset)
+
+  then show ?thesis
+    using subst_update_rewrites[OF t_grounding u_is_ground x_in_t x_is_viewable]
+    by blast
+qed
+
+end
 
 end

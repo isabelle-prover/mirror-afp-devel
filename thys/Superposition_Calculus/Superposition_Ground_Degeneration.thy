@@ -20,9 +20,11 @@ begin
 
 named_notation term_subst: base_subst
 
-text \<open>The ground calculus has the same order and the same selection.\<close>
+text \<open>The ground calculus has the same selection, and its order, the restriction of the term order
+  to the ground terms, is the term order.\<close>
 
-sublocale ground: ground_superposition_calculus_select_by where less\<^sub>t = "(\<prec>\<^sub>t)"
+sublocale ground: ground_superposition_calculus_select_by where
+  less\<^sub>t = "inv_imagep (\<prec>\<^sub>t) id"
   using
     term.order.restriction.wfp term.order.restriction.totalp
     term.order.restriction.less_context_compatible term.order.restriction.subterm_property
@@ -82,8 +84,8 @@ proof (intro iffI, (elim conjE)?)
 
     then have "ground.eq_resolution D C"
       using eq_resolutionI(5-7)
-      unfolding t' \<mu> clause.subst_id_subst
-      by (rule ground.eq_resolutionI)
+      unfolding t' \<mu> clause.subst_id_subst inv_imagep_id
+      by (rule ground.eq_resolutionI[unfolded inv_imagep_id])
 
     then show ?thesis
       using eq_resolutionI(4)
@@ -98,6 +100,8 @@ next
   from ground show "eq_resolution (\<V>, D) (\<V>, C)"
   proof (cases rule: ground.eq_resolution.cases)
     case ground_eq_resolutionI: (eq_resolutionI L D' t)
+
+    note ground_eq_resolutionI = ground_eq_resolutionI[unfolded inv_imagep_id]
 
     show ?thesis
     proof (rule eq_resolutionI[where \<mu> = id_subst and t' = t and l = L and D' = D'])
@@ -156,9 +160,9 @@ proof (rule iffI)
       by simp_all
 
     have "t\<^sub>1' \<prec>\<^sub>t t\<^sub>1"
-      using eq_factoringI(4)
-      unfolding \<mu> term.subst_id_subst
-      by order
+      using eq_factoringI(4) term.order.not_less_eq[of t\<^sub>1' t\<^sub>1] term.all_ground
+      unfolding \<mu> term.subst_id_subst inv_imagep_id
+      by blast
 
     moreover have "C = add_mset (t\<^sub>1' !\<approx> t\<^sub>2') (add_mset (t\<^sub>1 \<approx> t\<^sub>2') D')"
       using eq_factoringI(9)
@@ -167,8 +171,8 @@ proof (rule iffI)
 
     ultimately have "ground.eq_factoring D C"
       using eq_factoringI(2, 3, 6-8)
-      unfolding t\<^sub>2 \<mu> literal.subst_id_subst clause.subst_id_subst
-      by (intro ground.eq_factoringI)
+      unfolding t\<^sub>2 \<mu> literal.subst_id_subst clause.subst_id_subst inv_imagep_id
+      by (intro ground.eq_factoringI[unfolded inv_imagep_id])
 
     then show ?thesis
       using eq_factoringI(5)
@@ -183,6 +187,8 @@ next
   from ground show "eq_factoring (\<V>, D) (\<V>, C)"
   proof (cases rule: ground.eq_factoring.cases)
     case ground_eq_factoringI: (eq_factoringI L\<^sub>1 t' t L\<^sub>2 D' t'')
+
+    note ground_eq_factoringI = ground_eq_factoringI[unfolded inv_imagep_id]
 
     show ?thesis
     proof (rule eq_factoringI[where \<mu> = id_subst and t\<^sub>1 = t and t\<^sub>2 = t and t\<^sub>1' = t' and
@@ -244,19 +250,19 @@ proof (rule iffI)
       by blast
 
     moreover have "D \<prec>\<^sub>c E"
-      using superpositionI(7)
-      unfolding clause.subst_ground
-      by order
+      using superpositionI(7) clause.order.not_less_eq[of D E] clause.all_ground
+      unfolding clause.subst_ground inv_imagep_id
+      by blast
 
     moreover have "t\<^sub>1' \<prec>\<^sub>t c\<^sub>1\<langle>t\<^sub>1\<rangle>"
-      using superpositionI(14)
-      unfolding term.subst_ground
-      by order
+      using superpositionI(14) term.order.not_less_eq[of t\<^sub>1' "c\<^sub>1\<langle>t\<^sub>1\<rangle>"] term.all_ground
+      unfolding term.subst_ground inv_imagep_id
+      by blast
 
     moreover have "t\<^sub>2' \<prec>\<^sub>t t\<^sub>1"
-      using superpositionI(15)
-      unfolding t\<^sub>2 term.subst_ground
-      by order
+      using superpositionI(15) term.order.not_less_eq[of t\<^sub>2' t\<^sub>1] term.all_ground
+      unfolding t\<^sub>2 term.subst_ground inv_imagep_id
+      by blast
 
     moreover have "C = add_mset (\<P> (Upair c\<^sub>1\<langle>t\<^sub>2'\<rangle> t\<^sub>1')) (E' + D')"
       using superpositionI(26)
@@ -266,8 +272,8 @@ proof (rule iffI)
     ultimately have "ground.superposition D E C"
       using superpositionI(1, 12, 13, 22-25)
       unfolding t\<^sub>2 clause.subst_ground
-      unfolding literal.subst_ground
-      by (intro ground.superpositionI)
+      unfolding literal.subst_ground inv_imagep_id
+      by (intro ground.superpositionI[unfolded inv_imagep_id])
 
     then show ?thesis
       using superpositionI(16, 17)
@@ -283,6 +289,8 @@ next
   from ground show "superposition (\<V>\<^sub>2, D) (\<V>\<^sub>1, E) (\<V>\<^sub>3, C)"
   proof (cases rule: ground.superposition.cases)
     case ground_superpositionI: (superpositionI \<P> L\<^sub>E L\<^sub>D u \<kappa> t t' E' D')
+
+    note ground_superpositionI = ground_superpositionI[unfolded inv_imagep_id]
 
     show ?thesis
     proof (rule superpositionI[where \<P> = \<P> and t\<^sub>1 = t and t\<^sub>2 = t and \<rho>\<^sub>1 = id_subst and

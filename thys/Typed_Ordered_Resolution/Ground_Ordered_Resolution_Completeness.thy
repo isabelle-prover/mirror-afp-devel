@@ -309,7 +309,8 @@ proof -
           by auto
 
         with Pos have "A\<^sub>L \<notin> insert A (interp N C)"
-          using L_in \<open>\<not> interp N C \<TTurnstile> C\<close> C_def
+          using L_in \<open>\<not> interp N C \<TTurnstile> C\<close> C_def term.order.less_irrefl
+            literal.order.less_irrefl
           by blast
 
         moreover have "A\<^sub>L \<notin> (\<Union>D' \<in> {D' \<in> N. C \<prec>\<^sub>c D' \<and> D' \<prec>\<^sub>c D}. production N D')"
@@ -336,7 +337,7 @@ proof -
           also have
             "\<dots> = (\<Union>D' \<in> {D' \<in> {y \<in> N. y \<prec>\<^sub>c C} \<union> {C} \<union> {y \<in> N. C \<prec>\<^sub>c y}.
               D' \<prec>\<^sub>c D}. production N D')"
-            using C_in clause.order.antisym_conv3
+            using C_in clause.order.less_linear
             by auto
 
           also have

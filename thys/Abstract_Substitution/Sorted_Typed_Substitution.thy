@@ -18,14 +18,6 @@ locale sorted_base_typed_substitution =
     welltyped :: "('v \<rightharpoonup> 'ty) \<Rightarrow> 'expr \<Rightarrow> 'ty \<Rightarrow> bool" (\<open>_ \<turnstile> _ : _\<close> [50, 0, 50] 50)
 
 
-subsection \<open>Updates\<close>
-
-locale sorted_typed_subst_update =
-  sorted_base_typed_substitution +
-  sorted_subst_update where base_sort = expr_sort and vars = all_vars +
-  typed_subst_update where vars = all_vars and is_valid_update = is_sorted_update
-
-
 subsection \<open>Renaming apart\<close>
 
 locale sorted_typed_renaming_apart =

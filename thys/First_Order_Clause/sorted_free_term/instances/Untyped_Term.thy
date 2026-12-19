@@ -1,7 +1,5 @@
 theory Untyped_Term
-  imports
-    Monomorphic_Nonground_Term
-    Abstract_Substitution.Single_Type_Substitution
+  imports Monomorphic_Nonground_Term
 begin
 
 text \<open>Untyped terms have a single type: every symbol takes it for all of its arguments and gives it

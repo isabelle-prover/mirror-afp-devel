@@ -309,6 +309,10 @@ locale stratified_free_term_typed_context_view =
   sorted_free_term_typed_context_view where
     map_node = map_node and var_sort = var_sort and
     id_subst = id_subst and node_shape = node_shape and plug = plug and to = to and
+    to_var = to_var +
+  stratified_free_term_context_view where
+    map_node = map_node and var_sort = var_sort and
+    id_subst = id_subst and node_shape = node_shape and plug = plug and to = to and
     to_var = to_var
   for
     map_node :: "'node \<Rightarrow> 'arrow \<Rightarrow> 'node" and
@@ -317,8 +321,7 @@ locale stratified_free_term_typed_context_view =
     node_shape :: "'node \<Rightarrow> 'shape" and
     plug :: "'frame \<Rightarrow> 'ts \<Rightarrow> 'node" and
     to :: "'ts \<Rightarrow> 't" and
-    to_var :: "'vs \<Rightarrow> 'v" +
-  assumes view_sort_maximal: "\<And>s. \<not> sort_less view_sort s"
+    to_var :: "'vs \<Rightarrow> 'v"
 begin
 
 sublocale_ext typed.view: view_independent_types where

@@ -3,7 +3,6 @@ theory Sorted_Free_Term_KBO
     Sorted_Free_Term_Order
     Abstract_Reduction_Order.Compatible_Preordering
     Knuth_Bendix_Order.Lexicographic_Extension
-    Monoid_Action.Multiset_Extra
 begin
 
 
@@ -1685,6 +1684,17 @@ begin
 sublocale sorted_free_term_general_kbo where
   less_eq_prec = prec.less_eq and scf = "\<lambda>_ _. Suc 0"
 proof unfold_locales
+  fix a b c
+
+  show "prec.less_eq a a"
+    by simp
+
+  show "prec.less_eq a b \<Longrightarrow> prec.less_eq b c \<Longrightarrow> prec.less_eq a c"
+    by order
+
+  show "a \<prec>\<^sub>p b \<longleftrightarrow> prec.less_eq a b \<and> \<not> prec.less_eq b a"
+    by (auto simp: prec.less_irrefl)
+next
   fix n s
   assume "length (node_args n) = 1" "shape_weight (node_shape n) = 0"
 
@@ -1905,7 +1915,6 @@ end
 
 locale sorted_free_term_grounded_total_kbo =
   sorted_free_term_context_view_grounding +
-  sorted_free_term_context_kbo +
   sorted_free_term_ground_total_kbo
 begin
 
@@ -1913,7 +1922,7 @@ sublocale sorted_free_term_grounded_general_kbo where
   less_eq_prec = prec.less_eq and scf = "\<lambda>_ _. Suc 0"
   by unfold_locales
 
-sublocale sorted_free_term_grounded_total_simplification_order where less = "(\<prec>\<^sub>k\<^sub>b\<^sub>o)"
+sublocale sorted_free_term_grounded_total_order where less = "(\<prec>\<^sub>k\<^sub>b\<^sub>o)"
   by unfold_locales
 
 end

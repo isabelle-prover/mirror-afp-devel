@@ -51,9 +51,9 @@ sublocale encoded_subst_lifting
   by unfold_locales
 
 abbreviation subst' where
-  "subst' \<equiv> functor'.encoded_map"
+  "subst' \<equiv> target.encoded_map"
 
-lemmas subst'_def = functor'.encoded_map_def
+lemmas subst'_def = target.encoded_map_def
 
 abbreviation subst_to where
   "subst_to \<equiv> encoded_map_to"

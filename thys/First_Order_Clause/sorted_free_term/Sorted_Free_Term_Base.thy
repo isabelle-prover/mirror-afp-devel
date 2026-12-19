@@ -3,7 +3,6 @@ theory Sorted_Free_Term_Base
     Sorted_Free_Term_Context_Critical_Pairs
     Sorted_Free_Term_KBO
     Sorted_Free_Term_Monomorphic_Type_System
-    Sorted_Free_Term_Generalization
 begin
 
 
@@ -37,15 +36,22 @@ locale sorted_free_term_base_total_kbo =
 
 text \<open>Typing by a \<open>\<Pi>\<close>-signature, of the terms, the view and the contexts. That the contexts of
   the view bind no type parameter (@{locale sorted_free_term_typed_context_view}) depends on the
-  frames of a node, so a node proves it.\<close>
+  frames of a node, so a node proves it. The signature of the typing is that of the \<open>\<Pi>\<close>-type
+  system, restricted to the entries that fit their shapes.\<close>
+
+locale_ext sorted_free_term_pi_typed_context_view =
+  sorted_free_term_pi_typed_update +
+  sorted_free_term_typed_context_view
+  via sorted_free_term_type_system
+
+text \<open>The base with this typing.\<close>
 
 locale sorted_free_term_base_pi_type_system =
   sorted_free_term_base +
-  sorted_free_term_pi_typed_update +
-  sorted_free_term_typed_context_view where sig = "pi_sig \<F> decl"
+  sorted_free_term_pi_typed_context_view
 begin
 
-sublocale sorted_free_term_typed_context_view_grounding where sig = "pi_sig \<F> decl"
+sublocale sorted_free_term_typed_context_view_grounding where sig = "shaped_sig (pi_sig \<F> decl)"
   by unfold_locales
 
 end
@@ -53,16 +59,17 @@ end
 text \<open>Typing by a \<open>\<Pi>\<close>-signature with infinitely many variables of each sort and types of
   smaller sorts than their terms: typed renaming apart and typed updates of the view.\<close>
 
-locale sorted_free_term_base_pi_typed_substitution =
+locale_ext sorted_free_term_base_pi_typed_substitution =
   sorted_free_term_base_pi_type_system +
   sorted_free_term_context_view_critical_pairs +
-  stratified_free_term_typed_context_view where sig = "pi_sig \<F> decl"
+  stratified_free_term_typed_context_view
+  via sorted_free_term_type_system
 begin
 
-sublocale sorted_free_term_typed_renaming_apart where sig = "pi_sig \<F> decl"
+sublocale sorted_free_term_typed_renaming_apart where sig = "shaped_sig (pi_sig \<F> decl)"
   by unfold_locales
 
-sublocale sorted_free_term_typed_view_update where sig = "pi_sig \<F> decl"
+sublocale sorted_free_term_typed_view_update where sig = "shaped_sig (pi_sig \<F> decl)"
   by unfold_locales
 
 end
@@ -71,7 +78,6 @@ text \<open>Monomorphic typing, of the terms, the view and the contexts.\<close>
 
 locale sorted_free_term_base_monomorphic_type_system =
   sorted_free_term_base +
-  sorted_free_term_monomorphic_typed_update +
   sorted_free_term_monomorphic_typed_context_view
 begin
 
@@ -90,11 +96,11 @@ locale sorted_free_term_base_monomorphic_typed_substitution =
 begin
 
 sublocale sorted_free_term_typed_renaming_apart where
-  type_sort = "\<lambda>_. None" and sig = "mono_sig \<F>"
+  type_sort = "\<lambda>_. None" and sig = "shaped_sig (mono_sig \<F>)"
   by unfold_locales
 
 sublocale sorted_free_term_typed_view_update where
-  type_sort = "\<lambda>_. None" and sig = "mono_sig \<F>"
+  type_sort = "\<lambda>_. None" and sig = "shaped_sig (mono_sig \<F>)"
   by unfold_locales
 
 end
@@ -146,13 +152,13 @@ text \<open>Monomorphic typing of terms without variables. Without variables, ev
 
 locale_ext sorted_free_ground_term_base_monomorphic_type_system =
   sorted_free_ground_term_base +
-  sorted_free_term_monomorphic_typed_update +
   sorted_free_term_monomorphic_typed_context_view
-  via
-    sorted_free_term_unification,
-    sorted_free_term_context_view,
-    sorted_free_term_update
+  via sorted_free_term_unification, sorted_free_term_context_view
 begin
+
+sublocale_ext sorted_free_term_pi_typed_update
+  via sorted_free_term_pi_type_system, sorted_free_term_update
+  by unfold_locales
 
 sublocale_ext witnessed_typed_substitution
   via typed_subst_update

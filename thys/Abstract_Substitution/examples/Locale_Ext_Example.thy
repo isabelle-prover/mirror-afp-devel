@@ -22,7 +22,10 @@ locale base_order = base +
 text \<open>Two copies of the base; the second one under the qualifier \<open>ground\<close>, with renamed
   parameters.\<close>
 
-locale two_bases = base + ground: base where op = gop and e = ge for gop ge
+locale two_bases =
+  base +
+  ground: base where op = gop and e = ge
+  for gop ge
 
 
 section \<open>Instance layer: constants are plugged in once\<close>
@@ -40,7 +43,7 @@ text \<open>Plain Isabelle would need \<open>where op = "(+)" and e = 0\<close> 
   take the parameters of \<open>base\<close> as \<open>nat_plus\<close> instantiates them.\<close>
 
 locale_ext nat_plus_comm =
-  nat_plus +
+  nat_two +
   base_comm via base
   (* report: base_comm: 2 inherited, 0 by name, 0 given *)
 
@@ -81,6 +84,20 @@ locale_ext nat_times_comm' =
   base_comm via ground: base \<mapsto> base
 
 
+locale base_comm2 = 
+  base +
+  ground: base where op = gop and e = ge +
+  ground: base_comm where op = gop and e = ge for gop ge +
+  assumes comm: "op x y = op y x"
+
+(* 
+TODO: Try this:
+locale_ext nat_times_comm2 =
+  nat_two +
+  base_comm2 via nat_two \<mapsto> base_comm2.ground and nat_two.ground \<mapsto> base_comm2 *)
+  
+
+
 subsection \<open>\<open>sublocale_ext\<close>\<close>
 
 text \<open>The anchors come from the locale we are in.\<close>
@@ -95,6 +112,59 @@ sublocale_ext base_comm
 end
 
 
+subsection \<open>Anchors for every type\<close>
+
+text \<open>No parameter of \<open>projection\<close> fixes the type of its instance of \<open>base\<close>, so the instance
+  holds for every type; its type variable keeps the name \<open>'v\<close> it is declared with.\<close>
+
+definition second :: "'a \<Rightarrow> 'a \<Rightarrow> 'a" where
+  "second x y = y"
+
+locale projection =
+  fixes point :: nat
+begin
+
+sublocale second: base "second :: 'v \<Rightarrow> 'v \<Rightarrow> 'v" undefined
+  by unfold_locales (simp add: second_def)
+
+end
+
+text \<open>A locale that fixes a type variable \<open>'v\<close>, also of a smaller sort, takes the instance at that
+  type: here both copies of the base are over \<open>'v :: order\<close>.\<close>
+
+locale projection_order =
+  projection +
+  ground: base where op = gop and e = ge
+  for gop :: "'v :: order \<Rightarrow> 'v \<Rightarrow> 'v" and ge
+begin
+
+sublocale_ext two_bases
+  via second: base \<mapsto> base, ground: base
+  by unfold_locales
+
+end
+
+
+subsection \<open>Anchors up to \<open>\<eta>\<close>\<close>
+
+text \<open>The locale package takes instances that differ by \<open>\<eta>\<close> as one, so two anchors may give a
+  parameter such terms: here \<open>op\<close> is \<open>gop\<close> from one anchor and its expansion from the other.\<close>
+
+locale base_comm_order = base_comm + base_order
+
+locale base_expanded =
+  base_comm where op = gop +
+  base_order where op = "\<lambda>x y. gop x y"
+  for gop :: "'a \<Rightarrow> 'a \<Rightarrow> 'a"
+begin
+
+sublocale_ext base_comm_order
+  via base_comm, base_order
+  by unfold_locales
+
+end
+
+
 subsection \<open>\<open>via registered\<close>\<close>
 
 text \<open>After an interpretation, anchors can come from the registrations. The qualifier
@@ -103,6 +173,7 @@ text \<open>After an interpretation, anchors can come from the registrations. Th
 interpretation plus: nat_plus
   by unfold_locales simp
 
+(* TODO: Make the path not relative  *)
 interpretation_ext plus: base_order where less = "(\<le>)"
   via base
   by unfold_locales
@@ -111,7 +182,7 @@ text \<open>With \<open>via registered\<close>, a locale or sublocale reads the 
   registrations under that import's qualifier.\<close>
 
 locale_ext plus_order =
-  plus: base_order via registered base
+  plus: base_order via registered base (* TODO: exhaustively *)
 
 text \<open>Outside a locale, \<open>via registered\<close> is also accepted as an explicit synonym.\<close>
 
@@ -208,8 +279,7 @@ interpretation_ext times_rw: base_double where extra = 1
     (simp add: base_double.double_def[OF base_double.intro[OF times_rw.base_axioms]]
       power2_eq_square)
 
-lemma "times_rw.double x = x\<^sup>2"
-  by simp
+lemma "times_rw.double x = x\<^sup>2" ..
 
 context nat_plus
 begin
@@ -233,8 +303,7 @@ sublocale_ext dbl_rw: base_double where extra = 2
     unfold_locales
     (simp add: base_double.double_def[OF base_double.intro[OF base_axioms]] mult_2)
 
-lemma "dbl_rw.double x = 2 * x"
-  by simp
+lemma "dbl_rw.double x = 2 * x" ..
 
 end
 

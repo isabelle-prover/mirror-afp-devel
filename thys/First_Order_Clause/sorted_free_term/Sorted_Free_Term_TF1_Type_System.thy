@@ -152,11 +152,14 @@ lemma decl_kinds_subst:
   by simp
 
 lemma welltyped_Node_Inr_tf1_iff:
-  "welltyped \<V> (Node n) (Inr b) \<longleftrightarrow>
-    (\<exists>ps As B \<sigma> ts. decl (node_shape n) = Some (ps, As, B) \<and>
-      node_args n = map (\<lambda>p. fst p \<cdot>v \<sigma>) ps @ ts \<and>
-      list_all (\<lambda>p. welltyped \<V> (fst p \<cdot>v \<sigma>) (snd p)) ps \<and>
-      list_all2 (\<lambda>t A. welltyped \<V> t (Inr (A \<cdot>t \<sigma>))) ts As \<and> b = B \<cdot>t \<sigma>)"
+  assumes vars_exist
+  shows
+    "welltyped \<V> (Node n) (Inr b) \<longleftrightarrow>
+      (\<exists>ps As B \<sigma> ts. decl (node_shape n) = Some (ps, As, B) \<and>
+        list_all (\<lambda>p. \<exists>s. type_sort s = Some (var_sort (fst p))) ps \<and>
+        node_args n = map (\<lambda>p. fst p \<cdot>v \<sigma>) ps @ ts \<and>
+        list_all (\<lambda>p. welltyped \<V> (fst p \<cdot>v \<sigma>) (snd p)) ps \<and>
+        list_all2 (\<lambda>t A. welltyped \<V> t (Inr (A \<cdot>t \<sigma>))) ts As \<and> b = B \<cdot>t \<sigma>)"
   (is "_ \<longleftrightarrow> ?tf1")
 proof
   assume "welltyped \<V> (Node n) (Inr b)"
@@ -168,12 +171,13 @@ proof
 
   then obtain ps As B \<sigma> where
     decl: "decl (node_shape n) = Some (ps, As, B)" and
+    binders: "list_all (\<lambda>p. \<exists>s. type_sort s = Some (var_sort (fst p))) ps" and
     \<sigma>: "list_all2 (\<lambda>x t. pred_option (\<lambda>y. y \<cdot>v \<sigma> = t) x)
       (map (Some \<circ> fst) ps @ replicate (length As) None) (node_args n)" and
     \<tau>s': "\<tau>s' = map (\<lambda>A. A \<cdot>\<tau> \<sigma>) (map snd ps @ map Inr As)" and
     b: "b = B \<cdot>t \<sigma>"
     unfolding declares_def
-    by (auto simp: mem_pi_sig_tf1_iff)
+    by (auto simp: mem_shaped_sig_iff mem_pi_sig_tf1_iff list_all_iff)
 
   obtain us ts where
     args_eq: "node_args n = us @ ts" and ts: "length ts = length As" and
@@ -204,6 +208,9 @@ proof
     show "decl (node_shape n) = Some (ps, As, B)"
       by (fact decl)
 
+    show "list_all (\<lambda>p. \<exists>s. type_sort s = Some (var_sort (fst p))) ps"
+      by (fact binders)
+
     show "node_args n = map (\<lambda>p. fst p \<cdot>v \<sigma>) ps @ ts"
       unfolding args_eq us_eq ..
 
@@ -223,54 +230,14 @@ next
 
   then obtain ps As B \<sigma> ts where
     decl: "decl (node_shape n) = Some (ps, As, B)" and
+    binders: "list_all (\<lambda>p. \<exists>s. type_sort s = Some (var_sort (fst p))) ps" and
     args_eq: "node_args n = map (\<lambda>p. fst p \<cdot>v \<sigma>) ps @ ts" and
     types: "list_all (\<lambda>p. welltyped \<V> (fst p \<cdot>v \<sigma>) (snd p)) ps" and
     args': "list_all2 (\<lambda>t A. welltyped \<V> t (Inr (A \<cdot>t \<sigma>))) ts As" and
     b: "b = B \<cdot>t \<sigma>"
     by blast
 
-  have "declares n (map snd ps @ map (\<lambda>A. Inr (A \<cdot>t \<sigma>)) As) (Inr b)"
-    unfolding declares_def
-  proof (intro exI conjI)
-
-    show
-      "(map (Some \<circ> fst) ps @ replicate (length As) None, map snd ps @ map Inr As, Inr B)
-        \<in> pi_sig \<F> (tf1_decl decl) (node_shape n)"
-      using decl
-      by (simp add: mem_pi_sig_tf1_iff)
-  next
-
-    show
-      "list_all2 (\<lambda>x t. pred_option (\<lambda>y. y \<cdot>v \<sigma> = t) x)
-        (map (Some \<circ> fst) ps @ replicate (length As) None) (node_args n)"
-      unfolding args_eq
-    proof (rule list_all2_appendI)
-
-      show
-        "list_all2 (\<lambda>x t. pred_option (\<lambda>y. y \<cdot>v \<sigma> = t) x) (map (Some \<circ> fst) ps)
-          (map (\<lambda>p. fst p \<cdot>v \<sigma>) ps)"
-
-        by (simp add: list_all2_conv_all_nth)
-    next
-
-      show "list_all2 (\<lambda>x t. pred_option (\<lambda>y. y \<cdot>v \<sigma> = t) x) (replicate (length As) None) ts"
-        using list_all2_lengthD[OF args']
-        by (simp add: list_all2_conv_all_nth)
-    qed
-  next
-
-    show
-      "map snd ps @ map (\<lambda>A. Inr (A \<cdot>t \<sigma>)) As =
-        map (\<lambda>A. A \<cdot>\<tau> \<sigma>) (map snd ps @ map Inr As)"
-      by (simp add: comp_def decl_kinds_subst[OF decl])
-  next
-
-    show "Inr b = Inr B \<cdot>\<tau> \<sigma>"
-      using b
-      by simp
-  qed
-
-  moreover have
+  have args:
     "list_all2 (welltyped \<V>) (node_args n) (map snd ps @ map (\<lambda>A. Inr (A \<cdot>t \<sigma>)) As)"
     unfolding args_eq
   proof (rule list_all2_appendI)
@@ -285,25 +252,72 @@ next
       by (simp add: list_all2_map2)
   qed
 
-  ultimately show "welltyped \<V> (Node n) (Inr b)"
+  have \<tau>s: "map snd ps @ map (\<lambda>A. Inr (A \<cdot>t \<sigma>)) As = map (\<lambda>A. A \<cdot>\<tau> \<sigma>) (map snd ps @ map Inr As)"
+    by (simp add: comp_def decl_kinds_subst[OF decl])
+
+  have \<sigma>:
+    "list_all2 (\<lambda>x t. pred_option (\<lambda>y. y \<cdot>v \<sigma> = t) x)
+      (map (Some \<circ> fst) ps @ replicate (length As) None) (node_args n)"
+    unfolding args_eq
+  proof (rule list_all2_appendI)
+
+    show
+      "list_all2 (\<lambda>x t. pred_option (\<lambda>y. y \<cdot>v \<sigma> = t) x) (map (Some \<circ> fst) ps)
+        (map (\<lambda>p. fst p \<cdot>v \<sigma>) ps)"
+      by (simp add: list_all2_conv_all_nth)
+  next
+
+    show "list_all2 (\<lambda>x t. pred_option (\<lambda>y. y \<cdot>v \<sigma> = t) x) (replicate (length As) None) ts"
+      using list_all2_lengthD[OF args']
+      by (simp add: list_all2_conv_all_nth)
+  qed
+
+  have "declares n (map snd ps @ map (\<lambda>A. Inr (A \<cdot>t \<sigma>)) As) (Inr b)"
+    unfolding declares_def
+  proof (intro exI conjI)
+
+    have "list_all2 fits (shape_sorts (node_shape n)) (map snd ps @ map Inr As)"
+      using args
+      unfolding \<tau>s
+      by (rule list_all2_fits_shape_sorts)
+
+    moreover have
+      "list_all2 (\<lambda>s x. pred_option (\<lambda>y. var_sort y = s) x) (shape_sorts (node_shape n))
+        (map (Some \<circ> fst) ps @ replicate (length As) None)"
+      using \<sigma>
+      by (rule list_all2_binder_shape_sorts[OF assms])
+
+    moreover have
+      "\<forall>y. Some y \<in> set (map (Some \<circ> fst) ps @ replicate (length As) None) \<longrightarrow>
+        (\<exists>s. type_sort s = Some (var_sort y))"
+      using binders
+      by (auto simp: list_all_iff)
+
+    ultimately show
+      "(map (Some \<circ> fst) ps @ replicate (length As) None, map snd ps @ map Inr As, Inr B)
+        \<in> shaped_sig (pi_sig \<F> (tf1_decl decl)) (node_shape n)"
+      using decl
+      by (simp add: mem_shaped_sig_iff mem_pi_sig_tf1_iff)
+
+    show
+      "list_all2 (\<lambda>x t. pred_option (\<lambda>y. y \<cdot>v \<sigma> = t) x)
+        (map (Some \<circ> fst) ps @ replicate (length As) None) (node_args n)"
+      by (fact \<sigma>)
+
+    show
+      "map snd ps @ map (\<lambda>A. Inr (A \<cdot>t \<sigma>)) As =
+        map (\<lambda>A. A \<cdot>\<tau> \<sigma>) (map snd ps @ map Inr As)"
+      by (fact \<tau>s)
+
+    show "Inr b = Inr B \<cdot>\<tau> \<sigma>"
+      using b
+      by simp
+  qed
+
+  with args show "welltyped \<V> (Node n) (Inr b)"
     unfolding welltyped_Node_iff
     by blast
 qed
-
-end
-
-locale sorted_free_term_tf1_typed_update =
-  sorted_free_term_tf1_type_system where
-    term_sort = term_sort and var_sort = var_sort and node_shape = node_shape +
-  sorted_free_term_update where term_sort = term_sort and var_sort = var_sort
-  for
-    term_sort :: "'t \<Rightarrow> 'sort" and
-    var_sort :: "'v \<Rightarrow> 'sort" and
-    node_shape :: "'node \<Rightarrow> 'shape"
-begin
-
-sublocale sorted_free_term_pi_typed_update where decl = "tf1_decl decl"
-  by unfold_locales
 
 end
 

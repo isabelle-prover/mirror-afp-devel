@@ -23,13 +23,9 @@ locale_ext pterm_superposition_clause =
     pterm.type: subst_eq \<mapsto> term.base.type: subst_eq
 
 locale_ext pterm_superposition_calculus =
-  superposition_calculus_select_by where
-    id_subst = "pterm.id :: ('tyf, 'tyv :: infinite, 'f, 'v :: infinite) psubst" and
-    context_subst = pterm.view_context.encoded_map and context_vars = pterm.view_context_all_vars
-  via registered
-    pterm.all_vars.view: based_subst_update_rewriting,
-    pterm.view: context_monoid_grounding,
-    pterm.type: subst_eq \<mapsto> term.base.type: subst_eq
+  pterm_superposition_clause +
+  superposition_calculus_select_by
+  via superposition_clause
 
 
 section \<open>Ground superposition on ground polymorphic terms\<close>

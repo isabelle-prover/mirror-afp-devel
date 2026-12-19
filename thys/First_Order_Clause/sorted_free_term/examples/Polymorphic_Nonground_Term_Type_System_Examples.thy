@@ -21,23 +21,20 @@ abbreviation int_type :: "(example_tycon, nat) term" (\<open>Int\<close>) where
   "Int \<equiv> Fun Int_tycon []"
 
 abbreviation list_type :: "(example_tycon, nat) term \<Rightarrow> (example_tycon, nat) term"
-  (\<open>List _\<close> [1000] 1000)
-where
+  (\<open>List _\<close> [1000] 1000) where
   "List \<tau> \<equiv> Fun List_tycon [\<tau>]"
 
 abbreviation int_zero :: "(example_tycon, nat, example_symbol, 'v) pterm" (\<open>zero\<close>) where
   "zero \<equiv> PFun Int_zero [] []"
 
 abbreviation list_nil ::
-  "(example_tycon, nat) term \<Rightarrow> (example_tycon, nat, example_symbol, 'v) pterm" (\<open>nil\<langle>_\<rangle>\<close>)
-where
+  "(example_tycon, nat) term \<Rightarrow> (example_tycon, nat, example_symbol, 'v) pterm" (\<open>nil\<langle>_\<rangle>\<close>) where
   "nil\<langle>\<tau>\<rangle> \<equiv> PFun List_nil [\<tau>] []"
 
 abbreviation list_cons ::
   "(example_tycon, nat) term \<Rightarrow> (example_tycon, nat, example_symbol, 'v) pterm \<Rightarrow>
     (example_tycon, nat, example_symbol, 'v) pterm \<Rightarrow> (example_tycon, nat, example_symbol, 'v) pterm"
-  (\<open>cons\<langle>_\<rangle>'(_,/ _')\<close>)
-where
+  (\<open>cons\<langle>_\<rangle>'(_,/ _')\<close>) where
   "cons\<langle>\<tau>\<rangle>(t, ts) \<equiv> PFun List_cons [\<tau>] [t, ts]"
 
 fun example_arity :: "example_tycon \<Rightarrow> nat" where
@@ -46,7 +43,7 @@ fun example_arity :: "example_tycon \<Rightarrow> nat" where
 
 fun example_decl ::
   "example_symbol \<Rightarrow> (nat list \<times> (example_tycon, nat) term list \<times> (example_tycon, nat) term) option"
-where
+  where
   "example_decl Int_zero = Some ([], [], Int)"
 | "example_decl List_nil = Some ([0], [], List (Var 0))"
 | "example_decl List_cons = Some ([0], [Var 0, List (Var 0)], List (Var 0))"
@@ -90,9 +87,8 @@ lemma "\<not> \<V> \<turnstile> cons\<langle>Int\<rangle>(nil\<langle>Int\<rangl
 
 section \<open>A Knuth--Bendix order for the example\<close>
 
-text \<open>The precedence compares the shapes by their ranks and then by their numbers of arguments: it
-  is the lexicographic extension of @{term "(<) :: nat \<Rightarrow> nat \<Rightarrow> bool"} along keys of the shapes,
-  which distinct shapes do not share.\<close>
+text \<open>The precedence compares the shapes by their ranks and then by their numbers of arguments,
+  along keys of the shapes as in \<open>Monomorphic_Nonground_Term_Examples\<close>.\<close>
 
 fun shape_key :: "example_tycon \<times> nat + example_symbol \<times> nat \<times> nat \<Rightarrow> nat \<times> nat \<times> nat" where
   "shape_key (Inl (Int_tycon, m)) = (0, m, 0)"
@@ -128,6 +124,15 @@ interpretation example: pterm_ground_total_kbo where
   less_prec = example_prec.lexicographic_extension and shape_weight = "const 1" and
   var_weight = 1
   by unfold_locales simp_all
+
+text \<open>A list is above its tail.\<close>
+
+lemma tail_less_cons: "example.pterm.view_less ts cons\<langle>\<tau>\<rangle>(t, ts)"
+  using
+    example.pterm.less_kbo_Node_if_less_eq_arg[where
+      n = "Inr (Term_Node List_cons [\<tau>] [t, ts])" and i = 2, OF example.pterm.kbo.refl]
+  unfolding example.pterm.view_less_def
+  by simp
 
 text \<open>With infinitely many variables, the terms of the example are renamed apart. This comes after
   the order, whose instances are more general in the type of the variables.\<close>

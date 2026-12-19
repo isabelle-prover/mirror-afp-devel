@@ -30,7 +30,12 @@ text \<open>\<open>locale_ext\<close>, \<open>sublocale_ext\<close> and \<open>i
   anchors, and a same-named fixed variable of the source context (enclosing locale parameters or
   \<open>context fixes\<close>; \<open>for\<close> variables require an explicit instantiation, as in \<open>locale\<close>). Imports
   under the same qualifier share anchored bindings by parameter name, while explicit instantiations
-  stay local to their own import.\<close>
+  stay local to their own import.
+
+  An instance of the enclosing locale that holds for every type, because no parameter of the locale
+  fixes its type, gives its terms at the type variable of the name the instance was declared with.
+  If the locale fixes a type variable of that name with a smaller sort, in a parameter or in
+  another instance, the instance is taken at that type variable.\<close>
 
 ML \<open>
 signature LOCALE_EXT =
@@ -82,19 +87,34 @@ fun qualifiers morph = maps (Long_Name.explode o #1) (Morphism.binding_prefix mo
 
 (*the instances reachable from (loc, morph) as (qualifiers, locale, terms): the walk of the
   roundup in locale.ML without activation and without mixins, which skips an instance that a
-  visited one subsumes*)
-fun instances thy deps (loc, morph) =
+  visited one subsumes. The walk enters only the locales that keep holds for*)
+fun instances' thy deps keep (loc, morph) =
   let
     fun add (name, m) (seen, acc) =
       let val ts = Locale.instance_of thy name m in
         if exists (fn us => Pattern.matchess thy (us, ts)) (Symtab.lookup_list seen name)
         then (seen, acc)
         else
-          fold (fn (dep, m') => add (dep, m' $> m)) (Symtab.lookup_list deps name)
+          fold (fn (dep, m') => keep dep ? add (dep, m' $> m)) (Symtab.lookup_list deps name)
             (Symtab.cons_list (name, ts) seen,
               (qualifiers m, name, ts) :: acc)
       end;
   in rev (#2 (add (loc, morph) (Symtab.empty, []))) end;
+
+fun instances thy deps = instances' thy deps (K true);
+
+(*the locales from which one of names is reachable. A walk that enters only these finds the
+  instances of the named locales that the full walk finds, in the same order: a locale it leaves
+  out reaches none of them, and an instance is only compared with those of its own locale*)
+fun reaching deps names =
+  let
+    val importing =
+      Symtab.fold (fn (name, ds) => fold (fn (dep, _) => Symtab.cons_list (dep, name)) ds) deps
+        Symtab.empty;
+    fun up name set =
+      if Symtab.defined set name then set
+      else fold up (Symtab.lookup_list importing name) (Symtab.insert_set name set);
+  in fold up names Symtab.empty end;
 
 
 (* anchors *)
@@ -107,9 +127,9 @@ type via = Position.T option * anchor list;
 
 val strip = Term.map_types (K dummyT);
 
-(*equal as instance terms: up to the types, which inference settles; terms that differ by eta
-  give different instances*)
-fun same_instance t u = Envir.beta_norm (strip t) aconv Envir.beta_norm (strip u);
+(*equal as instance terms: up to the types, which inference settles, and up to eta, as the
+  locale package compares instances*)
+fun same_instance t u = Envir.beta_eta_contract (strip t) aconv Envir.beta_eta_contract (strip u);
 val schematic = exists (Term.exists_subterm is_Var);
 (*a type constraint written in the term; parsing also adds constraints that only record positions*)
 fun constrained t =
@@ -250,10 +270,27 @@ fun merge_bindings ctxt bindings =
 
 (*the terms of the locale a sublocale is declared in keep their types, which the locale fixes; the
   schematic type variables of an instance for every type become the type variables of the same
-  names that the instance was declared with*)
-fun locale_types _ =
-  Term.map_types (Term.map_atyps
-    (fn TVar ((a, i), S) => TFree (if i = 0 then a else a ^ string_of_int i, S) | T => T));
+  names that the instance was declared with, of the sort that the locale gives the name, in the
+  terms of its instances or else in the context, if that sort is smaller: then the instance is
+  taken at the type variable of the locale*)
+fun locale_types ctxt insts =
+  let
+    val thy = Proof_Context.theory_of ctxt;
+    val fixed =
+      Symtab.build (insts |> fold (fn (_, _, ts) =>
+        (fold o Term.fold_types o Term.fold_atyps) (fn TFree v => Symtab.update v | _ => I) ts));
+    fun fixed_sort a =
+      (case Symtab.lookup fixed a of
+        NONE => Variable.def_sort ctxt (a, ~1)
+      | some => some);
+    fun sort_of a S =
+      (case fixed_sort a of
+        SOME S' => if Sign.subsort thy (S', S) then S' else S
+      | NONE => S);
+    fun free ((a, i), S) =
+      let val a' = if i = 0 then a else a ^ string_of_int i
+      in TFree (a', sort_of a' S) end;
+  in K (Term.map_types (Term.map_atyps (fn TVar v => free v | T => T))) end;
 
 (*the terms of registrations keep their types, with the schematic type variables as type
   inference parameters from offset on*)
@@ -278,10 +315,11 @@ fun import_types offset =
   expression with the type inference parameters from offset on*)
 type source = {lookup: string -> string list * string -> term list, export: int -> term -> term};
 
-(*the instances reachable from an instance of the context, the same for every import*)
+(*the instances reachable from an instance of the context, the same for every import; export may
+  depend on them*)
 fun context_source ctxt deps inst export : source =
   let val insts = instances (Proof_Context.theory_of ctxt) deps inst
-  in {lookup = K (the_instance ctxt "the context" insts), export = export} end;
+  in {lookup = K (the_instance ctxt "the context" insts), export = export insts} end;
 
 (*the registrations under the qualifier of each import*)
 fun registered_source ctxt fors anchors : source =
@@ -458,9 +496,11 @@ fun prepare_instances kind ctxt deps (source : source) base is_fixed strict anch
     (stated : stated list) =
   let
     val thy = Proof_Context.theory_of ctxt;
+    (*only the instances of the anchors' locales are looked up*)
+    val keep = Symtab.defined (reaching deps (map (#2 o #1) anchors));
     val walks =
       distinct (op =) (map #target stated)
-      |> map (fn target => (target, instances thy deps (target, Morphism.identity)));
+      |> map (fn target => (target, instances' thy deps keep (target, Morphism.identity)));
     fun walk target = the (AList.lookup (op =) walks target);
     val imports = map (prepare_import ctxt walk (#lookup source) anchors) stated;
     val _ = check_anchors_used kind ctxt anchors imports;
@@ -669,7 +709,7 @@ fun prepare_expression kind (via as (registered, raw_anchors)) (raw_insts, raw_f
     val stated = map (check_import ctxt) raw_insts;
     val source =
       (case (Named_Target.locale_of lthy, registered) of
-        (SOME loc, NONE) => context_source ctxt deps (loc, Morphism.identity) locale_types
+        (SOME loc, NONE) => context_source ctxt deps (loc, Morphism.identity) (locale_types ctxt)
       | _ => registered_source ctxt fors anchors);
     val (messages, entries) =
       split_list
@@ -775,7 +815,7 @@ fun locale_ext_cmd binding raw_includes (raw_insts, raw_fixes) (via as (register
       if is_some registered then ([], registered_source ctxt fors anchors, [], stated)
       else
         let val (import, inst, fixed, rest) = first_import_context read_ctxt fors stated
-        in ([made_entry import], context_source ctxt deps inst import_types, fixed, rest) end;
+        in ([made_entry import], context_source ctxt deps inst (K import_types), fixed, rest) end;
     val is_fixed = member (op =) fixed;
     val (messages, entries) =
       split_list (prepare_instances "locale_ext" read_ctxt deps source

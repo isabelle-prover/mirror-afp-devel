@@ -129,8 +129,8 @@ global_interpretation endomap_pair: right_monoid_action_prod "(\<circ>>)" id "(\
   by unfold_locales auto
 
 lemma endomap_pair_apply [simp]:
-  "endomap_pair.apply (Inl a) \<phi> = Inl (fst \<phi> a)"
-  "endomap_pair.apply (Inr b) \<phi> = Inr (snd \<phi> b)"
+  "endomap_pair.apply (Inl a) f = Inl (fst f a)"
+  "endomap_pair.apply (Inr b) f = Inr (snd f b)"
   by (simp_all add: endomap_pair.apply_def endomap_pair.arrow_def)
 
 end

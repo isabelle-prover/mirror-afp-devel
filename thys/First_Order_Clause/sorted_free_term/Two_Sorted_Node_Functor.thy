@@ -376,4 +376,97 @@ qed
 
 end
 
+
+subsection \<open>Homomorphisms of rigid node functors of two sorts\<close>
+
+text \<open>A homomorphism of rigid node functors of two sorts is a homomorphism of the nodes of the
+  first sort and one of the nodes of the second sort, whose arguments are mapped by the sum of the
+  maps of both sorts. The sum of the two is a homomorphism of the nodes of the sum.\<close>
+
+locale two_sorted_rigid_node_functor_homomorphism =
+  two_sorted_rigid_node_functor where
+    left_node_to_set = left_node_to_set and left_map_node = left_map_node and
+    right_bimap = right_bimap and right_first_to_set = right_first_to_set and
+    right_second_to_set = right_second_to_set and left_node_shape = left_node_shape and
+    left_node_args = left_node_args and right_node_shape = right_node_shape and
+    right_node_args = right_node_args and first = first and second = second +
+  target: two_sorted_rigid_node_functor where
+    left_node_to_set = left_node_to_set' and left_map_node = left_map_node' and
+    right_bimap = right_bimap' and right_first_to_set = right_first_to_set' and
+    right_second_to_set = right_second_to_set' and left_node_shape = left_node_shape' and
+    left_node_args = left_node_args' and right_node_shape = right_node_shape' and
+    right_node_args = right_node_args' and first = first and second = second +
+  first_node: rigid_node_functor_homomorphism where
+    node_to_set = left_node_to_set and map_node = left_map_node and
+    node_shape = left_node_shape and node_args = left_node_args and term_sort = "const ()" and
+    node_sort = "const ()" and apply_arrow = fun_apply and id_arrow = id and
+    comp_arrow = "(\<circ>>)" and node_to_set' = left_node_to_set' and map_node' = left_map_node' and
+    node_shape' = left_node_shape' and node_args' = left_node_args' and
+    term_sort' = "const ()" and node_sort' = "const ()" and apply_arrow' = fun_apply and
+    id_arrow' = id and comp_arrow' = "(\<circ>>)" and embed = left_embed and
+    node_embed = left_node_embed and shape_embed = left_shape_embed +
+  second_node: rigid_node_functor_homomorphism where
+    node_to_set = second_node.to_set and map_node = second_node.map and
+    node_shape = right_node_shape and node_args = right_node_args and term_sort = sort and
+    node_sort = "const second" and apply_arrow = endomap_pair.apply and
+    id_arrow = endomap_pair.id and comp_arrow = endomap_pair.comp and
+    node_to_set' = target.second_node.to_set and map_node' = target.second_node.map and
+    node_shape' = right_node_shape' and node_args' = right_node_args' and term_sort' = sort and
+    node_sort' = "const second" and apply_arrow' = endomap_pair.apply and
+    id_arrow' = endomap_pair.id and comp_arrow' = endomap_pair.comp and
+    embed = "map_sum left_embed right_embed" and node_embed = right_node_embed and
+    shape_embed = right_shape_embed
+  for
+    first second :: 'sort and
+    left_node_to_set :: "'ln \<Rightarrow> 'a set" and
+    left_map_node :: "'ln \<Rightarrow> ('a \<Rightarrow> 'a) \<Rightarrow> 'ln" and
+    right_bimap :: "('a \<Rightarrow> 'a) \<Rightarrow> ('b \<Rightarrow> 'b) \<Rightarrow> 'rn \<Rightarrow> 'rn" and
+    right_first_to_set :: "'rn \<Rightarrow> 'a set" and
+    right_second_to_set :: "'rn \<Rightarrow> 'b set" and
+    left_node_shape :: "'ln \<Rightarrow> 'ls" and
+    left_node_args :: "'ln \<Rightarrow> 'a list" and
+    right_node_shape :: "'rn \<Rightarrow> 'rs" and
+    right_node_args :: "'rn \<Rightarrow> ('a + 'b) list" and
+    left_node_to_set' :: "'ln' \<Rightarrow> 'a' set" and
+    left_map_node' :: "'ln' \<Rightarrow> ('a' \<Rightarrow> 'a') \<Rightarrow> 'ln'" and
+    right_bimap' :: "('a' \<Rightarrow> 'a') \<Rightarrow> ('b' \<Rightarrow> 'b') \<Rightarrow> 'rn' \<Rightarrow> 'rn'" and
+    right_first_to_set' :: "'rn' \<Rightarrow> 'a' set" and
+    right_second_to_set' :: "'rn' \<Rightarrow> 'b' set" and
+    left_node_shape' :: "'ln' \<Rightarrow> 'ls'" and
+    left_node_args' :: "'ln' \<Rightarrow> 'a' list" and
+    right_node_shape' :: "'rn' \<Rightarrow> 'rs'" and
+    right_node_args' :: "'rn' \<Rightarrow> ('a' + 'b') list" and
+    left_embed :: "'a \<Rightarrow> 'a'" and
+    right_embed :: "'b \<Rightarrow> 'b'" and
+    left_node_embed :: "'ln \<Rightarrow> 'ln'" and
+    right_node_embed :: "'rn \<Rightarrow> 'rn'" and
+    left_shape_embed :: "'ls \<Rightarrow> 'ls'" and
+    right_shape_embed :: "'rs \<Rightarrow> 'rs'"
+begin
+
+sublocale_ext rigid_node_functor_homomorphism where
+  embed = "map_sum left_embed right_embed" and
+  node_embed = "map_sum left_node_embed right_node_embed" and
+  shape_embed = "map_sum left_shape_embed right_shape_embed"
+  via rigid_node_functor, target: rigid_node_functor
+proof unfold_locales
+  fix n :: "'ln + 'rn"
+
+  show
+    "target.node_shape (map_sum left_node_embed right_node_embed n) =
+      map_sum left_shape_embed right_shape_embed (node_shape n)"
+    by (cases n) (simp_all add: first_node.node_shape_node_embed second_node.node_shape_node_embed)
+
+  show
+    "target.node_args (map_sum left_node_embed right_node_embed n) =
+      List.map (map_sum left_embed right_embed) (node_args n)"
+    by (cases n) (simp_all add: first_node.node_args_node_embed second_node.node_args_node_embed)
+
+  show "inj (map_sum left_shape_embed right_shape_embed)"
+    using first_node.shape_embed.inj second_node.shape_embed.inj
+    by (simp add: sum.inj_map)
+qed
+
+end
+
 end

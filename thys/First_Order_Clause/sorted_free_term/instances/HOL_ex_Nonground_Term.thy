@@ -101,6 +101,13 @@ interpretation_ext trm: sorted_free_term_context_view_critical_pairs where
     sorted_free_term_unification
   by unfold_locales (auto simp: infinite_UNIV)
 
+text \<open>The binary trees have variables (\<^locale>\<open>sorted_free_term_view_var\<close>).\<close>
+
+interpretation_ext trm: sorted_free_term_view_var where
+  return = "Var :: 'v :: infinite \<Rightarrow> 'v trm"
+  via sorted_free_term_view
+  by unfold_locales (rule has_vars_trm_out)
+
 text \<open>The Knuth--Bendix order of the binary trees, with its weights and precedence as parameters.\<close>
 
 locale_ext trm_ground_total_kbo =

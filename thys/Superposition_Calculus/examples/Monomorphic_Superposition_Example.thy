@@ -3,6 +3,7 @@ theory Monomorphic_Superposition_Example
     Superposition_Calculus_Instances.Monomorphic_Superposition
     Sorted_Free_Term_Examples.Monomorphic_Nonground_Term_Examples
     First_Order_Clause.Selection_Function_Select_Max
+    Fresh_Identifiers.Fresh_Nat
 begin
 
 
@@ -34,8 +35,15 @@ text \<open>The calculus of the instance is sound and refutationally complete, s
 
 thm example.sound example.statically_complete example.dynamically_complete
 
+text \<open>The examples of simplification and of models interpret the calculus again, with the same
+  parameters. A sublocale reaches only the interpretations made in theories that import it, so the
+  simplification rules and the models of the calculus reach only an interpretation made where they
+  are loaded.\<close>
+
 text \<open>The ground calculus, with the Knuth--Bendix order of the example on the ground terms. It
-  takes only a term order and a selection function.\<close>
+  takes only a term order and a selection function. Its goals follow from the calculus above,
+  which holds for every type of variables with infinitely many elements; the natural numbers are
+  one (\<open>Fresh_Nat\<close>).\<close>
 
 interpretation ground_example: gterm_ground_superposition_calculus where
   less\<^sub>t = example.gterm.view_less and select_by = select_max

@@ -14,8 +14,7 @@ text \<open>Simple types: a constant has the type that a typing of the constants
 
 datatype simple_type = Base | Arrow simple_type simple_type (infixr \<open>\<rightarrow>\<close> 55)
 
-fun simple_sig :: "('v \<Rightarrow> simple_type) \<Rightarrow> 'v + unit \<Rightarrow> simple_type list \<Rightarrow> simple_type option"
-where
+fun simple_sig :: "('v \<Rightarrow> simple_type) \<Rightarrow> 'v + unit \<Rightarrow> simple_type list \<Rightarrow> simple_type option" where
   "simple_sig type_of_const (Inl c) [] = Some (type_of_const c)"
 | "simple_sig type_of_const (Inr ()) [\<alpha> \<rightarrow> \<beta>, \<alpha>'] = (if \<alpha> = \<alpha>' then Some \<beta> else None)"
 | "simple_sig type_of_const _ _ = None"
@@ -55,14 +54,8 @@ lemma "\<not> \<V> \<turnstile> zero \<bullet> zero : \<tau>"
 
 section \<open>A Knuth--Bendix order for the example\<close>
 
-text \<open>With infinitely many variables, the binary trees of the example are renamed apart.\<close>
-
-interpretation example: trm_monomorphic_infinite_type_system where
-  \<F> = "simple_sig from_nat" .
-
-text \<open>The precedence puts the constants below the application and compares them by their numbers:
-  it is the lexicographic extension of @{term "(<) :: nat \<Rightarrow> nat \<Rightarrow> bool"} along keys of the shapes,
-  which distinct shapes do not share.\<close>
+text \<open>The precedence puts the constants below the application and compares them by their numbers,
+  along keys of the shapes as in \<open>Monomorphic_Nonground_Term_Examples\<close>.\<close>
 
 fun shape_key :: "nat + unit \<Rightarrow> nat \<times> nat" where
   "shape_key (Inl c) = (0, c)"

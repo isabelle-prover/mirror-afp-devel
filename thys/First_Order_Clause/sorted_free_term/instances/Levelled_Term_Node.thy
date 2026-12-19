@@ -73,8 +73,7 @@ lemma level_largs_nth:
   using assms
   by (cases n) (simp add: level_def)
 
-text \<open>The nodes with their frames are a framed node functor, natural over the maps of the
-  arguments.\<close>
+text \<open>The nodes with their frames are a framed node functor, as in \<open>Term_Node\<close>.\<close>
 
 interpretation lterm_node_functor: natural_framed_node_functor where
   apply_arrow = lapply_arrow and id_arrow = lid_arrow and comp_arrow = lcomp_arrow and
@@ -541,10 +540,8 @@ end
 
 section \<open>The terms of the levelled term nodes\<close>
 
-text \<open>The base of the levelled terms, with the terms of level @{text l} as the view. A term type
-  supplies its structure, substitutions, updates and unifiers, the grounding of its nodes, and the
-  ground contexts of its ground terms; the locale proves the grounding of the frames and of the
-  contexts. A term type interprets it for every level.\<close>
+text \<open>The base of the levelled terms, as in \<open>Term_Node\<close>, with the terms of level @{text l} as the
+  view. A term type interprets it for every level.\<close>
 
 locale lterm_base =
   lterm_context_view where LFun = LFun and l = l +
@@ -577,6 +574,55 @@ locale lterm_base =
     l :: nat
 begin
 
+text \<open>A shape fixes the levels of the arguments of its nodes by their offsets, and arguments of
+  these levels make a node of the shape.\<close>
+
+sublocale_ext constructible_node_functor where shape_sorts = "\<lambda>(k, _, ds). map ((+) k) ds"
+  via rigid_node_functor
+proof unfold_locales
+  fix n :: "('f, 'u) lterm_node"
+
+  obtain k g as where n: "n = LNode k g as"
+    by (cases n)
+
+  show "map level (largs n) = (\<lambda>(k, _, ds). map ((+) k) ds) (lshape n)"
+    unfolding n
+    by (simp add: level_def)
+next
+  fix sh :: "nat \<times> 'f \<times> nat list" and ts :: "(nat \<times> 'u) list"
+  assume ts: "map level ts = (\<lambda>(k, _, ds). map ((+) k) ds) sh"
+
+  obtain k g ds where sh: "sh = (k, g, ds)"
+    by (cases sh)
+
+  have levels: "map fst ts = map ((+) k) ds"
+    using ts
+    unfolding sh
+    by (simp add: level_def[abs_def])
+
+  have "length ds = length ts"
+    using levels
+    by (auto dest: arg_cong[where f = length])
+
+  then have "lshape (LNode k g (zip ds (map snd ts))) = sh"
+    unfolding sh
+    by simp
+
+  moreover have "map (apfst ((+) k)) (zip ds (map snd ts)) = zip (map fst ts) (map snd ts)"
+    unfolding levels
+    by (auto simp: zip_map1)
+
+  then have "largs (LNode k g (zip ds (map snd ts))) = ts"
+    by (simp add: zip_map_fst_snd)
+
+  ultimately have
+    "lshape (LNode k g (zip ds (map snd ts))) = sh \<and> largs (LNode k g (zip ds (map snd ts))) = ts"
+    by blast
+
+  then show "\<exists>n. lshape n = sh \<and> largs n = ts"
+    by blast
+qed
+
 sublocale_ext sorted_free_term_context_grounding
   via sorted_free_term_context_substitution, plug_grounding, frame: view, view
   by unfold_locales
@@ -595,8 +641,21 @@ sublocale_ext sorted_free_term_base where
 
 end
 
-text \<open>The base of the ground levelled terms: their substitutions, updates and unifiers do nothing,
-  and the terms are their own grounding.\<close>
+text \<open>The base of the terms of level @{text 0}. In the order @{text "(>)"} the level is the maximal
+  sort, so a variable of level @{text 0} occurs only in terms of level @{text 0}. The greater
+  levels are not maximal: their variables also occur in the terms of the levels below.\<close>
+
+locale lterm_maximal_base =
+  lterm_base where l = 0
+begin
+
+sublocale_ext stratified_free_term_context_view
+  via sorted_free_term_context_view, stratified_free_term_context
+  by unfold_locales simp
+
+end
+
+text \<open>The base of the ground levelled terms, as for the ground terms in \<open>Term_Node\<close>.\<close>
 
 locale_ext lterm_ground_base =
   sorted_free_ground_term where
@@ -619,8 +678,8 @@ end
 
 section \<open>Extensions of the base\<close>
 
-text \<open>The typed extensions of the base from \<^theory>\<open>Sorted_Free_Term.Sorted_Free_Term_Base\<close>. They prove
-  that contexts bind no type parameter, as the arguments of level \<open>l\<close> bind nothing.\<close>
+text \<open>The typed extensions of the base, as in \<open>Polymorphic_Term_Node\<close>. Contexts bind no type
+  parameter, as the arguments of level \<open>l\<close> bind nothing.\<close>
 
 text \<open>The typed contexts of the terms of level \<open>l\<close>, for a \<open>\<Pi>\<close>-signature: the arguments of level
   \<open>l\<close> bind no type parameters, so replacing a subterm by one of the same type keeps the type of
@@ -635,10 +694,9 @@ locale_ext lterm_typed =
   lterm_base where LFun = LFun +
   sorted_free_term_pi_typed_update
   for LFun :: "'f \<Rightarrow> (nat \<times> 'u) list \<Rightarrow> 'u"
-  via sorted_free_term_unification +
-  assumes decl_level_args_unbound:
-    "\<And>k f ds as B i. decl (k, f, ds) = Some (as, B) \<Longrightarrow> i < length ds \<Longrightarrow> i < length as \<Longrightarrow>
-      ds ! i = 0 \<Longrightarrow> fst (as ! i) = None"
+  via rigid_sorted_free_term, shaped_node_functor +
+  assumes decl_binder_levels:
+    "\<And>k f ds as B y A. decl (k, f, ds) = Some (as, B) \<Longrightarrow> (Some y, A) \<in> set as \<Longrightarrow> level y \<noteq> k"
 begin
 
 sublocale_ext sorted_free_term_typed_context
@@ -646,7 +704,7 @@ sublocale_ext sorted_free_term_typed_context
   by unfold_locales
 
 sublocale_ext sorted_free_term_base_pi_type_system
-  via sorted_free_term_base
+  via sorted_free_term_base, shaped_node_functor
 proof unfold_locales
   fix c and frame :: "('f, 'u) lterm_frame"
   assume "frame \<in> set (lterm_frames_of_lctxt l c)"
@@ -661,11 +719,20 @@ proof unfold_locales
     fix t xs As B
     assume
       "level t = lhole_level (LFrame l g ls 0 rs)" and
-      sig: "(xs, As, B) \<in> pi_sig \<F> decl (lshape (lplug (LFrame l g ls 0 rs) t))" and
+      sig: "(xs, As, B) \<in> shaped_sig (pi_sig \<F> decl) (lshape (lplug (LFrame l g ls 0 rs) t))" and
       i: "lframe_index (LFrame l g ls 0 rs) < length xs"
 
+    from sig have
+      "list_all2 (\<lambda>s x. pred_option (\<lambda>y. level y = s) x) (map ((+) l) (map fst ls @ 0 # map fst rs))
+        xs"
+      by (simp add: mem_shaped_sig_iff)
+
+    then have level: "pred_option (\<lambda>y. level y = l) (xs ! length ls)"
+      using i
+      by (auto simp: nth_append dest: list_all2_nthD2)
+
     from sig have "(xs, As, B) \<in> pi_sig \<F> decl (l, g, map fst ls @ 0 # map fst rs)"
-      by simp
+      by (simp add: mem_shaped_sig_iff)
 
     then show "xs ! lframe_index (LFrame l g ls 0 rs) = None"
     proof (cases rule: pi_sig_cases)
@@ -681,9 +748,30 @@ proof unfold_locales
         using i decl(2)
         by simp
 
-      then have "fst (as ! length ls) = None"
-        using decl_level_args_unbound[OF decl(1), of "length ls"]
-        by (simp add: nth_append)
+      have "fst (as ! length ls) = None"
+      proof (rule ccontr)
+        assume "fst (as ! length ls) \<noteq> None"
+
+        then obtain y where y: "fst (as ! length ls) = Some y"
+          by blast
+
+        then have "as ! length ls = (Some y, snd (as ! length ls))"
+          by (simp add: prod_eq_iff)
+
+        then have "(Some y, snd (as ! length ls)) \<in> set as"
+          using nth_mem[OF \<open>length ls < length as\<close>]
+          by simp
+
+        then have "level y \<noteq> l"
+          by (rule decl_binder_levels[OF decl(1)])
+
+        moreover have "level y = l"
+          using level y decl(2) \<open>length ls < length as\<close>
+          by (simp add: option.pred_set)
+
+        ultimately show False
+          by blast
+      qed
 
       then show ?thesis
         using decl(2) \<open>length ls < length as\<close>
@@ -701,6 +789,7 @@ text \<open>The typed substitutions of the terms: typed updates, renaming apart 
 
 locale_ext lterm_typed_substitution =
   lterm_typed where l = 0 and type_sort = lterm_type_sort +
+  lterm_maximal_base +
   sorted_free_term_context_view_critical_pairs
   via sorted_free_term_context_view_substitution
 begin

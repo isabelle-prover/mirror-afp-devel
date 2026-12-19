@@ -1,5 +1,7 @@
 theory Monoid_Action
-  imports Monoid_Action_Notation
+  imports
+    Monoid_Action_Notation
+    Monoid_Homomorphism
 begin
 
 text \<open>Functions act on their arguments by application and compose from left to right, and a map
@@ -16,7 +18,7 @@ abbreviation (input) fun_map where
   "\<And>map. fun_map map b f \<equiv> map f b"
 
 
-section \<open>General Results on Groups\<close>
+section \<open>General Results on Monoids\<close>
 
 lemma (in monoid) right_inverse_idem:
   fixes inv
@@ -158,9 +160,15 @@ locale faithful_right_action =
 sublocale faithful_right_action \<subseteq> right_monoid_action
   by unfold_locales (auto intro!: action_faithful simp: action_compatibility)
 
-locale conditional_right_monoid_action_conversion =
+text \<open>A morphism of right monoid actions maps the elements of one action to those of another one,
+  along arrows \<open>t\<close> of its own: composing an arrow with an element of either monoid gives an arrow
+  again, and the image of an element along it is the same as along the original arrow after acting
+  on the element or on its image. It goes one way; a conversion is a morphism each way. The
+  conditional form only speaks of the convertible elements.\<close>
+
+locale conditional_right_monoid_action_morphism =
   right_monoid_action comp id "apply" +
-  monoid_action': right_monoid_action comp' id' apply'
+  target: right_monoid_action comp' id' apply'
   for
     comp :: "'f \<Rightarrow> 'f \<Rightarrow> 'f" and
     id :: 'f and
@@ -170,27 +178,49 @@ locale conditional_right_monoid_action_conversion =
     apply' :: "'b \<Rightarrow> 'g \<Rightarrow> 'b" +
   fixes
     apply_to :: "'a \<Rightarrow> 'to \<Rightarrow> 'b" and
-    apply_from :: "'b \<Rightarrow> 'from \<Rightarrow> 'a" and
-    comp_to_from :: "'to \<Rightarrow> 'from \<Rightarrow> 'f" and
-    comp_from_to :: "'from \<Rightarrow> 'to \<Rightarrow> 'g" and
     comp_a_to :: "'f \<Rightarrow> 'to \<Rightarrow> 'to" and
     comp_to_b :: "'to \<Rightarrow> 'g \<Rightarrow> 'to" and
-    comp_b_from :: "'g \<Rightarrow> 'from \<Rightarrow> 'from" and
-    comp_from_a :: "'from \<Rightarrow> 'f \<Rightarrow> 'from" and
     is_convertible :: "'a \<Rightarrow> bool"
+  assumes
+    apply_comp_a_to_if:
+      "\<And>x e t. is_convertible x \<Longrightarrow> apply_to x (comp_a_to e t) = apply_to (apply x e) t" and
+    apply_comp_to_b_if:
+      "\<And>x t e. is_convertible x \<Longrightarrow> apply_to x (comp_to_b t e) = apply' (apply_to x t) e"
+
+text \<open>A conversion is a morphism each way, with the two round trips.\<close>
+
+locale conditional_right_monoid_action_conversion =
+  conditional_right_monoid_action_morphism where
+    comp = comp and id = id and "apply" = "apply" and comp' = comp' and id' = id' and
+    apply' = apply' +
+  "from": conditional_right_monoid_action_morphism where
+    comp = comp' and id = id' and "apply" = apply' and comp' = comp and id' = id and
+    apply' = "apply" and apply_to = apply_from and comp_a_to = comp_b_from and
+    comp_to_b = comp_from_a and is_convertible = "\<lambda>_. True"
+  for
+    comp :: "'f \<Rightarrow> 'f \<Rightarrow> 'f" and
+    id :: 'f and
+    "apply" :: "'a \<Rightarrow> 'f \<Rightarrow> 'a" and
+    comp' :: "'g \<Rightarrow> 'g \<Rightarrow> 'g" and
+    id' :: 'g and
+    apply' :: "'b \<Rightarrow> 'g \<Rightarrow> 'b" and
+    apply_from :: "'b \<Rightarrow> 'from \<Rightarrow> 'a" and
+    comp_b_from :: "'g \<Rightarrow> 'from \<Rightarrow> 'from" and
+    comp_from_a :: "'from \<Rightarrow> 'f \<Rightarrow> 'from" +
+  fixes
+    comp_to_from :: "'to \<Rightarrow> 'from \<Rightarrow> 'f" and
+    comp_from_to :: "'from \<Rightarrow> 'to \<Rightarrow> 'g"
   assumes
     apply_comp_to_from_if:
       "\<And>x t f. is_convertible x \<Longrightarrow> apply x (comp_to_from t f) = apply_from (apply_to x t) f" and
     apply_comp_from_to:
-      "\<And>y f t. apply' y (comp_from_to f t) = apply_to (apply_from y f) t" and
-    apply_comp_a_to_if:
-      "\<And>x e t. is_convertible x \<Longrightarrow> apply_to x (comp_a_to e t) = apply_to (apply x e) t" and
-    apply_comp_to_b_if:
-      "\<And>x t e. is_convertible x \<Longrightarrow> apply_to x (comp_to_b t e) = apply' (apply_to x t) e" and
-    apply_comp_b_from:
-      "\<And>y e f. apply_from y (comp_b_from e f) = apply_from (apply' y e) f" and
-    apply_comp_from_a:
-      "\<And>y f e. apply_from y (comp_from_a f e) = apply (apply_from y f) e"
+      "\<And>y f t. apply' y (comp_from_to f t) = apply_to (apply_from y f) t"
+begin
+
+lemmas apply_comp_b_from = from.apply_comp_a_to_if[OF TrueI]
+lemmas apply_comp_from_a = from.apply_comp_to_b_if[OF TrueI]
+
+end
 
 locale right_monoid_action_conversion =
   conditional_right_monoid_action_conversion where is_convertible = "\<lambda>_. True"
@@ -210,10 +240,50 @@ lemmas conversion_laws =
 end
 
 
-section \<open>Group Action\<close>
+subsection \<open>Monoid action homomorphisms\<close>
 
-locale left_group_action = group + left_monoid_action
+locale left_action_homomorphism =
+  fixes
+    action :: "'m \<Rightarrow> 'x \<Rightarrow> 'x" and
+    action' :: "'n \<Rightarrow> 'y \<Rightarrow> 'y" and
+    embed :: "'x \<Rightarrow> 'y" and
+    monoid_embed :: "'m \<Rightarrow> 'n"
+  assumes embed_action: "\<And>a x. embed (action a x) = action' (monoid_embed a) (embed x)"
 
-locale right_group_action = group + right_monoid_action
+locale left_monoid_action_homomorphism =
+  monoid_homomorphism +
+  left_action_homomorphism
+
+text \<open>The laws of a monoid action are reflected along injective maps: if the target of such a
+  homomorphism is a monoid action, then so is its source.\<close>
+
+locale left_monoid_action_embedding =
+  left_monoid_action_homomorphism +
+  monoid_embedding +
+  target: left_monoid_action comp' neutral' action' +
+  embed: injection where f = embed
+begin
+
+sublocale source: left_monoid_action comp neutral action
+  by
+    unfold_locales
+    (auto intro!: injD[OF inj] simp: monoid_embed_comp target.assoc monoid_embed_neutral
+      embed_action injD[OF embed.inj] target.action_compatibility)
+
+end
+
+locale right_action_homomorphism =
+  fixes
+    action :: "'x \<Rightarrow> 'm \<Rightarrow> 'x" and
+    action' :: "'y \<Rightarrow> 'n \<Rightarrow> 'y" and
+    embed :: "'x \<Rightarrow> 'y" and
+    monoid_embed :: "'m \<Rightarrow> 'n"
+  assumes embed_action: "\<And>x a. embed (action x a) = action' (embed x) (monoid_embed a)"
+
+text \<open>A homomorphism of right monoid actions also keeps the units and the compositions.\<close>
+
+locale right_monoid_action_homomorphism =
+  monoid_homomorphism +
+  right_action_homomorphism
 
 end

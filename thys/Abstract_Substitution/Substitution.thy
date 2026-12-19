@@ -1228,29 +1228,25 @@ next
     by (simp add: subst_set_def)
 qed
 
-lemma range_vars_subset_if_is_imgu:
-  assumes "is_imgu \<mu> EE" "\<forall>E \<in> EE. finite E" "finite EE"
-  shows "range_vars \<mu> \<subseteq> (\<Union>e\<in>\<Union>EE. vars e)"
-proof -
+sublocale_ext range_vars_subset_if_is_imgu
+  via base_substitution
+proof unfold_locales
+  fix \<mu> EE
+  assume imgu: "is_imgu \<mu> EE" and finite: "finite EE" "\<forall>E \<in> EE. finite E"
 
   have "range_vars \<mu> = (\<Union>x \<in> subst_domain \<mu>. vars (x \<cdot>v \<mu>))"
     by (simp add: range_vars_def)
 
   also have "\<dots> \<subseteq> \<Union>(vars ` subst_set (\<Union>EE) \<mu>)"
-    using imgu_subst_domain_subset[OF assms(1)] subsetD vars_subst
+    using imgu_subst_domain_subset[OF imgu] subsetD vars_subst
     unfolding subst_set_def
     by fastforce
 
   also have "\<dots> \<subseteq> (\<Union>e\<in>\<Union>EE. vars e)"
-    using imgu_range_vars_vars_subset[OF assms] .
+    using imgu_range_vars_vars_subset[OF imgu finite(2,1)] .
 
-  finally show ?thesis .
+  finally show "range_vars \<mu> \<subseteq> (\<Union>e\<in>\<Union>EE. vars e)" .
 qed
-
-sublocale_ext variables_in_base_imgu
-  via substitution_action \<mapsto> base: substitution_action
-  using range_vars_subset_if_is_imgu vars_subst_subset
-  by unfold_locales fastforce
 
 end
 
@@ -1386,6 +1382,279 @@ lemma is_viewable_var_if_is_valid_update:
   shows "is_viewable (x \<cdot>v id_subst)"
   using assms is_valid_update_from_view_iff base.view.from_to
   by metis
+
+lemma is_viewable_var_if_is_viewable_apply_subst:
+  assumes exists_nonground "is_viewable (x \<cdot>v \<sigma>)"
+  shows "is_viewable (x \<cdot>v id_subst)"
+  using assms is_viewable_var_if_is_valid_update is_valid_update_apply_subst
+  by blast
+
+end
+
+text \<open>A variable of the view occurs only in viewable expressions: an expression that contains a
+  variable whose base expression is viewable is viewable itself. This rules out expressions outside
+  the view that contain variables of the view, e.g.\ types that contain term variables, as
+  dependent types do.\<close>
+
+locale is_viewable_if_view_var =
+  based_substitution_all_vars_view +
+  assumes is_viewable_if_view_var:
+    "\<And>b x. x \<in> base_vars b \<Longrightarrow> is_viewable (x \<cdot>v id_subst) \<Longrightarrow> is_viewable b"
+
+text \<open>A variable of the view exists: a variable whose base expression is viewable, and a term that
+  is not ground. Only with such a variable do the laws of an evaluation relate the value of a ground
+  term to the values of its subterms.\<close>
+
+locale view_var =
+  based_substitution_all_vars_view +
+  assumes
+    exists_nonground_view: exists_nonground and
+    exists_view_var: "\<exists>x. is_viewable (x \<cdot>v id_subst)"
+
+text \<open>Over the same variables, the image of a variable is that variable, if there are variables.
+  Then a variable is substituted by the image of its substitute.\<close>
+
+locale base_substitution_homomorphism =
+  substitution_action_homomorphism +
+  base_substitution +
+  target: base_substitution where
+    comp_subst = comp_subst' and id_subst = id_subst' and subst = subst' and
+    is_ground = is_ground' and vars = vars' and apply_subst = apply_subst'
+  for apply_subst' +
+  assumes embed_var:
+    "\<And>x. exists_nonground \<Longrightarrow> embed (apply_subst x id_subst) = apply_subst' x id_subst'"
+begin
+
+lemma apply_subst_embed:
+  assumes exists_nonground
+  shows "apply_subst' x (subst_embed \<sigma>) = embed (apply_subst x \<sigma>)"
+  using
+    assms apply_subst_subst embed_subst embed_var target.apply_subst_subst target_exists_nonground
+  by metis
+
+end
+
+
+subsection \<open>Evaluation of base expressions\<close>
+
+text \<open>An evaluation gives every base expression a value in a carrier \<^typ>\<open>'a\<close>, given a value for
+  every variable.\<close>
+
+locale evaluation =
+  base_substitution where subst = subst and vars = vars and apply_subst = apply_subst
+  for
+    subst :: "'base \<Rightarrow> 'subst \<Rightarrow> 'base" (infixl \<open>\<cdot>\<close> 69) and
+    vars :: "'base \<Rightarrow> 'v set" and
+    apply_subst :: "'v \<Rightarrow> 'subst \<Rightarrow> 'base" (infixl \<open>\<cdot>v\<close> 69) +
+  fixes
+    eval :: "'base \<Rightarrow> ('v \<Rightarrow> 'a) \<Rightarrow> 'a" and
+    is_valid_value :: "'v \<Rightarrow> 'a \<Rightarrow> bool"
+  assumes
+    eval_var:
+      "\<And>x \<alpha>. exists_nonground \<Longrightarrow> is_valid_value x (\<alpha> x) \<Longrightarrow> eval (x \<cdot>v id_subst) \<alpha> = \<alpha> x" and
+    eval_subst:
+      "\<And>e \<sigma> \<alpha>. (\<And>x. x \<in> vars (e \<cdot> \<sigma>) \<Longrightarrow> is_valid_value x (\<alpha> x)) \<Longrightarrow>
+        eval (e \<cdot> \<sigma>) \<alpha> = eval e (\<lambda>x. eval (x \<cdot>v \<sigma>) \<alpha>)" and
+    eval_cong: "\<And>e \<alpha> \<alpha>'. (\<And>x. x \<in> vars e \<Longrightarrow> \<alpha> x = \<alpha>' x) \<Longrightarrow> eval e \<alpha> = eval e \<alpha>'" and
+    is_valid_value_eval:
+      "\<And>x \<sigma> \<alpha>. exists_nonground \<Longrightarrow> (\<And>y. y \<in> vars (x \<cdot>v \<sigma>) \<Longrightarrow> is_valid_value y (\<alpha> y)) \<Longrightarrow>
+        is_valid_value x (eval (x \<cdot>v \<sigma>) \<alpha>)"
+begin
+
+lemma eval_ground:
+  assumes "is_ground e"
+  shows "eval e \<alpha> = eval e \<alpha>'"
+  using is_ground_imp[OF assms]
+  by (blast intro: eval_cong)
+
+end
+
+
+subsection \<open>Wellfounded strict generalization\<close>
+
+text \<open>A size of the expressions that does not decrease under substitutions and stays the same only
+  if the substitution maps the variables of the expression to variables. It bounds the number of
+  variables, e.g.\ the number of symbols of a term, where a variable counts less than every other
+  symbol.\<close>
+
+locale generalization_size =
+  based_substitution where vars = vars
+  for vars :: "'expr \<Rightarrow> 'v set" +
+  fixes expr_size :: "'expr \<Rightarrow> nat"
+  assumes
+    expr_size_subst: "\<And>e \<sigma>. expr_size e \<le> expr_size (e \<cdot> \<sigma>)" and
+    is_Var_if_expr_size_subst:
+      "\<And>e \<sigma> x. expr_size (e \<cdot> \<sigma>) = expr_size e \<Longrightarrow> x \<in> vars e \<Longrightarrow> base.is_Var (x \<cdot>v \<sigma>)" and
+    card_vars_le_expr_size: "\<And>e. card (vars e) \<le> expr_size e"
+
+locale_ext base_generalization_size =
+  base_substitution +
+  generalization_size
+  via base_substitution
+
+text \<open>An instance of the same size only identifies variables. So a strict instance is bigger or has
+  fewer variables, and strict generalization is wellfounded.\<close>
+
+locale wellfounded_generalization =
+  generalization_size +
+  vars_subst +
+  finite_vars +
+  generic_subst_update_eq
+begin
+
+lemma strictly_generalizes_expr_size:
+  assumes "strictly_generalizes e e'"
+  shows
+    "expr_size e < expr_size e' \<or> expr_size e = expr_size e' \<and> card (vars e') < card (vars e)"
+proof -
+
+  obtain \<sigma> where e': "e' = e \<cdot> \<sigma>" and not_generalizes: "\<not> generalizes e' e"
+    using assms
+    unfolding strictly_generalizes_def generalizes_def
+    by blast
+
+  have "card (vars e') < card (vars e)" if expr_size: "expr_size e' = expr_size e"
+  proof -
+
+    have exists_nonground: exists_nonground
+    proof (rule ccontr)
+      assume "\<not> exists_nonground"
+
+      then have "e' = e"
+        unfolding e'
+        by simp
+
+      then show False
+        using not_generalizes generalizes.refl
+        by simp
+    qed
+
+    then have base_exists_nonground: base.exists_nonground
+      unfolding base_exists_nonground_iff_exists_nonground .
+
+    have "\<forall>x \<in> vars e. base.is_Var (x \<cdot>v \<sigma>)"
+      using is_Var_if_expr_size_subst expr_size
+      unfolding e'
+      by blast
+
+    then obtain f where f: "\<And>x. x \<in> vars e \<Longrightarrow> x \<cdot>v \<sigma> = f x \<cdot>v id_subst"
+      by metis
+
+    have vars_e': "vars e' = f ` vars e"
+      using f base.vars_id_subst[OF base_exists_nonground]
+      unfolding e' vars_subst
+      by auto
+
+    have "card (vars e') \<noteq> card (vars e)"
+    proof
+      assume "card (vars e') = card (vars e)"
+
+      then have inj: "inj_on f (vars e)"
+        unfolding vars_e'
+        by (rule eq_card_imp_inj_on[OF finite_vars])
+
+      obtain \<sigma>' where
+        \<sigma>': "\<And>y. y \<in> f ` vars e \<Longrightarrow> is_valid_update y (inv_into (vars e) f y \<cdot>v id_subst) \<Longrightarrow>
+          y \<cdot>v \<sigma>' = inv_into (vars e) f y \<cdot>v id_subst"
+        using
+          obtain_subst_updates[OF finite_imageI[OF finite_vars[of e]],
+            where f = "\<lambda>y. inv_into (vars e) f y \<cdot>v id_subst"]
+          exists_nonground
+        by metis
+
+      have "x \<cdot>v \<sigma> \<odot> \<sigma>' = x \<cdot>v id_subst" if x: "x \<in> vars e" for x
+      proof -
+
+        have "is_valid_update (f x) (x \<cdot>v id_subst)"
+          using is_valid_update_apply_subst[OF exists_nonground, of x \<sigma>]
+            is_valid_update_sym[OF exists_nonground]
+          unfolding f[OF x]
+          by blast
+
+        then have "f x \<cdot>v \<sigma>' = x \<cdot>v id_subst"
+          using \<sigma>' inj x
+          by simp
+
+        then show ?thesis
+          using f[OF x] base.comp_subst_iff[OF base_exists_nonground]
+            base.apply_subst_subst[OF base_exists_nonground]
+          by simp
+      qed
+
+      then have "e' \<cdot> \<sigma>' = e"
+        using subst_eq[of e "\<sigma> \<odot> \<sigma>'" id_subst]
+        unfolding e' subst_comp_subst[symmetric]
+        by simp
+
+      then show False
+        using not_generalizes
+        unfolding generalizes_def
+        by blast
+    qed
+
+    moreover have "card (vars e') \<le> card (vars e)"
+      unfolding vars_e'
+      by (rule card_image_le[OF finite_vars])
+
+    ultimately show ?thesis
+      by simp
+  qed
+
+  then show ?thesis
+    using expr_size_subst[of e \<sigma>]
+    unfolding e'
+    by fastforce
+qed
+
+lemma wfp_strictly_generalizes: "wfp strictly_generalizes"
+proof (rule wfp_if_convertible_to_wfp)
+
+  show "wfp (\<lambda>n m. (n, m) \<in> less_than <*lex*> less_than)"
+    using wf_lex_prod[OF wf_less_than wf_less_than]
+    unfolding wfp_def
+    by simp
+next
+  fix e e'
+  assume "strictly_generalizes e e'"
+
+  then show
+    "((expr_size e, expr_size e - card (vars e)), (expr_size e', expr_size e' - card (vars e')))
+      \<in> less_than <*lex*> less_than"
+    using strictly_generalizes_expr_size[of e e'] card_vars_le_expr_size[of e]
+    by auto
+qed
+
+end
+
+text \<open>The expressions of a full view have the size of the base expressions they view.\<close>
+
+locale_ext generalization_size_view =
+  based_substitution_all_vars_view where base_vars = base_vars +
+  base: base_generalization_size where expr_size = base_expr_size
+  for base_vars :: "'base \<Rightarrow> 'v set" and base_expr_size :: "'base \<Rightarrow> nat"
+  via base: base_substitution
+begin
+
+sublocale generalization_size where expr_size = "base_expr_size \<circ> from_view"
+proof unfold_locales
+
+  show "(base_expr_size \<circ> from_view) e \<le> (base_expr_size \<circ> from_view) (e \<cdot> \<sigma>)" for e \<sigma>
+    unfolding comp_def from_view_subst
+    by (rule base.expr_size_subst)
+next
+
+  show "base.is_Var (x \<cdot>v \<sigma>)"
+    if "(base_expr_size \<circ> from_view) (e \<cdot> \<sigma>) = (base_expr_size \<circ> from_view) e" "x \<in> vars e"
+    for e \<sigma> x
+    using that base.is_Var_if_expr_size_subst
+    unfolding comp_def from_view_subst base_vars_from_view[symmetric]
+    by blast
+next
+
+  show "card (vars e) \<le> (base_expr_size \<circ> from_view) e" for e
+    unfolding comp_def base_vars_from_view[symmetric]
+    by (rule base.card_vars_le_expr_size)
+qed
 
 end
 

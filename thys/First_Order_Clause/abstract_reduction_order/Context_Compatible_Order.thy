@@ -25,7 +25,7 @@ lemma context_less_term_less_eq:
     "\<And>t. c\<langle>t\<rangle> \<prec> c'\<langle>t\<rangle>"
     "t \<preceq> t'"
   shows "c\<langle>t\<rangle> \<prec> c'\<langle>t'\<rangle>"
-  using assms(1,2) less_context_compatible local.dual_order.strict_trans
+  using assms(1,2) less_context_compatible less_le_trans
   by blast
 
 lemma context_less_eq_term_less:
@@ -33,8 +33,8 @@ lemma context_less_eq_term_less:
     "\<And>t. c\<langle>t\<rangle> \<preceq> c'\<langle>t\<rangle>"
     "t \<prec> t'"
   shows "c\<langle>t\<rangle> \<prec> c'\<langle>t'\<rangle>"
-  using assms(1,2) less_context_compatible local.dual_order.strict_trans1
-  by meson
+  using assms(1,2) less_context_compatible le_less_trans less_trans
+  by blast
 
 end
 

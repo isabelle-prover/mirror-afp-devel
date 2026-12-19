@@ -59,6 +59,18 @@ named_notation less_l_G: uprod_literal.order.ground.multiset_extension
 
 lemmas less\<^sub>l_def = uprod_literal.order.multiset_extension_def
 
+text \<open>A positive literal is below the negative literal of the same atom.\<close>
+
+lemma Pos_less_Neg: "uprod_literal.order.multiset_extension (Pos a) (Neg a)"
+proof (rule uprod_literal.order.multiset_extension_if_one_step)
+
+  show "uprod_literal.composed_to_mset (Pos a) = mset_uprod a + {#}"
+    by simp
+
+  show "uprod_literal.composed_to_mset (Neg a) = mset_uprod a + mset_uprod a"
+    by simp
+qed simp_all
+
 sublocale_ext literal.order: ground_stable_total_wellfounded_order where
   is_ground = literal.is_ground
   via uprod_literal.order: grounded_order
@@ -88,7 +100,7 @@ sublocale_ext uprod_literal.composition: generic_subst_update_lifting
 
 sublocale_ext uprod_literal.order: subst_update_stable_multiset_extension where
   sub_vars = vars and base_less = term.order.base_less
-  via uprod_literal.order: grounded_multiset_extension
+  via uprod_literal.order: substitution_multiset_extension
   by unfold_locales
 
 text \<open>The variables of the composition are the variables of the literals.\<close>

@@ -2,7 +2,6 @@ theory Untyped_Typed_Clause_Calculus
   imports
     Grounded_Typed_Clause_Calculus
     Untyped_Calculus
-    Abstract_Substitution.Single_Type_Substitution
 begin
 
 

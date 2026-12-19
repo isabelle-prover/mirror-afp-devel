@@ -151,11 +151,4 @@ lemma literal_vars_eq_uprod_literal_to_set:
 
 end
 
-text \<open>Both liftings of a substitution and of a grounding of terms to equational atoms and literals,
-  as entailment needs them.\<close>
-
-locale uprod_literal_liftings =
-  uprod_literal_grounding_lifting +
-  uprod_literal_substitution_action_lifting
-
 end
