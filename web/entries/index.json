@@ -236,6 +236,29 @@
   "year": "2026"
  },
  {
+  "abstract": "This is a formalization of Ogden’s proof that the language $L = \\{a^i b^j c^k \\mid i = j \\lor j= k\\}$ is inherently ambiguous: for every context free grammar that generates $L$ there is a word in $L$ that has two different parse trees. The formalization roughly follows Ogden’s proof but works on the level of parse trees throughout.",
+  "authors": [
+   "Tobias Nipkow"
+  ],
+  "date": "2026-11-02",
+  "link": "../entries/Inherent_Ambiguity_Ogden.html",
+  "permalink": "https://isa-afp.org/entries/Inherent_Ambiguity_Ogden.html",
+  "related": [
+   {
+    "doi": "10.1007/BF01694004"
+   }
+  ],
+  "shortname": "Inherent_Ambiguity_Ogden",
+  "title": "Inherent Ambiguity following Ogden",
+  "topic_links": [
+   "../topics/computer-science/automata-and-formal-languages/"
+  ],
+  "topics": [
+   "Computer science/Automata and formal languages"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "This entry develops an explicit-action API for compatible scalar towers \\(R \\longrightarrow S \\longrightarrow A\\). It provides restriction of scalars, composition of bases, multiplication of finite dimensions, regular representations, and algebra trace and norm. The final tower laws identify trace and norm over the bottom field with the iterated trace and norm through the intermediate field. Concrete examples treat \\(\\mathbb{F}_2 \\subseteq \\mathbb{F}_4\\) and \\(\\mathbb{R} \\subseteq \\mathbb{C}\\). The development follows the standard finite-extension treatment in Lang.",
   "authors": [
    "Arthur Freitas Ramos",
