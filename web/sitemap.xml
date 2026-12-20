@@ -38,6 +38,9 @@
     <loc>https://isa-afp.org/entries/Inherent_Ambiguity_Ogden.html</loc>
     <lastmod>2026-11-02T00:00:00+00:00</lastmod>
   </url><url>
+    <loc>https://isa-afp.org/entries/Hadamard_668.html</loc>
+    <lastmod>2026-10-30T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://isa-afp.org/entries/Algebra_Towers.html</loc>
     <lastmod>2026-10-30T00:00:00+00:00</lastmod>
   </url><url>
@@ -12106,6 +12109,18 @@
     <loc>https://isa-afp.org/thys/GyrovectorSpaces/VectorSpace.html</loc>
   </url><url>
     <loc>https://isa-afp.org/authors/murao/</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Hadamard_668/Hadamard_668_Checks.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Hadamard_668/Hadamard_668_Data.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Hadamard_668/Hadamard_668_Soundness.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Hadamard_668/Hadamard_668_Structure.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Hadamard_668/Hadamard_Certificate.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Hadamard_668/Hadamard_Rotations.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Hahn_Jordan_Decomposition/Extended_Reals_Sums_Compl.html</loc>
   </url><url>

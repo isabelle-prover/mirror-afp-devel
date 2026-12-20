@@ -259,6 +259,31 @@
   "year": "2026"
  },
  {
+  "abstract": "We construct a Hadamard matrix of order 668 over the integers. Every entry is $-1$ or $1$, and its row Gram matrix is $668 I$.",
+  "authors": [
+   "Arthur Freitas Ramos",
+   "David Barros Hulak",
+   "Ruy Jose Guerra Barretto de Queiroz"
+  ],
+  "date": "2026-10-30",
+  "link": "../entries/Hadamard_668.html",
+  "permalink": "https://isa-afp.org/entries/Hadamard_668.html",
+  "related": [
+   {
+    "doi": "10.48550/arXiv.2610.27175"
+   }
+  ],
+  "shortname": "Hadamard_668",
+  "title": "A Hadamard Matrix of Order 668",
+  "topic_links": [
+   "../topics/mathematics/combinatorics/"
+  ],
+  "topics": [
+   "Mathematics/Combinatorics"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "This entry develops an explicit-action API for compatible scalar towers \\(R \\longrightarrow S \\longrightarrow A\\). It provides restriction of scalars, composition of bases, multiplication of finite dimensions, regular representations, and algebra trace and norm. The final tower laws identify trace and norm over the bottom field with the iterated trace and norm through the intermediate field. Concrete examples treat \\(\\mathbb{F}_2 \\subseteq \\mathbb{F}_4\\) and \\(\\mathbb{R} \\subseteq \\mathbb{C}\\). The development follows the standard finite-extension treatment in Lang.",
   "authors": [
    "Arthur Freitas Ramos",
