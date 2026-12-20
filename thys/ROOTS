@@ -467,6 +467,7 @@ InfPathElimination
 Infinite_Descent_Criteria
 InformationFlowSlicing
 InformationFlowSlicing_Inter
+Inherent_Ambiguity_Ogden
 Integration
 Interpolation_Polynomials_HOL_Algebra
 Interpreter_Optimizations
