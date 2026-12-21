@@ -178,7 +178,7 @@ lemma mono_MultiSeq_FD :
   \<open>(\<And>x. x \<in> set L \<Longrightarrow> P x \<sqsubseteq>\<^sub>D\<^sub>T Q x) \<Longrightarrow> SEQ l \<in>@ L. P l \<sqsubseteq>\<^sub>D\<^sub>T SEQ l \<in>@ L. Q l\<close>
   by (induct L rule: rev_induct, simp_all add: monos_Seq)
 
-lemmas monos_MultiSeq = mono_MultiSeq mono_MultiSeq_FD  mono_MultiSeq_FD
+lemmas monos_MultiSeq = mono_MultiSeq mono_MultiSeq_FD mono_MultiSeq_DT
 
 
 

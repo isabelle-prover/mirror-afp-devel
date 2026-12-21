@@ -175,6 +175,11 @@ next
   show \<open>f (\<mu> x. f x) = (\<mu> x. f x)\<close> by (metis def_cont_fix_eq \<open>cont f\<close>)
 qed
 
+lemma restriction_fix_bottom_iff :
+  \<open>(\<upsilon> x. f x) = \<bottom> \<longleftrightarrow> f \<bottom> = \<bottom>\<close> if \<open>constructive f\<close>
+for f :: \<open>'a :: {pcpo_restriction_space, complete_restriction_space} \<Rightarrow> 'a\<close>
+  by (metis restriction_fix_eq restriction_fix_unique that)
+
 
 
 section \<open>Product\<close>

@@ -703,6 +703,22 @@ lemma strict_events_of_Sliding_subset : \<open>\<^bold>\<alpha>(P \<rhd> Q) \<su
   unfolding strict_events_of_def by (auto simp add: Sliding_projs)
 
 
+lemma strict_events_of_Hiding_subset : \<open>\<^bold>\<alpha>(P \ A) \<subseteq> \<^bold>\<alpha>(P)\<close>
+proof (intro subsetI)
+  fix a assume \<open>a \<in> \<^bold>\<alpha>(P \ A)\<close>
+  then obtain t where \<open>t \<in> \<T> (P \ A)\<close> \<open>t \<notin> \<D> (P \ A)\<close> \<open>ev a \<in> set t\<close>
+    by (blast elim: strict_events_of_memE)
+  then obtain u where \<open>t = trace_hide u (ev ` A)\<close> \<open>(u, ev ` A) \<in> \<F> P\<close>
+    unfolding D_Hiding T_Hiding by blast
+  from \<open>ev a \<in> set t\<close> \<open>t = trace_hide u (ev ` A)\<close> have \<open>ev a \<in> set u\<close>
+    by (meson filter_is_subset in_mono)
+  moreover from \<open>t = trace_hide u (ev ` A)\<close> \<open>t \<notin> \<D> (P \ A)\<close> have \<open>u \<notin> \<D> P\<close>
+    using mem_D_imp_mem_D_Hiding by blast
+  moreover from \<open>(u, ev ` A) \<in> \<F> P\<close> have \<open>u \<in> \<T> P\<close> by (simp add: F_T)
+  ultimately show \<open>a \<in> \<^bold>\<alpha>(P)\<close> by (intro strict_events_of_memI)
+qed
+
+
 lemma strict_events_of_Renaming_subset : \<open>\<^bold>\<alpha>(Renaming P f g) \<subseteq> f ` \<^bold>\<alpha>(P)\<close>
 proof (intro subsetI)
   show \<open>b \<in> \<^bold>\<alpha>(Renaming P f g) \<Longrightarrow> b \<in> f ` \<^bold>\<alpha>(P)\<close> for b

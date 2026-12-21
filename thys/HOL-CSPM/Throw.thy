@@ -616,16 +616,21 @@ qed
 
 
 lemma Throw_cont[simp] : 
-  assumes cont_f : \<open>cont f\<close> and cont_g : \<open>\<forall>a. cont (g a)\<close>
+  assumes cont_f : \<open>cont f\<close> and cont_g : \<open>\<And>a. a \<in> A \<Longrightarrow> cont (g a)\<close>
   shows \<open>cont (\<lambda>x. f x \<Theta> a \<in> A. g a x)\<close>
 proof -
-  have * : \<open>cont (\<lambda>y. y \<Theta> a \<in> A. g a x)\<close> for x
+  define g' where \<open>g' a x \<equiv> if a \<in> A then g a x else STOP\<close> for a x
+  have cont_g' : \<open>cont (g' a)\<close> for a
+    by (cases \<open>a \<in> A\<close>) (simp_all add: g'_def[abs_def] cont_g)
+  have eq : \<open>(\<lambda>x. f x \<Theta> a \<in> A. g a x) = (\<lambda>x. f x \<Theta> a \<in> A. g' a x)\<close>
+    by (rule ext, rule mono_Throw_eq) (simp add: g'_def)
+  have * : \<open>cont (\<lambda>y. y \<Theta> a \<in> A. g' a x)\<close> for x
     by (rule contI2, rule monofunI, solves simp, simp add: cont_left_prem_Throw)
   have \<open>\<And>y. cont (Throw y A)\<close>
     by (simp add: contI2 cont_right_prem_Throw fun_belowD lub_fun monofunI)
-  hence ** : \<open>cont (\<lambda>x. y \<Theta> a \<in> A. g a x)\<close> for y
-    by (rule cont_compose) (simp add: cont_g)
-  show ?thesis by (fact cont_apply[OF cont_f "*" "**"])
+  hence ** : \<open>cont (\<lambda>x. y \<Theta> a \<in> A. g' a x)\<close> for y
+    by (rule cont_compose) (simp add: cont_g')
+  show ?thesis unfolding eq by (fact cont_apply[OF cont_f "*" "**"])
 qed
 
 

@@ -165,6 +165,31 @@ qed
 lemma initials_SKIP [simp] : \<open>(SKIP r)\<^sup>0 = {\<checkmark>(r)}\<close>
   by (simp add: initials_def T_SKIP)
 
+lemma initials_is_ticks_iff_T :
+  \<open>P\<^sup>0 = tick ` R \<longleftrightarrow> \<T> P = {[]} \<union> {[\<checkmark>(r)] |r. r \<in> R}\<close> (is \<open>_ \<longleftrightarrow> _ = ?rhs\<close>)
+proof (rule iffI)
+  show \<open>\<T> P = {[]} \<union> {[\<checkmark>(r)] |r. r \<in> R} \<Longrightarrow> P\<^sup>0 = tick ` R\<close>
+    by (auto simp add: initials_def)
+next
+  show \<open>\<T> P = {[]} \<union> {[\<checkmark>(r)] |r. r \<in> R}\<close> if \<open>P\<^sup>0 = tick ` R\<close>
+  proof (intro subset_antisym subsetI)
+    show \<open>t \<in> ?rhs\<close> if \<open>t \<in> \<T> P\<close> for t
+    proof (cases t)
+      show \<open>t = [] \<Longrightarrow> t \<in> ?rhs\<close> by simp
+    next
+      fix e t' assume \<open>t = e # t'\<close>
+      with \<open>t \<in> \<T> P\<close> have \<open>e \<in> P\<^sup>0\<close> by (simp add: initials_memI)
+      with \<open>P\<^sup>0 = tick ` R\<close> obtain r where \<open>e = \<checkmark>(r)\<close> \<open>r \<in> R\<close> by blast
+      from \<open>t \<in> \<T> P\<close> have \<open>ftF t\<close> by (fact T_imp_ftF)
+      with \<open>t = e # t'\<close> \<open>e = \<checkmark>(r)\<close> have \<open>t' = []\<close> by (simp add: ftF_Cons_iff)
+      with \<open>t = e # t'\<close> \<open>e = \<checkmark>(r)\<close> \<open>r \<in> R\<close> show \<open>t \<in> ?rhs\<close> by simp
+    qed
+  next
+    from \<open>P\<^sup>0 = tick ` R\<close> show \<open>t \<in> ?rhs \<Longrightarrow> t \<in> \<T> P\<close> for t
+      by (auto simp add: initials_def)
+  qed
+qed
+
 lemma initials_SKIPS [simp] : \<open>(SKIPS R)\<^sup>0 = tick ` R\<close>
   by (auto simp add: initials_def T_SKIPS)
 

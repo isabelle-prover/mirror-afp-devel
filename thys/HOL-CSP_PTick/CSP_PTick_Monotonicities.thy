@@ -42,41 +42,68 @@ begin
 
 subsection \<open>Sequential Composition\<close>
 
-lemma mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_FD : \<open>P \<sqsubseteq>\<^sub>F\<^sub>D P' \<Longrightarrow> (\<And>r. Q r \<sqsubseteq>\<^sub>F\<^sub>D Q' r) \<Longrightarrow> P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>F\<^sub>D P' \<^bold>;\<^sub>\<checkmark> Q'\<close>
+lemma mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_strict_ticks :
+  \<open>P \<^bold>;\<^sub>\<checkmark> R \<sqsubseteq> Q \<^bold>;\<^sub>\<checkmark> S\<close> if \<open>P \<sqsubseteq> Q\<close> and \<open>\<And>r. r \<in> \<^bold>\<checkmark>\<^bold>s(P) \<Longrightarrow> R r \<sqsubseteq> S r\<close>
+proof -
+  define R' where \<open>R' r \<equiv> if r \<in> \<^bold>\<checkmark>\<^bold>s(P) then R r else S r\<close> for r
+  have \<open>P \<^bold>;\<^sub>\<checkmark> R = P \<^bold>;\<^sub>\<checkmark> R'\<close> by (rule mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_eq) (simp_all add: R'_def)
+  also have \<open>\<dots> \<sqsubseteq> Q \<^bold>;\<^sub>\<checkmark> S\<close>
+    by (rule mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k[OF \<open>P \<sqsubseteq> Q\<close>], rule fun_belowI) (simp add: R'_def that(2))
+  finally show \<open>P \<^bold>;\<^sub>\<checkmark> R \<sqsubseteq> Q \<^bold>;\<^sub>\<checkmark> S\<close> .
+qed
+
+lemma mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_FD :
+  \<open>P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>F\<^sub>D P' \<^bold>;\<^sub>\<checkmark> Q'\<close>
+  if \<open>P \<sqsubseteq>\<^sub>F\<^sub>D P'\<close> and \<open>\<And>r. r \<in> \<^bold>\<checkmark>\<^bold>s(P') \<Longrightarrow> Q r \<sqsubseteq>\<^sub>F\<^sub>D Q' r\<close>
 proof (rule trans_FD[of _ \<open>P' \<^bold>;\<^sub>\<checkmark> Q\<close>])
-  show \<open>P \<sqsubseteq>\<^sub>F\<^sub>D P' \<Longrightarrow> (\<And>r. Q r \<sqsubseteq>\<^sub>F\<^sub>D Q' r) \<Longrightarrow> P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>F\<^sub>D P' \<^bold>;\<^sub>\<checkmark> Q\<close>
+  from that(1) show \<open>P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>F\<^sub>D P' \<^bold>;\<^sub>\<checkmark> Q\<close>
     unfolding refine_defs Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs
     by (auto simp add: subset_iff T_F_spec[symmetric])
 next
-  show \<open>P \<sqsubseteq>\<^sub>F\<^sub>D P' \<Longrightarrow> (\<And>r. Q r \<sqsubseteq>\<^sub>F\<^sub>D Q' r) \<Longrightarrow> P' \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>F\<^sub>D P' \<^bold>;\<^sub>\<checkmark> Q'\<close>
+  from that(2) show \<open>P' \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>F\<^sub>D P' \<^bold>;\<^sub>\<checkmark> Q'\<close>
     unfolding refine_defs Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs
-    by (simp add: subset_iff T_F_spec[symmetric]) metis
+    by (simp add: subset_iff T_F_spec[symmetric])
+      (metis D_imp_ftF F_T F_imp_ftF is_processT9 strict_ticks_of_memI)
 qed
 
-lemma mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_DT : \<open>P \<sqsubseteq>\<^sub>D\<^sub>T P' \<Longrightarrow> (\<And>r. Q r \<sqsubseteq>\<^sub>D\<^sub>T Q' r) \<Longrightarrow> P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>D\<^sub>T P' \<^bold>;\<^sub>\<checkmark> Q'\<close>
+lemma mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_DT :
+  \<open>P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>D\<^sub>T P' \<^bold>;\<^sub>\<checkmark> Q'\<close>
+  if \<open>P \<sqsubseteq>\<^sub>D\<^sub>T P'\<close> and \<open>\<And>r. r \<in> \<^bold>\<checkmark>\<^bold>s(P') \<Longrightarrow> Q r \<sqsubseteq>\<^sub>D\<^sub>T Q' r\<close>
 proof (rule trans_DT[of _ \<open>P' \<^bold>;\<^sub>\<checkmark> Q\<close>])
-  show \<open>P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>D\<^sub>T P' \<^bold>;\<^sub>\<checkmark> Q\<close> if \<open>P \<sqsubseteq>\<^sub>D\<^sub>T P'\<close>
+  show \<open>P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>D\<^sub>T P' \<^bold>;\<^sub>\<checkmark> Q\<close>
   proof (rule trace_divergence_refine_optimizedI)
-    from \<open>P \<sqsubseteq>\<^sub>D\<^sub>T P'\<close> show \<open>s \<in> \<D> (P' \<^bold>;\<^sub>\<checkmark> Q) \<Longrightarrow> s \<in> \<D> (P \<^bold>;\<^sub>\<checkmark> Q)\<close> for s
+    from that(1) show \<open>s \<in> \<D> (P' \<^bold>;\<^sub>\<checkmark> Q) \<Longrightarrow> s \<in> \<D> (P \<^bold>;\<^sub>\<checkmark> Q)\<close> for s
       by (auto simp add: refine_defs Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs)
   next
-    from \<open>P \<sqsubseteq>\<^sub>D\<^sub>T P'\<close> show \<open>s \<in> \<T> (P' \<^bold>;\<^sub>\<checkmark> Q) \<Longrightarrow> s \<in> \<T> (P \<^bold>;\<^sub>\<checkmark> Q)\<close> for s
+    from that(1) show \<open>s \<in> \<T> (P' \<^bold>;\<^sub>\<checkmark> Q) \<Longrightarrow> s \<in> \<T> (P \<^bold>;\<^sub>\<checkmark> Q)\<close> for s
       by (auto simp add: Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs refine_defs)
   qed
 next
-  show \<open>(\<And>r. Q r \<sqsubseteq>\<^sub>D\<^sub>T Q' r) \<Longrightarrow> P' \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>D\<^sub>T P' \<^bold>;\<^sub>\<checkmark> Q'\<close>
-    by (simp add: refine_defs Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs) blast
+  from that(2) show \<open>P' \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>D\<^sub>T P' \<^bold>;\<^sub>\<checkmark> Q'\<close>
+    by (simp add: refine_defs Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs subset_iff)
+      (metis D_imp_ftF T_imp_ftF is_processT9 strict_ticks_of_memI)
 qed
 
+lemma mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_F_right :
+  \<open>P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>F P \<^bold>;\<^sub>\<checkmark> Q'\<close> if \<open>\<And>r. r \<in> \<^bold>\<checkmark>\<^bold>s(P) \<Longrightarrow> Q r \<sqsubseteq>\<^sub>F Q' r\<close>
+proof -
+  define Q'' where \<open>Q'' r \<equiv> if r \<in> \<^bold>\<checkmark>\<^bold>s(P) then Q' r else Q r\<close> for r
+  have \<open>P \<^bold>;\<^sub>\<checkmark> Q' = P \<^bold>;\<^sub>\<checkmark> Q''\<close> by (rule mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_eq) (simp_all add: Q''_def)
+  moreover have \<open>Q r \<sqsubseteq>\<^sub>F Q'' r\<close> for r by (simp add: Q''_def that)
+  hence \<open>P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>F P \<^bold>;\<^sub>\<checkmark> Q''\<close>
+    by (auto simp add: failure_refine_def Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs) blast
+  ultimately show \<open>P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>F P \<^bold>;\<^sub>\<checkmark> Q'\<close> by simp
+qed
 
-lemma mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_F_right : \<open>(\<And>r. Q r \<sqsubseteq>\<^sub>F Q' r) \<Longrightarrow> P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>F P \<^bold>;\<^sub>\<checkmark> Q'\<close>
-  by (auto simp add: failure_refine_def Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs) blast
+lemma mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_D_right :
+  \<open>P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>D P \<^bold>;\<^sub>\<checkmark> Q'\<close> if \<open>\<And>r. r \<in> \<^bold>\<checkmark>\<^bold>s(P) \<Longrightarrow> Q r \<sqsubseteq>\<^sub>D Q' r\<close>
+  using that by (simp add: divergence_refine_def Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs subset_iff)
+    (metis D_imp_ftF T_imp_ftF is_processT9 strict_ticks_of_memI)
 
-lemma mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_D_right : \<open>(\<And>r. Q r \<sqsubseteq>\<^sub>D Q' r) \<Longrightarrow> P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>D P \<^bold>;\<^sub>\<checkmark> Q'\<close>
-  by (simp add: divergence_refine_def Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs) blast
-
-lemma  mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_T_right : \<open>(\<And>r. Q r \<sqsubseteq>\<^sub>T Q' r) \<Longrightarrow> P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>T P \<^bold>;\<^sub>\<checkmark> Q'\<close>
-  by (simp add: trace_refine_def Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs) blast
+lemma mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_T_right :
+  \<open>P \<^bold>;\<^sub>\<checkmark> Q \<sqsubseteq>\<^sub>T P \<^bold>;\<^sub>\<checkmark> Q'\<close> if \<open>\<And>r. r \<in> \<^bold>\<checkmark>\<^bold>s(P) \<Longrightarrow> Q r \<sqsubseteq>\<^sub>T Q' r\<close>
+  using that by (simp add: trace_refine_def Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_projs subset_iff)
+    (metis D_imp_ftF T_imp_ftF is_processT9 strict_ticks_of_memI)
 
 text \<open>Left Sequence monotonicity doesn't hold for \<^term>\<open>(\<sqsubseteq>\<^sub>F)\<close>, \<^term>\<open>(\<sqsubseteq>\<^sub>D)\<close> and \<^term>\<open>(\<sqsubseteq>\<^sub>T)\<close>.\<close>
 
@@ -101,7 +128,55 @@ lemma mono_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_FD :
   by (induct L arbitrary: r, simp_all add: monos_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k)
 
 lemmas monos_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k =
-  mono_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k mono_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_FD mono_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_FD
+  mono_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k mono_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_FD mono_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_DT
+
+text \<open>More general versions: the hypotheses are only required on a set \<^term>\<open>R\<close>
+      of ticks containing the initial one and closed under the reachable strict ticks.\<close>
+
+lemma mono_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_strict_ticks :
+  \<open>(SEQ\<^sub>\<checkmark> l \<in>@ L. P l) r \<sqsubseteq> (SEQ\<^sub>\<checkmark> l \<in>@ L. Q l) r\<close>
+  if \<open>r \<in> R\<close> and \<open>\<And>x r. x \<in> set L \<Longrightarrow> r \<in> R \<Longrightarrow> \<^bold>\<checkmark>\<^bold>s(P x r) \<subseteq> R\<close>
+    and \<open>\<And>x r. x \<in> set L \<Longrightarrow> r \<in> R \<Longrightarrow> P x r \<sqsubseteq> Q x r\<close>
+  using that
+proof (induct L arbitrary: r)
+  case Nil show ?case by simp
+next
+  case (Cons l L)
+  have IH : \<open>(SEQ\<^sub>\<checkmark> l \<in>@ L. P l) r' \<sqsubseteq> (SEQ\<^sub>\<checkmark> l \<in>@ L. Q l) r'\<close>
+    if \<open>r' \<in> \<^bold>\<checkmark>\<^bold>s(P l r)\<close> for r'
+    by (rule Cons.hyps) (use Cons.prems that in auto)
+  show ?case by (simp, rule mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_strict_ticks) (simp_all add: Cons.prems IH)
+qed
+
+lemma mono_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_FD_strict_ticks :
+  \<open>(SEQ\<^sub>\<checkmark> l \<in>@ L. P l) r \<sqsubseteq>\<^sub>F\<^sub>D (SEQ\<^sub>\<checkmark> l \<in>@ L. Q l) r\<close>
+  if \<open>r \<in> R\<close> and \<open>\<And>x r. x \<in> set L \<Longrightarrow> r \<in> R \<Longrightarrow> \<^bold>\<checkmark>\<^bold>s(Q x r) \<subseteq> R\<close>
+    and \<open>\<And>x r. x \<in> set L \<Longrightarrow> r \<in> R \<Longrightarrow> P x r \<sqsubseteq>\<^sub>F\<^sub>D Q x r\<close>
+  using that
+proof (induct L arbitrary: r)
+  case Nil show ?case by simp
+next
+  case (Cons l L)
+  have IH : \<open>(SEQ\<^sub>\<checkmark> l \<in>@ L. P l) r' \<sqsubseteq>\<^sub>F\<^sub>D (SEQ\<^sub>\<checkmark> l \<in>@ L. Q l) r'\<close>
+    if \<open>r' \<in> \<^bold>\<checkmark>\<^bold>s(Q l r)\<close> for r'
+    by (rule Cons.hyps) (use Cons.prems that in auto)
+  show ?case by (simp, rule mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_FD) (simp_all add: Cons.prems IH)
+qed
+
+lemma mono_MultiSeq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_DT_strict_ticks :
+  \<open>(SEQ\<^sub>\<checkmark> l \<in>@ L. P l) r \<sqsubseteq>\<^sub>D\<^sub>T (SEQ\<^sub>\<checkmark> l \<in>@ L. Q l) r\<close>
+  if \<open>r \<in> R\<close> and \<open>\<And>x r. x \<in> set L \<Longrightarrow> r \<in> R \<Longrightarrow> \<^bold>\<checkmark>\<^bold>s(Q x r) \<subseteq> R\<close>
+    and \<open>\<And>x r. x \<in> set L \<Longrightarrow> r \<in> R \<Longrightarrow> P x r \<sqsubseteq>\<^sub>D\<^sub>T Q x r\<close>
+  using that
+proof (induct L arbitrary: r)
+  case Nil show ?case by simp
+next
+  case (Cons l L)
+  have IH : \<open>(SEQ\<^sub>\<checkmark> l \<in>@ L. P l) r' \<sqsubseteq>\<^sub>D\<^sub>T (SEQ\<^sub>\<checkmark> l \<in>@ L. Q l) r'\<close>
+    if \<open>r' \<in> \<^bold>\<checkmark>\<^bold>s(Q l r)\<close> for r'
+    by (rule Cons.hyps) (use Cons.prems that in auto)
+  show ?case by (simp, rule mono_Seq\<^sub>p\<^sub>t\<^sub>i\<^sub>c\<^sub>k_DT) (simp_all add: Cons.prems IH)
+qed
 
 
 
