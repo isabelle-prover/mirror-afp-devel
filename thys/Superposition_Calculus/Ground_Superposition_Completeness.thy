@@ -68,8 +68,8 @@ proof -
   have "\<exists>\<^sub>\<le>\<^sub>1 (t, t'). \<exists>C'. C = add_mset (t \<approx> t') C' \<and> is_strictly_maximal (t \<approx> t') C \<and> t' \<prec>\<^sub>t t"
     by (rule Uniq_prodI)
       (metis (mono_tags, lifting) Upair_inject add_mset_remove_trivial insert_noteq_member
-        is_strictly_maximal_def literal.order.nle_le literal.simps(1)
-        term.order.dual_order.strict_implies_not_eq term.order.dual_order.strict_trans)
+        is_strictly_maximal_def literal.order.nle_le literal.simps(1) term.order.less_irrefl
+        term.order.less_trans)
 
   then have Uniq_epsilon: "\<exists>\<^sub>\<le>\<^sub>1 (t, t'). \<exists>C'.
     C \<in> N \<and>
@@ -405,6 +405,7 @@ proof -
           \<open>t\<^sub>C' \<prec>\<^sub>t t\<^sub>C\<close>
           multp_add_mset[OF term.order.asymp term.order.transp]
           multp_singleton_left[OF term.order.transp]
+          term.order.less_irrefl
         by force
     next
       case False

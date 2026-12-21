@@ -8,10 +8,9 @@ begin
 
 section \<open>Superposition on levelled terms\<close>
 
-text \<open>The calculus for the polymorphic lists in a hierarchy of universes, with the Knuth--Bendix
-  order of the example on the terms of level @{text 0} and the selection of a maximal negative
-  literal. The clauses come first: they register the strict generalization of the example's
-  clauses as a tiebreaker, under the name the calculus uses.\<close>
+text \<open>The calculus for the polymorphic lists in a hierarchy of universes, set up as in
+  \<open>Monomorphic_Superposition_Example\<close>, with the Knuth--Bendix order of the example on the terms of
+  level @{text 0}.\<close>
 
 interpretation example: lterm_superposition_clause where
   base_welltyped = example.lterm.welltyped and welltyped = "example.lterm.view_welltyped 0"
@@ -28,8 +27,8 @@ interpretation example: lterm_superposition_calculus where
 
 thm example.sound example.statically_complete example.dynamically_complete
 
-text \<open>The ground calculus, with the Knuth--Bendix order of the example on the ground terms of level
-  @{text 0}.\<close>
+text \<open>The ground calculus on the ground terms of level @{text 0}, as in
+  \<open>Monomorphic_Superposition_Example\<close>.\<close>
 
 interpretation ground_example: lgterm_ground_superposition_calculus where
   less\<^sub>t = "example.lgterm.view_less 0" and select_by = select_max

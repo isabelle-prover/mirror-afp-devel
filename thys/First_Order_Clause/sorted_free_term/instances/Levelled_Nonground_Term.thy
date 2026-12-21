@@ -157,6 +157,23 @@ next
     by (rule lgterm.Node_surj)
 qed (fastforce intro: has_vars_lexpr_out)+
 
+text \<open>The terms of level @{text 0} have the maximal sort.\<close>
+
+interpretation lterm: lterm_maximal_base where
+  return = lexpr_return and
+  LFun = LFun and
+  out = lexpr_out and
+  apply_subst = lapply and
+  subst_arrow = lterm_subst and
+  comp_subst = lcomp and
+  id_subst = lid and
+  subst_update = lupdate and
+  subst_of = "lupdate lid" and
+  LGFun = LGFun and
+  term_to_ground = lgterm_of_lterm and
+  term_from_ground = lterm_of_lgterm
+  by unfold_locales
+
 interpretation_ext lterm: sorted_free_term_context_view_critical_pairs where
   return = "lexpr_return :: ('v :: infinite) lvar \<Rightarrow> ('f, 'v) lexpr"
   for l
@@ -165,6 +182,14 @@ interpretation_ext lterm: sorted_free_term_context_view_critical_pairs where
     generic_create_renaming,
     sorted_free_term_unification
   by unfold_locales (rule infinite_level[OF infinite_UNIV])
+
+text \<open>The expressions of every level have variables (\<^locale>\<open>sorted_free_term_view_var\<close>).\<close>
+
+interpretation_ext lterm: sorted_free_term_view_var where
+  return = "lexpr_return :: ('v :: infinite) lvar \<Rightarrow> ('f, 'v) lexpr"
+  for l
+  via sorted_free_term_view
+  by unfold_locales (rule has_vars_lexpr_out)
 
 text \<open>The Knuth--Bendix order of the terms and of the ground terms, with its weights and precedence
   as parameters, on the terms of every level.\<close>

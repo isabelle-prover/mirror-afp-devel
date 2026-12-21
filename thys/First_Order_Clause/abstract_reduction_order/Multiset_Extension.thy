@@ -27,7 +27,7 @@ proof unfold_locales
 next
 
   show "asymp (multp (\<prec>))"
-    by (simp add: asympD asymp_multp\<^sub>H\<^sub>O asymp_onI multp_eq_multp\<^sub>H\<^sub>O)
+    by (simp add: asympD asymp_multp\<^sub>H\<^sub>O asymp_onI multp_eq_multp\<^sub>H\<^sub>O base.asymp base.transp)
 qed
 
 sublocale strict_order_pullback where

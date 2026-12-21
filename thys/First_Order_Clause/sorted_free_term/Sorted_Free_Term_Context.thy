@@ -705,10 +705,10 @@ locale sorted_frame_context_view =
   context_view: view where
     to = context_to and "from" = context_from and
     is_viewable = "\<lambda>c. context_fits c view_sort \<and> context_sort c view_sort = view_sort" +
-  context_view: left_monoid_action_morphism where
+  context_view: left_monoid_action_homomorphism where
     comp = view_compose_context and neutral = view_hole and action = view_apply_context and
     comp' = "(@)" and neutral' = "[]" and action' = apply_context and
-    monoid_map = context_from and map = "from"
+    monoid_embed = context_from and embed = "from"
   for
     plug :: "'frame \<Rightarrow> 'ts \<Rightarrow> 'node" and
     term_sort :: "'ts \<Rightarrow> 'sort" and
@@ -735,11 +735,11 @@ lemma is_view_context_append:
   using assms
   by (simp add: context_fits_append)
 
-lemmas from_view_hole [simp] = context_view.monoid_map_neutral
+lemmas from_view_hole [simp] = context_view.monoid_embed_neutral
 
-lemmas from_view_compose_context [simp] = context_view.monoid_map_comp
+lemmas from_view_compose_context [simp] = context_view.monoid_embed_comp
 
-lemmas from_view_apply_context = context_view.map_action
+lemmas from_view_apply_context = context_view.embed_action
 
 lemma view_apply_context_eq: "c\<langle>t\<rangle> = to (context_from c)\<langle>from t\<rangle>\<^sub>s"
   by (simp flip: from_view_apply_context)
@@ -765,7 +765,7 @@ lemma sort_apply_view_context:
 sublocale view_context: left_monoid_action_embedding where
   comp = view_compose_context and neutral = view_hole and action = view_apply_context and
   comp' = "(@)" and neutral' = "[]" and action' = apply_context and
-  monoid_map = context_from and map = "from"
+  monoid_embed = context_from and embed = "from"
   by unfold_locales (simp_all add: inj_def)
 
 sublocale view: "context" where
@@ -852,11 +852,11 @@ locale sorted_free_term_context_view_substitution =
   sorted_free_term_context_substitution where
     map_node = map_node and var_sort = var_sort and
     id_subst = id_subst and node_shape = node_shape and plug = plug +
-  view_context: right_monoid_action_morphism where
+  view_context: right_monoid_action_homomorphism where
     comp = comp_arrow and neutral = id_arrow and action = view_context_map and
     comp' = comp_arrow and neutral' = id_arrow and
     action' = "\<lambda>c \<phi>. map (\<lambda>frame. map_frame frame \<phi>) c" and
-    monoid_map = id and map = context_from +
+    monoid_embed = id and embed = context_from +
   view_context: functor_encoding where map = view_context_map and encode = subst_arrow +
   context_view: view_sort_vars where
     all_vars = context.vars and var_sort = var_sort and to_var = to_var and
@@ -879,7 +879,7 @@ abbreviation view_context_all_vars where
   "view_context_all_vars c \<equiv> context.vars (context_from c)"
 
 lemma from_view_context_subst: "context_from (c \<cdot>t\<^sub>c \<sigma>) = context_from c \<cdot>c \<sigma>"
-  by (simp add: view_context.map_action functor_encoding.encoded_map_def)
+  by (simp add: view_context.embed_action functor_encoding.encoded_map_def)
 
 end
 
@@ -1538,6 +1538,36 @@ proof unfold_locales
       using x_in
       by blast
   qed
+qed
+
+end
+
+
+section \<open>Views of a maximal sort\<close>
+
+text \<open>With stratified sorts, no variable of a term has a greater sort than the term. So a variable
+  of a view whose sort is maximal occurs only in terms of the view.\<close>
+
+locale stratified_free_term_context_view =
+  sorted_free_term_context_view +
+  stratified_free_term_context +
+  assumes view_sort_maximal: "\<And>s. \<not> sort_less view_sort s"
+begin
+
+sublocale_ext all_vars.view: is_viewable_if_view_var
+  via all_vars.view: based_substitution_all_vars_view
+proof unfold_locales
+  fix b x
+  assume x: "x \<in> all_vars b" and view: "view.is_view_sort (x \<cdot>vs id_subst)"
+
+  have "var_view.is_view_sort x"
+    using x view occurs_var_vars_exist apply_subst.sort_apply_subst
+    unfolding all_vars_def
+    by simp
+
+  then show "view.is_view_sort b"
+    using var_sort_le_term_sort[OF x] view_sort_maximal
+    by simp
 qed
 
 end

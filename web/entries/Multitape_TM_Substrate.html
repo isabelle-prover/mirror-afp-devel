@@ -105,9 +105,11 @@
 
 <p>Each tape carries a marker at its left end, and the model allows a machine to move that marker to the right, discarding a stretch of tape it can never return to. We prove that this relocation preserves the accepted language: a run before the move reaches an accepting state exactly when the matching run after it does.</p>
 
-<p>The formalisation adapts Dalvit and Thiemann's multitape Turing machine development, the AFP entry <tt>Multitape_To_Singletape_TM</tt>, extending it in two ways: the number of tapes is part of a machine's data rather than fixed in its type, and a machine is itself an ordinary value that theorems can range over, rather than a fixed locale context.</p>
+<p>On top of the model, the entry provides the constructions that developments built on it share: facts about runs, renaming a machine's states and alphabet, widening and exchanging tapes, running a machine as one factor of a composite, restoring the endmarker discipline, exact unary clocks, and the product of a machine with a clock that stops it.</p>
 
-<p>The Claude family of AI models, via Claude Code, was used for proof engineering.</p></div>
+<p>The formalisation adapts Dalvit and Thiemann's multitape Turing machine development, the AFP entry <tt>Multitape_To_Singletape_TM</tt>. Beyond the tape count, it differs in making a machine an ordinary value that theorems can range over, rather than a fixed locale context. Its names differ from theirs (<tt>ktm</tt> for <tt>mttm</tt>, <tt>move</tt> for <tt>dir</tt>, and so on), so a theory can import both entries.</p>
+
+<p>The Claude family of AI models, via Claude Code, was used for proof engineering; OpenAI Codex was used in collecting the constructions over the model.</p></div>
 
     <h3>License</h3>
     <div>
@@ -141,6 +143,26 @@
 
 
 </em></p>
+      <h3>History</h3>
+      <dl>
+          <dt>December 7, 2026</dt>
+          <dd>Removed premises their proofs did not use from 6 lemmas: clock_product_valid
+no longer requires the two machines to share a blank symbol, and widen_run and
+widen_run_rev no longer require the new tape count to be at least the old one.
+</dd>
+          <dt>November 10, 2026</dt>
+          <dd>Removed the theory Multitape_Enum_Type (enum_on_typedef).
+</dd>
+          <dt>October 28, 2026</dt>
+          <dd>Added theories of constructions shared by the entries built on the
+substrate: facts about runs, relabelling, tape embedding, endmarker
+normalisation, exact unary clocks and a machine/clock product, a binary
+codec, and enum instances for finite index types.  Renamed the model so
+that it can be imported beside Multitape_To_Singletape_TM (mttm becomes
+ktm, dir becomes move, the mt_ prefix becomes ktc_).  Removed lemmas that
+duplicated HOL or each other.  Updated abstract.
+</dd>
+      </dl>
       <h3>Topics</h3>
       <ul>
           <li><a href="../topics/computer-science/automata-and-formal-languages/">Computer science/Automata and formal languages</a></li>
@@ -153,6 +175,14 @@
           <li><a href="../thys/Multitape_TM_Substrate/Multitape_Finite_Control.html">Multitape_Finite_Control</a></li>
           <li><a href="../thys/Multitape_TM_Substrate/Multitape_Finite_Patch.html">Multitape_Finite_Patch</a></li>
           <li><a href="../thys/Multitape_TM_Substrate/Multitape_Time_Convention.html">Multitape_Time_Convention</a></li>
+          <li><a href="../thys/Multitape_TM_Substrate/Multitape_Run_Facts.html">Multitape_Run_Facts</a></li>
+          <li><a href="../thys/Multitape_TM_Substrate/Multitape_Relabelling.html">Multitape_Relabelling</a></li>
+          <li><a href="../thys/Multitape_TM_Substrate/Multitape_Embedding.html">Multitape_Embedding</a></li>
+          <li><a href="../thys/Multitape_TM_Substrate/Multitape_Endmarker_Normal.html">Multitape_Endmarker_Normal</a></li>
+          <li><a href="../thys/Multitape_TM_Substrate/Multitape_Clock_Interface.html">Multitape_Clock_Interface</a></li>
+          <li><a href="../thys/Multitape_TM_Substrate/Multitape_Clock_Product.html">Multitape_Clock_Product</a></li>
+          <li><a href="../thys/Multitape_TM_Substrate/Multitape_One_Tape_Clocks.html">Multitape_One_Tape_Clocks</a></li>
+          <li><a href="../thys/Multitape_TM_Substrate/Multitape_Binary_Codec.html">Multitape_Binary_Codec</a></li>
       </ul>
 
     <div class="flex-wrap">

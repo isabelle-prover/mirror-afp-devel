@@ -184,6 +184,24 @@ end
 
 declare base_substitution.based_substitution_all_vars_view_const [locale_witness]
 
+text \<open>With one sort, every expression is viewable.\<close>
+
+context base_substitution
+begin
+
+interpretation_ext single_sorted: is_viewable_if_view_var where
+  base_subst = subst and base_vars = vars and base_is_ground = is_ground and
+  subst_to_view = subst and subst_from_view = subst
+  for the_sort :: 'sort
+  via registered view
+  by unfold_locales simp
+
+lemmas is_viewable_if_view_var_const = single_sorted.is_viewable_if_view_var_axioms
+
+end
+
+declare base_substitution.is_viewable_if_view_var_const [locale_witness]
+
 
 subsection \<open>Properties of sorted substitutions\<close>
 

@@ -57,9 +57,9 @@ sublocale total_strict_order_restriction where lift = from_ground and less\<^sub
 lemma not_less_eq [simp]:
   assumes "is_ground e" "is_ground e'"
   shows "\<not> e' \<preceq> e \<longleftrightarrow> e \<prec> e'"
-  using assms totalp less_le_not_le
+  using assms totalp
   unfolding totalp_on_def
-  by (metis is_viewable_iff_in_range_from order_refl)
+  by (force simp: is_viewable_iff_in_range_from)
 
 end
 
@@ -94,8 +94,8 @@ lemma ground_less_not_less_eq:
     less: "e\<^sub>1 \<cdot> \<gamma> \<prec> e\<^sub>2 \<cdot> \<gamma>"
   shows
     "\<not> e\<^sub>2 \<preceq> e\<^sub>1"
-  using less ground_subst_stability[OF grounding(2, 1)] dual_order.asym
-  by blast
+  using less ground_subst_stability[OF grounding(2, 1)]
+  by fastforce
 
 end
 

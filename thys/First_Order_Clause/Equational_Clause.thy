@@ -29,16 +29,27 @@ sublocale_ext clause_substitution_action_lifting
   via literal: literal_substitution_action_lifting
   by unfold_locales
 
-text \<open>Lemmas for literals of either polarity \<open>\<P>\<close>.\<close>
+end
 
-lemma \<P>_simps:
-  assumes "\<P> \<in> {Pos, Neg}"
-  shows
-    "\<And>a \<sigma>. \<P> a \<cdot>l \<sigma> = \<P> (a \<cdot>a \<sigma>)"
-    "\<And>a. literal.vars (\<P> a) = atom.vars a"
-    "\<And>a. atm_of (\<P> a) = a"
-  using assms
-  by auto
+locale grounded_equational_clause =
+  equational_clause where subst = subst +
+  "term": grounding where subst = subst and to_ground = to_ground
+  for
+    subst :: "'t \<Rightarrow> 'subst \<Rightarrow> 't" (infixl \<open>\<cdot>t\<close> 69) and
+    to_ground :: "'t \<Rightarrow> 't\<^sub>G"
+begin
+
+sublocale_ext atom: uprod_grounding_lifting
+  via "term": generic_grounding \<mapsto> sub: generic_grounding
+  by unfold_locales
+
+sublocale_ext uprod_literal_grounding_lifting
+  via atom: uprod_grounding_lifting
+  by unfold_locales
+
+sublocale_ext clause_grounding_lifting
+  via literal: literal_grounding_lifting
+  by unfold_locales
 
 end
 

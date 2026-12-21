@@ -46,6 +46,9 @@ by(cases h g x rule: sum.exhaust[case_product sum.exhaust, case_product sum.exha
 lemma semigroup_const: "semigroup (\<lambda>x y. x)"
 by unfold_locales simp
 
+definition set_sum :: "'a + 'b \<Rightarrow> 'a set"
+  where "set_sum _ = UNIV"
+
 locale either_af =
   fixes B :: "'b \<Rightarrow> 'b \<Rightarrow> bool"
   assumes B_refl: "reflp B"
@@ -56,6 +59,7 @@ for
   pure: Inl
   ap: ap_either
   rel: "\<lambda>A. rel_sum A B"
+  set: set_sum
 proof -
   include applicative_syntax
   { fix f :: "('c \<Rightarrow> 'c \<Rightarrow> 'd) + 'a" and x
@@ -67,9 +71,10 @@ proof -
     show "pure (\<lambda>g f x. g (f x)) \<diamondop> g \<diamondop> f \<diamondop> x = g \<diamondop> (f \<diamondop> x)"
       by(rule ap_sum_comp[simplified comp_def[abs_def]])
   next
-    fix R and f :: "('c \<Rightarrow> 'd) + 'b" and g :: "('c \<Rightarrow> 'e) + 'b" and x
-    assume "rel_sum (rel_fun (eq_on UNIV) R) B f g"
+    fix R and f :: "('c \<Rightarrow> 'd) + 'b" and g :: "('c \<Rightarrow> 'e) + 'b" and x :: "'c + 'b"
+    assume "rel_sum (rel_fun (eq_on (set_sum x)) R) B f g"
     then show "rel_sum R B (f \<diamondop> x) (g \<diamondop> x)"
+      unfolding set_sum_def
       by (cases f g x rule: sum.exhaust[case_product sum.exhaust, case_product sum.exhaust])
         (auto intro: B_refl[THEN reflpD] elim: rel_funE)
   }

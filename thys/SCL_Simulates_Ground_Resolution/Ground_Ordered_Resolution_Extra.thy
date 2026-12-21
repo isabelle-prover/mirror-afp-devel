@@ -14,6 +14,20 @@ abbreviation apply_ground_context (\<open>_\<langle>_\<rangle>\<^sub>G\<close> [
 
 section \<open>Ground ordered resolution on ground terms\<close>
 
+text \<open>The simulation reasons about the orders on terms, literals and clauses with the theory of
+  linear orders of HOL and its library.\<close>
+
+sublocale gterm_ground_ordered_resolution_calculus \<subseteq> term.order: linorder term.order.less_eq less\<^sub>t
+  by (rule term.order.class_linorder)
+
+sublocale gterm_ground_ordered_resolution_calculus \<subseteq>
+  literal.order: linorder literal.order.less_eq literal.order.multiset_extension
+  by (rule literal.order.class_linorder)
+
+sublocale gterm_ground_ordered_resolution_calculus \<subseteq>
+  clause.order: linorder clause.order.less_eq clause.order.multiset_extension
+  by (rule clause.order.class_linorder)
+
 context gterm_ground_ordered_resolution_calculus
 begin
 

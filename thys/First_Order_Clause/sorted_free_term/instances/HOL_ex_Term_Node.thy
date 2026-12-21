@@ -45,9 +45,7 @@ fun frame_index :: "'t term_frame \<Rightarrow> nat" where
   "frame_index (Comb_Left N) = 0"
 | "frame_index (Comb_Right M) = 1"
 
-text \<open>The nodes with their frames are a framed node functor, natural over the maps of the arguments:
-  plugging commutes with the maps, and the arguments of a plugged frame are the plugged term and the
-  argument of the frame.\<close>
+text \<open>The nodes with their frames are a framed node functor, as in \<open>Term_Node\<close>.\<close>
 
 interpretation_ext term_node_functor: natural_framed_node_functor where
   term_sort = "const ()" and node_sort = "const ()" and node_shape = node_shape and
@@ -125,7 +123,7 @@ next
     by (cases frame) simp_all
 qed auto
 
-text \<open>The parameters of the views of terms, from the substitution of the arguments of a node.\<close>
+text \<open>The parameters of the views of terms, as in \<open>Term_Node\<close>.\<close>
 
 abbreviation (input) term_view_subst :: "('subst \<Rightarrow> 't \<Rightarrow> 't) \<Rightarrow> 't \<Rightarrow> 'subst \<Rightarrow> 't" where
   "term_view_subst subst_arrow t \<sigma> \<equiv> subst_arrow \<sigma> t"
@@ -154,9 +152,7 @@ sublocale_ext sorted_free_term_context_view_substitution where
 
 end
 
-text \<open>The base of the terms. A term type supplies its structure, substitutions, updates and
-  unifiers, the grounding of its nodes, and the ground contexts of its ground terms; the locale
-  proves the grounding of the frames and of the contexts.\<close>
+text \<open>The base of the terms, as in \<open>Term_Node\<close>.\<close>
 
 locale_ext term_base =
   term_context_view where Node = Node +
@@ -178,6 +174,46 @@ locale_ext term_base =
     from_ground :: "'t\<^sub>G \<Rightarrow> 't"
   via registered term_node_functor: rigid_node_functor
 begin
+
+text \<open>A constant has a node without arguments and the application a node for every two arguments,
+  all of the one sort.\<close>
+
+sublocale_ext constructible_node_functor where shape_sorts = "case_sum (\<lambda>_. []) (\<lambda>_. [(), ()])"
+  via rigid_node_functor
+proof unfold_locales
+  fix n :: "('v, 't) term_node"
+
+  show "map (const ()) (node_args n) = case_sum (\<lambda>_. []) (\<lambda>_. [(), ()]) (node_shape n)"
+    by (cases n) simp_all
+next
+  fix sh :: "'v + unit" and ts :: "'t list"
+  assume ts: "map (const ()) ts = case_sum (\<lambda>_. []) (\<lambda>_. [(), ()]) sh"
+
+  show "\<exists>n. node_shape n = sh \<and> node_args n = ts"
+  proof (cases sh)
+    case (Inl c)
+
+    then have "node_shape (Const_Node c) = sh \<and> node_args (Const_Node c) = ts"
+      using ts
+      by simp
+
+    then show ?thesis
+      by blast
+  next
+    case (Inr u)
+
+    then obtain M N where "ts = [M, N]"
+      using ts
+      by (auto simp: map_eq_Cons_conv)
+
+    then have "node_shape (Comb_Node M N) = sh \<and> node_args (Comb_Node M N) = ts"
+      using Inr
+      by simp
+
+    then show ?thesis
+      by blast
+  qed
+qed
 
 sublocale_ext sorted_free_term_node_grounding where ground_node_to_set = set_term_node
   via sorted_free_term_functions, node_grounding
@@ -213,8 +249,7 @@ sublocale_ext sorted_free_term_base where
 
 end
 
-text \<open>The base of the ground terms. A ground term type supplies its structure and its substitutions,
-  updates and unifiers, which do nothing; the terms are their own grounding.\<close>
+text \<open>The base of the ground terms, as in \<open>Term_Node\<close>.\<close>
 
 locale term_ground_base =
   sorted_free_ground_term where

@@ -80,4 +80,36 @@ lemma from_ground_eq: "from_ground e = map_from_ground sub_from_ground e"
 
 end
 
+locale endomap_abstract_substitution_homomorphism_lifting =
+  endomap_abstract_substitution_lifting +
+  sub: abstract_substitution_homomorphism where
+    subst = sub_subst and is_ground = sub_is_ground and subst' = sub_subst' and
+    is_ground' = sub_is_ground' and embed = sub_embed +
+  target: endomap_abstract_substitution_lifting where
+    comp_subst = comp_subst' and id_subst = id_subst' and sub_subst = sub_subst' and
+    sub_is_ground = sub_is_ground' and map = map' and to_set = to_set' +
+  endomap_natural_functor_morphism where
+    map = map and to_set = to_set and map' = map' and to_set' = to_set'
+  for sub_subst' sub_is_ground' sub_embed map' to_set'
+begin
+
+definition embed where
+  "embed \<equiv> map_to sub_embed"
+
+sublocale encoded_natural_functor_homomorphism where
+  comp = "(\<circ>>)" and id = id and "apply" = fun_apply and map = "fun_map map" and
+  comp' = "(\<circ>>)" and id' = id and apply' = fun_apply and map' = "fun_map map'" and
+  encoded_comp = comp_subst and encoded_id = id_subst and encoded_apply = sub_subst and
+  encode = "\<lambda>\<sigma> a. sub_subst a \<sigma>" and encoded_comp' = comp_subst' and encoded_id' = id_subst' and
+  encoded_apply' = sub_subst' and encode' = "\<lambda>\<sigma> a. sub_subst' a \<sigma>" and
+  sub_embed = sub_embed and embed = embed
+  unfolding embed_def
+  by unfold_locales
+
+sublocale abstract_substitution_homomorphism_lifting where
+  subst = subst and subst' = target.subst and to_set' = to_set' and embed = embed
+  by unfold_locales
+
+end
+
 end

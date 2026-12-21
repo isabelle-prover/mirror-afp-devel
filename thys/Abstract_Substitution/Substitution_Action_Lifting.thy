@@ -1,5 +1,7 @@
 theory Substitution_Action_Lifting
-  imports Abstract_Substitution_Lifting
+  imports
+    Substitution_Action
+    Abstract_Substitution_Lifting
 begin
 
 locale substitution_action_lifting =
@@ -164,10 +166,60 @@ lemmas add_subst [simp] = map_add
 
 lemmas plus_subst [simp] = map_plus
 
-sublocale plus: substitution_operation where
+sublocale plus: abstract_substitution_operation where
   subst = subst and is_ground = is_ground and left_subst = subst and left_is_ground = is_ground and
   operation = plus
   by unfold_locales (rule map_plus)
+
+end
+
+locale substitution_action_homomorphism_lifting =
+  abstract_substitution_homomorphism_lifting +
+  substitution_action_lifting +
+  sub: substitution_action_homomorphism where
+    subst = sub_subst and is_ground = sub_is_ground and subst' = sub_subst' and
+    is_ground' = sub_is_ground' and embed = sub_embed and vars = sub_vars and
+    vars' = sub_vars' +
+  target: substitution_action_lifting where
+    comp_subst = comp_subst' and id_subst = id_subst' and sub_subst = sub_subst' and
+    sub_is_ground = sub_is_ground' and subst = subst' and sub_vars = sub_vars' and
+    to_set = to_set'
+  for sub_vars'
+begin
+
+sublocale substitution_action_homomorphism where
+  subst = subst and is_ground = is_ground and subst' = subst' and
+  is_ground' = target.is_ground and vars = vars and vars' = target.vars
+  by unfold_locales (simp add: vars_def target.vars_def to_set'_embed sub.vars_embed)
+
+end
+
+locale substitution_action_lifting_composition =
+  sub: substitution_action_lifting where
+    sub_subst = sub_sub_subst and sub_vars = sub_sub_vars and sub_is_ground = sub_sub_is_ground and
+    subst = sub_subst and to_set = sub_to_set +
+  substitution_action_lifting where
+    sub_subst = sub_subst and sub_vars = sub.vars and sub_is_ground = sub.is_ground
+  for
+    sub_sub_subst sub_sub_vars sub_sub_is_ground and
+    sub_subst (infixl \<open>\<cdot>\<^sub>s\<close> 69) and
+    sub_to_set
+begin
+
+sublocale_ext natural_functor_composition where "apply" = sub_sub_subst
+  via natural_functor
+  by unfold_locales
+
+sublocale nonempty_to_set_composition sub_to_set to_set
+  by unfold_locales
+
+sublocale composition: substitution_action_lifting where
+  sub_subst = sub_sub_subst and sub_vars = sub_sub_vars and sub_is_ground = sub_sub_is_ground and
+  to_set = composed_to_set
+  by unfold_locales
+
+lemma composed_vars_eq: "composition.vars = vars"
+  by (rule ext, unfold composition.vars_def vars_def sub.vars_def) blast
 
 end
 

@@ -89,7 +89,7 @@ sublocale_ext clause: generic_subst_update_lifting
   by unfold_locales
 
 sublocale_ext clause.order: subst_update_stable_multiset_extension where sub_vars = literal_vars
-  via clause.order: grounded_multiset_extension
+  via clause.order: substitution_multiset_extension
   by unfold_locales
 
 end

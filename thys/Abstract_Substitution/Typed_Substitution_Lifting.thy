@@ -241,6 +241,40 @@ qed
 end
 
 
+section \<open>Liftings of typed substitution homomorphisms\<close>
+
+text \<open>An expression is welltyped in the image of an environment exactly if its sub-expressions
+  are, and for homogeneous liftings exactly if they have a common type.\<close>
+
+locale typed_substitution_homomorphism_lifting =
+  substitution_action_homomorphism_lifting +
+  typed_substitution_lifting +
+  sub: typed_substitution_homomorphism where
+    subst = sub_subst and is_ground = sub_is_ground and vars = sub_vars and
+    subst' = sub_subst' and is_ground' = sub_is_ground' and vars' = sub_vars' and
+    embed = sub_embed and is_welltyped = sub_is_welltyped and
+    is_welltyped' = sub_is_welltyped' +
+  target: typed_substitution_lifting where
+    comp_subst = comp_subst' and id_subst = id_subst' and type_subst = type_subst' and
+    type_is_ground = type_is_ground' and apply_subst = apply_subst' and
+    type_vars = type_vars' and sub_subst = sub_subst' and sub_is_ground = sub_is_ground' and
+    sub_vars = sub_vars' and to_set = to_set' and subst = subst' and base_subst = base_subst' and
+    base_is_ground = base_is_ground' and base_vars = base_vars' and
+    base_welltyped = base_welltyped' and sub_is_welltyped = sub_is_welltyped'
+  for sub_is_welltyped'
+begin
+
+sublocale typed_substitution_homomorphism where
+  subst = subst and is_ground = is_ground and vars = vars and subst' = subst' and
+  is_ground' = target.is_ground and vars' = target.vars and is_welltyped = is_welltyped and
+  is_welltyped' = target.is_welltyped
+  by
+    unfold_locales
+    (auto simp: is_welltyped_def target.is_welltyped_def to_set'_embed sub.is_welltyped_embed_iff)
+
+end
+
+
 section \<open>Homogeneous liftings\<close>
 
 text \<open>A lifted expression is welltyped if all its sub-expressions have the same type, e.g.\ both
@@ -382,6 +416,35 @@ proof unfold_locales
     unfolding is_welltyped_def
     by simp blast
 qed
+
+end
+
+locale homogeneous_typed_substitution_homomorphism_lifting =
+  substitution_action_homomorphism_lifting +
+  homogeneous_typed_substitution_lifting +
+  sub: based_typed_substitution_homomorphism where
+    subst = sub_subst and is_ground = sub_is_ground and vars = sub_vars and
+    subst' = sub_subst' and is_ground' = sub_is_ground' and vars' = sub_vars' and
+    embed = sub_embed and welltyped = sub_welltyped and welltyped' = sub_welltyped' +
+  target: homogeneous_typed_substitution_lifting where
+    comp_subst = comp_subst' and id_subst = id_subst' and type_subst = type_subst' and
+    type_is_ground = type_is_ground' and apply_subst = apply_subst' and
+    type_vars = type_vars' and sub_subst = sub_subst' and sub_is_ground = sub_is_ground' and
+    sub_vars = sub_vars' and to_set = to_set' and subst = subst' and base_subst = base_subst' and
+    base_is_ground = base_is_ground' and base_vars = base_vars' and
+    is_viewable = is_viewable' and to_view = to_view' and from_view = from_view' and
+    subst_to_view = subst_to_view' and subst_from_view = subst_from_view' and
+    base_welltyped = base_welltyped' and sub_welltyped = sub_welltyped'
+  for sub_welltyped'
+begin
+
+sublocale typed_substitution_homomorphism where
+  subst = subst and is_ground = is_ground and vars = vars and subst' = subst' and
+  is_ground' = target.is_ground and vars' = target.vars and is_welltyped = is_welltyped and
+  is_welltyped' = target.is_welltyped
+  by
+    unfold_locales
+    (auto simp: is_welltyped_def target.is_welltyped_def to_set'_embed sub.same_type_embed_iff)
 
 end
 

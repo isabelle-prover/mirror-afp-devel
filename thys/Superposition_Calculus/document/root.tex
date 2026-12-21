@@ -46,6 +46,8 @@
   In this formalization, we restructured the completeness proof to cleanly separate the ground (i.e., variable-free) and nonground aspects.
   The calculus works on typed clauses over abstract terms and type systems; its instances include untyped, monomorphic, polymorphic, and levelled first-order terms.
   On untyped terms and on terms without variables, the typed calculus is the usual untyped calculus and the ground calculus.
+  The entry has the simplification rules subsumption, subsumption resolution, demodulation, tautology deletion, deletion of duplicate literals, and deletion of resolved literals, with proofs that the clauses they delete are redundant and that the clauses they add follow.
+  The calculus is refutationally sound and complete for ordinary models, in which equality is identity and variables range over all values of their type: it refutes no set with such a model, and every set it does not refute has one.
   We relied on the library for first-order clauses and on the Isabelle saturation framework.
   A paper describing the structure of the completeness proof was published at the 15th International Conference on Interactive Theorem Proving (ITP 2024)~\cite{Desharnais_ITP2024}, and a paper on adding sorts to the calculus at the 15th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2026)~\cite{Toth_CPP2026}.
 \end{abstract}

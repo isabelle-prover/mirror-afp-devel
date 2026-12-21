@@ -24,6 +24,10 @@ lemma true_lit_uprod_iff_true_lit_prod [simp]:
   unfolding true_lit_simps uprod_mem_image_iff_prod_mem[OF \<open>sym I\<close>]
   by simp_all
 
+lemma obtain_literal:
+  obtains t t' where "l = t \<approx> t' \<or> l = t !\<approx> t'"
+  by (metis uprod_exhaust literal.exhaust)
+
 abbreviation uprod_literal_to_set :: "'a atom literal \<Rightarrow> 'a set" where
   "uprod_literal_to_set l \<equiv> \<Union>(set_uprod ` set_literal l)"
 

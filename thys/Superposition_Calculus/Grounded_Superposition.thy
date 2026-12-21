@@ -29,15 +29,22 @@ sublocale_ext grounded_typed_clause_calculus where
 
 end
 
+text \<open>The redundancy of the ground clauses does not depend on the selection function, so the
+  calculus has it once, under the qualifier of the ground calculi.\<close>
+
 context superposition_calculus
 begin
+
+sublocale_ext ground: ground_superposition_redundancy
+  via term.order.restriction: subterm_property
+  by unfold_locales
 
 sublocale_ext typed_clause_calculus_lifting where
   inferences = inferences and
   G_Inf = "ground_superposition_calculus.G_Inf apply_ground_context (\<prec>\<^sub>t\<^sub>G)" and
-  G_entails = "ground_superposition_calculus.G_entails apply_ground_context" and
+  G_entails = ground.G_entails and
   GRed_I = "ground_superposition_calculus.GRed_I apply_ground_context (\<prec>\<^sub>t\<^sub>G)" and
-  GRed_F = "ground_superposition_calculus.GRed_F apply_ground_context (\<prec>\<^sub>t\<^sub>G)"
+  GRed_F = ground.GRed_F
   via groundable_typed_clause
 proof (unfold_locales, intro ballI)
   fix select\<^sub>G

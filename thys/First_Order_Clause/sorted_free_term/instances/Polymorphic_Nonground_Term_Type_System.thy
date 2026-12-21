@@ -61,28 +61,24 @@ locale pterm_tf1_type_system =
 begin
 
 text \<open>As a TF1 signature of the free term stack, the type constructors are kinded by the
-  monomorphic signature @{text pterm_kinds}, and @{text pterm_decl} declares the symbols for the
-  shapes with the right numbers of arguments. All type parameters have the constant kind
-  @{const Star}. The term variables are infinitely many: their type is no parameter type of the
-  locale, so all instances must agree on it.\<close>
+  monomorphic signature @{text pterm_kinds}, and @{text pterm_decl} declares the symbols. The type
+  system restricts both to the shapes with the right numbers of arguments. All type parameters
+  have the constant kind @{const Star}. The term variables are infinitely many: their type is no
+  parameter type of the locale, so all instances must agree on it.\<close>
 
 fun pterm_kinds :: "'tyf \<times> nat + 'f \<times> nat \<times> nat \<Rightarrow> kind list \<Rightarrow> kind option" where
-  "pterm_kinds (Inl (g, m)) \<kappa>s = (if length \<kappa>s = type_arity g then Some Star else None)"
+  "pterm_kinds (Inl (g, m)) \<kappa>s = (if m = type_arity g then Some Star else None)"
 | "pterm_kinds (Inr (f, m, n)) \<kappa>s = None"
 
 fun pterm_decl ::
   "'tyf \<times> nat + 'f \<times> nat \<times> nat \<Rightarrow>
     ((('tyv + 'v :: infinite) \<times> (kind + ('tyf, 'tyv, 'f, 'v) pexpr)) list \<times>
-      ('tyf, 'tyv, 'f, 'v) pexpr list \<times> ('tyf, 'tyv, 'f, 'v) pexpr) option"
-where
+      ('tyf, 'tyv, 'f, 'v) pexpr list \<times> ('tyf, 'tyv, 'f, 'v) pexpr) option" where
   "pterm_decl (Inl (g, m)) = None"
 | "pterm_decl (Inr (f, m, n)) =
     (case decl f of
       None \<Rightarrow> None
-    | Some (\<alpha>s, \<tau>s, \<tau>) \<Rightarrow>
-        if length \<alpha>s = m \<and> length \<tau>s = n
-        then Some (map (\<lambda>\<alpha>. (Inl \<alpha>, Inl Star)) \<alpha>s, map Inl \<tau>s, Inl \<tau>)
-        else None)"
+    | Some (\<alpha>s, \<tau>s, \<tau>) \<Rightarrow> Some (map (\<lambda>\<alpha>. (Inl \<alpha>, Inl Star)) \<alpha>s, map Inl \<tau>s, Inl \<tau>))"
 
 lemma pterm_decl_vars:
   assumes "pterm_decl sh = Some (ps, As, B)"
@@ -108,7 +104,7 @@ next
 qed
 
 sublocale pterm: pterm_typed where
-  return = pexpr_return and
+  return = "pexpr_return :: 'tyv + 'v :: infinite \<Rightarrow> ('tyf, 'tyv, 'f, 'v) pexpr" and
   TFun = Fun and
   PFun = PFun and
   out = pexpr_out and
@@ -160,12 +156,24 @@ next
   then show "pterm_decl sh = None"
     by (cases sh rule: pterm_decl.cases) simp_all
 next
-  fix f m n and ps :: "(('tyv + 'v :: infinite) \<times> (kind + ('tyf, 'tyv, 'f, 'v) pexpr)) list" and
-    As B
-  assume "pterm_decl (Inr (f, m, n)) = Some (ps, As, B)"
+  fix sh and ps :: "(('tyv + 'v :: infinite) \<times> (kind + ('tyf, 'tyv, 'f, 'v) pexpr)) list" and
+    As B y A
+  assume decl: "pterm_decl sh = Some (ps, As, B)" and y: "(y, A) \<in> set ps"
 
-  then show "length ps = m"
-    by (auto split: option.splits if_splits)
+  show "pterm_sort.sort y = Type_Sort"
+  proof (cases sh rule: pterm_decl.cases)
+    case (1 g m)
+
+    then show ?thesis
+      using decl
+      by simp
+  next
+    case (2 f m n)
+
+    then show ?thesis
+      using decl y
+      by (auto split: option.splits)
+  qed
 qed
 
 text \<open>The typing judgements: a term has a type, and a type is a type, of kind @{text \<star>}.\<close>
@@ -380,6 +388,92 @@ proof -
     by auto
 qed
 
+text \<open>The kinds of the type parameters and the types of the arguments of a declaration fit the
+  sorts of a shape if the shape has as many type and term arguments.\<close>
+
+lemma pterm_fits_shape_iff:
+  "list_all2 pterm.fits (replicate m Type_Sort @ replicate n Term_Sort)
+    (map (\<lambda>_. Inl Star) \<alpha>s @ map (\<lambda>\<tau>. Inr (Inl \<tau>)) \<tau>s) \<longleftrightarrow>
+    m = length \<alpha>s \<and> n = length \<tau>s"
+  (is "list_all2 _ ?ss ?As \<longleftrightarrow> _")
+proof -
+
+  have kind: "pterm.fits s (Inl \<kappa>) \<longleftrightarrow> s = Type_Sort" for s \<kappa>
+  proof (cases s)
+    case Type_Sort
+
+    then show ?thesis
+      unfolding pterm.fits_def
+      by simp
+  next
+    case Term_Sort
+
+    then show ?thesis
+      unfolding pterm.fits_def
+      by simp
+  qed
+
+  have type: "pterm.fits s (Inr (Inl \<tau>)) \<longleftrightarrow> s = Term_Sort" for s \<tau>
+  proof (cases s)
+    case Type_Sort
+
+    then show ?thesis
+      unfolding pterm.fits_def
+      by simp
+  next
+    case Term_Sort
+
+    then show ?thesis
+      unfolding pterm.fits_def
+      by simp
+  qed
+
+  show ?thesis
+  proof
+    assume fits: "list_all2 pterm.fits ?ss ?As"
+
+    have sorts: "?ss = replicate (length \<alpha>s) Type_Sort @ replicate (length \<tau>s) Term_Sort"
+    proof (rule nth_equalityI)
+
+      show
+        "length ?ss = length (replicate (length \<alpha>s) Type_Sort @ replicate (length \<tau>s) Term_Sort)"
+        using list_all2_lengthD[OF fits]
+        by simp
+    next
+      fix i
+      assume "i < length ?ss"
+
+      then show
+        "?ss ! i = (replicate (length \<alpha>s) Type_Sort @ replicate (length \<tau>s) Term_Sort) ! i"
+        using list_all2_nthD[OF fits, of i] list_all2_lengthD[OF fits]
+        by (simp add: nth_append kind type split: if_splits)
+    qed
+
+    have "m = length \<alpha>s"
+      using arg_cong[OF sorts, of "filter (\<lambda>s. s = Type_Sort)"]
+      by simp
+
+    moreover have "n = length \<tau>s"
+      using arg_cong[OF sorts, of length] \<open>m = length \<alpha>s\<close>
+      by simp
+
+    ultimately show "m = length \<alpha>s \<and> n = length \<tau>s" ..
+  next
+    assume lengths: "m = length \<alpha>s \<and> n = length \<tau>s"
+
+    have "list_all2 pterm.fits (replicate m Type_Sort) (map (\<lambda>_. Inl Star) \<alpha>s)"
+      using lengths
+      by (simp add: list_all2_conv_all_nth kind)
+
+    moreover have "list_all2 pterm.fits (replicate n Term_Sort) (map (\<lambda>\<tau>. Inr (Inl \<tau>)) \<tau>s)"
+      using lengths
+      by (simp add: list_all2_conv_all_nth type)
+
+    ultimately show "list_all2 pterm.fits ?ss ?As"
+      by (rule list_all2_appendI)
+  qed
+qed
+
 lemma welltyped_PFun_iff:
   fixes ts :: "('tyf, 'tyv, 'f, 'v :: infinite) pterm list"
   shows
@@ -406,7 +500,7 @@ next
   proof
     assume "pterm.welltyped \<V> (Inr (PFun f \<tau>s ts)) \<tau>'"
 
-    then have "pterm.welltyped \<V> (pexpr_Node (Inr (Term_Node f \<tau>s ts))) (Inr b)"
+    then have node: "pterm.welltyped \<V> (pexpr_Node (Inr (Term_Node f \<tau>s ts))) (Inr b)"
       unfolding Inr
       by (simp only: map_sum.simps term_node.case pterm_term_node.case)
 
@@ -417,15 +511,32 @@ next
       args': "list_all2 (\<lambda>t A. pterm.welltyped \<V> t (Inr (pterm.subst A \<sigma>))) ts' As" and
       b: "b = pterm.subst B \<sigma>"
       unfolding
-        pterm.welltyped_Node_Inr_tf1_iff pterm_node.node_shape.simps pterm_node.node_args.simps
-        pterm_term_node_shape.simps pterm_term_node_args.simps
+        pterm.welltyped_Node_Inr_tf1_iff[OF has_vars_pexpr_out] pterm_node.node_shape.simps
+        pterm_node.node_args.simps pterm_term_node_shape.simps pterm_term_node_args.simps
       by blast
 
     obtain \<alpha>s \<tau>s' \<tau> where
-      decl_f: "decl f = Some (\<alpha>s, \<tau>s', \<tau>)" and \<alpha>s: "length \<alpha>s = length \<tau>s" and
+      decl_f: "decl f = Some (\<alpha>s, \<tau>s', \<tau>)" and
       ps: "ps = map (\<lambda>\<alpha>. (Inl \<alpha>, Inl Star)) \<alpha>s" and As: "As = map Inl \<tau>s'" and B: "B = Inl \<tau>"
       using decl
-      by (auto split: option.splits if_splits)
+      by (auto split: option.splits)
+
+    text \<open>The node has as many type arguments as the declaration has type parameters.\<close>
+
+    obtain xs :: "('tyv + 'v) option list" and As' B' where
+      sig:
+        "(xs, As', B') \<in> pterm.shaped_sig (pi_sig pterm_kinds (tf1_decl pterm_decl))
+          (Inr (f, length \<tau>s, length ts))"
+      using node
+      unfolding
+        pterm.welltyped_Node_iff pterm.declares_def pterm_node.node_shape.simps
+        pterm_term_node_shape.simps
+      by blast
+
+    have \<alpha>s: "length \<alpha>s = length \<tau>s"
+      using sig decl_f
+      unfolding pterm.mem_shaped_sig_iff mem_pi_sig_tf1_iff
+      by (force simp: pterm_fits_shape_iff comp_def)
 
     have
       "map Inl \<tau>s = (map Inl (map (fst \<sigma>) \<alpha>s) :: ('tyf, 'tyv, 'f, 'v :: infinite) pexpr list)" and
@@ -471,14 +582,19 @@ next
       by blast
 
     have "pterm.welltyped \<V> (pexpr_Node (Inr (Term_Node f \<tau>s ts))) (Inr (Inl (\<tau> \<cdot> \<sigma>)))"
-      unfolding pterm.welltyped_Node_Inr_tf1_iff
+      unfolding pterm.welltyped_Node_Inr_tf1_iff[OF has_vars_pexpr_out]
     proof (intro exI conjI)
 
       show
         "pterm_decl (pterm_node.node_shape (Inr (Term_Node f \<tau>s ts))) =
           Some (map (\<lambda>\<alpha>. (Inl \<alpha>, Inl Star)) \<alpha>s, map Inl \<tau>s', Inl \<tau>)"
-        using decl_f \<sigma> list_all2_lengthD[OF args]
-        by auto
+        using decl_f
+        by simp
+
+      show
+        "list_all (\<lambda>p. \<exists>s. pterm_type_sort s = Some (pterm_sort.sort (fst p)))
+          (map (\<lambda>\<alpha>. (Inl \<alpha>, Inl Star)) \<alpha>s)"
+        by (auto simp: list_all_iff intro: exI[of _ Term_Sort])
 
       show
         "pterm_node.node_args (Inr (Term_Node f \<tau>s ts)) =
@@ -510,6 +626,176 @@ next
   qed
 qed
 
+text \<open>An entry of the signature belongs to a type constructor applied to types, or to a declared
+  symbol applied to types and terms.\<close>
+
+lemma pterm_sig_cases:
+  assumes "(xs, As, B) \<in> pterm.shaped_sig (pi_sig pterm_kinds (tf1_decl pterm_decl)) sh"
+  obtains
+    (type) g \<kappa>s where
+      "sh = Inl (g, length \<kappa>s)" "xs = replicate (length \<kappa>s) None" "As = map Inl \<kappa>s" "B = Inl Star"
+  | (symbol) f \<alpha>s \<tau>s \<tau> where
+      "sh = Inr (f, length \<alpha>s, length \<tau>s)" "decl f = Some (\<alpha>s, \<tau>s, \<tau>)"
+      "xs = map (Some \<circ> Inl) \<alpha>s @ replicate (length \<tau>s) None"
+      "As = map (\<lambda>_. Inl Star) \<alpha>s @ map (Inr \<circ> Inl) \<tau>s" "B = Inr (Inl \<tau>)"
+proof -
+
+  consider
+    (mono) "(xs, As, B) \<in> mono_entries pterm_kinds sh" |
+    (decl) ps As' B' where
+      "pterm_decl sh = Some (ps, As', B')" "xs = map (Some \<circ> fst) ps @ replicate (length As') None"
+      "As = map snd ps @ map Inr As'" "B = Inr B'"
+    using assms
+    unfolding pterm.mem_shaped_sig_iff mem_pi_sig_tf1_iff
+    by blast
+
+  then show ?thesis
+  proof cases
+    case mono
+
+    then obtain \<kappa>s \<kappa> where
+      xs: "xs = replicate (length \<kappa>s) None" and As: "As = map Inl \<kappa>s" and B: "B = Inl \<kappa>" and
+      \<kappa>: "pterm_kinds sh \<kappa>s = Some \<kappa>"
+      by blast
+
+    have "\<exists>g. sh = Inl (g, length \<kappa>s) \<and> \<kappa> = Star"
+    proof (cases "(sh, \<kappa>s)" rule: pterm_kinds.cases)
+      case (1 g m \<kappa>s')
+
+      then have sh: "sh = Inl (g, m)"
+        by simp
+
+      have "length \<kappa>s = m"
+        using assms
+        unfolding pterm.mem_shaped_sig_iff sh As
+        by (auto dest: list_all2_lengthD)
+
+      moreover have "\<kappa> = Star"
+        by (blast intro: kind.exhaust)
+
+      ultimately have "length \<kappa>s = m \<and> \<kappa> = Star"
+        by blast
+
+      then show ?thesis
+        using sh
+        by blast
+    next
+      case (2 f m n \<kappa>s')
+
+      then show ?thesis
+        using \<kappa>
+        by force
+    qed
+
+    then obtain g where sh: "sh = Inl (g, length \<kappa>s)" and \<kappa>_eq: "\<kappa> = Star"
+      by blast
+
+    show ?thesis
+      using sh xs As B
+      unfolding \<kappa>_eq
+      by (rule type)
+  next
+    case decl
+
+    have
+      "\<exists>f \<alpha>s \<tau>s \<tau>. sh = Inr (f, length \<alpha>s, length \<tau>s) \<and> decl f = Some (\<alpha>s, \<tau>s, \<tau>) \<and>
+        ps = map (\<lambda>\<alpha>. (Inl \<alpha>, Inl Star)) \<alpha>s \<and> As' = map Inl \<tau>s \<and> B' = Inl \<tau>"
+    proof (cases sh rule: pterm_decl.cases)
+      case (1 g m)
+
+      then show ?thesis
+        using decl(1)
+        by simp
+    next
+      case (2 f m n)
+
+      then obtain \<alpha>s \<tau>s \<tau> where
+        decl_f: "decl f = Some (\<alpha>s, \<tau>s, \<tau>)" and
+        ps: "ps = map (\<lambda>\<alpha>. (Inl \<alpha>, Inl Star)) \<alpha>s" and As': "As' = map Inl \<tau>s" and B': "B' = Inl \<tau>"
+        using decl(1)
+        by (auto split: option.splits)
+
+      have "m = length \<alpha>s \<and> n = length \<tau>s"
+        using assms decl(3)
+        unfolding 2 pterm.mem_shaped_sig_iff ps As'
+        by (simp add: pterm_fits_shape_iff comp_def)
+
+      then show ?thesis
+        using 2 decl_f ps As' B'
+        by blast
+    qed
+
+    then obtain f \<alpha>s \<tau>s \<tau> where
+      sh: "sh = Inr (f, length \<alpha>s, length \<tau>s)" and decl_f: "decl f = Some (\<alpha>s, \<tau>s, \<tau>)" and
+      ps: "ps = map (\<lambda>\<alpha>. (Inl \<alpha>, Inl Star)) \<alpha>s" and As': "As' = map Inl \<tau>s" and B': "B' = Inl \<tau>"
+      by blast
+
+    have "xs = map (Some \<circ> Inl) \<alpha>s @ replicate (length \<tau>s) None"
+      using decl(2)
+      unfolding ps As'
+      by simp
+
+    moreover have "As = map (\<lambda>_. Inl Star) \<alpha>s @ map (Inr \<circ> Inl) \<tau>s"
+      using decl(3)
+      unfolding ps As'
+      by auto
+
+    moreover have "B = Inr (Inl \<tau>)"
+      using decl(4)
+      unfolding B'
+      by simp
+
+    ultimately show ?thesis
+      using sh decl_f
+      by (intro symbol)
+  qed
+qed
+
+text \<open>An argument fits a kind if it is a type, and it fits a type if it is a term.\<close>
+
+lemma pterm_fits_kind_iff: "pterm.fits (pterm_sort.sort t) (Inl \<kappa>) \<longleftrightarrow> (\<exists>\<tau>. t = Inl \<tau>)"
+proof (cases t)
+  case (Inl \<tau>)
+
+  then show ?thesis
+    unfolding pterm.fits_def
+    by simp
+next
+  case (Inr u)
+
+  then show ?thesis
+    unfolding pterm.fits_def
+    by simp
+qed
+
+lemma pterm_fits_type_iff: "pterm.fits (pterm_sort.sort t) (Inr (Inl \<tau>)) \<longleftrightarrow> (\<exists>u. t = Inr u)"
+proof (cases t)
+  case (Inl \<tau>')
+
+  then show ?thesis
+    unfolding pterm.fits_def
+    by simp
+next
+  case (Inr u)
+
+  then show ?thesis
+    unfolding pterm.fits_def
+    by simp
+qed
+
+text \<open>Only the terms have types of a sort, so a type decides the sort, and the nodes realize the
+  signature.\<close>
+
+sublocale_ext pterm: sorted_free_term_pi_sort_deciding_type_system
+  via pterm: sorted_free_term_pi_type_system
+proof unfold_locales
+  fix s s'
+
+  show "s = s'" if "pterm_type_sort s = pterm_type_sort s'"
+    using that
+    by (cases s; cases s') simp_all
+qed
+
 end
 
 text \<open>With infinitely many type variables, the terms are renamed apart. Only this extension asks for
@@ -521,7 +807,7 @@ locale pterm_tf1_infinite_type_system =
 begin
 
 sublocale pterm: pterm_typed_substitution where
-  return = pexpr_return and
+  return = "pexpr_return :: 'tyv + 'v :: infinite \<Rightarrow> ('tyf, 'tyv, 'f, 'v) pexpr" and
   TFun = Fun and
   PFun = PFun and
   out = pexpr_out and
@@ -584,7 +870,7 @@ begin
 
 sublocale_ext pterm: sorted_free_term_pi_inhabited_type_system where
   type_sort = pterm_type_sort and \<F> = pterm_kinds and decl = "tf1_decl pterm_decl"
-  via registered sorted_free_term_unification, sorted_free_term_update
+  via registered rigid_sorted_free_term, sorted_free_term_update, shaped_node_functor
 proof unfold_locales
   fix \<V> :: "('tyv + 'v :: infinite) \<Rightarrow> _" and x :: "'tyv + 'v :: infinite" and \<kappa>
   assume "pterm_type_sort (pterm_sort.sort x) = None"

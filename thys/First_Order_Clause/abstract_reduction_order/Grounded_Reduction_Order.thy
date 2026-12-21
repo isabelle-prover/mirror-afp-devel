@@ -100,23 +100,19 @@ proof unfold_locales
     using u_less u_is_ground' var_grounding
     by simp
 
-  then have
-    "rewrite_in_context {(to_ground (to_view u), to_ground (to_view (x \<cdot>v \<gamma>)))} \<subseteq>
-      {(s, s'). s \<prec>\<^sub>G s'}"
-    using restriction.less_context_compatible rewrite_in_context_def
-    by auto
+  moreover have "compatible_with_context {(s, s'). s \<prec>\<^sub>G s'}"
+    using restriction.less_context_compatible
+    unfolding compatible_with_context_def
+    by blast
 
   moreover have "trans {(s, s'). s \<prec>\<^sub>G s'}"
     using transp_trans
     by blast
 
-  ultimately have
-    "(rewrite_in_context {(to_ground (to_view u), to_ground (to_view (x \<cdot>v \<gamma>)))})\<^sup>+ \<subseteq>
-      {(s, s'). s \<prec>\<^sub>G s'}"
-    by (metis trancl_id trancl_mono_subset)
-
-  then have "to_ground (t \<cdot>t \<gamma>\<lbrakk>x := u\<rbrakk>) \<prec>\<^sub>G to_ground (t \<cdot>t \<gamma>)"
-    using subst_update_rewrites[OF t_grounding u_is_ground' x_in_t x_is_viewable]
+  ultimately have "to_ground (t \<cdot>t \<gamma>\<lbrakk>x := u\<rbrakk>) \<prec>\<^sub>G to_ground (t \<cdot>t \<gamma>)"
+    using
+      subst_update_mem_if_compatible_with_context[
+        of _ t \<gamma> "to_view u", OF _ _ t_grounding u_is_ground' x_in_t x_is_viewable]
     unfolding u
     by blast
 

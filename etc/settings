@@ -28,7 +28,3 @@ isabelle_directory '$AFP'
 AFP_BUILD_OPTIONS="browser_info document=pdf document_variants=document:outline=/proof,/ML"
 
 ISABELLE_TOOLS="$ISABELLE_TOOLS:$AFP_BASE/tools/lib"
-
-if [ -f "$AFP_BASE/etc/build.props" ]; then
-  init_components "${ISABELLE_COMPONENTS_BASE:-$USER_HOME/.isabelle/contrib}" "$AFP_BASE/admin/components/afp"
-fi

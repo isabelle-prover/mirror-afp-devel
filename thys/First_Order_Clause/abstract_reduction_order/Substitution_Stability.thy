@@ -51,11 +51,6 @@ locale subst_update_stability =
         x \<in> vars e \<Longrightarrow>
         R (e \<cdot> \<gamma>\<lbrakk>x := u\<rbrakk>) (e \<cdot> \<gamma>)"
 
-locale_ext base_subst_update_stability =
-  base_substitution where apply_subst = apply_subst +
-  subst_update_stability where base_R = R and is_valid_update = "\<lambda>_ _. True"
-  via base_substitution
-
 
 subsection \<open>Orders stable under substitution updates\<close>
 
@@ -76,10 +71,5 @@ sublocale less_eq: subst_update_stability where
       subst_update_var(3))
 
 end
-
-locale_ext base_subst_update_stable_order =
-  base_subst_update_stability where R = less +
-  subst_update_stable_order
-  via subst_update_stability
 
 end

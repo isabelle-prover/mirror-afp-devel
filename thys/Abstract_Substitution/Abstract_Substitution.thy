@@ -823,6 +823,12 @@ lemma exists_nonground_if_exists_nonground_view [intro]:
   unfolding view_is_ground_eq
   by fastforce
 
+lemma is_ground_from_view:
+  assumes "view_is_ground e"
+  shows "is_ground (from_view e)"
+  using assms
+  unfolding view_is_ground_eq .
+
 end
 
 text \<open>The canonical view: its conversions are the view functions composed with the substitution.
@@ -1049,6 +1055,80 @@ lemma lift_base_exists_nonground:
   shows "P exists_nonground"
   using assms
   unfolding base_exists_nonground_iff_exists_nonground .
+
+end
+
+locale abstract_substitution_operation =
+  left: abstract_substitution where subst = left_subst and is_ground = left_is_ground +
+  abstract_substitution where subst = subst
+  for
+    left_subst :: "'a \<Rightarrow> 'subst \<Rightarrow> 'a" and
+    left_is_ground :: "'a \<Rightarrow> bool" and
+    subst :: "'b \<Rightarrow> 'subst \<Rightarrow> 'b" +
+  fixes operation :: "'a \<Rightarrow> 'b \<Rightarrow> 'b"
+  assumes
+    subst_operation [simp]:
+      "\<And>a b \<sigma>. subst (operation a b) \<sigma> = operation (left_subst a \<sigma>) (subst b \<sigma>)"
+
+locale grounding_operation =
+  grounding where to_ground = to_ground +
+  left: view where
+    to = left_to_ground and "from" = left_from_ground and is_viewable = left_is_ground
+  for
+    to_ground :: "'b \<Rightarrow> 'b\<^sub>G" and
+    left_to_ground :: "'a \<Rightarrow> 'a\<^sub>G" and
+    left_from_ground :: "'a\<^sub>G \<Rightarrow> 'a" and
+    left_is_ground :: "'a \<Rightarrow> bool" +
+  fixes
+    operation :: "'a \<Rightarrow> 'b \<Rightarrow> 'b" and
+    ground_operation :: "'a\<^sub>G \<Rightarrow> 'b\<^sub>G \<Rightarrow> 'b\<^sub>G"
+  assumes
+    to_ground_operation [simp]:
+      "\<And>a b. to_ground (operation a b) = ground_operation (left_to_ground a) (to_ground b)" and
+    is_ground_operation [simp]:
+      "\<And>a b. is_ground (operation a b) \<longleftrightarrow> left_is_ground a \<and> is_ground b"
+begin
+
+lemma from_ground_operation [simp]:
+  "from_ground (ground_operation a b) = operation (left_from_ground a) (from_ground b)"
+  by (metis from_is_viewable from_to is_ground_operation left.from_is_viewable left.to_from
+      to_from to_ground_operation)
+
+end
+
+text \<open>A homomorphism of substitutions maps the expressions of one abstract substitution to those of
+  another one, along a map of the substitutions. It commutes with the substitutions and keeps
+  groundness; it need not keep the identity and the composition of the substitutions.\<close>
+
+locale abstract_substitution_homomorphism =
+  abstract_substitution where
+    comp_subst = comp_subst and id_subst = id_subst and subst = subst and is_ground = is_ground +
+  target: abstract_substitution where
+    comp_subst = comp_subst' and id_subst = id_subst' and subst = subst' and
+    is_ground = is_ground' +
+  right_action_homomorphism where
+    action = subst and action' = subst' and embed = embed and monoid_embed = subst_embed
+  for
+    comp_subst :: "'subst \<Rightarrow> 'subst \<Rightarrow> 'subst" (infixl \<open>\<odot>\<close> 70) and
+    id_subst :: 'subst and
+    subst :: "'expr \<Rightarrow> 'subst \<Rightarrow> 'expr" (infixl \<open>\<cdot>\<close> 69) and
+    is_ground :: "'expr \<Rightarrow> bool" and
+    comp_subst' :: "'subst' \<Rightarrow> 'subst' \<Rightarrow> 'subst'" and
+    id_subst' :: 'subst' and
+    subst' :: "'expr' \<Rightarrow> 'subst' \<Rightarrow> 'expr'" and
+    is_ground' :: "'expr' \<Rightarrow> bool" and
+    embed :: "'expr \<Rightarrow> 'expr'" and
+    subst_embed :: "'subst \<Rightarrow> 'subst'" +
+  assumes is_ground_embed: "\<And>e. is_ground' (embed e) \<longleftrightarrow> is_ground e"
+begin
+
+lemmas embed_subst = embed_action
+
+lemma target_exists_nonground:
+  assumes exists_nonground
+  shows target.exists_nonground
+  using assms is_ground_embed
+  by blast
 
 end
 

@@ -54,26 +54,50 @@ global_interpretation fun_conversion: conditional_right_monoid_action_conversion
   for is_convertible
   by unfold_locales auto
 
-locale_ext conditional_endomap_natural_functor_conversion =
+text \<open>A morphism of endomap functors converts along functions between the elements.\<close>
+
+locale_ext conditional_endomap_natural_functor_morphism =
   endomap_natural_functor +
-  functor': endomap_natural_functor where map = map' and to_set = to_set' +
+  target: endomap_natural_functor where map = map' and to_set = to_set' +
+  conditional_natural_functor_morphism where
+    comp = "(\<circ>>)" and id = id and "apply" = fun_apply and apply_to = fun_apply and
+    comp_a_to = "(\<circ>>)" and comp_to_b = "(\<circ>>)" and map = "fun_map map" and
+    map' = "fun_map map'" and to_set' = to_set' and map_to = "fun_map map_to"
+  for
+    map' :: "('a' \<Rightarrow> 'a') \<Rightarrow> 'b' \<Rightarrow> 'b'" and
+    to_set' :: "'b' \<Rightarrow> 'a' set" and
+    map_to :: "('a \<Rightarrow> 'a') \<Rightarrow> 'b \<Rightarrow> 'b'"
+  via registered fun_action: right_monoid_action \<mapsto> target.elements: right_monoid_action
+
+locale endomap_natural_functor_morphism =
+  conditional_endomap_natural_functor_morphism where
+    is_convertible = "\<lambda>_. True" and element_is_convertible = "\<lambda>_. True"
+begin
+
+sublocale_ext natural_functor_morphism
+  via conditional_natural_functor_morphism
+  by unfold_locales
+
+end
+
+locale_ext conditional_endomap_natural_functor_conversion =
+  conditional_endomap_natural_functor_morphism +
   conditional_natural_functor_conversion where
     comp = "(\<circ>>)" and id = id and "apply" = fun_apply and apply_to = fun_apply and
     apply_from = fun_apply and comp_to_from = "(\<circ>>)" and comp_from_to = "(\<circ>>)" and
     comp_a_to = "(\<circ>>)" and comp_to_b = "(\<circ>>)" and comp_b_from = "(\<circ>>)" and comp_from_a = "(\<circ>>)" and
     map = "fun_map map" and map' = "fun_map map'" and to_set' = to_set' and
     map_to = "fun_map map_to" and map_from = "fun_map map_from"
-  for
-    map' :: "('a' \<Rightarrow> 'a') \<Rightarrow> 'b' \<Rightarrow> 'b'" and
-    to_set' :: "'b' \<Rightarrow> 'a' set" and
-    map_to :: "('a \<Rightarrow> 'a') \<Rightarrow> 'b \<Rightarrow> 'b'" and
-    map_from :: "('a' \<Rightarrow> 'a) \<Rightarrow> 'b' \<Rightarrow> 'b"
-  via registered fun_action: right_monoid_action \<mapsto> functor'.elements: right_monoid_action
+  for map_from :: "('a' \<Rightarrow> 'a) \<Rightarrow> 'b' \<Rightarrow> 'b"
+  via registered fun_action: right_monoid_action \<mapsto> target.elements: right_monoid_action
 
 locale endomap_natural_functor_conversion =
   conditional_endomap_natural_functor_conversion where
     is_convertible = "\<lambda>_. True" and element_is_convertible = "\<lambda>_. True"
 begin
+
+sublocale endomap_natural_functor_morphism
+  by intro_locales
 
 sublocale_ext natural_functor_conversion
   via conditional_natural_functor_conversion
@@ -168,13 +192,13 @@ begin
 sublocale endomap_natural_functor_composition
   by unfold_locales
 
-sublocale functor': endomap_natural_functor_composition where
+sublocale target: endomap_natural_functor_composition where
   sub_map = sub_map' and sub_to_set = sub_to_set' and map = map' and to_set = to_set'
   by unfold_locales
 
 sublocale composition: endomap_natural_functor_conversion where
   map = composed_map and to_set = composed_to_set and
-  map' = functor'.composed_map and to_set' = functor'.composed_to_set and
+  map' = target.composed_map and to_set' = target.composed_to_set and
   map_to = "\<lambda>f. map_to (sub_map_to f)" and map_from = "\<lambda>f. map_from (sub_map_from f)"
   by
     unfold_locales

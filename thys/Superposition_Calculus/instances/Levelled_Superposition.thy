@@ -30,24 +30,12 @@ locale_ext lterm_superposition_clause =
     context_to_ground = "lctxt_map (\<lambda>_. lgterm_of_lterm)"
   via registered
     lterm.type: vars_subst \<mapsto> term.base.type: vars_subst,
-    lterm.view.context_from_ground: monoid_morphism
+    lterm.view.context_from_ground: monoid_homomorphism
 
 locale_ext lterm_superposition_calculus =
-  superposition_calculus_select_by where
-    subst = "lterm_view_subst lterm_subst 0" and from_view = "Pair 0" and to_view = snd and
-    is_viewable = "level_view.is_view_sort 0" and vars = "lterm.view_all_vars 0" and
-    is_ground = "lterm.view_is_ground 0" and is_valid_update = lterm.is_sorted_update and
-    subst_to_view = lterm.subst_to_view and subst_from_view = "lterm.subst_from_view 0" and
-    id_subst = "lid :: ('f, 'v :: infinite) lsubst" and subst_update = lupdate and
-    to_ground = lgterm_of_lterm and from_ground = lterm_of_lgterm and
-    context_subst = "lterm.view_context.encoded_map 0" and
-    context_vars = "lterm.view_context_all_vars 0" and
-    context_is_ground = "lterm.view_context_is_ground 0" and apply_context = "lctxt_apply LFun" and
-    apply_ground_context = "lctxt_apply LGFun" and
-    context_to_ground = "lctxt_map (\<lambda>_. lgterm_of_lterm)"
-  via registered
-    lterm.type: vars_subst \<mapsto> term.base.type: vars_subst,
-    lterm.view.context_from_ground: monoid_morphism
+  lterm_superposition_clause +
+  superposition_calculus_select_by
+  via superposition_clause
 
 
 section \<open>Ground superposition on ground levelled terms\<close>

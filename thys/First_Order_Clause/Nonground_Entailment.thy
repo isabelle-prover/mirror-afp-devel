@@ -2,8 +2,7 @@ theory Nonground_Entailment
   imports
     Abstract_Critical_Pairs.Nonground_Context
     Ground_Congruence
-    Uprod_Literal_Substitution_Lifting
-    Clause_Substitution_Lifting
+    Equational_Clause
     Entailment_Lifting
     Fold_Extra
 begin
@@ -11,13 +10,12 @@ begin
 
 section \<open>Entailment\<close>
 
-text \<open>Entailment of clauses by a congruence on the ground terms. The terms are a view of base
-  expressions that keeps all variables. Two ground base expressions are congruent if they view
-  congruent terms, and updating a grounding substitution with a congruent ground base expression
-  keeps the entailment. Such congruences only matter for equational clauses: nonequational calculi
-  use the entailment of the saturation framework (\<open>lifting.entails_\<G>\<close>).\<close>
+text \<open>A congruence on the ground terms. The terms are a view of base expressions that keeps all
+  variables. Two ground base expressions are congruent if they view congruent terms, and updating a
+  grounding substitution with a congruent ground base expression keeps the congruence of the
+  instances.\<close>
 
-locale_ext clause_entailment =
+locale_ext term_entailment =
   based_subst_update_rewriting +
   ground_congruence
   via context_rewriting
@@ -68,16 +66,10 @@ proof unfold_locales
       using var_update sym symD
       by metis
 
-    then have "rewrite_in_context {(to_ground (to_view u), to_ground (to_view (x \<cdot>v \<gamma>)))} \<subseteq> I"
-      using compatible_with_contextD compatible_with_ground_context rewrite_in_context_def
-      by auto
-
-    then have "(rewrite_in_context {(to_ground (to_view u), to_ground (to_view (x \<cdot>v \<gamma>)))})\<^sup>+ \<subseteq> I"
-      using trans
-      by (metis trancl_id trancl_mono_subset)
-
     then have "(to_ground (t \<cdot>t \<gamma>\<lbrakk>x := u\<rbrakk>), to_ground (t \<cdot>t \<gamma>)) \<in> I"
-      using subst_update_rewrites[OF term_grounding u_is_ground x_in_t x_is_viewable]
+      using
+        subst_update_mem_if_compatible_with_context[
+          OF trans compatible_with_ground_context term_grounding u_is_ground x_in_t x_is_viewable]
       unfolding u
       by blast
 
@@ -97,17 +89,49 @@ proof unfold_locales
   qed
 qed (rule sym symp_base_congruence)+
 
-sublocale_ext atom: uprod_grounding_lifting
-  via "term": generic_grounding \<mapsto> sub: generic_grounding
-  by unfold_locales
+lemma subst_update_congruent:
+  assumes
+    exists_nonground: term.exists_nonground and
+    t_grounding: "is_ground (t \<cdot>t \<gamma>)" and
+    x_in_t: "x \<in> vars t" and
+    u_is_valid: "is_valid_update x u" and
+    u_is_ground: "base_is_ground u" and
+    u: "base_congruence u (x \<cdot>v \<gamma>)"
+  shows "(to_ground (t \<cdot>t \<gamma>\<lbrakk>x := u\<rbrakk>), to_ground (t \<cdot>t \<gamma>)) \<in> I"
+proof -
 
-sublocale atom: uprod_substitution_action_lifting where
-  sub_subst = subst and sub_is_ground = is_ground and sub_vars = vars
-  by unfold_locales
+  have u_from_view: "from_view (to_view u) = u"
+    using u term.base.view.from_to
+    by blast
 
-sublocale_ext uprod_literal_liftings where sub_vars = vars
-  via atom: uprod_grounding_lifting
-  by unfold_locales
+  have x_is_viewable: "is_viewable (x \<cdot>v id_subst)"
+    using term.is_viewable_var_if_is_valid_update[OF exists_nonground u_is_valid] u
+    by blast
+
+  have u_view_is_ground: "is_ground (to_view u)"
+    unfolding term.base.view_is_ground_eq u_from_view
+    by (rule u_is_ground)
+
+  show ?thesis
+    using
+      subst_update_mem_if_compatible_with_context[
+        OF trans compatible_with_ground_context t_grounding u_view_is_ground x_in_t x_is_viewable] u
+    unfolding u_from_view
+    by blast
+qed
+
+end
+
+text \<open>Entailment of clauses by a congruence on the ground terms: updating a grounding substitution
+  with a congruent ground base expression keeps the entailment. Such congruences only matter for
+  equational clauses: nonequational calculi use the entailment of the saturation framework
+  (\<open>lifting.entails_\<G>\<close>).\<close>
+
+locale_ext clause_entailment =
+  term_entailment +
+  grounded_equational_clause
+  via "term": grounding
+begin
 
 sublocale_ext atom: generic_ground_subst_update_lifting
   via atom: substitution_action_lifting
@@ -158,14 +182,6 @@ proof unfold_locales
       (if is_neg l then Not else (\<lambda>x. x)) (Finite_Set.fold (\<and>) True (atom.entails ` set_literal l))"
     by (cases l) auto
 qed auto
-
-sublocale_ext clause_grounding_lifting
-  via literal: literal_grounding_lifting
-  by unfold_locales
-
-sublocale_ext clause_substitution_action_lifting
-  via literal: literal_substitution_action_lifting
-  by unfold_locales
 
 sublocale_ext clause: generic_ground_subst_update_lifting
   via clause: substitution_action_lifting

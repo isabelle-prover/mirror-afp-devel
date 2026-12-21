@@ -164,11 +164,20 @@ sublocale composition: finite_to_set composed_to_set
 
 end
 
-locale conditional_natural_functor_conversion =
+
+subsection \<open>Morphisms of natural functors\<close>
+
+text \<open>A morphism of natural functors maps the containers of one natural functor to those of
+  another one, along the arrows of a morphism of the actions on their elements: the elements of the
+  image of a container are the images of its elements, and the map of the containers commutes with
+  the arrows. It goes one way; a conversion is a morphism each way. The conditional form only
+  speaks of the convertible containers.\<close>
+
+locale conditional_natural_functor_morphism =
   natural_functor +
-  functor': natural_functor where
+  target: natural_functor where
     comp = comp' and id = id' and "apply" = apply' and map = map' and to_set = to_set' +
-  elements: conditional_right_monoid_action_conversion where
+  elements: conditional_right_monoid_action_morphism where
     comp' = comp' and id' = id' and apply' = apply' and is_convertible = element_is_convertible
   for
     comp' :: "'g \<Rightarrow> 'g \<Rightarrow> 'g" and
@@ -179,35 +188,184 @@ locale conditional_natural_functor_conversion =
     element_is_convertible +
   fixes
     map_to :: "'c \<Rightarrow> 'to \<Rightarrow> 'd" and
-    map_from :: "'d \<Rightarrow> 'from \<Rightarrow> 'c" and
     is_convertible :: "'c \<Rightarrow> bool"
   assumes
-    to_set'_map_to [simp]:
-      "\<And>c t. to_set' (map_to c t) = (\<lambda>a. apply_to a t) ` to_set c" and
-    to_set_map_from [simp]:
-      "\<And>d f. to_set (map_from d f) = (\<lambda>b. apply_from b f) ` to_set' d" and
+    to_set'_map_to: "\<And>c t. to_set' (map_to c t) = (\<lambda>a. apply_to a t) ` to_set c" and
     map_to_cong0:
       "\<And>c t u. (\<And>a. a \<in> to_set c \<Longrightarrow> apply_to a t = apply_to a u) \<Longrightarrow> map_to c t = map_to c u" and
-    map_from_cong0:
-      "\<And>d f g. (\<And>b. b \<in> to_set' d \<Longrightarrow> apply_from b f = apply_from b g) \<Longrightarrow>
-        map_from d f = map_from d g" and
+    map_to_map_if:
+      "\<And>c e t. is_convertible c \<Longrightarrow> map_to (map c e) t = map_to c (comp_a_to e t)" and
+    map'_map_to_if:
+      "\<And>c t e. is_convertible c \<Longrightarrow> map' (map_to c t) e = map_to c (comp_to_b t e)" and
+    is_convertible_to_set:
+      "\<And>c a. is_convertible c \<Longrightarrow> a \<in> to_set c \<Longrightarrow> element_is_convertible a"
+begin
+
+text \<open>The maps form a morphism of monoid actions, so that a functor can serve as the elements of
+  the next one.\<close>
+
+sublocale conditional_right_monoid_action_morphism where
+  "apply" = map and apply' = map' and apply_to = map_to
+  by unfold_locales (simp_all add: map_to_map_if map'_map_to_if)
+
+end
+
+locale natural_functor_morphism =
+  conditional_natural_functor_morphism where
+    is_convertible = "\<lambda>_. True" and element_is_convertible = "\<lambda>_. True"
+begin
+
+lemmas map_to_map = map_to_map_if[OF TrueI]
+lemmas map'_map_to = map'_map_to_if[OF TrueI]
+
+end
+
+
+subsection \<open>Homomorphisms of natural functors\<close>
+
+text \<open>A homomorphism of natural functors maps the containers of one natural functor to those of
+  another one, along a map of the elements: the elements of the image of a container are the images
+  of its elements, and the map of the containers commutes with a pair of arrows, if the map of the
+  elements commutes with them on the elements of the container. The arrows are not mapped: an arrow
+  of the target need not come from one of the source. The conditional form only speaks of the
+  compatible pairs of arrows, e.g.\ those that keep sorts.\<close>
+
+locale conditional_natural_functor_homomorphism =
+  natural_functor where
+    comp = comp and id = id and "apply" = "apply" and map = map and to_set = to_set +
+  target: natural_functor where
+    comp = comp' and id = id' and "apply" = apply' and map = map' and to_set = to_set'
+  for
+    comp :: "'f \<Rightarrow> 'f \<Rightarrow> 'f" and
+    id :: 'f and
+    "apply" :: "'a \<Rightarrow> 'f \<Rightarrow> 'a" and
+    map :: "'b \<Rightarrow> 'f \<Rightarrow> 'b" and
+    to_set :: "'b \<Rightarrow> 'a set" and
+    comp' :: "'g \<Rightarrow> 'g \<Rightarrow> 'g" and
+    id' :: 'g and
+    apply' :: "'c \<Rightarrow> 'g \<Rightarrow> 'c" and
+    map' :: "'d \<Rightarrow> 'g \<Rightarrow> 'd" and
+    to_set' :: "'d \<Rightarrow> 'c set" +
+  fixes
+    sub_embed :: "'a \<Rightarrow> 'c" and
+    embed :: "'b \<Rightarrow> 'd" and
+    is_compatible :: "'f \<Rightarrow> 'g \<Rightarrow> bool"
+  assumes
+    to_set'_embed: "\<And>b. to_set' (embed b) = sub_embed ` to_set b" and
+    embed_map_if:
+      "\<And>b f g. is_compatible f g \<Longrightarrow>
+        (\<And>a. a \<in> to_set b \<Longrightarrow> sub_embed (apply a f) = apply' (sub_embed a) g) \<Longrightarrow>
+        embed (map b f) = map' (embed b) g"
+
+locale natural_functor_homomorphism =
+  conditional_natural_functor_homomorphism where is_compatible = "\<lambda>_ _. True"
+begin
+
+lemmas embed_map = embed_map_if[OF TrueI]
+
+end
+
+text \<open>Every arrow of a morphism of natural functors is a homomorphism. For the natural functors of
+  the BNFs the arrows are the functions between the elements, so their maps at every function are
+  homomorphisms.\<close>
+
+context natural_functor_morphism
+begin
+
+sublocale arrow: natural_functor_homomorphism where
+  sub_embed = "\<lambda>a. apply_to a t" and embed = "\<lambda>c. map_to c t"
+  for t
+proof unfold_locales
+
+  show "to_set' (map_to c t) = (\<lambda>a. apply_to a t) ` to_set c" for c
+    by (rule to_set'_map_to)
+next
+
+  show "map_to (map c f) t = map' (map_to c t) g"
+    if "\<And>a. a \<in> to_set c \<Longrightarrow> apply_to (apply a f) t = apply' (apply_to a t) g"
+    for c f g
+  proof -
+
+    have "apply_to a (comp_a_to f t) = apply_to a (comp_to_b t g)" if "a \<in> to_set c" for a
+      using that \<open>\<And>a. a \<in> to_set c \<Longrightarrow> apply_to (apply a f) t = apply' (apply_to a t) g\<close>
+      by (simp add: elements.apply_comp_a_to_if elements.apply_comp_to_b_if)
+
+    then have "map_to c (comp_a_to f t) = map_to c (comp_to_b t g)"
+      by (rule map_to_cong0)
+
+    then show ?thesis
+      by (simp add: map_to_map map'_map_to)
+  qed
+qed
+
+end
+
+text \<open>Over a homomorphism of the actions on the elements, a homomorphism of natural functors is a
+  homomorphism of the actions on the containers.\<close>
+
+locale natural_functor_action_homomorphism =
+  natural_functor_homomorphism +
+  elements: right_action_homomorphism where
+    action = "apply" and action' = apply' and embed = sub_embed
+begin
+
+sublocale right_action_homomorphism where action = map and action' = map' and embed = embed
+  by unfold_locales (simp add: embed_map elements.embed_action)
+
+end
+
+
+subsection "Conversions of natural functors"
+
+text \<open>A conversion is a morphism each way, with the round trips. The way back converts every
+  container.\<close>
+
+locale conditional_natural_functor_conversion =
+  conditional_natural_functor_morphism where
+    comp = comp and id = id and "apply" = "apply" and map = map and to_set = to_set and
+    comp' = comp' and id' = id' and apply' = apply' and map' = map' and to_set' = to_set' and
+    element_is_convertible = element_is_convertible +
+  elements: conditional_right_monoid_action_conversion where
+    comp = comp and id = id and "apply" = "apply" and comp' = comp' and id' = id' and
+    apply' = apply' and apply_from = apply_from and comp_b_from = comp_b_from and
+    comp_from_a = comp_from_a and is_convertible = element_is_convertible +
+  "from": conditional_natural_functor_morphism where
+    comp = comp' and id = id' and "apply" = apply' and map = map' and to_set = to_set' and
+    comp' = comp and id' = id and apply' = "apply" and map' = map and to_set' = to_set and
+    element_is_convertible = "\<lambda>_. True" and apply_to = apply_from and
+    comp_a_to = comp_b_from and comp_to_b = comp_from_a and map_to = map_from and
+    is_convertible = "\<lambda>_. True"
+  for
+    comp :: "'f \<Rightarrow> 'f \<Rightarrow> 'f" and
+    id :: 'f and
+    "apply" :: "'a \<Rightarrow> 'f \<Rightarrow> 'a" and
+    map :: "'c \<Rightarrow> 'f \<Rightarrow> 'c" and
+    to_set :: "'c \<Rightarrow> 'a set" and
+    comp' :: "'g \<Rightarrow> 'g \<Rightarrow> 'g" and
+    id' :: 'g and
+    apply' :: "'b \<Rightarrow> 'g \<Rightarrow> 'b" and
+    map' :: "'d \<Rightarrow> 'g \<Rightarrow> 'd" and
+    to_set' :: "'d \<Rightarrow> 'b set" and
+    element_is_convertible :: "'a \<Rightarrow> bool" and
+    apply_from :: "'b \<Rightarrow> 'from \<Rightarrow> 'a" and
+    comp_b_from :: "'g \<Rightarrow> 'from \<Rightarrow> 'from" and
+    comp_from_a :: "'from \<Rightarrow> 'f \<Rightarrow> 'from" and
+    map_from :: "'d \<Rightarrow> 'from \<Rightarrow> 'c" +
+  assumes
     map_from_map_to_if [simp]:
       "\<And>c t f. is_convertible c \<Longrightarrow> map_from (map_to c t) f = map c (comp_to_from t f)" and
     map_to_map_from [simp]:
       "\<And>d f t. map_to (map_from d f) t = map' d (comp_from_to f t)" and
-    map_to_map_if [simp]:
-      "\<And>c e t. is_convertible c \<Longrightarrow> map_to (map c e) t = map_to c (comp_a_to e t)" and
-    map'_map_to_if [simp]:
-      "\<And>c t e. is_convertible c \<Longrightarrow> map' (map_to c t) e = map_to c (comp_to_b t e)" and
-    map_from_map' [simp]:
-      "\<And>d e f. map_from (map' d e) f = map_from d (comp_b_from e f)" and
-    map_map_from [simp]:
-      "\<And>d f e. map (map_from d f) e = map_from d (comp_from_a f e)" and
-    is_convertible_to_set:
-      "\<And>c a. is_convertible c \<Longrightarrow> a \<in> to_set c \<Longrightarrow> element_is_convertible a" and
     is_convertible_map_from:
       "\<And>b f. (\<And>x. element_is_convertible (apply_from x f)) \<Longrightarrow> is_convertible (map_from b f)"
 begin
+
+declare to_set'_map_to [simp] map_to_map_if [simp] map'_map_to_if [simp]
+
+lemmas to_set_map_from [simp] = from.to_set'_map_to
+lemmas map_from_cong0 = from.map_to_cong0
+lemmas map_from_map' [simp] = from.map_to_map_if[OF TrueI]
+lemmas map_map_from [simp] = from.map'_map_to_if[OF TrueI]
 
 lemma map_from_map_to_cong:
   assumes "is_convertible c" "\<And>a. a \<in> to_set c \<Longrightarrow> apply a e = apply_from (apply_to a t) f"
@@ -221,7 +379,7 @@ lemma map_to_map_from_cong:
   shows "map_to (map_from d f) t = map' d e"
   unfolding map_to_map_from
   using assms
-  by (auto intro!: functor'.map_cong0 simp: elements.apply_comp_from_to)
+  by (auto intro!: target.map_cong0 simp: elements.apply_comp_from_to)
 
 text \<open>The maps form a conversion of monoid actions, so that a functor can serve as the elements
   of the next one. Its laws are the simplification rules above read backwards.\<close>
@@ -238,11 +396,17 @@ locale natural_functor_conversion =
   elements: right_monoid_action_conversion
 begin
 
+sublocale natural_functor_morphism
+  by intro_locales
+
+declare map_to_map [simp] map'_map_to [simp]
+
 lemmas map_from_map_to [simp] = map_from_map_to_if[OF TrueI]
-lemmas map_to_map [simp] = map_to_map_if[OF TrueI]
-lemmas map'_map_to [simp] = map'_map_to_if[OF TrueI]
 
 end
+
+
+subsection \<open>Compositions of natural functors\<close>
 
 text \<open>Composition of natural functors over a shared monoid: the outer functor's element
   action is the sub-functor's container map, so the composed functor needs no new map ---
@@ -283,6 +447,91 @@ qed
 
 end
 
+text \<open>The composition of two morphisms of natural functors: the inner one is the morphism of the
+  elements of the outer one.\<close>
+
+locale_ext conditional_natural_functor_morphism_composition =
+  sub: conditional_natural_functor_morphism where
+    map = sub_map and to_set = sub_to_set and map' = sub_map' and to_set' = sub_to_set' and
+    map_to = sub_map_to and element_is_convertible = sub_element_is_convertible and
+    is_convertible = sub_is_convertible +
+  conditional_natural_functor_morphism where
+    map = map and to_set = to_set and map' = map' and to_set' = to_set' and map_to = map_to
+  for
+    sub_element_is_convertible :: "'a \<Rightarrow> bool" and
+    sub_is_convertible :: "'b \<Rightarrow> bool" and
+    sub_map :: "'b \<Rightarrow> 'f \<Rightarrow> 'b" and
+    sub_to_set :: "'b \<Rightarrow> 'a set" and
+    sub_map' :: "'b' \<Rightarrow> 'g \<Rightarrow> 'b'" and
+    sub_to_set' :: "'b' \<Rightarrow> 'a' set" and
+    sub_map_to :: "'b \<Rightarrow> 'to \<Rightarrow> 'b'" and
+    map :: "'c \<Rightarrow> 'f \<Rightarrow> 'c" and
+    to_set :: "'c \<Rightarrow> 'b set" and
+    map' :: "'c' \<Rightarrow> 'g \<Rightarrow> 'c'" and
+    to_set' :: "'c' \<Rightarrow> 'b' set" and
+    map_to :: "'c \<Rightarrow> 'to \<Rightarrow> 'c'"
+  via
+    sub: conditional_right_monoid_action_morphism \<mapsto>
+      elements: conditional_right_monoid_action_morphism
+begin
+
+sublocale natural_functor_composition
+  by unfold_locales
+
+sublocale_ext target: natural_functor_composition where
+  "apply" = apply' and sub_to_set = sub_to_set'
+  via target: natural_functor \<mapsto> natural_functor
+  by unfold_locales
+
+sublocale composition: conditional_natural_functor_morphism where
+  to_set = composed_to_set and to_set' = target.composed_to_set and
+  element_is_convertible = sub_element_is_convertible
+proof unfold_locales
+
+  show "target.composed_to_set (map_to c t) = (\<lambda>a. apply_to a t) ` composed_to_set c"
+    for c t
+    by (auto simp: to_set'_map_to sub.to_set'_map_to)
+next
+  fix c t u
+  assume a: "\<And>a. a \<in> composed_to_set c \<Longrightarrow> apply_to a t = apply_to a u"
+
+  show "map_to c t = map_to c u"
+  proof (rule map_to_cong0)
+
+    show "sub_map_to b' t = sub_map_to b' u" if "b' \<in> to_set c" for b'
+    proof (rule sub.map_to_cong0)
+
+      show "apply_to a' t = apply_to a' u" if "a' \<in> sub_to_set b'" for a'
+        using a that \<open>b' \<in> to_set c\<close>
+        by blast
+    qed
+  qed
+next
+  fix c e t
+  assume "is_convertible c"
+
+  then show "map_to (map c e) t = map_to c (comp_a_to e t)"
+    by (rule map_to_map_if)
+next
+  fix c t e
+  assume "is_convertible c"
+
+  then show "map' (map_to c t) e = map_to c (comp_to_b t e)"
+    by (rule map'_map_to_if)
+next
+  fix c a
+  assume "is_convertible c" "a \<in> composed_to_set c"
+
+  then show "sub_element_is_convertible a"
+    using is_convertible_to_set sub.is_convertible_to_set
+    by fastforce
+qed
+
+end
+
+text \<open>The composition of two conversions is the composition of their morphisms each way, with the
+  round trips.\<close>
+
 locale_ext conditional_natural_functor_conversion_composition =
   sub: conditional_natural_functor_conversion where
     map = sub_map and to_set = sub_to_set and
@@ -313,98 +562,33 @@ locale_ext conditional_natural_functor_conversion_composition =
       elements: conditional_right_monoid_action_conversion
 begin
 
-sublocale natural_functor_composition
+sublocale conditional_natural_functor_morphism_composition
   by unfold_locales
 
-sublocale_ext functor': natural_functor_composition where
-  "apply" = apply' and sub_to_set = sub_to_set'
-  via functor': natural_functor \<mapsto> natural_functor
+sublocale "from": conditional_natural_functor_morphism_composition where
+  comp = comp' and id = id' and "apply" = apply' and comp' = comp and id' = id and
+  apply' = "apply" and apply_to = apply_from and comp_a_to = comp_b_from and
+  comp_to_b = comp_from_a and sub_element_is_convertible = "\<lambda>_. True" and
+  sub_is_convertible = "\<lambda>_. True" and sub_map = sub_map' and sub_to_set = sub_to_set' and
+  sub_map' = sub_map and sub_to_set' = sub_to_set and sub_map_to = sub_map_from and
+  map = map' and to_set = to_set' and map' = map and to_set' = to_set and map_to = map_from and
+  is_convertible = "\<lambda>_. True"
   by unfold_locales
 
 sublocale composition: conditional_natural_functor_conversion where
-  to_set = composed_to_set and to_set' = functor'.composed_to_set and
+  to_set = composed_to_set and to_set' = target.composed_to_set and
   element_is_convertible = sub_element_is_convertible
 proof unfold_locales
-
-  show "functor'.composed_to_set (map_to c t) = (\<lambda>a. apply_to a t) ` composed_to_set c"
-    for c t
-    by auto
-next
-
-  show "composed_to_set (map_from d f) = (\<lambda>b. apply_from b f) ` functor'.composed_to_set d"
-    for d f
-    by auto
-next
-  fix c t u
-  assume a: "\<And>a. a \<in> composed_to_set c \<Longrightarrow> apply_to a t = apply_to a u"
-
-  show "map_to c t = map_to c u"
-  proof (rule map_to_cong0)
-
-    show "sub_map_to b' t = sub_map_to b' u" if "b' \<in> to_set c" for b'
-    proof (rule sub.map_to_cong0)
-
-      show "apply_to a' t = apply_to a' u" if "a' \<in> sub_to_set b'" for a'
-        using a that \<open>b' \<in> to_set c\<close>
-        by blast
-    qed
-  qed
-next
-  fix d f g
-  assume a: "\<And>b. b \<in> functor'.composed_to_set d \<Longrightarrow> apply_from b f = apply_from b g"
-
-  show "map_from d f = map_from d g"
-  proof (rule map_from_cong0)
-
-    show "sub_map_from b' f = sub_map_from b' g" if "b' \<in> to_set' d" for b'
-    proof (rule sub.map_from_cong0)
-
-      show "apply_from a' f = apply_from a' g" if "a' \<in> sub_to_set' b'" for a'
-        using a that \<open>b' \<in> to_set' d\<close>
-        by blast
-    qed
-  qed
-next
-  fix c e t
-
-  assume "is_convertible c"
-
-  then show "map_to (map c e) t = map_to c (comp_a_to e t)"
-    by (rule map_to_map_if)
-next
-  fix d f t
-
-  show "map_to (map_from d f) t = map' d (comp_from_to f t)"
-    by (rule map_to_map_from)
-next
-  fix c t e
-  assume "is_convertible c"
-
-  then show "map' (map_to c t) e = map_to c (comp_to_b t e)"
-    by (rule map'_map_to_if)
-next
-  fix d e f
-
-  show "map_from (map' d e) f = map_from d (comp_b_from e f)"
-    by (rule map_from_map')
-next
   fix c t f
   assume "is_convertible c"
 
   then show "map_from (map_to c t) f = map c (comp_to_from t f)"
     by (rule map_from_map_to_if)
 next
-  fix d f e
+  fix d f t
 
-  show "map (map_from d f) e = map_from d (comp_from_a f e)"
-    by (rule map_map_from)
-next
-  fix c a
-  assume "is_convertible c" "a \<in> composed_to_set c"
-
-  then show "sub_element_is_convertible a"
-    using is_convertible_to_set sub.is_convertible_to_set
-    by fastforce
+  show "map_to (map_from d f) t = map' d (comp_from_to f t)"
+    by (rule map_to_map_from)
 next
   fix b f
   assume "\<And>x. sub_element_is_convertible (apply_from x f)"
@@ -413,60 +597,6 @@ next
     using is_convertible_map_from sub.is_convertible_map_from
     by presburger
 qed
-
-end
-
-locale_ext natural_functor_conversion_composition =
-  sub: natural_functor_conversion where
-    map = sub_map and to_set = sub_to_set and
-    map' = sub_map' and to_set' = sub_to_set' and
-    map_to = sub_map_to and map_from = sub_map_from +
-  natural_functor_conversion where
-    map = map and to_set = to_set and map' = map' and to_set' = to_set' and
-    map_to = map_to and map_from = map_from
-  for
-    sub_map :: "'b \<Rightarrow> 'f \<Rightarrow> 'b" and
-    sub_to_set :: "'b \<Rightarrow> 'a set" and
-    sub_map' :: "'b' \<Rightarrow> 'g \<Rightarrow> 'b'" and
-    sub_to_set' :: "'b' \<Rightarrow> 'a' set" and
-    sub_map_to :: "'b \<Rightarrow> 'to \<Rightarrow> 'b'" and
-    sub_map_from :: "'b' \<Rightarrow> 'from \<Rightarrow> 'b" and
-    map :: "'c \<Rightarrow> 'f \<Rightarrow> 'c" and
-    to_set :: "'c \<Rightarrow> 'b set" and
-    map' :: "'c' \<Rightarrow> 'g \<Rightarrow> 'c'" and
-    to_set' :: "'c' \<Rightarrow> 'b' set" and
-    map_to :: "'c \<Rightarrow> 'to \<Rightarrow> 'c'" and
-    map_from :: "'c' \<Rightarrow> 'from \<Rightarrow> 'c"
-  via
-    sub: conditional_right_monoid_action_conversion \<mapsto>
-      elements: conditional_right_monoid_action_conversion
-begin
-
-sublocale conditional_natural_functor_conversion_composition where
-  sub_element_is_convertible = "\<lambda>_. True" and
-  sub_is_convertible = "\<lambda>_. True" and
-  is_convertible = "\<lambda>_. True"
-  by unfold_locales
-
-sublocale composition: natural_functor_conversion where
-  to_set = composed_to_set and to_set' = functor'.composed_to_set
-  by unfold_locales
-
-sublocale_ext composition': natural_functor_conversion where
-  apply_to = apply_from and apply_from = apply_to and comp_to_from = comp_from_to and
-  comp_from_to = comp_to_from and comp_a_to = comp_b_from and comp_to_b = comp_from_a and
-  comp_b_from = comp_a_to and comp_from_a = comp_to_b and map_to = map_from and map_from = map_to
-  via
-    composition: natural_functor \<mapsto> functor': natural_functor,
-    functor'.composition: natural_functor \<mapsto> natural_functor
-  using
-    sub.elements.apply_comp_from_to sub.elements.apply_comp_to_from sub.elements.apply_comp_b_from
-    sub.elements.apply_comp_from_a sub.elements.apply_comp_a_to sub.elements.apply_comp_to_b
-    composition.to_set_map_from composition.to_set'_map_to composition.map_from_cong0
-    composition.map_to_cong0 composition.map_to_map_from  composition.map_from_map_to
-    composition.map_from_map' composition.map_map_from composition.map_to_map
-    composition.map'_map_to
-  by unfold_locales presburger+
 
 end
 

@@ -256,4 +256,90 @@ sublocale_ext sorted_free_term_unification where subst_of = "subst_update id"
 
 end
 
+
+subsection \<open>Homomorphisms of free terms of two sorts\<close>
+
+text \<open>A homomorphism of free terms of two sorts maps the terms of each sort, over the same
+  variables, along a homomorphism of the nodes of both sorts
+  (\<^locale>\<open>two_sorted_rigid_node_functor_homomorphism\<close>). The sum of the two maps is a
+  homomorphism of the free terms of the sum; the substitutions, pairs of functions, are mapped by
+  composing with the maps. This is the only place where the two sorts are taken apart.\<close>
+
+locale two_sorted_free_term_homomorphism =
+  two_sorted_free_term where
+    first = first and second = second and left_return = left_return and
+    right_return = right_return +
+  target: two_sorted_free_term where
+    first = first and second = second and left_map_node = left_map_node' and
+    right_first_to_set = right_first_to_set' and right_second_to_set = right_second_to_set' and
+    left_node_shape = left_node_shape' and left_node_args = left_node_args' and
+    right_node_shape = right_node_shape' and right_node_args = right_node_args' and
+    left_node_update = left_node_update' and right_node_update = right_node_update' and
+    left_plug = left_plug' and left_node_frame = left_node_frame' and
+    left_frame_index = left_frame_index' and right_plug = right_plug' and
+    right_node_frame = right_node_frame' and right_frame_index = right_frame_index' and
+    right_hole_sort = right_hole_sort' and left_frame_to_set = left_frame_to_set' and
+    left_map_frame = left_map_frame' and right_frame_to_set = right_frame_to_set' and
+    right_map_frame = right_map_frame' and left_node_to_set = left_node_to_set' and
+    right_bimap = right_bimap' and left_return = left_return' and right_return = right_return' and
+    left_Node = left_Node' and right_Node = right_Node' and left_out = left_out' and
+    right_out = right_out' and first_comp = first_comp' and second_comp = second_comp' and
+    first_apply = first_apply' and second_apply = second_apply' +
+  two_sorted_rigid_node_functor_homomorphism where first = first and second = second
+  for
+    first second :: 'sort and
+    left_return :: "'v \<Rightarrow> 'a" and
+    right_return :: "'w \<Rightarrow> 'b" and
+    left_return' :: "'v \<Rightarrow> 'a'" and
+    right_return' :: "'w \<Rightarrow> 'b'" and
+    left_node_update' right_node_update' left_plug' left_node_frame' left_frame_index' right_plug'
+    right_node_frame' right_frame_index' right_hole_sort' left_frame_to_set' left_map_frame'
+    right_frame_to_set' right_map_frame' left_Node' right_Node' left_out' right_out' first_comp'
+    second_comp' first_apply' second_apply' +
+  assumes
+    left_out_embed:
+      "\<And>a. left_out' (left_embed a) = map_sum (\<lambda>x. x) left_node_embed (left_out a)" and
+    right_out_embed:
+      "\<And>b. right_out' (right_embed b) = map_sum (\<lambda>x. x) right_node_embed (right_out b)"
+begin
+
+sublocale_ext sorted_free_term_homomorphism where
+  subst_embed = "map_prod ((\<circ>) left_embed) ((\<circ>) right_embed)"
+  via rigid_node_functor_homomorphism, rigid_sorted_free_term, target: rigid_sorted_free_term
+proof unfold_locales
+  fix t :: "'a + 'b"
+
+  show
+    "out_sum left_out' right_out' (map_sum left_embed right_embed t) =
+      map_sum (\<lambda>x. x) (map_sum left_node_embed right_node_embed) (out_sum left_out right_out t)"
+    by (cases t) (simp_all add: left_out_embed right_out_embed sum.map_comp o_def)
+
+  show "sort (map_sum left_embed right_embed t) = sort t"
+    by (cases t) simp_all
+next
+
+  show vars_exist
+  proof -
+
+    obtain a x where "left_out a = Inl x"
+      using left_vars_exist
+      by blast
+
+    then have "out_sum left_out right_out (Inl a) = Inl (Inl x)"
+      by simp
+
+    then show ?thesis
+      by blast
+  qed
+next
+  fix x :: "'v + 'w" and \<sigma>
+
+  show
+    "target.apply_subst x (map_prod ((\<circ>) left_embed) ((\<circ>) right_embed) \<sigma>) =
+      map_sum left_embed right_embed (apply_subst x \<sigma>)"
+    by (cases x) simp_all
+qed
+
+end
+
 end

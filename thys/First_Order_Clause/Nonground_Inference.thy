@@ -57,20 +57,4 @@ lemma inference_to_ground_clause_to_ground [simp]:
 
 end
 
-text \<open>The variables of an inference are the variables of its clauses.\<close>
-
-locale_ext inference_substitution_action_lifting =
-  inference_substitution_lifting +
-  clause_substitution_action_lifting +
-  inference: substitution_action_lifting where sub_vars = clause.vars
-  via inference: abstract_substitution_lifting \<mapsto> abstract_substitution_lifting
-begin
-
-lemma vars_inference [simp]:
-  "inference.vars (Infer Ps C) = \<Union> (clause.vars ` set Ps) \<union> clause.vars C"
-  unfolding inference.vars_def
-  by auto
-
-end
-
 end

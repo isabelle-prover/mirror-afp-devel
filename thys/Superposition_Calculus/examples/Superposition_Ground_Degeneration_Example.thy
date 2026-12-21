@@ -9,10 +9,8 @@ begin
 
 section \<open>Superposition on untyped ground first-order terms\<close>
 
-text \<open>The untyped calculus on the ground terms of the symbols of the monomorphic example, with the
-  Knuth--Bendix order of the example and the selection of a maximal negative literal. The clauses
-  come first: they register the strict generalization of the clauses as a tiebreaker, under the
-  name the calculus uses.\<close>
+text \<open>The untyped calculus on the ground terms of the symbols of the monomorphic example, set up as
+  in \<open>Monomorphic_Superposition_Example\<close>.\<close>
 
 interpretation untyped_ground_example: gterm_superposition_clause where
   base_welltyped = "untyped.gterm.welltyped :: _ \<Rightarrow> example_symbol gterm \<Rightarrow> _" and

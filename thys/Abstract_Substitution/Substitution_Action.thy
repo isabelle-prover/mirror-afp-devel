@@ -82,4 +82,44 @@ locale variables_in_base_imgu = based_substitution_action +
     "\<And>e \<mu> EE. base.is_imgu \<mu> EE \<Longrightarrow> finite EE \<Longrightarrow> \<forall>E \<in> EE. finite E \<Longrightarrow>
       vars (e \<cdot> \<mu>) \<subseteq> vars e \<union> \<Union>(base_vars ` \<Union> EE)"
 
+locale vars_operation =
+  left: substitution_action where
+    subst = left_subst and is_ground = left_is_ground and vars = left_vars +
+  substitution_action where subst = subst and vars = vars
+  for
+    left_subst :: "'a \<Rightarrow> 'subst \<Rightarrow> 'a" and
+    left_is_ground :: "'a \<Rightarrow> bool" and
+    left_vars :: "'a \<Rightarrow> 'v set" and
+    subst :: "'b \<Rightarrow> 'subst \<Rightarrow> 'b" and
+    vars :: "'b \<Rightarrow> 'v set" +
+  fixes operation :: "'a \<Rightarrow> 'b \<Rightarrow> 'b"
+  assumes vars_operation [simp]: "\<And>a b. vars (operation a b) = left_vars a \<union> vars b"
+
+locale vars_operation_all_ground =
+  vars_operation where subst = subst +
+  grounding_operation where subst = subst +
+  all_ground where subst = subst
+  for subst :: "'b \<Rightarrow> 'subst \<Rightarrow> 'b"
+begin
+
+sublocale left: all_ground where subst = left_subst and is_ground = left_is_ground
+proof unfold_locales
+  fix a
+
+  show "left_is_ground a"
+    using all_ground is_ground_operation
+    by blast
+qed
+
+end
+
+locale substitution_action_homomorphism =
+  abstract_substitution_homomorphism +
+  substitution_action +
+  target: substitution_action where
+    comp_subst = comp_subst' and id_subst = id_subst' and subst = subst' and
+    is_ground = is_ground' and vars = vars'
+  for vars' +
+  assumes vars_embed: "\<And>e. vars' (embed e) = vars e"
+
 end

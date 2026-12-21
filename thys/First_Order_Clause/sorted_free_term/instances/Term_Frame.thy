@@ -1,10 +1,9 @@
 theory Term_Frame
   imports
-    Monoid_Action.Monoid_Action_Morphism
-    Monoid_Action.View
     First_Order_Terms.Subterm_and_Context
     Sorted_Free_Term.Node_Functor
     Sorted_Free_Term_Instances_Notation
+    Monoid_Action.View
 begin
 
 setup natural_functor_session
@@ -18,8 +17,8 @@ abbreviation (input) term_frame_map ::
   "('f, 't) term_frame \<Rightarrow> ('t \<Rightarrow> 't) \<Rightarrow> ('f, 't) term_frame" where
   "term_frame_map frame f \<equiv> map_term_frame f frame"
 
-text \<open>The contexts of \<^theory>\<open>First_Order_Terms.Subterm_and_Context\<close> are the lists of frames: @{term "More
-  f ss C ts"} is the frame @{term "Frame f ss ts"} followed by the frames of \<open>C\<close>.\<close>
+text \<open>The contexts of \<^theory>\<open>First_Order_Terms.Subterm_and_Context\<close> are the lists of frames:
+  @{term "More f ss C ts"} is the frame @{term "Frame f ss ts"} followed by the frames of \<open>C\<close>.\<close>
 
 primrec frames_of_actxt :: "('f, 'a) actxt \<Rightarrow> ('f, 'a) term_frame list" where
   "frames_of_actxt Hole = []"
@@ -47,9 +46,9 @@ next
     by (induction c) simp_all
 qed simp
 
-interpretation actxt_frames: monoid_morphism where
+interpretation actxt_frames: monoid_homomorphism where
   comp = "(\<circ>\<^sub>c)" and neutral = "\<box>" and comp' = "(@)" and neutral' = "[]" and
-  monoid_map = "frames_of_actxt :: ('f, 'a) actxt \<Rightarrow> _"
+  monoid_embed = "frames_of_actxt :: ('f, 'a) actxt \<Rightarrow> _"
 proof unfold_locales
   fix c c' :: "('f, 'a) actxt"
 
@@ -57,7 +56,7 @@ proof unfold_locales
     by (induction c) simp_all
 qed simp
 
-declare actxt_frames.monoid_map_comp [simp]
+declare actxt_frames.monoid_embed_comp [simp]
 
 lemma frames_of_actxt_map_args [simp]:
   "frames_of_actxt (map_args_actxt f c) = map (map_term_frame f) (frames_of_actxt c)"

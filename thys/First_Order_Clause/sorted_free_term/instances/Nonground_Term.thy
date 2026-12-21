@@ -67,6 +67,11 @@ next
     by (rule gterm.Node_surj)
 qed (auto elim!: term_out.elims simp: subst_compose split: sum.splits)
 
+text \<open>Not every term is ground.\<close>
+
+lemma term_exists_nonground: "\<exists>t :: ('f, 'v) term. \<not> term.is_ground t"
+  by (rule term.exists_nonground_iff_vars_exist[THEN iffD2, OF has_vars_term_out])
+
 interpretation_ext "term": sorted_free_term_context_view_critical_pairs where
   return = "Var :: 'v :: infinite \<Rightarrow> ('f, 'v) term"
   via
@@ -74,6 +79,13 @@ interpretation_ext "term": sorted_free_term_context_view_critical_pairs where
     generic_create_renaming,
     sorted_free_term_unification
   by unfold_locales (auto simp: infinite_UNIV)
+
+text \<open>The terms have variables (\<^locale>\<open>sorted_free_term_view_var\<close>).\<close>
+
+interpretation_ext "term": sorted_free_term_view_var where
+  return = "Var :: 'v :: infinite \<Rightarrow> ('f, 'v) term"
+  via sorted_free_term_view
+  by unfold_locales (rule has_vars_term_out)
 
 text \<open>The Knuth--Bendix order of the terms and of the ground terms, with its weights and a total
   precedence as parameters.\<close>

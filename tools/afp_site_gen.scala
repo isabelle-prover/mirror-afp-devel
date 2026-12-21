@@ -214,36 +214,6 @@ object AFP_Site_Gen {
   }
 
 
-  /** site generation **/
-
-  val theme = "afp"
-
-
-  /* init from sources */
-
-  def init_project(
-    hugo: Hugo.Project,
-    symlinks: Boolean = false
-  ): Unit = {
-    Isabelle_System.make_directory(hugo.dir)
-    Isabelle_System.make_directory(hugo.themes_dir)
-
-    val config_file = AFP_Structure.site_dir + Path.basic("hugo").ext("toml")
-    val theme_dir = AFP_Structure.site_dir + Path.basic("theme")
-    val content_dir = AFP_Structure.site_dir + Path.basic("content")
-
-    if (symlinks) {
-      Isabelle_System.symlink(config_file, hugo.dir)
-      Isabelle_System.symlink(theme_dir, hugo.themes_dir + Path.basic(theme))
-    }
-    else {
-      Isabelle_System.copy_file(config_file, hugo.dir)
-      Isabelle_System.copy_dir(theme_dir, hugo.themes_dir + Path.basic(theme), direct = true)
-    }
-    Isabelle_System.copy_dir(content_dir, hugo.content_dir, direct = true)
-  }
-
-
   /** generate hugo project **/
 
   def afp_hugo_gen(
@@ -255,7 +225,7 @@ object AFP_Site_Gen {
   ): Unit = {
     /* initialize project with dynamic Isabelle assets */
 
-    init_project(hugo, symlinks)
+    hugo.init(AFP_Structure.site_dir, symlinks)
     HTML.init_fonts(hugo.static_dir)
 
     val css_dir = Isabelle_System.make_directory(hugo.static_dir + Path.basic("css"))
@@ -503,7 +473,7 @@ object AFP_Site_Gen {
         val dir1 = write_dir.getOrElse(dir).absolute
         if (clean && write_dir.nonEmpty) Isabelle_System.rm_tree(dir1)
 
-        val hugo = Hugo.project(dir1, theme)
+        val hugo = Hugo.project(dir1)
         afp_hugo_gen(hugo, cache, status_file = status_file, symlinks = devel,
           progress = progress)
       }
@@ -512,7 +482,7 @@ object AFP_Site_Gen {
         val dir1 = read_dir.getOrElse(dir).absolute
         val out_dir1 = (if (devel) dir + Path.basic("out") else out_dir).absolute
 
-        val hugo = Hugo.project(dir1, theme)
+        val hugo = Hugo.project(dir1)
         afp_build_site(out_dir1, hugo, server = devel, clean = clean, progress = progress)
       }
     }

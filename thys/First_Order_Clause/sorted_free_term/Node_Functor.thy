@@ -18,9 +18,9 @@ locale_ext sorted_node_functor =
   via right_monoid_action
 
 text \<open>Lambek's lemma (J. Lambek, A fixpoint theorem for complete categories, Math. Z. 103 (1968),
-  Lemma 2.2) states that a terminal object \<open>A \<rightarrow> T(A)\<close> of his category \<open>(1, T)\<close>, a final coalgebra in
-  today's terms, is an isomorphism. Its dual for initial algebras is used here: for free terms over
-  variables \<open>V\<close> it reads \<open>expr \<cong> V + F(expr)\<close>, witnessed with \<open>return\<close>, \<open>Node\<close> and \<open>out\<close> in
+  Lemma 2.2) states that a terminal object \<open>A \<rightarrow> T(A)\<close> of his category \<open>(1, T)\<close>, a final coalgebra
+  in today's terms, is an isomorphism. Its dual for initial algebras is used here: for free terms
+  over variables \<open>V\<close> it reads \<open>expr \<cong> V + F(expr)\<close>, witnessed with \<open>return\<close>, \<open>Node\<close> and \<open>out\<close> in
   \<open>indexed_free_term_structure\<close> below, so a node is an element of \<open>F(expr)\<close>. Rigidity says that \<open>F\<close>
   is a polynomial functor without symmetries, \<open>F(X) = (\<Sum>s \<in> F(1). X ^ arity s)\<close>, sorted as for a
   many-sorted signature. The shape type is \<open>F(1)\<close>, with \<open>node_shape\<close> as \<open>F(!)\<close>; it must be a
@@ -60,6 +60,26 @@ locale rigid_node_functor =
     node_args_map:
       "\<And>n a. (\<And>t. term_sort (apply_arrow t a) = term_sort t) \<Longrightarrow>
         node_args (map_node n a) = map (\<lambda>t. apply_arrow t a) (node_args n)"
+
+text \<open>A shaped node functor: a shape fixes the sorts of the arguments of its nodes.\<close>
+
+locale shaped_node_functor =
+  rigid_node_functor where node_shape = node_shape and term_sort = term_sort
+  for
+    node_shape :: "'node \<Rightarrow> 'shape" and
+    term_sort :: "'t \<Rightarrow> 'sort" +
+  fixes shape_sorts :: "'shape \<Rightarrow> 'sort list"
+  assumes node_args_sorts: "\<And>n. map term_sort (node_args n) = shape_sorts (node_shape n)"
+
+text \<open>A constructible node functor is the converse direction of rigidity: arguments of the sorts of
+  a shape make a node of the shape. So every shape of a sorted signature whose arguments fit has a
+  node. Nodes whose arguments do not decide their sorts, such as nodes without a type system, need
+  not be constructible.\<close>
+
+locale constructible_node_functor =
+  shaped_node_functor +
+  assumes node_exists:
+    "\<And>sh ts. map term_sort ts = shape_sorts sh \<Longrightarrow> \<exists>n. node_shape n = sh \<and> node_args n = ts"
 
 text \<open>A positioned node functor replaces the argument at an index of a rigid node. This single
   operation suffices to address subterms with positions rather than contexts. The laws only
@@ -213,6 +233,121 @@ proof -
   ultimately show ?thesis
     using node_frame_plug
     by metis
+qed
+
+end
+
+
+subsection \<open>Homomorphisms of rigid node functors\<close>
+
+text \<open>A homomorphism of rigid node functors maps the nodes over one type of arguments to the nodes
+  over another one, along a map of the arguments and a map of the shapes: the shape of the image of
+  a node is the image of its shape, and its arguments are the images of its arguments. The map of
+  the shapes is injective, the target can have more shapes.\<close>
+
+locale rigid_node_functor_homomorphism =
+  rigid_node_functor where
+    node_to_set = node_to_set and map_node = map_node and node_shape = node_shape and
+    node_args = node_args and term_sort = term_sort +
+  target: rigid_node_functor where
+    node_to_set = node_to_set' and map_node = map_node' and node_sort = node_sort' and
+    apply_arrow = apply_arrow' and id_arrow = id_arrow' and comp_arrow = comp_arrow' and
+    node_shape = node_shape' and node_args = node_args' and term_sort = term_sort' +
+  shape_embed: injection where f = shape_embed
+  for
+    node_to_set :: "'node \<Rightarrow> 't set" and
+    map_node :: "'node \<Rightarrow> 'arrow \<Rightarrow> 'node" and
+    node_shape :: "'node \<Rightarrow> 'shape" and
+    node_args :: "'node \<Rightarrow> 't list" and
+    term_sort :: "'t \<Rightarrow> 'sort" and
+    node_to_set' :: "'node' \<Rightarrow> 't' set" and
+    map_node' :: "'node' \<Rightarrow> 'arrow' \<Rightarrow> 'node'" and
+    node_shape' :: "'node' \<Rightarrow> 'shape'" and
+    node_args' :: "'node' \<Rightarrow> 't' list" and
+    term_sort' :: "'t' \<Rightarrow> 'sort'" and
+    shape_embed :: "'shape \<Rightarrow> 'shape'" and
+    node_sort' apply_arrow' id_arrow' comp_arrow' +
+  fixes
+    embed :: "'t \<Rightarrow> 't'" and
+    node_embed :: "'node \<Rightarrow> 'node'"
+  assumes
+    node_shape_node_embed: "\<And>n. node_shape' (node_embed n) = shape_embed (node_shape n)" and
+    node_args_node_embed: "\<And>n. node_args' (node_embed n) = List.map embed (node_args n)"
+begin
+
+text \<open>A pair of arrows keeps the sorts, if both arrows keep the sorts of the arguments.\<close>
+
+definition keep_sorts :: "'arrow \<Rightarrow> 'arrow' \<Rightarrow> bool" where
+  "keep_sorts a a' \<longleftrightarrow>
+    (\<forall>t. term_sort (apply_arrow t a) = term_sort t) \<and>
+    (\<forall>t. term_sort' (apply_arrow' t a') = term_sort' t)"
+
+text \<open>It is a homomorphism of the natural functors of the nodes, for the pairs of arrows that keep
+  the sorts: the arguments of the image of a node are the images of its arguments, and the
+  embedding of the nodes commutes with such a pair, if the embedding of the arguments does on the
+  arguments of the node.\<close>
+
+sublocale_ext node: conditional_natural_functor_homomorphism where
+  sub_embed = embed and embed = node_embed and is_compatible = keep_sorts
+  via
+    node: natural_functor \<mapsto> natural_functor,
+    target.node: natural_functor \<mapsto> target: natural_functor
+proof unfold_locales
+  fix n
+
+  show "node_to_set' (node_embed n) = embed ` node_to_set n"
+    by (simp add: target.to_set_node_args to_set_node_args node_args_node_embed)
+next
+  fix n a a'
+  assume
+    keep_sorts: "keep_sorts a a'" and
+    args: "\<And>t. t \<in> node_to_set n \<Longrightarrow> embed (apply_arrow t a) = apply_arrow' (embed t) a'"
+
+  have
+    sort: "term_sort (apply_arrow t a) = term_sort t" and
+    sort': "term_sort' (apply_arrow' t' a') = term_sort' t'" for t t'
+    using keep_sorts
+    unfolding keep_sorts_def
+    by simp_all
+
+  show "node_embed (map_node n a) = map_node' (node_embed n) a'"
+    unfolding target.node_eq_iff[of "node_embed (map_node n a)"]
+    using args
+    by
+      (simp add:
+        node_shape_node_embed node_args_node_embed node_shape_map[OF sort] node_args_map[OF sort]
+        target.node_shape_map[OF sort'] target.node_args_map[OF sort'] to_set_node_args)
+qed
+
+text \<open>The map of the nodes is injective on a node, if the map of the arguments is injective on its
+  arguments.\<close>
+
+lemma node_embed_eq_imp_eq:
+  assumes
+    node_embed: "node_embed n = node_embed m" and
+    args: "\<And>t t'. t \<in> node_to_set n \<Longrightarrow> embed t = embed t' \<Longrightarrow> t = t'"
+  shows "n = m"
+proof -
+
+  have "node_shape n = node_shape m"
+    using arg_cong[OF node_embed, of node_shape'] shape_embed.inj
+    by (simp add: node_shape_node_embed inj_eq)
+
+  moreover have "node_args n = node_args m"
+  proof -
+
+    have "List.map embed (node_args n) = List.map embed (node_args m)"
+      using arg_cong[OF node_embed, of node_args']
+      by (simp add: node_args_node_embed)
+
+    then show ?thesis
+      using args
+      unfolding to_set_node_args
+      by (metis list.inj_map_strong)
+  qed
+
+  ultimately show ?thesis
+    unfolding node_eq_iff[of n] ..
 qed
 
 end

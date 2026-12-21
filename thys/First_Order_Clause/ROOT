@@ -8,6 +8,7 @@ session Abstract_Critical_Pairs in abstract_critical_pairs = Abstract_Substituti
     Ground_Critical_Pairs
     Nonground_Critical_Pairs
     Typed_Context
+    Evaluation_Kernel
     HOL_Extra
   document_files
     "root.tex"
@@ -49,8 +50,12 @@ session Sorted_Free_Term in sorted_free_term = Abstract_Reduction_Order +
     Sorted_Free_Term_Monomorphic_Type_System
     Sorted_Free_Term_Pi_Type_System
     Sorted_Free_Term_TF1_Type_System
-    Sorted_Free_Term_Generalization
     Sorted_Free_Term_Base
+    Two_Sorted_Free_Term
+    Sorted_Free_Term_Algebra
+    Sorted_Free_Term_Algebra_Context
+    Sorted_Free_Term_Algebra_Expansion
+    Sorted_Free_Term_Pi_Algebra_Expansion
     Two_Sorted_Free_Term
   document_files
     "root.tex"
@@ -119,5 +124,52 @@ session First_Order_Clause = Abstract_Reduction_Order +
     Grounded_Equational_Clause_Order
     Clause_Generalization
     Standard_Redundancy_Extra
+    Ground_Congruence_Entailment
+    Clause_Structures
   document_files
     "root.tex"
+
+session First_Order_Clause_Models in models = First_Order_Clause +
+  options [timeout = 600]
+  theories
+    Clause_Satisfaction
+    Structure_Congruence
+    Congruence_Classes
+    Congruence_Structure
+    Clause_Calculus_Models
+    Typed_Clause_Homomorphism
+
+session First_Order_Clause_Simplification in simplification = First_Order_Clause +
+  options [timeout = 600]
+  theories
+    Saturation_Steps
+    Typed_Clause_Subsumption
+    Typed_Clause_Validity
+    Typed_Clause_Simplification
+
+session Sorted_Free_Term_Models in "sorted_free_term/models" = Sorted_Free_Term +
+  options [timeout = 900]
+  sessions
+    First_Order_Clause_Models
+  theories
+    Sorted_Free_Term_Class_Algebra
+
+session Sorted_Free_Term_Instances_Models in "sorted_free_term/instances/models" =
+  Sorted_Free_Term_Instances +
+  options [timeout = 900]
+  theories
+    Polymorphic_Witness_Signature
+    Polymorphic_Nonground_Term_Algebra
+    Polymorphic_Witness_Algebra
+    Monomorphic_Witness_Signature
+    Monomorphic_Nonground_Term_Algebra
+    Monomorphic_Witness_Algebra
+
+session Sorted_Free_Term_Models_Examples in "sorted_free_term/examples/models" =
+  Sorted_Free_Term_Instances_Models +
+  options [timeout = 900]
+  sessions
+    Sorted_Free_Term_Examples
+  theories
+    Monomorphic_Witness_Signature_Examples
+    Polymorphic_Witness_Signature_Examples

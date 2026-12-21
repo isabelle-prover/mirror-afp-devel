@@ -422,8 +422,4 @@ locale sorted_free_term_grounded_simplification_order =
   sorted_free_term_grounded_compatible_order +
   sorted_free_term_grounded_subterm_property
 
-locale sorted_free_term_grounded_total_simplification_order =
-  sorted_free_term_grounded_simplification_order +
-  sorted_free_term_grounded_total_order
-
 end

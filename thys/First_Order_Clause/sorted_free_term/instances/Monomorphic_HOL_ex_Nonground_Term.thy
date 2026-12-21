@@ -11,13 +11,16 @@ text \<open>The shape of a node of the binary trees of HOL-ex is a constant or t
   of the function and the argument. The typing is the monomorphic typing of the free term stack,
   see @{locale sorted_free_term_monomorphic_type_system}.\<close>
 
+text \<open>The typing keeps the types of a constant for no arguments and the types of the application
+  for two arguments. So every entry of the signature that it uses has a node.\<close>
+
 locale trm_monomorphic_type_system =
   fixes
     \<F> :: "'v + unit \<Rightarrow> 'ty list \<Rightarrow> 'ty option"
 begin
 
 sublocale_ext trm: sorted_free_term_base_monomorphic_type_system
-  via registered sorted_free_term_base
+  via registered sorted_free_term_base, shaped_node_functor
   by unfold_locales
 
 text \<open>The typing judgement, with the types of the signature.\<close>
@@ -39,6 +42,12 @@ lemma welltyped_Comb_iff:
   using trm.welltyped_Node_Inl_iff[of \<V> "Comb_Node M N" \<tau>]
   by (auto simp: list_all2_Cons1)
 
+text \<open>All trees have the one sort, so a type decides the sort, and the nodes realize the signature.\<close>
+
+sublocale_ext trm: sorted_free_term_pi_sort_deciding_type_system
+  via trm: sorted_free_term_pi_type_system
+  by unfold_locales simp
+
 end
 
 text \<open>If every type has a ground binary tree, every variable of a ground type has a ground
@@ -50,30 +59,26 @@ locale trm_monomorphic_inhabited_type_system =
   assumes types_have_ground_terms: "\<And>\<V> c. \<exists>t. trm.is_ground t \<and> \<V> \<turnstile> t : c"
 begin
 
-sublocale_ext trm: sorted_free_term_monomorphic_inhabited_type_system
-  via registered sorted_free_term_unification, sorted_free_term_update
+sublocale_ext trm: sorted_free_term_pi_inhabited_type_system where
+  type_sort = "\<lambda>_. None" and decl = Map.empty
+  via registered rigid_sorted_free_term, sorted_free_term_update, shaped_node_functor
 proof unfold_locales
   fix \<V> and x :: 'v and c
 
   show "\<exists>t. trm.is_ground t \<and> const () t = const () x \<and> \<V> \<turnstile> t : c"
     using types_have_ground_terms[of \<V> c]
     by (simp only: const.simps simp_thms)
-qed
+qed simp
 
 end
 
 text \<open>With infinitely many variables, the binary trees are renamed apart. Only this extension asks
   for infinitely many variables, so the typing itself holds for every type of variables.\<close>
 
-locale trm_monomorphic_infinite_type_system =
-  trm_monomorphic_type_system where \<F> = \<F>
+interpretation_ext trm: sorted_free_term_base_monomorphic_typed_substitution where
+  return = "Var :: 'v \<Rightarrow> 'v trm" and \<F> = \<F>
   for \<F> :: "('v :: infinite) + unit \<Rightarrow> 'ty list \<Rightarrow> 'ty option"
-begin
-
-sublocale_ext trm: sorted_free_term_base_monomorphic_typed_substitution
-  via registered sorted_free_term_base
+  via sorted_free_term_base, shaped_node_functor
   by unfold_locales
-
-end
 
 end

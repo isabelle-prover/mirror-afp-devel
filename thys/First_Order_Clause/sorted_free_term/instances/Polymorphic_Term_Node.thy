@@ -125,8 +125,7 @@ proof unfold_locales
   qed
 qed
 
-text \<open>The term nodes with their frames are a framed node functor, natural over the maps of the
-  arguments.\<close>
+text \<open>The term nodes with their frames are a framed node functor, as in \<open>Term_Node\<close>.\<close>
 
 interpretation pterm_term_node: natural_framed_node_functor where
   apply_arrow = endomap_pair.apply and
@@ -619,10 +618,8 @@ end
 
 section \<open>The terms of the polymorphic term nodes\<close>
 
-text \<open>The base of the polymorphic terms, with the terms as the view. A term type supplies its
-  structure, substitutions, updates and unifiers, the grounding of its nodes, and the ground
-  contexts of its ground terms; the locale proves the grounding of the frames and of the contexts.
-  The types are a second view, with their grounding only.\<close>
+text \<open>The base of the polymorphic terms, as in \<open>Term_Node\<close>, with the terms as the view. The types
+  are a second view, with their grounding only.\<close>
 
 locale_ext pterm_base =
   pterm_context_view where TFun = TFun and PFun = PFun +
@@ -668,6 +665,169 @@ sublocale_ext sorted_free_term_base where
   by (unfold_locales, simp_all add: frame_context_to_ground_eq frame_context_from_ground_eq
       pterm_frames_of_actxt_map)
 
+text \<open>A shape fixes the sorts of its arguments: a type node has type arguments, a term node its type
+  arguments and then its term arguments.\<close>
+
+sublocale_ext constructible_node_functor where
+  shape_sorts =
+    "case_sum (\<lambda>(_, n). replicate n Type_Sort)
+      (\<lambda>(_, m, n). replicate m Type_Sort @ replicate n Term_Sort)"
+  via rigid_node_functor
+proof unfold_locales
+  fix n :: "('tyf, 'f, 'ty, 't) pterm_node"
+
+  show
+    "map pterm_sort.sort (pterm_node.node_args n) =
+      (case pterm_node.node_shape n of
+        Inl (_, n) \<Rightarrow> replicate n Type_Sort
+      | Inr (_, m, n) \<Rightarrow> replicate m Type_Sort @ replicate n Term_Sort)"
+  proof (cases n rule: pterm_node_exhaust)
+    case (Type_Node g \<tau>s)
+
+    then show ?thesis
+      by (simp add: comp_def map_replicate_const)
+  next
+    case (Term_Node f \<tau>s ts)
+
+    then show ?thesis
+      by (simp add: comp_def map_replicate_const)
+  qed
+next
+  fix sh :: "('tyf \<times> nat) + ('f \<times> nat \<times> nat)" and ts :: "('ty + 't) list"
+  assume ts:
+    "map pterm_sort.sort ts =
+      (case sh of
+        Inl (_, n) \<Rightarrow> replicate n Type_Sort
+      | Inr (_, m, n) \<Rightarrow> replicate m Type_Sort @ replicate n Term_Sort)"
+
+  text \<open>The arguments of the type sort are types, those of the term sort terms.\<close>
+
+  have types: "map Inl (map projl us) = us"
+    if "map pterm_sort.sort us = replicate (length us) Type_Sort" for us :: "('ty + 't) list"
+    using that
+  proof (induction us)
+    case Nil
+
+    then show ?case
+      by simp
+  next
+    case (Cons u us)
+
+    show ?case
+    proof (cases u)
+      case (Inl a)
+
+      then show ?thesis
+        using Cons
+        by simp
+    next
+      case (Inr b)
+
+      then show ?thesis
+        using Cons
+        by simp
+    qed
+  qed
+
+  have terms: "map Inr (map projr us) = us"
+    if "map pterm_sort.sort us = replicate (length us) Term_Sort" for us :: "('ty + 't) list"
+    using that
+  proof (induction us)
+    case Nil
+
+    then show ?case
+      by simp
+  next
+    case (Cons u us)
+
+    show ?case
+    proof (cases u)
+      case (Inl a)
+
+      then show ?thesis
+        using Cons
+        by simp
+    next
+      case (Inr b)
+
+      then show ?thesis
+        using Cons
+        by simp
+    qed
+  qed
+
+  show "\<exists>n. pterm_node.node_shape n = sh \<and> pterm_node.node_args n = ts"
+  proof (cases sh)
+    case (Inl sh')
+
+    obtain g k where sh: "sh = Inl (g, k)"
+      using Inl
+      by (cases sh') simp
+
+    have ts': "map pterm_sort.sort ts = replicate k Type_Sort"
+      using ts
+      unfolding sh
+      by simp
+
+    then have "length ts = k"
+      by (auto dest: arg_cong[where f = length])
+
+    then have
+      "pterm_node.node_shape (Inl (Node g (map projl ts))) = sh \<and>
+        pterm_node.node_args (Inl (Node g (map projl ts))) = ts"
+      using types[of ts] ts'
+      unfolding sh
+      by auto
+
+    then show ?thesis
+      by blast
+  next
+    case (Inr sh')
+
+    obtain f m k where sh: "sh = Inr (f, m, k)"
+      using Inr
+      by (cases sh' rule: prod_cases3) simp
+
+    have ts': "map pterm_sort.sort ts = replicate m Type_Sort @ replicate k Term_Sort"
+      using ts
+      unfolding sh
+      by simp
+
+    then have length: "length ts = m + k"
+      by (auto dest: arg_cong[where f = length])
+
+    have take: "map pterm_sort.sort (take m ts) = replicate (length (take m ts)) Type_Sort"
+      using arg_cong[OF ts', of "take m"] length
+      by (auto simp: take_map[symmetric])
+
+    have drop: "map pterm_sort.sort (drop m ts) = replicate (length (drop m ts)) Term_Sort"
+      using arg_cong[OF ts', of "drop m"] length
+      by (simp add: drop_map[symmetric])
+
+    define n :: "('tyf, 'f, 'ty, 't) pterm_node" where
+      "n = Inr (Term_Node f (map projl (take m ts)) (map projr (drop m ts)))"
+
+    have "pterm_node.node_shape n = sh"
+      using length
+      unfolding n_def sh
+      by simp
+
+    moreover have "pterm_node.node_args n = ts"
+      using types[OF take] terms[OF drop]
+      unfolding n_def
+      by simp
+
+    ultimately show ?thesis
+      by blast
+  qed
+qed
+
+text \<open>The sort of the terms is maximal, so a term variable occurs only in terms.\<close>
+
+sublocale_ext stratified_free_term_context_view
+  via sorted_free_term_context_view, stratified_free_term_context
+  by unfold_locales simp
+
 sublocale_ext ptype: sorted_free_term_view_grounding where
   view_sort = Type_Sort and to = projl and "from" = Inl and to_var = projl and from_var = Inl and
   view_subst = "ptype_view_subst subst_arrow" and
@@ -689,8 +849,7 @@ qed (auto simp: endomap_pair.apply_def endomap_pair.arrow_def)
 
 end
 
-text \<open>The base of the ground polymorphic terms: their substitutions, updates and unifiers do
-  nothing, and the terms are their own grounding.\<close>
+text \<open>The base of the ground polymorphic terms, as for the ground terms in \<open>Term_Node\<close>.\<close>
 
 locale pterm_ground_base =
   sorted_free_ground_term where
@@ -719,7 +878,8 @@ end
 section \<open>Extensions of the base\<close>
 
 text \<open>The typed extensions of the base from \<^theory>\<open>Sorted_Free_Term.Sorted_Free_Term_Base\<close>. They prove
-  that contexts bind no type parameter, by the arity of the declarations.\<close>
+  that contexts bind no type parameter: the parameters of a declaration are type variables, and the
+  hole of a context is a term.\<close>
 
 text \<open>The terms are typed by types, the types by constants.\<close>
 
@@ -738,14 +898,19 @@ qed
 
 locale_ext pterm_typed =
   pterm_base where TFun = TFun and PFun = PFun +
-  sorted_free_term_tf1_typed_update
+  sorted_free_term_tf1_type_system
   for
     TFun :: "'tyf \<Rightarrow> 'ty list \<Rightarrow> 'ty" and
     PFun :: "'f \<Rightarrow> 'ty list \<Rightarrow> 't list \<Rightarrow> 't"
-  via sorted_free_term_unification +
+  via rigid_sorted_free_term, shaped_node_functor +
   assumes decl_type_params:
-    "\<And>f m n ps As B. decl (Inr (f, m, n)) = Some (ps, As, B) \<Longrightarrow> length ps = m"
+    "\<And>sh ps As B y A. decl sh = Some (ps, As, B) \<Longrightarrow> (y, A) \<in> set ps \<Longrightarrow>
+      pterm_sort.sort y = Type_Sort"
 begin
+
+sublocale_ext sorted_free_term_pi_typed_update
+  via sorted_free_term_pi_type_system, sorted_free_term_update
+  by unfold_locales
 
 sublocale_ext sorted_free_term_typed_context
   via sorted_free_term_context, sorted_free_term_type_system
@@ -762,10 +927,52 @@ proof unfold_locales
     by auto
 
   show "is_unbound_frame f"
-    unfolding is_unbound_frame_def f
-    by
-      (cases F rule: pterm_frame_of_term_frame.cases)
-      (auto simp: mem_pi_sig_tf1_iff nth_append dest: decl_type_params)
+    unfolding is_unbound_frame_def
+  proof (intro allI impI)
+    fix t xs As B
+    assume
+      t: "pterm_sort.sort t = pterm_node.hole_sort f" and
+      sig:
+        "(xs, As, B) \<in> shaped_sig (pi_sig \<F> (tf1_decl decl))
+          (pterm_node.node_shape (pterm_node.plug f t))" and
+      i: "pterm_node.frame_index f < length xs"
+
+    obtain g \<tau>s ls rs where F: "F = Frame (g, \<tau>s) ls rs"
+      by (cases F rule: pterm_frame_of_term_frame.cases)
+
+    have hole: "pterm_node.hole_sort f = Term_Sort"
+      unfolding f F
+      by simp
+
+    have hole_binder:
+      "pred_option (\<lambda>y. pterm_sort.sort y = Term_Sort) (xs ! pterm_node.frame_index f)"
+      using list_all2_nthD2[OF shaped_sig_binder_sorts[OF sig] i] pterm_node.node_args_plug[OF t] t
+        hole
+      by simp
+
+    have binders: "pterm_sort.sort y = Type_Sort" if "Some y \<in> set xs" for y
+      using sig that
+      by (fastforce simp: mem_shaped_sig_iff mem_pi_sig_tf1_iff dest: decl_type_params)
+
+    show "xs ! pterm_node.frame_index f = None"
+    proof (rule ccontr)
+      assume "xs ! pterm_node.frame_index f \<noteq> None"
+
+      then obtain y where y: "xs ! pterm_node.frame_index f = Some y"
+        by blast
+
+      have "pterm_sort.sort y = Term_Sort"
+        using hole_binder y
+        by simp
+
+      moreover have "pterm_sort.sort y = Type_Sort"
+        using binders nth_mem[OF i] y
+        by simp
+
+      ultimately show False
+        by simp
+    qed
+  qed
 qed
 
 end
@@ -788,11 +995,6 @@ proof unfold_locales
 
   then show "pterm_sort_less s' s"
     by (cases s) simp_all
-next
-  fix s
-
-  show "\<not> pterm_sort_less Term_Sort s"
-    by simp
 qed
 
 end

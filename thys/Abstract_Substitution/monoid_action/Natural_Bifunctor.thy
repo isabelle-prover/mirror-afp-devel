@@ -69,7 +69,8 @@ proof unfold_locales
     if eq: "\<And>a. a \<in> to_set c \<Longrightarrow> elements.apply a f = elements.apply a g"
     for c f g
     unfolding map_def
-    by (rule bimap_cong0)
+    by
+      (rule bimap_cong0)
       (use eq in \<open>fastforce simp: elements.apply_def elements.arrow_def to_set_def\<close>)+
 qed
 

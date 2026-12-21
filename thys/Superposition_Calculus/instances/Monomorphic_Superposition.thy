@@ -18,14 +18,9 @@ locale_ext term_superposition_clause =
     term.type: subst_eq \<mapsto> term.base.type: subst_eq
 
 locale_ext term_superposition_calculus =
-  single_sorted_superposition_calculus where
-    the_sort = "()" and base_subst = "(\<cdot>)" and
-    id_subst = "Var :: 'v :: infinite \<Rightarrow> ('f, 'v) term" and
-    context_subst = term.view_context.encoded_map and context_vars = term.view_context_all_vars
-  via registered
-    term.all_vars.view: based_subst_update_rewriting,
-    term.view: context_monoid_grounding,
-    term.type: subst_eq \<mapsto> term.base.type: subst_eq
+  term_superposition_clause +
+  single_sorted_superposition_calculus where the_sort = "()"
+  via superposition_clause
 
 
 section \<open>Superposition on untyped first-order terms\<close>

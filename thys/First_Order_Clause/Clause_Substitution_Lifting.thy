@@ -40,5 +40,19 @@ locale clause_substitution_action_lifting =
   literal: literal_substitution_action_lifting +
   clause: substitution_action_lifting_to_multiset where
     sub_subst = literal.subst and sub_is_ground = literal.is_ground and sub_vars = literal.vars
+begin
+
+text \<open>Lemmas for literals of either polarity \<open>\<P>\<close>.\<close>
+
+lemma \<P>_simps:
+  assumes "\<P> \<in> {Pos, Neg}"
+  shows
+    "\<And>a \<sigma>. \<P> a \<cdot>l \<sigma> = \<P> (sub_subst a \<sigma>)"
+    "\<And>a. literal.vars (\<P> a) = sub_vars a"
+    "\<And>a. atm_of (\<P> a) = a"
+  using assms
+  by auto
+
+end
 
 end

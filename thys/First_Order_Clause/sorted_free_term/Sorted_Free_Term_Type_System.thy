@@ -82,7 +82,11 @@ lemma map_type_subst_if_ground:
 
 end
 
-locale sorted_free_term_type_system =
+text \<open>The types of the expressions of a sort are constants, or expressions of a sort of types. A
+  type fits a sort if it is a constant and the expressions of the sort are typed by constants, or
+  if it is an expression of the sort of their types.\<close>
+
+locale sorted_free_term_type_sorts =
   sorted_free_term_types where
     map_node = map_node and term_sort = term_sort and var_sort = var_sort and
     id_subst = id_subst and node_shape = node_shape
@@ -92,8 +96,25 @@ locale sorted_free_term_type_system =
     var_sort :: "'v \<Rightarrow> 'sort" and
     id_subst :: 'subst and
     node_shape :: "'node \<Rightarrow> 'shape" +
+  fixes type_sort :: "'sort \<Rightarrow> 'sort option"
+begin
+
+definition fits :: "'sort \<Rightarrow> 'const + 't \<Rightarrow> bool" where
+  "fits s \<tau> \<longleftrightarrow> (case \<tau> of Inl _ \<Rightarrow> type_sort s = None | Inr \<tau>\<^sub>1 \<Rightarrow> type_sort s = Some (term_sort \<tau>\<^sub>1))"
+
+end
+
+locale sorted_free_term_type_system =
+  sorted_free_term_type_sorts where
+    map_node = map_node and term_sort = term_sort and var_sort = var_sort and
+    id_subst = id_subst and node_shape = node_shape
+  for
+    map_node :: "'node \<Rightarrow> 'arrow \<Rightarrow> 'node" and
+    term_sort :: "'t \<Rightarrow> 'sort" and
+    var_sort :: "'v \<Rightarrow> 'sort" and
+    id_subst :: 'subst and
+    node_shape :: "'node \<Rightarrow> 'shape" +
   fixes
-    type_sort :: "'sort \<Rightarrow> 'sort option" and
     \<comment>\<open>A signature declares a shape by the variables that bind its arguments, the types of the
       arguments and the result type. Only arguments that a type refers to are bound, the others
       are @{const None}.
@@ -117,7 +138,7 @@ locale sorted_free_term_type_system =
       "\<And>n xs As B. (xs, As, B) \<in> sig (node_shape n) \<Longrightarrow>
         (case B of Inl _ \<Rightarrow> type_sort (node_sort n) = None
           | Inr \<tau> \<Rightarrow> type_sort (node_sort n) = Some (term_sort \<tau>))" and
-    (* TODO: T56, allow overlapping polymorphic declarations. This needs a typed unification that
+    (* TODO: Allow overlapping polymorphic declarations. This needs a typed unification that
        also unifies the argument types when it decomposes two nodes. *)
     \<comment>\<open>Different declarations of a shape only share an instance if they are ground and have the
       same result type. The typed unification relies on this: for \<open>f : \<Pi>\<alpha>. \<alpha> \<rightarrow> nat\<close> and
@@ -314,12 +335,6 @@ proof -
     using sig_result_vars[OF decl]
     by (cases B) (auto simp: all_vars.vars_subst)
 qed
-
-text \<open>A type fits a sort if it is a constant and the expressions of the sort are typed by constants,
-  or if it is an expression of the sort of their types.\<close>
-
-definition fits :: "'sort \<Rightarrow> 'const + 't \<Rightarrow> bool" where
-  "fits s \<tau> \<longleftrightarrow> (case \<tau> of Inl _ \<Rightarrow> type_sort s = None | Inr \<tau>\<^sub>1 \<Rightarrow> type_sort s = Some (term_sort \<tau>\<^sub>1))"
 
 inductive welltyped ::
   "('v \<rightharpoonup> 'const + 't) \<Rightarrow> 't \<Rightarrow> 'const + 't \<Rightarrow> bool" (\<open>_ \<turnstile> _ : _\<close> [50, 0, 50] 50) for \<V> where
@@ -637,6 +652,29 @@ next
   then show ?thesis
     using sig_result_sort[of xs As B n, folded fits_def] Node(1)
     by simp
+qed
+
+lemma isl_if_is_kind:
+  assumes
+    two_level_sorts: "\<forall>s s'. type_sort s = Some s' \<longrightarrow> type_sort s' = None" and
+    kind: "is_kind \<kappa>"
+  shows "isl \<kappa>"
+proof (rule ccontr)
+  assume "\<not> isl \<kappa>"
+
+  then obtain \<tau> t where "Map.empty \<turnstile> t : Inr \<tau>" and "Map.empty \<turnstile> \<tau> : \<kappa>"
+    using kind
+    unfolding is_kind_def
+    by blast
+
+  then have "fits (term_sort t) (Inr \<tau>)" and "fits (term_sort \<tau>) \<kappa>"
+    using welltyped_fits
+    by blast+
+
+  then show False
+    using two_level_sorts \<open>\<not> isl \<kappa>\<close>
+    unfolding fits_def
+    by (auto split: sum.splits)
 qed
 
 lemma vars_exist_if_in_type_vars:
@@ -1479,5 +1517,48 @@ sublocale_ext typed_environment_transport
   by unfold_locales
 
 end
+
+
+section \<open>Types that decide the sort\<close>
+
+text \<open>A type decides the sort of the expressions that have it: no two sorts have types of the same
+  sort, and at most one sort has constants as types.\<close>
+
+locale sorted_free_term_sort_deciding_type_system =
+  sorted_free_term_type_system +
+  assumes type_sort_inj: "\<And>s s'. type_sort s = type_sort s' \<Longrightarrow> s = s'"
+begin
+
+text \<open>So at most one sort fits a type.\<close>
+
+lemma fits_unique:
+  assumes "fits s A" "fits s' A"
+  shows "s = s'"
+  using assms type_sort_inj
+  unfolding fits_def
+  by (cases A) simp_all
+
+end
+
+
+section \<open>Signatures realized by nodes\<close>
+
+text \<open>The nodes realize a signature if every entry has a node for arguments whose sorts fit the
+  argument types, and if a binder fits the type declared for it and has the sort of the types of
+  some sort. The last law also covers a binder that no type mentions: its values are type
+  expressions, not terms of a sort without types.\<close>
+
+locale sorted_free_term_realized_type_system =
+  sorted_free_term_type_system +
+  assumes
+    sig_node:
+      "\<And>sh xs As B ts. (xs, As, B) \<in> sig sh \<Longrightarrow> list_all2 (\<lambda>t A. fits (term_sort t) A) ts As \<Longrightarrow>
+        \<exists>n. node_shape n = sh \<and> node_args n = ts" and
+    sig_binder_fits:
+      "\<And>sh xs As B i y. (xs, As, B) \<in> sig sh \<Longrightarrow> i < length xs \<Longrightarrow> xs ! i = Some y \<Longrightarrow>
+        fits (var_sort y) (As ! i)" and
+    sig_binder_type_sort:
+      "\<And>sh xs As B y. (xs, As, B) \<in> sig sh \<Longrightarrow> Some y \<in> set xs \<Longrightarrow>
+        \<exists>s. type_sort s = Some (var_sort y)"
 
 end

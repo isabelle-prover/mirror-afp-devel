@@ -20,13 +20,9 @@ locale_ext trm_superposition_clause =
     trm.type: subst_eq \<mapsto> term.base.type: subst_eq
 
 locale_ext trm_superposition_calculus =
-  single_sorted_superposition_calculus where
-    the_sort = "()" and base_subst = "(\<cdot>)" and id_subst = "subst_id :: ('v :: infinite) subst" and
-    context_subst = trm.view_context.encoded_map and context_vars = trm.view_context_all_vars
-  via registered
-    trm.all_vars.view: based_subst_update_rewriting,
-    trm.view: context_monoid_grounding,
-    trm.type: subst_eq \<mapsto> term.base.type: subst_eq
+  trm_superposition_clause +
+  single_sorted_superposition_calculus where the_sort = "()"
+  via superposition_clause
 
 
 section \<open>Ground superposition on ground binary trees\<close>

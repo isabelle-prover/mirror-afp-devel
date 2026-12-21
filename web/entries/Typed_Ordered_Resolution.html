@@ -99,12 +99,17 @@
   <main>
 
     <h3>Abstract</h3>
-    <div class="abstract mathjax_process">Ordered Resolution is a proof calculus for reasoning about first-order logic that is implemented in many automatic theorem provers. It works by saturating the given set of clauses and is refutationally complete, meaning that if the set is inconsistent, the saturation will contain a contradiction. In this formalization, we restructured the completeness proof to cleanly separate the ground (i.e., variable-free) and nonground aspects. We also added a type system to the calculus. We relied on the library for first-order clauses and on the saturation framework.</div>
+    <div class="abstract mathjax_process">Ordered Resolution is a proof calculus for reasoning about first-order logic that is implemented in many automatic theorem provers. It works by saturating the given set of clauses and is refutationally complete, meaning that if the set is inconsistent, the saturation will contain a contradiction. In this formalization, we restructured the completeness proof to cleanly separate the ground (i.e., variable-free) and nonground aspects. The calculus works on typed clauses over abstract terms and type systems; its instances include untyped, monomorphic, polymorphic, and levelled first-order terms. On untyped terms and on terms without variables, the typed calculus is the usual untyped calculus and the ground calculus. We relied on the library for first-order clauses and on the saturation framework.</div>
 
     <h3>License</h3>
     <div>
         <a href="https://isa-afp.org/LICENSE">BSD License</a>
     </div>
+      <h3>History</h3>
+      <dl>
+          <dt>November 27, 2026</dt>
+          <dd>Generalized the calculus from a fixed term representation and type system to the multisorted and typed substitution layers of Abstract_Substitution and First_Order_Clause, so that it applies to untyped, monomorphic, polymorphic, and levelled first-order terms. The untyped calculus is now an instance of the typed one instead of having its own completeness proof, and on ground terms the calculus is shown to coincide with the ground calculus. Split instances and examples into separate sessions (Typed_Ordered_Resolution_Instances and Typed_Ordered_Resolution_Examples).</dd>
+      </dl>
       <h3>Topics</h3>
       <ul>
           <li><a href="../topics/logic/general-logic/mechanization-of-proofs/">Logic/General logic/Mechanization of proofs</a></li>
@@ -112,31 +117,52 @@
       <h3>Session Typed_Ordered_Resolution</h3>
       <ul>
           <li><a href="../thys/Typed_Ordered_Resolution/Ground_Ordered_Resolution.html">Ground_Ordered_Resolution</a></li>
-          <li><a href="../thys/Typed_Ordered_Resolution/Relation_Extra.html">Relation_Extra</a></li>
           <li><a href="../thys/Typed_Ordered_Resolution/Ground_Ordered_Resolution_Completeness.html">Ground_Ordered_Resolution_Completeness</a></li>
           <li><a href="../thys/Typed_Ordered_Resolution/Ground_Ordered_Resolution_Soundness.html">Ground_Ordered_Resolution_Soundness</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution_Clause.html">Ordered_Resolution_Clause</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution_Order.html">Ordered_Resolution_Order</a></li>
           <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution.html">Ordered_Resolution</a></li>
           <li><a href="../thys/Typed_Ordered_Resolution/Grounded_Ordered_Resolution.html">Grounded_Ordered_Resolution</a></li>
-          <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution_Soundness.html">Ordered_Resolution_Soundness</a></li>
-          <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution_Completeness.html">Ordered_Resolution_Completeness</a></li>
           <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution_Welltypedness_Preservation.html">Ordered_Resolution_Welltypedness_Preservation</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution_Completeness.html">Ordered_Resolution_Completeness</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution_Soundness.html">Ordered_Resolution_Soundness</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution_Generalization.html">Ordered_Resolution_Generalization</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution/Single_Sorted_Ordered_Resolution.html">Single_Sorted_Ordered_Resolution</a></li>
           <li><a href="../thys/Typed_Ordered_Resolution/Untyped_Ordered_Resolution.html">Untyped_Ordered_Resolution</a></li>
-          <li><a href="../thys/Typed_Ordered_Resolution/Untyped_Ordered_Resolution_Inference_System.html">Untyped_Ordered_Resolution_Inference_System</a></li>
-          <li><a href="../thys/Typed_Ordered_Resolution/Untyped_Ordered_Resolution_Completeness.html">Untyped_Ordered_Resolution_Completeness</a></li>
-          <li><a href="../thys/Typed_Ordered_Resolution/Untyped_Ordered_Resolution_Soundness.html">Untyped_Ordered_Resolution_Soundness</a></li>
-          <li><a href="../thys/Typed_Ordered_Resolution/Monomorphic_Ordered_Resolution.html">Monomorphic_Ordered_Resolution</a></li>
-          <li><a href="../thys/Typed_Ordered_Resolution/Sorted_Terms_Ordered_Resolution.html">Sorted_Terms_Ordered_Resolution</a></li>
-          <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution_Example.html">Ordered_Resolution_Example</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution/Ordered_Resolution_Ground_Degeneration.html">Ordered_Resolution_Ground_Degeneration</a></li>
+      </ul>
+      <h3>Session Typed_Ordered_Resolution_Instances</h3>
+      <ul>
+          <li><a href="../thys/Typed_Ordered_Resolution_Instances/Monomorphic_Ordered_Resolution.html">Monomorphic_Ordered_Resolution</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution_Instances/Monomorphic_HOL_ex_Ordered_Resolution.html">Monomorphic_HOL_ex_Ordered_Resolution</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution_Instances/Polymorphic_Ordered_Resolution.html">Polymorphic_Ordered_Resolution</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution_Instances/Levelled_Ordered_Resolution.html">Levelled_Ordered_Resolution</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution_Instances/Ordered_Resolution_Ground_Term_Degeneration.html">Ordered_Resolution_Ground_Term_Degeneration</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution_Instances/Ground_Term_Ground_Ordered_Resolution.html">Ground_Term_Ground_Ordered_Resolution</a></li>
+      </ul>
+      <h3>Session Typed_Ordered_Resolution_Examples</h3>
+      <ul>
+          <li><a href="../thys/Typed_Ordered_Resolution_Examples/Monomorphic_Ordered_Resolution_Example.html">Monomorphic_Ordered_Resolution_Example</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution_Examples/Monomorphic_HOL_ex_Ordered_Resolution_Example.html">Monomorphic_HOL_ex_Ordered_Resolution_Example</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution_Examples/Polymorphic_Ordered_Resolution_Example.html">Polymorphic_Ordered_Resolution_Example</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution_Examples/Levelled_Ordered_Resolution_Example.html">Levelled_Ordered_Resolution_Example</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution_Examples/Untyped_Ordered_Resolution_Example.html">Untyped_Ordered_Resolution_Example</a></li>
+          <li><a href="../thys/Typed_Ordered_Resolution_Examples/Ordered_Resolution_Ground_Degeneration_Example.html">Ordered_Resolution_Ground_Degeneration_Example</a></li>
       </ul>
 
     <div class="flex-wrap">
         <div>
           <h3>Depends on</h3>
           <ul class="horizontal-list">
-              <li><a href="../entries/Abstract_Substitution.html">Abstract Substitution</a></li>
               <li><a href="../entries/First_Order_Clause.html">First Order Clause</a></li>
               <li><a href="../entries/Saturation_Framework.html">A Comprehensive Framework for Saturation Theorem Proving</a></li>
               <li><a href="../entries/Saturation_Framework_Extensions.html">Extensions to the Comprehensive Framework for Saturation Theorem Proving</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Used by</h3>
+          <ul class="horizontal-list">
+              <li><a href="../entries/SCL_Simulates_Ground_Resolution.html">SCL Simulates Nonredundant Ground Resolution</a></li>
           </ul>
         </div>
     </div>

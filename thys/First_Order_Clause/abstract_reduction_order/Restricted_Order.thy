@@ -38,8 +38,59 @@ abbreviation less_eq where "less_eq \<equiv> (\<prec>)\<^sup>=\<^sup>="
 
 named_notation less_eq: less_eq
 
-sublocale order "(\<preceq>)" "(\<prec>)"
+text \<open>The order and its reflexive closure form an order in the sense of HOL. This is a fact and not
+  a sublocale of \<^locale>\<open>order\<close>: such a sublocale gives every instance all lemmas that HOL and
+  its library state for orders, which makes every interpretation of a calculus expensive. What
+  reasoning about orders needs is set up directly: the order solver of the \<open>order\<close> method and
+  the simplifier, and the transitivity rules of calculations.\<close>
+
+lemma class_order: "class.order (\<preceq>) (\<prec>)"
   by (rule order_reflclp_if_transp_and_asymp[OF transp asymp])
+
+lemmas class_preorder = class.order.axioms(1)[OF class_order]
+
+local_setup \<open>
+  HOL_Order_Tac.declare_order {
+    ops = {eq = @{term \<open>(=) :: 'a \<Rightarrow> 'a \<Rightarrow> bool\<close>}, le = @{term \<open>(\<preceq>)\<close>},
+      lt = @{term \<open>(\<prec>)\<close>}},
+    thms = {trans = @{thm preorder.order_trans[OF class_preorder]},
+      refl = @{thm preorder.order_refl[OF class_preorder]},
+      eqD1 = @{thm preorder.eq_refl[OF class_preorder]},
+      eqD2 = @{thm preorder.eq_refl[OF class_preorder sym]},
+      antisym = @{thm order.order_antisym[OF class_order]}, contr = @{thm notE}},
+    conv_thms = {less_le = @{thm eq_reflection[OF order.less_le[OF class_order]]},
+      nless_le = @{thm eq_reflection[OF order.nless_le[OF class_order]]}}
+  }
+\<close>
+
+text \<open>The transitivity rules that HOL declares for orders, under HOL's names.\<close>
+
+lemmas less_trans [trans] = preorder.less_trans[OF class_preorder]
+
+lemmas less_asym' [trans] = preorder.less_asym'[OF class_preorder]
+
+lemmas le_less_trans [trans] = preorder.le_less_trans[OF class_preorder]
+
+lemmas less_le_trans [trans] = preorder.less_le_trans[OF class_preorder]
+
+lemmas order_trans [trans] = preorder.order_trans[OF class_preorder]
+
+lemmas order_antisym [trans] = order.order_antisym[OF class_order]
+
+text \<open>Further laws of orders that proofs about strict orders use, under HOL's names and with HOL's
+  declarations.\<close>
+
+lemmas le_less = order.le_less[OF class_order]
+
+lemmas less_irrefl [iff] = preorder.less_irrefl[OF class_preorder]
+
+lemmas less_not_sym = preorder.less_not_sym[OF class_preorder]
+
+lemmas transp_on_less [simp] = transp_on_subset[OF transp subset_UNIV]
+
+lemmas asymp_on_less [simp] = asymp_on_subset[OF asymp subset_UNIV]
+
+lemmas irreflp_on_less [simp] = irreflp_on_subset[OF irreflp_on_if_asymp_on[OF asymp] subset_UNIV]
 
 end
 
@@ -150,8 +201,9 @@ begin
 lemma restricted_not_le:
   assumes "a \<in> restriction" "b \<in> restriction" "\<not> b \<prec> a"
   shows "a \<preceq> b"
-  using assms
-  by (metis less_le local.order_refl totalp totalp_on_def)
+  using assms totalp
+  unfolding totalp_on_def
+  by blast
 
 end
 
@@ -159,9 +211,40 @@ locale total_strict_order =
   restricted_total_strict_order where restriction = UNIV
 begin
 
-sublocale linorder "(\<preceq>)" "(\<prec>)"
-  using totalpD
-  by unfold_locales fastforce
+text \<open>As for \<^locale>\<open>strict_order\<close>, the linear order is a fact and the solver is set up directly.\<close>
+
+lemma class_linorder: "class.linorder (\<preceq>) (\<prec>)"
+proof (rule class.linorder.intro[OF class_order], unfold_locales)
+  fix x y
+
+  show "x \<preceq> y \<or> y \<preceq> x"
+    using totalpD[OF totalp, of x y]
+    by auto
+qed
+
+lemmas not_less = linorder.not_less[OF class_linorder]
+
+lemmas nle_le = linorder.nle_le[OF class_linorder]
+
+lemmas less_linear = linorder.less_linear[OF class_linorder]
+
+lemmas not_less_iff_gr_or_eq = linorder.not_less_iff_gr_or_eq[OF class_linorder]
+
+local_setup \<open>
+  HOL_Order_Tac.declare_linorder {
+    ops = {eq = @{term \<open>(=) :: 'a \<Rightarrow> 'a \<Rightarrow> bool\<close>}, le = @{term \<open>(\<preceq>)\<close>},
+      lt = @{term \<open>(\<prec>)\<close>}},
+    thms = {trans = @{thm preorder.order_trans[OF class_preorder]},
+      refl = @{thm preorder.order_refl[OF class_preorder]},
+      eqD1 = @{thm preorder.eq_refl[OF class_preorder]},
+      eqD2 = @{thm preorder.eq_refl[OF class_preorder sym]},
+      antisym = @{thm order.order_antisym[OF class_order]}, contr = @{thm notE}},
+    conv_thms = {less_le = @{thm eq_reflection[OF order.less_le[OF class_order]]},
+      nless_le = @{thm eq_reflection[OF not_less]}, nle_le = @{thm eq_reflection[OF nle_le]}}
+  }
+\<close>
+
+lemmas totalp_on_less [simp] = totalp_on_subset[OF totalp subset_UNIV]
 
 end
 

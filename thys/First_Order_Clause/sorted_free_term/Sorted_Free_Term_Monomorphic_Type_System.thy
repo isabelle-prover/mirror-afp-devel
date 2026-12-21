@@ -1,6 +1,5 @@
 theory Sorted_Free_Term_Monomorphic_Type_System
-  imports
-    Sorted_Free_Term_Pi_Type_System
+  imports Sorted_Free_Term_Pi_Type_System
 begin
 
 
@@ -12,8 +11,7 @@ text \<open>A monomorphic signature gives a shape a result type for each list of
 
 abbreviation mono_sig ::
   "('shape \<Rightarrow> 'const list \<Rightarrow> 'const option) \<Rightarrow> 'shape \<Rightarrow>
-    ('v option list \<times> ('const + 't) list \<times> ('const + 't)) set"
-where
+    ('v option list \<times> ('const + 't) list \<times> ('const + 't)) set" where
   "mono_sig \<F> \<equiv> pi_sig \<F> Map.empty"
 
 lemma mem_mono_sig_iff: "(xs, As, B) \<in> mono_sig \<F> sh \<longleftrightarrow> (xs, As, B) \<in> mono_entries \<F> sh"
@@ -24,7 +22,8 @@ text \<open>A monomorphic typing of a free term stack only needs the signature: 
   declarations.\<close>
 
 locale sorted_free_term_monomorphic_type_system =
-  sorted_free_term_unification where node_shape = node_shape
+  sorted_free_term_unification where node_shape = node_shape +
+  shaped_node_functor where node_shape = node_shape
   for node_shape :: "'node \<Rightarrow> 'shape" +
   fixes \<F> :: "'shape \<Rightarrow> 'const list \<Rightarrow> 'const option"
 begin
@@ -33,8 +32,8 @@ sublocale sorted_free_term_pi_type_system where type_sort = "\<lambda>_. None" a
   by unfold_locales simp_all
 
 sublocale sorted_free_term_welltyped_signature where
-  type_sort = "\<lambda>_. None" and sig = "mono_sig \<F>"
-  by unfold_locales (auto simp: mem_mono_sig_iff)
+  type_sort = "\<lambda>_. None" and sig = "shaped_sig (mono_sig \<F>)"
+  by unfold_locales (auto simp: mem_shaped_sig_iff mem_mono_sig_iff)
 
 lemma welltyped_Inl:
   assumes "welltyped \<V> t \<tau>"
@@ -66,17 +65,6 @@ lemma ground_welltyped_constant:
 
 end
 
-locale sorted_free_term_monomorphic_typed_update =
-  sorted_free_term_monomorphic_type_system where node_shape = node_shape +
-  sorted_free_term_update
-  for node_shape :: "'node \<Rightarrow> 'shape"
-begin
-
-sublocale sorted_free_term_pi_typed_update where type_sort = "\<lambda>_. None" and decl = Map.empty
-  by unfold_locales
-
-end
-
 text \<open>The contexts are typed: no declaration of a monomorphic signature binds an argument.\<close>
 
 locale sorted_free_term_monomorphic_typed_context_view =
@@ -85,11 +73,13 @@ locale sorted_free_term_monomorphic_typed_context_view =
   for node_shape :: "'node \<Rightarrow> 'shape"
 begin
 
-sublocale sorted_free_term_typed_context where type_sort = "\<lambda>_. None" and sig = "mono_sig \<F>"
+sublocale sorted_free_term_typed_context where
+  type_sort = "\<lambda>_. None" and sig = "shaped_sig (mono_sig \<F>)"
   by unfold_locales
 
-sublocale sorted_free_term_typed_context_view where type_sort = "\<lambda>_. None" and sig = "mono_sig \<F>"
-  by unfold_locales (auto simp: is_unbound_frame_def mem_mono_sig_iff)
+sublocale sorted_free_term_typed_context_view where
+  type_sort = "\<lambda>_. None" and sig = "shaped_sig (mono_sig \<F>)"
+  by unfold_locales (auto simp: is_unbound_frame_def mem_shaped_sig_iff mem_mono_sig_iff)
 
 text \<open>The types are constants, so no type depends on a variable.\<close>
 
@@ -99,22 +89,6 @@ sublocale_ext typed.view: view_independent_types where
   from_view = "from" and subst_to_view = subst_to_view and subst_from_view = subst_from_view
   via typed_substitution
   by unfold_locales (auto simp: depends_on_iff dest: welltyped_Inl)
-
-end
-
-text \<open>The types of the variables are inhabited, if every type has a ground term of the sort of
-  every variable, for example a constant.\<close>
-
-locale sorted_free_term_monomorphic_inhabited_type_system =
-  sorted_free_term_monomorphic_typed_update +
-  assumes monomorphic_types_have_ground_terms:
-    "\<And>\<V> x c. \<exists>t. is_ground t \<and> term_sort t = var_sort x \<and> \<V> \<turnstile> t : Inl c"
-begin
-
-sublocale sorted_free_term_pi_inhabited_type_system where
-  type_sort = "\<lambda>_. None" and decl = Map.empty
-  using monomorphic_types_have_ground_terms
-  by unfold_locales simp_all
 
 end
 
