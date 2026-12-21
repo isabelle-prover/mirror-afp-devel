@@ -18,10 +18,13 @@ editing of a document. Its checking facilities leverage the collaborative
 development of documents required to be consistent with an underlying
 ontological structure.
 
-This entry provides a user-manual with in-depth presentation of the
-design concepts of Isabelle/DOF's Ontology Definition Language (ODL) and
-describe comprehensively its major commands. Many examples show typical
-best-practice applications of the system."""
+This entry provides a user manual, which shows how to write documents with
+Isabelle/DOF. A reference manual with an in-depth presentation of the design
+concepts of Isabelle/DOF's Ontology Definition Language (ODL) and of its major
+commands can be generated from the session Isabelle_DOF-RefMan of this entry.
+Many examples show typical best-practice applications of the system.
+A ZENODO page containing more advanced examples and ontologies is available
+under https://zenodo.org/records/15274072."""
 license = "bsd"
 note = ""
 

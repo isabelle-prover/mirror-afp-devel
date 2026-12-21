@@ -1,0 +1,37 @@
+\usepackage{etex}
+\ifdef{\reserveinserts}{\reserveinserts{28}}{} 
+\usepackage{dirtree}
+\renewcommand*\DTstylecomment{\ttfamily\itshape}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{siunitx}
+\usepackage{DOF-gridtbl}
+\usepackage{lstisadof-manual}
+\usepackage{xspace}
+\newcommand{\TeXLive}{\TeX Live}\newcommand{\BibTeX}{Bib\TeX}
+\usepackage{railsetup}
+\setcounter{secnumdepth}{2}
+\usepackage{index}
+\newcommand{\bindex}[1]{\index{#1|textbf}}
+%\makeindex
+%\AtEndDocument{\printindex}
+
+\usepackage[many]{tcolorbox}
+%% the environment outmat is defined by the COL (DOF-COL.sty)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+
+
+\newcommand{\dof}{DOF\xspace}
+\newcommand{\isactrlemph}{*}
+
+
+
+\newcommand{\path}[1]{\texttt{\nolinkurl{#1}}}
+\title{<TITLE>}
+\author{<AUTHOR>}
+
+\pagestyle{headings}
+% display of the control symbol \<^rail> where it is shown as text (not as antiquotation)
+\makeatletter\providecommand{\isactrlrail}{{\ttfamily\char`\\<\char`\^rail>}}\makeatother

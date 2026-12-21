@@ -1,0 +1,599 @@
+%
+\begin{isabellebody}%
+\setisabellecontext{M{\isacharunderscore}{\kern0pt}{\isadigit{0}}{\isadigit{7}}{\isacharunderscore}{\kern0pt}Implementation}%
+%
+\begin{isadelimtheory}
+\isanewline
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+
+\begin{isamarkupchapter*}
+[label = {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTisadofUNDERSCOREdevelopers},type = {MUNDERSCOREZEROSIXUNDERSCORERefManDOTtextUNDERSCOREsection}, args={label = {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTisadofUNDERSCOREdevelopers},type = {MUNDERSCOREZEROSIXUNDERSCORERefManDOTtextUNDERSCOREsection}, MUNDERSCOREZEROSIXUNDERSCORERefManDOTtextUNDERSCOREsectionDOTauthoredUNDERSCOREby = {{}}, MUNDERSCOREZEROSIXUNDERSCORERefManDOTtextUNDERSCOREsectionDOTlevel = {}}]Extending \isadof{}
+\end{isamarkupchapter*}\isamarkuptrue%
+
+\begin{isamarkuptext}
+In this chapter, we describe the basic implementation aspects of \isadof{}, which is based on 
+the following design-decisions:
+
+
+\begin{itemize}
+\item the entire \isadof{} is a ``pure add-on,'' \ie , we deliberately resign to the possibility to 
+modify Isabelle itself,
+
+\item \isadof{} has been organized as an AFP entry and a form of an Isabelle component that is
+compatible with this goal,
+
+\item we decided to make the markup-generation by itself to adapt it as well as possible to the 
+needs of tracking the linking in documents,
+
+\item \isadof{} is deeply integrated into the Isabelle's IDE (PIDE) to give immediate feedback during 
+editing and other forms of document evolution.
+\end{itemize}
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkuptext}
+Semantic macros, as required by our document model, are called \emph{document antiquotations}
+  in the Isabelle literature~\cite{wenzel:isabelle-isar:2020}. While Isabelle's code-antiquotations 
+  are an old concept going back to Lisp and having found via SML and OCaml their ways into modern 
+  proof systems, special annotation syntax inside documentation comments have their roots in 
+  documentation generators such as Javadoc. Their use, however, as a mechanism to embed 
+  machine-checked \emph{formal content} is usually very limited and also lacks 
+  IDE support.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsection{\isadof{}: A User-Defined Plugin in Isabelle/Isar%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+A plugin in Isabelle starts with defining the local data and registering it in the framework. As 
+mentioned before, contexts are structures with independent cells/compartments having three
+primitives \inlinesml{init},  \inlinesml{extend} and  \inlinesml{merge}. Technically this is done by 
+instantiating a functor  \inlinesml{Theory_Data}, and the following fairly typical code-fragment 
+is drawn from \isadof{}:
+
+%
+\begin{sml}
+structure Onto_Classes = Theory_Data
+  (
+    type T =  onto_class Name_Space.table;
+    val empty : T = Name_Space.empty_table onto_classN;
+    fun merge data : T = Name_Space.merge_tables data;
+  );
+\end{sml}
+where the table  \inlinesml{Name_Space.table} manages
+the environment for class definitions (\inlinesml{onto_class}), inducing the inheritance relation,
+using a \inlinesml{Name_Space} table. Other tables capture, \eg, 
+the class instances, class invariants, inner-syntax antiquotations.
+Operations follow the MVC-pattern, where 
+Isabelle/Isar provides the controller part. A typical model operation has the type:
+
+%
+\begin{sml}
+val opn :: <args_type> -> theory -> theory
+\end{sml}
+representing a transformation on system contexts. For example, the operation of defining a class
+in the context is presented as follows:
+
+%
+\begin{sml}
+fun add_onto_class name onto_class thy =
+    thy |> Onto_Classes.map
+      (Name_Space.define (Context.Theory thy) true (name, onto_class) #> #2);
+
+\end{sml}
+This code fragment uses operations from the library structure \inlinesml{Name_Space}
+that were used to update the appropriate table for document objects in
+the plugin-local state.
+A name space manages a collection of long names, together with a mapping
+between partially qualified external names and fully qualified internal names
+(in both directions).
+It can also keep track of the declarations and updates position of objects,
+and then allows a simple markup-generation.
+Possible exceptions to the update operation are automatically triggered.
+
+Finally, the view-aspects were handled by an API for parsing-combinators. The library structure 
+\inlinesml{Scan} provides the operators:
+
+%
+\begin{sml}
+op ||     : ('a -> 'b) * ('a -> 'b) -> 'a -> 'b
+op --     : ('a -> 'b * 'c) * ('c -> 'd * 'e) -> 'a -> ('b * 'd) * 'e
+op >>     : ('a -> 'b * 'c) * ('b -> 'd) -> 'a -> 'd * 'c
+op option : ('a -> 'b * 'a) -> 'a -> 'b option * 'a
+op repeat : ('a -> 'b * 'a) -> 'a -> 'b list * 'a 
+\end{sml}
+for alternative, sequence, and piping, as well as combinators for option and repeat. Parsing 
+combinators have the advantage that they can be integrated into standard programs, 
+and they enable the dynamic extension of the grammar. There is a more high-level structure 
+\inlinesml{Parse} providing specific combinators for the command-language Isar:
+
+%
+\begin{sml}
+val is_improper = not o (Token.is_proper orf Token.is_begin_ignore orf Token.is_end_ignore);
+val improper = Scan.many is_improper;  (* white-space and comments *)
+
+val attribute =
+    Parse.position Parse.const --| improper 
+    -- Scan.optional (Parse.$$$ "=" --| improper |-- Parse.!!! Parse.term --| improper) "True";
+val reference =
+    Parse.binding --| improper
+    -- Scan.option (Parse.$$$ "::" -- improper |-- Parse.!!! (Parse.position Parse.name))
+    --| improper;
+val attributes =
+    ((Parse.$$$ "[" -- improper
+      |-- (reference -- (Scan.optional (Parse.$$$ "," -- improper
+                                         |-- Parse.enum "," (improper |-- attribute)) [])))
+      --| Parse.$$$ "]" --| improper) : meta_args_t parser
+\end{sml}
+The values of attributes are parsed as HOL terms (\inlinesml{Parse.term}) and checked later,
+in the logical context of the instance; the combinator \inlinesml{improper} skips the white-space
+and the comments that may occur between the syntactic elements.
+
+The ``model'' \inlinesml{create_and_check_docitem} and ``new''
+\inlinesml{ODL_Meta_Args_Parser.attributes} parts were 
+combined via the piping operator and registered in the Isar toplevel:
+
+%
+\begin{sml}
+val _ = 
+  let fun create_and_check_docitem ((binding, cid_pos), doc_attrs) 
+                 = DOF_Value_Cmd.Docitem_Parser.create_and_check_docitem
+                          {is_monitor = false} {is_inline = true} {define = false}
+                          binding cid_pos doc_attrs
+  in  Outer_Syntax.command ("declare_reference*", @{here})
+                       "declare document reference"
+                       (ODL_Meta_Args_Parser.attributes 
+                        >> (Toplevel.theory o create_and_check_docitem))
+  end;
+\end{sml}
+(the registration in the system additionally supplies a default class for references without class).
+The function \inlinesml{create_and_check_docitem} is the central operation of \isadof{}; it is
+called by all commands that create an instance (\isa{\isakeywordONE{text{\isacharasterisk}{\kern0pt}}}, \isa{\isakeywordONE{section{\isacharasterisk}{\kern0pt}}}, \isa{\isakeywordONE{ML{\isacharasterisk}{\kern0pt}}}, and so on) and
+proceeds in four steps:
+
+
+\begin{enumerate}
+\item the terms of the instance are prepared by a closure: the attribute values are parsed and 
+type-checked, the value of the instance is constructed, and the high-level class invariants 
+are evaluated;
+
+\item the instance is created in the table of instances. Its input term and its value, a pair of
+terms, are the result of a \emph{future} that runs the closure;
+
+\item the instance is registered with the open monitors: their automata make a transition, the 
+\isatt{t{\kern0pt}r{\kern0pt}a{\kern0pt}c{\kern0pt}e{\kern0pt}} of the monitors is extended, and violations of the monitor clauses are reported
+at once;
+
+\item finally the ML-level invariants of the class and of the monitors are checked.
+
+The closure is, by default, executed in a task in parallel to the following commands (see 
+{\isaDofDOTref[type={MUNDERSCOREZEROSIXUNDERSCORERefManDOTtechnical}]     {MUNDERSCOREZEROSIXUNDERSCORERefManDOTcontrolUNDERSCOREflags}}). This is why the record of an instance contains a future:
+\end{enumerate}
+
+%
+\begin{sml}
+datatype instance = Instance of 
+    {defined: bool,
+     inline: bool, 
+     cid: string,
+     vcid: string option,
+     termNvalue: (term * term) future}
+\end{sml}
+The meta-data of an instance (class, status, and so on) is always available. Reading the terms with
+\inlinesml{value_of} or \inlinesml{input_term_of} waits for the task. An instance is created with
+\inlinesml{make_instance (defined, inline, cid, vcid, closure)}, which starts the task, or with 
+\inlinesml{make_instance_value} if its terms are known. The futures of a theory are joined at its end.
+
+Altogether, this gives the extension of Isabelle/HOL with Isar syntax and semantics for the 
+new \emph{command}:
+
+
+\begin{isarbox}
+
+\begin{isabelle}
+\isanewline
+\isakeywordONE{declare{\isacharunderscore}{\kern0pt}reference{\isacharasterisk}{\kern0pt}}\ {\isacharbrackleft}{\kern0pt}lal{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}requirement{\isacharcomma}{\kern0pt}\ alpha{\isacharequal}{\kern0pt}{\isachardoublequoteopen}main{\isachardoublequoteclose}{\isacharcomma}{\kern0pt}\ beta{\isacharequal}{\kern0pt}{\isadigit{4}}{\isadigit{2}}{\isacharbrackright}{\kern0pt}\isanewline
+
+\end{isabelle}
+\end{isarbox}
+
+The construction also generates implicitly some markup information; for example, when hovering
+over the \inlineisarbox{\isa{\isakeywordONE{declare{\isacharunderscore}{\kern0pt}reference{\isacharasterisk}{\kern0pt}}}} command in the IDE, a popup window with the text: 
+``declare document reference'' will appear.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsection{Programming Antiquotations%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+The definition and registration of text antiquotations and ML-antiquotations is similar in 
+  principle: based on a number of combinators, new user-defined antiquotation syntax and semantics
+  can be added to the system that works on the internal plugin-data freely. For example, in
+
+%
+\begin{sml}
+val _ = Theory.setup
+         (docitem_antiquotation   \<^binding>\<open>docitem\<close>  DOF_core.default_cid #>
+          ML_Antiquotation.inline \<^binding>\<open>docitem_value\<close> 
+              ML_antiquotation_docitem_value)
+\end{sml}
+  the text antiquotation \inlinesml{docitem} is declared and bounded to a parser for the argument 
+  syntax and the overall semantics. This code defines a generic antiquotation to be used in text 
+  elements such as
+
+
+\begin{isarbox}
+
+\begin{isabelle}
+\isanewline
+\isakeywordONE{text}{\isacartoucheopen}as\ defined\ in\ {\isacharat}{\kern0pt}{\isacharbraceleft}{\kern0pt}docitem\ {\isasymopen}d{\isadigit{1}}{\isasymclose}{\isacharbraceright}{\kern0pt}\ {\isachardot}{\kern0pt}{\isachardot}{\kern0pt}{\isachardot}{\kern0pt}{\isacartoucheclose}\isanewline
+
+\end{isabelle}
+\end{isarbox}
+
+  The subsequent registration \inlinesml{docitem_value} binds code to a ML-antiquotation usable 
+  in an ML context for user-defined extensions; it permits the access to the current ``value'' 
+  of document element, \ie , a term with the entire update history.
+
+  It is possible to generate antiquotations \emph{dynamically}, as a consequence of a class 
+  definition in ODL. The processing of the ODL class \isa{\isatconst{M{\isacharunderscore}{\kern0pt}{\isadigit{0}}{\isadigit{6}}{\isacharunderscore}{\kern0pt}RefMan{\isachardot}{\kern0pt}definition}} also \emph{generates}
+  a text antiquotation \inlineisarbox{\isa{{\isacharat}{\kern0pt}\isakeywordONE{{\isacharbraceleft}{\kern0pt}}{\isachardoublequoteopen}definition{\isachardoublequoteclose}\ {\isacartoucheopen}d{\isadigit{1}}{\isacartoucheclose}\isakeywordONE{{\isacharbraceright}{\kern0pt}}}}, which works similar to 
+  \inlineisarbox{\isa{{\isacharat}{\kern0pt}\isakeywordONE{{\isacharbraceleft}{\kern0pt}}docitem\ {\isacartoucheopen}d{\isadigit{1}}{\isacartoucheclose}\isakeywordONE{{\isacharbraceright}{\kern0pt}}}} except for an additional type-check that assures that 
+  \inlineisarbox{\isa{d{\isadigit{1}}}} is a reference to a definition. These type-checks support the subclass hierarchy.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsection{Implementing Second-level Type-Checking%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+On expressions for attribute values, for which we chose to use HOL syntax to avoid that users 
+  need to learn another syntax, we implemented an own pass over type-checked terms. Stored in the 
+  name-space table \inlinesml{ISA_Transformers}, we register for each term-annotation 
+  (ISA's), a record of two functions:
+
+%
+\begin{sml}
+datatype isa_transformer = ISA_Transformer of 
+    {check     : theory -> term * typ * Position.T -> string -> term option,
+     elaborate : theory -> string -> typ -> term option -> Position.T -> term}
+\end{sml}
+
+  Executed in a second pass of term parsing, the \inlinesml{check}-function of an ISA may just return \inlineisarbox{\isa{None}}. This is 
+  adequate for ISA's just performing some checking in the logical context \inlineisarbox{\isa{\isakeywordONE{theory}}}; 
+  ISA's of this kind report errors  by exceptions. In contrast, \emph{transforming} ISA's will 
+  yield a term; this is adequate, for example, by replacing a string-reference to some term denoted 
+  by it. This late-binding table is also used to generate standard inner-syntax-antiquotations from 
+  a \inlineisarbox{\isa{\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}}}.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsection{Programming Class Invariants%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+See {\isaDofDOTref[type={MUNDERSCOREZEROSIXUNDERSCORERefManDOTtechnical}]     {MUNDERSCOREZEROSIXUNDERSCORERefManDOTsecUNDERSCORElowUNDERSCORElevelUNDERSCOREinv}}.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsection{Implementing Monitors%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+Since monitor-clauses have a regular expression syntax, it is natural to implement them as 
+  deterministic automata. These are stored, one for each accepts-clause, in the table 
+  \inlinesml{DOF_core.Monitor_Info} of the \isadof{} component, indexed by the name of the monitor instance:
+
+%
+\begin{sml}
+datatype monitor_info = Monitor_Info of 
+    {accepted_cids : RegExpInterface.env,
+     rejected_cids : RegExpInterface.env,
+     automatas     : RegExpInterface.automaton list}
+\end{sml}
+  The structure \inlinesml{RegExpInterface} offers, among others, the functions:
+
+%
+\begin{sml}
+  val  enabled : automaton -> env -> cid list
+  val  next    : automaton -> env -> cid -> automaton
+  val  final   : automaton -> bool
+  val  accepts : automaton -> env -> cid list -> bool
+\end{sml}
+  where \inlinesml{env} is basically a map between internal automaton states and class-id's 
+  (\inlinesml{cid}'s). An automaton is said to be \emph{enabled} for a class-id, 
+  iff it either occurs in its accept-set or its reject-set (see {\isaDofDOTref[type={text}]     {MUNDERSCOREZEROSIXUNDERSCORERefManDOTsecUNDERSCOREmonitors}}). During 
+  top-down document validation, whenever a text-element is encountered, it is checked if a monitor 
+  is \emph{enabled} for this class; in this case, the \inlinesml{next}-operation is executed. The 
+  transformed automaton recognizing the suffix is stored in \inlinesml{Monitor_Info} if
+  possible;
+  otherwise, if \inlinesml{next} fails, an error is reported. The automata implementation
+  is, in large parts, generated from a formalization of functional automata
+  \cite{nipkow.ea:functional-Automata-afp:2004}.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsection{The \LaTeX{}-Core of \isadof{}%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+The \LaTeX{}-implementation of \isadof{} heavily relies on the 
+  ``keycommand''~\cite{chervet:keycommand:2010} package. In fact, the core \isadof{} \LaTeX{}-commands
+  are just wrappers for the corresponding commands from the keycommand package:
+
+%
+\begin{ltx}
+\newcommand\newisadof[1]{%
+  \expandafter\newkeycommand\csname isaDof.#1\endcsname}%
+\newcommand\renewisadof[1]{%
+  \expandafter\renewkeycommand\csname isaDof.#1\endcsname}%
+\newcommand\provideisadof[1]{%
+  \expandafter\providekeycommand\csname isaDof.#1\endcsname}%
+\end{ltx}
+
+  The \LaTeX{}-generator of \isadof{} maps each \inlineisarbox{\isa{doc{\isacharunderscore}{\kern0pt}item}} to an \LaTeX{}-environment (recall
+  {\isaDofDOTref[type={text}]     {MUNDERSCOREZEROSIXUNDERSCORERefManDOTtextUNDERSCOREelements}}). As generic \inlineisarbox{\isa{doc{\isacharunderscore}{\kern0pt}item}}s are derived from the text element, 
+  the environment \inlineltx|isamarkuptext*| builds the core of \isadof{}'s \LaTeX{} implementation.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\end{isabellebody}%
+\endinput
+%:%file=~/codebox/Isabelle_DOF/upstream_afp/Isabelle_DOF/thys/refman/M_07_Implementation.thy%:%
+%:%6=12%:%
+%:%20=21%:%
+%:%24=23%:%
+%:%25=24%:%
+%:%29=25%:%
+%:%30=26%:%
+%:%32=27%:%
+%:%33=28%:%
+%:%35=29%:%
+%:%36=30%:%
+%:%38=31%:%
+%:%39=32%:%
+%:%44=35%:%
+%:%45=36%:%
+%:%46=37%:%
+%:%47=38%:%
+%:%48=39%:%
+%:%49=40%:%
+%:%50=41%:%
+%:%59=44%:%
+%:%71=46%:%
+%:%72=47%:%
+%:%73=48%:%
+%:%74=49%:%
+%:%75=50%:%
+%:%79=53%:%
+%:%86=59%:%
+%:%87=60%:%
+%:%88=61%:%
+%:%89=62%:%
+%:%90=63%:%
+%:%91=64%:%
+%:%95=67%:%
+%:%97=68%:%
+%:%98=69%:%
+%:%102=72%:%
+%:%107=76%:%
+%:%108=77%:%
+%:%109=78%:%
+%:%110=79%:%
+%:%111=80%:%
+%:%112=81%:%
+%:%113=82%:%
+%:%114=83%:%
+%:%115=84%:%
+%:%117=86%:%
+%:%118=87%:%
+%:%122=90%:%
+%:%128=95%:%
+%:%129=96%:%
+%:%130=97%:%
+%:%131=98%:%
+%:%135=101%:%
+%:%151=116%:%
+%:%152=117%:%
+%:%153=118%:%
+%:%155=120%:%
+%:%156=121%:%
+%:%157=122%:%
+%:%161=125%:%
+%:%172=135%:%
+%:%173=136%:%
+%:%174=137%:%
+%:%175=138%:%
+%:%179=139%:%
+%:%180=140%:%
+%:%181=141%:%
+%:%183=142%:%
+%:%184=143%:%
+%:%186=144%:%
+%:%187=145%:%
+%:%188=146%:%
+%:%190=147%:%
+%:%192=149%:%
+%:%193=150%:%
+%:%198=153%:%
+%:%205=159%:%
+%:%206=160%:%
+%:%207=161%:%
+%:%208=162%:%
+%:%210=164%:%
+%:%211=165%:%
+%:%223=171%:%
+%:%224=172%:%
+%:%225=173%:%
+%:%234=176%:%
+%:%246=178%:%
+%:%247=179%:%
+%:%248=180%:%
+%:%249=181%:%
+%:%252=183%:%
+%:%256=186%:%
+%:%257=187%:%
+%:%258=188%:%
+%:%259=189%:%
+%:%260=190%:%
+%:%269=193%:%
+%:%270=194%:%
+%:%271=195%:%
+%:%272=196%:%
+%:%273=197%:%
+%:%274=198%:%
+%:%275=199%:%
+%:%276=200%:%
+%:%277=201%:%
+%:%278=202%:%
+%:%279=203%:%
+%:%288=206%:%
+%:%300=209%:%
+%:%301=210%:%
+%:%302=211%:%
+%:%303=212%:%
+%:%304=213%:%
+%:%307=215%:%
+%:%310=217%:%
+%:%311=218%:%
+%:%312=219%:%
+%:%313=220%:%
+%:%314=221%:%
+%:%315=222%:%
+%:%316=223%:%
+%:%317=224%:%
+%:%326=227%:%
+%:%338=229%:%
+%:%347=232%:%
+%:%359=235%:%
+%:%360=236%:%
+%:%361=237%:%
+%:%362=238%:%
+%:%365=240%:%
+%:%369=243%:%
+%:%370=244%:%
+%:%371=245%:%
+%:%374=247%:%
+%:%378=250%:%
+%:%379=251%:%
+%:%380=252%:%
+%:%381=253%:%
+%:%382=254%:%
+%:%383=255%:%
+%:%384=256%:%
+%:%385=257%:%
+%:%386=258%:%
+%:%387=259%:%
+%:%388=260%:%
+%:%397=263%:%
+%:%409=265%:%
+%:%410=266%:%
+%:%411=267%:%
+%:%412=268%:%
+%:%415=270%:%
+%:%421=275%:%
+%:%422=276%:%
+%:%423=277%:%
+%:%424=278%:%
+%:%425=279%:%

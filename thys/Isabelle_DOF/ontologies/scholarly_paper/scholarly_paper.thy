@@ -50,12 +50,12 @@ doc_class abstract =
 
 ML\<open>
 val _ =
-  Monitor_Command_Parser.document_command \<^command_keyword>\<open>abstract*\<close> "Textual Definition"
+  Document_Output_Commands.document_command \<^command_keyword>\<open>abstract*\<close> "Textual Definition"
     {markdown = true, body = true}
     (Onto_Macros.enriched_document_cmd_exp (SOME "abstract") []) [] I;
 
 val _ =
-  Monitor_Command_Parser.document_command \<^command_keyword>\<open>author*\<close> "Textual Definition"
+  Document_Output_Commands.document_command \<^command_keyword>\<open>author*\<close> "Textual Definition"
     {markdown = true, body = true}
     (Onto_Macros.enriched_document_cmd_exp (SOME "author") []) [] I;
 \<close>
@@ -193,7 +193,8 @@ datatype math_content_class =
   | "prpo"       \<comment>\<open>proposition\<close>
   | "rulE"       \<comment>\<open>rule\<close>
   | "assn"       \<comment>\<open>assertion\<close>    
-  | "hypt"      \<comment>\<open>hypothesis\<close>    
+  | "hypt"       \<comment>\<open>hypothesis\<close>    
+  | "parm"       \<comment>\<open>parameter\<close>
   | "assm"       \<comment>\<open>assumption\<close>
   | "prms"       \<comment>\<open>premise\<close>  
   | "cons"       \<comment>\<open>consequence\<close>
@@ -323,6 +324,16 @@ doc_class "assumption"  = math_content +
    mcc           :: "math_content_class" <= "assm" 
    invariant d  :: "mcc \<sigma> = assm"
 
+text\<open>An model parameter (like the speed of light \<open>c\<close> or  
+just the number \<open>N\<close> of processes in a process architecture)
+ is an explicit or a tacit constant about the world or a background belief
+relating to an proposition.\<close>
+doc_class "parameter"  = math_content +
+   referentiable :: bool <= "True"
+   level         :: "int option"         <= "Some 2"
+   mcc           :: "math_content_class" <= "parm" 
+   invariant d   :: "mcc \<sigma> = parm"
+
 text\<open> A working hypothesis is a provisionally accepted hypothesis proposed for further research
  in a process beginning with an educated guess or thought.
 
@@ -436,7 +447,7 @@ local open ODL_Meta_Args_Parser in
 
 local 
 fun doc_cmd kwd txt flag key = 
-    Monitor_Command_Parser.document_command kwd txt {markdown = true, body = true}
+    Document_Output_Commands.document_command kwd txt {markdown = true, body = true}
     (fn meta_args => fn thy =>
       let
         val ddc = Config.get_global thy flag 
@@ -652,24 +663,41 @@ end
 
 setup\<open>
 (fn thy => 
-let val cidS = ["scholarly_paper.introduction","scholarly_paper.technical", 
-                       "scholarly_paper.example", "scholarly_paper.conclusion"];
+let val cidS = [\<^const_name>\<open>scholarly_paper.introduction\<close>,\<^const_name>\<open>scholarly_paper.technical\<close>, 
+                \<^const_name>\<open>scholarly_paper.example\<close>, \<^const_name>\<open>scholarly_paper.conclusion\<close>];
     fun body moni_oid _ ctxt = (Scholarly_paper_trace_invariant.check ctxt cidS moni_oid NONE; true)
     val ctxt = Proof_Context.init_global thy
-    val cid = "article"
+    val cid = \<^const_name>\<open>article\<close>
     val binding = DOF_core.binding_from_onto_class_pos cid thy
     val cid_long = DOF_core.get_onto_class_name_global cid thy
 in  DOF_core.add_ml_invariant binding (DOF_core.make_ml_invariant (body, cid_long)) thy end)
 \<close>
 
-term\<open>float\<close>
+
 section\<open>Miscelleous\<close>
 
-subsection\<open>Common Abbreviations\<close>
+subsection\<open>Common Abbreviations in Scholarly Texts\<close>
 
-define_shortcut* eg  \<rightleftharpoons> \<open>\eg\<close>  (* Latin: "exempli gratia"  meaning  "for example". *)
-                 ie  \<rightleftharpoons> \<open>\ie\<close>  (* Latin: "id est"  meaning "that is to say". *)
-                 etc \<rightleftharpoons> \<open>\etc\<close> (* Latin : "et cetera" meaning "et cetera" *)
+define_shortcut* eg   \<rightleftharpoons> \<open>\eg\<close>  (* Latin: "exempli gratia"  meaning  "for example". *)
+                 ie   \<rightleftharpoons> \<open>\ie \<close>  (* Latin: "id est"  meaning "that is to say". *)
+                 etc  \<rightleftharpoons> \<open>\etc\<close> (* Latin : "et cetera" meaning "et cetera" *)
+                 vrs  \<rightleftharpoons> \<open>vs.\ \<close>  (* Versus (against) *)
+                 am   \<rightleftharpoons> \<open>AM\<close>   (* Ante meridiem (before noon)*)
+                 pm   \<rightleftharpoons> \<open>PM\<close>   (* Post meridiem (after noon)*)
+                 asap \<rightleftharpoons> \<open>ASAP\<close> (* As soon as possible*)
+                 ba   \<rightleftharpoons> \<open>B.A.\ \<close> (* Bachelor of Arts*)
+                 ma   \<rightleftharpoons> \<open>M.A.\ \<close> (* Master of Arts*)
+                 phd  \<rightleftharpoons> \<open>Ph.D.\ \<close>(* Doctor of Philosophy*)
+                 mr   \<rightleftharpoons> \<open>Mr.\ \<close>  (* Mister*)
+                 mrs  \<rightleftharpoons> \<open>Mrs.\ \<close> (* Misses *)
+                 ms   \<rightleftharpoons> \<open>Miss\<close> (* Miss*) 
+                 dr   \<rightleftharpoons> \<open>Dr.\ \<close>  (* Doctor*)
+                 prof \<rightleftharpoons> \<open>Prof.\ \<close>(* Professor *)
+                 aka  \<rightleftharpoons> \<open>AKA\<close>  (* also known as*)
+                 pst  \<rightleftharpoons> \<open>PST\<close>  (* Pacific Time *)
+                 gmt  \<rightleftharpoons> \<open>GMT\<close>  (* Grenwich Mean Time *)
+                 cet  \<rightleftharpoons> \<open>CET\<close>  (* Central European Time (dt.: MEZ)*)
+
 
 print_doc_classes
 

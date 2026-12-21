@@ -1,0 +1,445 @@
+%
+\begin{isabellebody}%
+\setisabellecontext{M{\isacharunderscore}{\kern0pt}{\isadigit{0}}{\isadigit{1}}{\isacharunderscore}{\kern0pt}Introduction}%
+%
+\begin{isadelimtheory}
+\isanewline
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+
+\begin{isamarkupchapter*}
+[label = {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTintro},type = {scholarlyUNDERSCOREpaperDOTintroduction}, args={label = {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTintro},type = {scholarlyUNDERSCOREpaperDOTintroduction}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTreferentiable = {False}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTvariants = {{STR ''outline'', STR ''document''}}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTmainUNDERSCOREauthor = {}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTfixmeUNDERSCORElist = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}}]Introduction
+\end{isamarkupchapter*}\isamarkuptrue%
+
+\begin{isamarkuptext*}
+[label = {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTintrotext},type = {scholarlyUNDERSCOREpaperDOTintroduction}, args={label = {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTintrotext},type = {scholarlyUNDERSCOREpaperDOTintroduction}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTreferentiable = {False}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTvariants = {{STR ''outline'', STR ''document''}}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTmainUNDERSCOREauthor = {}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTfixmeUNDERSCORElist = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}}]The linking of the \emph{formal} to the \emph{informal} is perhaps the most pervasive challenge in the
+digitization of knowledge and its propagation. This challenge incites numerous research efforts
+summarized under the labels ``semantic web,'' ``data mining,'' or any form of advanced ``semantic''
+text processing.  A key role in structuring this linking plays is \emph{document ontologies} (also called
+\emph{vocabulary} in the semantic web community~\cite{w3c:ontologies:2015}), \ie , a machine-readable
+form of the structure of documents as well as the document discourse.
+
+Such ontologies can be used for the scientific discourse within scholarly articles, mathematical 
+libraries, and in the engineering discourse of standardized software certification 
+documents~\cite{boulanger:cenelec-50128:2015,cc:cc-part3:2006}. All these
+documents contain formal content and have to follow a given structure.  In practice, large groups of developers have to produce a substantial
+set of documents where consistency is notoriously difficult to maintain. In particular, 
+certifications are centred around the \emph{traceability} of requirements throughout the entire 
+set of documents. While technical solutions for the traceability problem exist (most notably:
+DOORS~\cite{ibm:doors:2019}), they are weak in the treatment of formal entities (such as formulas 
+and their logical contexts).
+
+Further applications are the domain-specific discourse in juridical texts or medical reports.  
+In general, an ontology is a formal explicit description of \emph{concepts} in a domain of discourse
+(called \emph{classes}), components (called \emph{attributes}) of the concept, and properties (called 
+\emph{invariants}) on concepts. Logically, classes are represented by a type (the class type) and
+particular terms representing \emph{instances} of them. Since components are typed, it is therefore
+possible to express \emph{links} like \isa{m}-to-\isa{n} relations between classes. 
+Another form of link between concepts is the \emph{is-a} relation declaring 
+the instances of a subclass to be instances of the super-class.
+
+Engineering an ontological language for documents that contain both formal and informal elements
+as occurring in formal theories is a particular challenge. To address this latter, we present 
+the Document Ontology Framework (\dof) and an implementation of \dof called \isadof{}.
+ \dof is designed for building scalable and user-friendly  tools on top of interactive theorem 
+provers. \isadof{} is an instance of this novel framework,  implemented as an extension of Isabelle/HOL, 
+to \emph{model} typed ontologies and to \emph{enforce} them  during document evolution. Based on Isabelle's 
+infrastructures, ontologies may refer to types, terms, proven theorems, code, or established 
+assertions. Based on a novel adaption of the Isabelle IDE (called PIDE, \cite{wenzel:asynchronous:2014}), 
+a document is checked to be \emph{conform} to a particular ontology---\isadof{} is designed to give fast 
+user-feedback \emph{during the capture of content}. This is particularly valuable in the case of document 
+evolution, where the \emph{coherence} between the formal and the informal parts of the content can 
+be mechanically checked.
+
+To avoid any misunderstanding: \isadof{}  is \emph{not a theory in HOL} on ontologies and operations to 
+track and trace links in texts. It is an \emph{environment to write structured text} which 
+\emph{may contain} Isabelle/HOL definitions and proofs like mathematical articles, tech-reports and
+scientific papers---as the present one, which is written in \isadof{} itself. \isadof{} is a plugin 
+into the Isabelle/Isar framework in the style of~\cite{wenzel.ea:building:2007}. However,
+ \isadof{} will generate from ontologies a theory infrastructure consisting of types, terms, theorems
+and code that allows both interactive checking and formal reasoning over meta-data
+related to annotated documents.
+\end{isamarkuptext*}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsubsubsection{How to Read This Manual%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+This manual can be read in different ways, depending on what you want to accomplish. We see three
+different main user groups: 
+
+
+\begin{enumerate}
+\item \emph{\isadof{} users}, \ie , users that just want to edit a core document, be it for a paper or a 
+technical report, using a given ontology. These users should focus on 
+{\isaDofDOTref[type={text}]     {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTisadofUNDERSCOREtour}} and, depending on their knowledge of Isabelle/HOL, also on
+{\isaDofDOTref[type={text}]     {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTbackground}}. 
+
+\item \emph{Ontology developers}, \ie ,  users that want to develop new ontologies or modify existing 
+document ontologies. These users should, after having gained acquaintance as a user, focus 
+on {\isaDofDOTref[type={text}]     {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTisadofUNDERSCOREontologies}}. 
+
+\item \emph{\isadof{} developers}, \ie , users that want to extend or modify \isadof{}, \eg, by adding new 
+text-elements. These users should read {\isaDofDOTref[type={text}]     {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTisadofUNDERSCOREdevelopers}}.
+\end{enumerate}
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsubsubsection{Typographical Conventions%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+We acknowledge that understanding \isadof{} and its implementation in all details requires
+separating multiple technological layers or languages. To help the reader with this, we 
+will type-set the different languages in different styles. In particular, we will use 
+
+
+\begin{itemize}
+\item a light-blue background for input written in Isabelle's Isar language, \eg:
+
+\begin{isarbox}
+
+\begin{isabelle}
+\isakeywordONE{lemma}\ refl{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}x\ {\isacharequal}{\kern0pt}\ x{\isachardoublequoteclose}\ \isanewline
+\ \ \isakeywordONE{by}\ simp
+\end{isabelle}
+\end{isarbox}
+
+\item a green background for examples of generated document fragments (\ie , PDF output):
+%
+\begin{out}
+The axiom refl
+\end{out}
+
+\item a red background for SML-code:
+%
+\begin{sml}
+fun id x = x
+\end{sml}
+
+\item a yellow background for \LaTeX{}-code:
+%
+\begin{ltx}
+\newcommand{\refl}{$x = x$}
+\end{ltx}
+
+\item a grey background for shell scripts and interactive shell sessions:
+%
+\begin{bash}
+ë\prompt{}ë ls
+CHANGELOG.md  CITATION  examples  install  LICENSE  README.md  ROOTS  src
+\end{bash}
+\end{itemize}
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsubsubsection{How to Cite \isadof{}%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+If you use or extend \isadof{} in your publications, please use 
+
+
+\begin{itemize}
+\item for the \isadof{} project as a whole ~\cite{ASMW25}
+\begin{quote}\small
+A.~D. Brucker, I.~Ait-Sadoune, N. Méric, and B.~Wolff. Parametric ontologies in 
+formal software engineering. In : \emph{Science of Computer Programming}, vol 241, 
+pp. 103-231, 2025. \href{10.1016/J.SCICO.2024.103231} {10.1016/j.scico.2024.103231}.
+\end{quote}
+A \BibTeX{}-entry is also available at: 
+\url{https://usr.lmf.cnrs.fr/~wolff/bibtex/wolff.html}. 
+
+\item for the \isadof{} thesis of Nicolas Méric ~\cite{meric:tel-04870527}
+\begin{quote}\small
+N. Méric. An Ontology Framework for Formal Libraries. Phd thesis
+at the \emph{Université Paris-Saclay}, number 2024UPASG038,
+pp. 1-139, Jul 2024. \href{https://hal.science/tel-04870527v2/file/126692_MERIC_2024_archivage.pdf}.
+\end{quote}
+A \BibTeX{}-entry is also available at: 
+\url{https://usr.lmf.cnrs.fr/~wolff/bibtex/wolff.html}. 
+
+\item for the \isadof{} system~\cite{brucker.ea:isabelle-ontologies:2018}:
+\begin{quote}\small
+A.~D. Brucker, I.~Ait-Sadoune, N. Méric, and B.~Wolff. Using Deep Ontologies in Formal 
+Software Engineering. In \emph{International Conference on Rigorous State-Based Methods (ABZ 2023)}, 
+number 14010 in Lecture Notes in Computer Science. Springer-Verlag,
+Heidelberg, 2023. \href{10.1007/978-3-031-33163-3_2} {10.1007/978-3-031-33163-3\_2}.
+\end{quote}
+A \BibTeX{}-entry is also available at: 
+\url{https://usr.lmf.cnrs.fr/~wolff/bibtex/wolff.html}. 
+
+\item an older description of the system~\cite{brucker.ea:isabelle-ontologies:2018}:
+\begin{quote}\small
+A.~D. Brucker, I.~Ait-Sadoune, P.~Crisafulli, and B.~Wolff. Using the {Isabelle} ontology 
+framework: Linking the formal with the informal. In \emph{Conference on Intelligent Computer 
+      Mathematics (CICM)}, number 11006 in Lecture Notes in Computer Science. Springer-Verlag,
+Heidelberg, 2018. \href{https://doi.org/10.1007/978-3-319-96812-4_3}
+{10.1007/978-3-319-96812-4\_3}.
+\end{quote}
+A \BibTeX{}-entry is also available at: 
+\url{https://usr.lmf.cnrs.fr/~wolff/bibtex/wolff.html}. 
+
+\item for the implementation of \isadof{}~\cite{brucker.ea:isabelledof:2019}:
+\begin{quote}\small
+A.~D. Brucker and B.~Wolff. \isadof{}: Design and implementation. In P.C.~{\"O}lveczky and 
+G.~Sala{\"u}n, editors, \emph{Software Engineering and Formal Methods (SEFM)}, number 11724 in
+Lecture Notes in Computer Science. Springer-Verlag, Heidelberg, 2019.
+\href{https://doi.org/10.1007/978-3-030-30446-1_15}{10.1007/978-3-030-30446-1\_15}.
+\end{quote}
+A \BibTeX{}-entry is available at: 
+\url{https://www.brucker.ch/bibliography/abstract/brucker.ea-isabelledof-2019}.
+
+\item for an application of \isadof{} in the context of certifications:
+\begin{quote}\small
+A.~D. Brucker and B.~Wolff.
+Using Ontologies in Formal Developments Targeting Certification. 
+In W. Ahrendt and S. Tarifa, editors. \emph{Integrated Formal Methods (IFM)}, number 11918.
+Lecture Notes in Computer Science. Springer-Verlag, Heidelberg, 2019.
+\url{https://doi.org/10.1007/978-3-030-34968-4_4}.
+\end{quote}
+\end{itemize}
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsubsubsection{Further Reading%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+For the typesetting of ordinary Isabelle documents, the Isabelle documentation contains the manual 
+\emph{\LaTeX{} Sugar for Isabelle Documents} (to be opened by \isatt{i{\kern0pt}s{\kern0pt}a{\kern0pt}b{\kern0pt}e{\kern0pt}l{\kern0pt}l{\kern0pt}e{\kern0pt}\ d{\kern0pt}o{\kern0pt}c{\kern0pt}\ s{\kern0pt}u{\kern0pt}g{\kern0pt}a{\kern0pt}r{\kern0pt}}), which is accompanied by 
+the theories \isatt{L{\kern0pt}a{\kern0pt}T{\kern0pt}e{\kern0pt}X{\kern0pt}s{\kern0pt}u{\kern0pt}g{\kern0pt}a{\kern0pt}r{\kern0pt}} and \isatt{O{\kern0pt}p{\kern0pt}t{\kern0pt}i{\kern0pt}o{\kern0pt}n{\kern0pt}a{\kern0pt}l{\kern0pt}S{\kern0pt}u{\kern0pt}g{\kern0pt}a{\kern0pt}r{\kern0pt}} of \isatt{H{\kern0pt}O{\kern0pt}L{\kern0pt}{\char`\-}{\kern0pt}L{\kern0pt}i{\kern0pt}b{\kern0pt}r{\kern0pt}a{\kern0pt}r{\kern0pt}y{\kern0pt}}. It collects recipes for the
+presentation of formal entities in \LaTeX{}: options of the antiquotations for terms and theorems,
+display and pretty-printing modes, the notation of rules, and typographical conventions.
+
+The two approaches are complementary. The Sugar document is concerned with the \emph{appearance} of 
+the individual formal item inside a standard Isabelle document. \isadof{} is concerned with the 
+\emph{structure} of the document as a whole: typed text elements, ontology classes with attributes, 
+monitors for the order of elements and invariants over their contents. Everything described in the
+Sugar document remains valid inside the text elements of \isadof{}; conversely, the shortcuts and 
+macros of the standard library \isatt{I{\kern0pt}s{\kern0pt}a{\kern0pt}{\char`\_}{\kern0pt}C{\kern0pt}O{\kern0pt}L{\kern0pt}} (such as \eg, \ie  or \LaTeX{}), which are defined by 
+\isatt{d{\kern0pt}e{\kern0pt}f{\kern0pt}i{\kern0pt}n{\kern0pt}e{\kern0pt}{\char`\_}{\kern0pt}s{\kern0pt}h{\kern0pt}o{\kern0pt}r{\kern0pt}t{\kern0pt}c{\kern0pt}u{\kern0pt}t{\kern0pt}*{\kern0pt}} and \isatt{d{\kern0pt}e{\kern0pt}f{\kern0pt}i{\kern0pt}n{\kern0pt}e{\kern0pt}{\char`\_}{\kern0pt}m{\kern0pt}a{\kern0pt}c{\kern0pt}r{\kern0pt}o{\kern0pt}*{\kern0pt}}, serve a similar purpose as the sugar macros, but are available
+as antiquotations of the document source and can be extended in each document.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\end{isabellebody}%
+\endinput
+%:%file=~/codebox/Isabelle_DOF/upstream_afp/Isabelle_DOF/thys/refman/M_01_Introduction.thy%:%
+%:%6=12%:%
+%:%20=21%:%
+%:%24=23%:%
+%:%25=24%:%
+%:%26=25%:%
+%:%27=26%:%
+%:%28=27%:%
+%:%29=28%:%
+%:%30=29%:%
+%:%31=30%:%
+%:%32=31%:%
+%:%33=32%:%
+%:%34=33%:%
+%:%35=34%:%
+%:%36=35%:%
+%:%37=36%:%
+%:%38=37%:%
+%:%39=38%:%
+%:%40=39%:%
+%:%41=40%:%
+%:%42=41%:%
+%:%43=42%:%
+%:%44=43%:%
+%:%45=44%:%
+%:%46=45%:%
+%:%47=46%:%
+%:%48=47%:%
+%:%49=48%:%
+%:%50=49%:%
+%:%51=50%:%
+%:%52=51%:%
+%:%53=52%:%
+%:%54=53%:%
+%:%55=54%:%
+%:%56=55%:%
+%:%57=56%:%
+%:%58=57%:%
+%:%59=58%:%
+%:%60=59%:%
+%:%61=60%:%
+%:%62=61%:%
+%:%63=62%:%
+%:%64=63%:%
+%:%65=64%:%
+%:%66=65%:%
+%:%67=66%:%
+%:%68=67%:%
+%:%69=68%:%
+%:%70=69%:%
+%:%79=71%:%
+%:%91=80%:%
+%:%92=81%:%
+%:%96=82%:%
+%:%97=83%:%
+%:%98=84%:%
+%:%99=85%:%
+%:%101=86%:%
+%:%102=87%:%
+%:%103=88%:%
+%:%105=89%:%
+%:%106=90%:%
+%:%116=93%:%
+%:%128=95%:%
+%:%129=96%:%
+%:%130=97%:%
+%:%134=98%:%
+%:%144=102%:%
+%:%147=103%:%
+%:%150=104%:%
+%:%153=105%:%
+%:%156=106%:%
+%:%159=107%:%
+%:%162=108%:%
+%:%165=109%:%
+%:%177=113%:%
+%:%189=115%:%
+%:%193=116%:%
+%:%194=117%:%
+%:%195=118%:%
+%:%196=119%:%
+%:%197=120%:%
+%:%198=121%:%
+%:%199=122%:%
+%:%200=123%:%
+%:%202=124%:%
+%:%203=125%:%
+%:%204=126%:%
+%:%205=127%:%
+%:%206=128%:%
+%:%207=129%:%
+%:%208=130%:%
+%:%209=131%:%
+%:%211=132%:%
+%:%212=133%:%
+%:%213=134%:%
+%:%214=135%:%
+%:%215=136%:%
+%:%216=137%:%
+%:%217=138%:%
+%:%218=139%:%
+%:%219=140%:%
+%:%221=141%:%
+%:%222=142%:%
+%:%223=143%:%
+%:%224=144%:%
+%:%225=145%:%
+%:%226=146%:%
+%:%227=147%:%
+%:%228=148%:%
+%:%229=149%:%
+%:%230=150%:%
+%:%232=151%:%
+%:%233=152%:%
+%:%234=153%:%
+%:%235=154%:%
+%:%236=155%:%
+%:%237=156%:%
+%:%238=157%:%
+%:%239=158%:%
+%:%240=159%:%
+%:%242=160%:%
+%:%243=161%:%
+%:%244=162%:%
+%:%245=163%:%
+%:%246=164%:%
+%:%247=165%:%
+%:%248=166%:%
+%:%249=167%:%
+%:%259=170%:%
+%:%271=171%:%
+%:%272=172%:%
+%:%273=173%:%
+%:%274=174%:%
+%:%275=175%:%
+%:%276=176%:%
+%:%277=177%:%
+%:%278=178%:%
+%:%279=179%:%
+%:%280=180%:%
+%:%281=181%:%
+%:%282=182%:%
+%:%283=183%:%
+%:%284=184%:%

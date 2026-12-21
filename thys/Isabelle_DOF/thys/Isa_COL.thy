@@ -22,11 +22,11 @@ text\<open> Building a fundamental infrastructure for common document elements s
     \<close> 
 
 theory Isa_COL   
-  imports  Isa_DOF  
+  imports  Isa_DOF Isa_COL_Gridtbl Isa_COL_Figs
   keywords "title*"        "subtitle*"      
            "chapter*"      "section*"    "paragraph*"
            "subsection*"   "subsubsection*" 
-           "figure*"       "listing*"    "frame*" :: document_body
+           "frame*" :: document_body
 
 begin
 
@@ -80,7 +80,7 @@ fun enriched_text_element_cmd level =
                   NONE => doc_attrs 
                 | SOME(NONE)   => (("level",@{here}),"None")::doc_attrs
                 | SOME(SOME x) => (("level",@{here}),"Some("^ Int.toString x ^"::int)")::doc_attrs
-   in Monitor_Command_Parser.gen_enriched_document_cmd {inline=true} I transform end; 
+   in Document_Output_Commands.gen_enriched_document_cmd {inline=true} I transform end; 
 
 local 
 fun transform_cid _ NONE X = X
@@ -115,7 +115,7 @@ fun enriched_formal_statement_command ncid (S: (string * string) list) =
   let fun transform_attr doc_attrs = (map (fn(cat,tag) => ((cat,@{here}),tag)) S) @ 
                                       (("formal_results",@{here}),"([]::thm list)")::doc_attrs
   in  fn margs => fn thy =>
-          Monitor_Command_Parser.gen_enriched_document_cmd {inline=true} 
+          Document_Output_Commands.gen_enriched_document_cmd {inline=true} 
                                     (transform_cid thy ncid) transform_attr margs thy
   end;
 
@@ -123,14 +123,14 @@ fun enriched_document_cmd_exp ncid (S: (string * string) list) =
    (* expands ncid into supertype-check. *)
    let fun transform_attr attrs = (map (fn(cat,tag) => ((cat,@{here}),tag)) S) @ attrs
    in  fn margs => fn thy =>
-         Monitor_Command_Parser.gen_enriched_document_cmd {inline=true} (transform_cid thy ncid)
+         Document_Output_Commands.gen_enriched_document_cmd {inline=true} (transform_cid thy ncid)
                                                                             transform_attr margs thy
    end;
 end (* local *)
 
 
 fun heading_command (name, pos) descr level =
-  Monitor_Command_Parser.document_command (name, pos) descr
+  Document_Output_Commands.document_command (name, pos) descr
     {markdown = false, body = true} (enriched_text_element_cmd level) [] I;
 
 val _ = heading_command \<^command_keyword>\<open>title*\<close> "section heading" NONE;
@@ -198,6 +198,28 @@ define_shortcut* clearpage \<rightleftharpoons> \<open>\clearpage{}\<close>
                  hf \<rightleftharpoons> \<open>\hfill\<close> 
                  br \<rightleftharpoons> \<open>\break\<close> 
 
+text\<open>Shortcuts and macros for the names of the system and for standard \LaTeX{}-macros. Their
+LaTeX-macros are defined by the core style of the system (\<^verbatim>\<open>isadof\<close>), by the document build 
+(\<^verbatim>\<open>dofurl\<close>, generated into the configuration style), by the \LaTeX{}-kernel (\<^verbatim>\<open>LaTeX\<close>, \<^verbatim>\<open>TeX\<close>) 
+or by the package \<^verbatim>\<open>hyperref\<close>, which is loaded by all document templates (\<^verbatim>\<open>nolinkurl\<close>). 
+They can therefore be used in all documents. Macros that need an own definition in the prelude of a 
+document (such as \<^verbatim>\<open>index\<close>, \<^verbatim>\<open>bindex\<close>) belong to the theory of this document.\<close>
+
+define_shortcut* isadof  \<rightleftharpoons> \<open>\isadof{}\<close>
+                 dofurl  \<rightleftharpoons> \<open>\dofurl\<close>
+                 LaTeX   \<rightleftharpoons> \<open>\LaTeX{}\<close>
+                 TeX     \<rightleftharpoons> \<open>\TeX{}\<close>
+                 pdf     \<rightleftharpoons> \<open>PDF\<close>
+                 html    \<rightleftharpoons> \<open>HTML\<close>
+                 http    \<rightleftharpoons> \<open>HTTP\<close>
+                 HTTPS   \<rightleftharpoons> \<open>HTTPS\<close>
+                 number  \<rightleftharpoons> \<open>no.\<close>
+                 isabelle \<rightleftharpoons> \<open>Isabelle/HOL\<close>
+
+define_macro* center     \<rightleftharpoons> \<open>\begin{center}\<close> _ \<open>\end{center}\<close>
+define_macro* nolinkurl  \<rightleftharpoons> \<open>\nolinkurl{\<close> _ \<open>}\<close>
+define_macro* outmat     \<rightleftharpoons> \<open>\begin{outmat}\<close> _ \<open>\end{outmat}\<close>
+
 
 section\<open> Library of Standard Figure Ontology \<close>
 
@@ -229,539 +251,12 @@ doc_class listing      =  float +
    invariant fig_kind' :: "kind \<sigma> = float_kind.listing"
 
 
-(* obsolete 
-doc_class side_by_side_figure = figure +
-   anchor           :: "string"
-   caption          :: "string"
-   relative_width2  :: "int"  (* percent of textwidth *)    
-   src2             :: "string"
-   anchor2          :: "string"
-   caption2         :: "string"
-*)
-
-
-subsection\<open>Figures\<close>
-
 (*<*)
-
-ML\<open>
-fun setup source =
-  ML_Context.expression (Input.pos_of source)
-    (ML_Lex.read "Theory.setup (" @ ML_Lex.read_source source @ ML_Lex.read ")")
-  |> Context.theory_map;
-\<close>
-
-(*>*)
-
-subsubsection\<open>The Figure Content Antiquotation\<close>
-text\<open>The intermediate development goal is to separate the ontological, top-level construct 
-\<open>figure*\<close>, which will remain a referentiable, ontological document unit, from the more versatile
-\<^emph>\<open>import\<close> of a figure. This opens the way for more orthogonality and abstraction from the LaTeX 
-engine.
-\<close>
-ML\<open>    
-
-type fig_content =   {relative_width  : int, (* percent of textwidth, default 100 *)
-                      relative_height : int, (* percent, default 100 *)
-                      caption         : Input.source (* default empty *)}
-
-val mt_fig_content = {relative_width  = 100,
-                      relative_height = 100,    
-                      caption         = Input.empty }: fig_content
-
-fun make_fig_content (relative_width, relative_height, caption) =
-   {relative_width = relative_width, relative_height = relative_height, caption = caption}
-
-fun upd_fig_content f =
-  fn {relative_width, relative_height, caption} =>
-    make_fig_content (f (relative_width, relative_height, caption))
-
-fun upd_relative_width f =
-  upd_fig_content (fn (relative_width, relative_height, caption) =>
-    (f relative_width, relative_height, caption))
-
-fun upd_relative_height f =
-  upd_fig_content (fn (relative_width, relative_height, caption) =>
-    (relative_width, f relative_height, caption))
-
-fun upd_caption f =
-  upd_fig_content (fn (relative_width, relative_height, caption) =>
-    (relative_width, relative_height, f caption))
-
-val widthN     = "width"
-val heightN    = "height" 
-val captionN   = "caption";
-
-fun fig_content_modes (ctxt, toks) = 
-       let val (y, toks') = ((((Scan.optional 
-                      (Args.parens 
-                         (Parse.list1
-                           (   (Args.$$$ widthN |-- Args.$$$ "=" -- Parse.int
-                                >> (fn (_, k) => upd_relative_width (K k)))
-                            || (Args.$$$ heightN |-- Args.$$$ "=" -- Parse.int
-                                >> (fn (_, k) => upd_relative_height (K k)))
-                            || (Args.$$$ captionN |-- Args.$$$ "=" -- Parse.document_source
-                                >> (fn (_, k) => upd_caption (K k)))
-                      ))) [K mt_fig_content]) 
-                      : (fig_content -> fig_content) list parser)
-                      >> (foldl1 (op #>)))
-                      : (fig_content -> fig_content) parser)
-                      (toks)
-        in (y, (ctxt, toks')) end
-
-fun session_dir_ok path =
-      let
-        val dir = File.check_dir (Path.expand path);
-        val ok =
-          File.is_file (dir + Path.explode("ROOT")) orelse
-          File.is_file (dir + Path.explode("ROOTS"));
-      in ok end;
-
-fun get_session_dir path =
-      if session_dir_ok path then path
-      else get_session_dir (Path.dir path);
-
-fun get_document_dir ctxt =
-      let val thy = Proof_Context.theory_of ctxt
-          val sess_dir = get_session_dir (Resources.master_directory thy)
-      in  Path.append sess_dir  (Path.explode "document") end;
-
-fun generate_caption ctxt caption = 
-    let 
-              val cap_txt= Document_Output.output_document ctxt {markdown = false} caption
-              fun drop_latex_macro (XML.Elem (("latex_environment", [("name", "isabelle")]),xmlt)) = xmlt
-                 |drop_latex_macro X = [X]
-              val drop_latex_macros = List.concat o map drop_latex_macro;
-    in
-      drop_latex_macros cap_txt
-    end
-
-fun process_args cfg_trans =
-  let val {relative_width,relative_height,caption} = cfg_trans mt_fig_content
-      val _ = if relative_width < 0 orelse relative_height <0
-              then error("negative parameter.")
-               else ()
-      val wdth_val_s = Real.toString((Real.fromInt relative_width)
-                         / (Real.fromInt 100))^"\\textwidth"
-      val ht_s= if relative_height = 100
-                then ""
-                else "height="
-                     ^ Real.toString((Real.fromInt relative_height)
-                         / (Real.fromInt 100))
-                     ^ "\\textheight"
-  in (wdth_val_s, ht_s, caption) end
-
-fun fig_content ctxt (cfg_trans,file:Input.source) = 
-       let val (wdth_val_s, ht_s, caption) = process_args cfg_trans
-           val arg_single  = enclose "[" "]" (commas ["keepaspectratio","width="^wdth_val_s,ht_s])
-           val arg    = enclose "[" "]" (commas ["keepaspectratio","width=\\textwidth",ht_s])
-           val _   = Resources.check_file ctxt (SOME (get_document_dir ctxt)) file
-           (* ToDo: must be declared source of type png or jpeg or pdf, ... *)
-           
-       in if Input.string_of(caption) = ""  then
-                   file 
-                   |> (Latex.string o Input.string_of) 
-                   |> Latex.macro ("includegraphics"^arg_single)
-          else
-                   file 
-                   |> (Latex.string o Input.string_of) 
-                   |> (fn X => (Latex.string ("{"^wdth_val_s^"}")) 
-                                @ (Latex.macro0 "centering")
-                                @ (Latex.macro ("includegraphics"^arg) X)
-                                @ (Latex.macro "caption" (generate_caption ctxt caption)))
-                   |> (Latex.environment ("subcaptionblock") )
-(* BUG: newline at the end of subcaptionlbock, making side-by-side a figure-below-figure setup *)
-       end
-
-fun fig_content_antiquotation name scan =
-  (Document_Output.antiquotation_raw_embedded name 
-    (scan : ((fig_content -> fig_content) * Input.source) context_parser)
-    (fig_content : Proof.context -> (fig_content -> fig_content) * Input.source -> Latex.text));
-          
-
-fun figure_content ctxt (cfg_trans,file:Input.source) =
-  let val _   = Resources.check_file ctxt (SOME (get_document_dir ctxt)) file
-      (* ToDo: must be declared source of type png or jpeg or pdf, ... *)
-      val (wdth_val_s, ht_s, caption) = process_args cfg_trans
-      val args = ["keepaspectratio","width=" ^ wdth_val_s, ht_s]
-                 |> commas
-                 |> enclose "[" "]"
-  in file
-     |> (Latex.string o Input.string_of)
-     |> Latex.macro ("includegraphics" ^ args)
-     |> (fn X => X @ Latex.macro "caption" (generate_caption ctxt caption))
-     |> Latex.environment ("figure")
-  end
-
-fun figure_antiquotation name scan =
-  (Document_Output.antiquotation_raw_embedded name
-    (scan : ((fig_content -> fig_content) * Input.source) context_parser)
-    (figure_content : Proof.context -> (fig_content -> fig_content) * Input.source -> Latex.text));
-
-val _ = Theory.setup 
-           (   fig_content_antiquotation \<^binding>\<open>fig_content\<close> 
-                                         (fig_content_modes -- Scan.lift(Parse.path_input))
-               #> figure_antiquotation \<^binding>\<open>figure_content\<close>
-                                         (fig_content_modes -- Scan.lift(Parse.path_input)))
-
-\<close>
-
-
-ML\<open>
-
-
-fun convert_meta_args ctxt (X, (((str,_),value) :: R)) =
-     let fun conv_int x = snd(HOLogic.dest_number(Syntax.read_term ctxt x))
-                          handle TERM _ =>  error "Illegal int format."
-     in
-         (case Protocol_Message.clean_output str of 
-             "relative_width" =>  upd_relative_width (K (conv_int value))
-                                  o  convert_meta_args ctxt (X, R)
-          |  "relative_height" => upd_relative_height (K (conv_int value))
-                                  o  convert_meta_args ctxt (X, R )
-          |  "file_src"        => convert_meta_args ctxt (X, R)
-          |  s => error("!undefined attribute:"^s))
-     end
-   |convert_meta_args _ (_,[]) = I
-
-fun convert_src_from_margs ctxt (X, (((str,_),value)::R)) = 
-          (case Protocol_Message.clean_output str of 
-             "file_src" => Input.string (HOLogic.dest_string (Syntax.read_term ctxt value))
-           | _          => convert_src_from_margs ctxt (X,R))
-   |convert_src_from_margs _ (_, [])     = error("No file_src provided.")
-
-fun float_command (name, pos) descr cid  =
-  let fun set_default_class NONE = SOME(cid,pos)
-         |set_default_class (SOME X) = SOME X 
-      fun create_instance  (((binding,cid_pos), doc_attrs) : ODL_Meta_Args_Parser.meta_args_t)  =
-                Value_Command.Docitem_Parser.create_and_check_docitem 
-               {is_monitor = false} 
-               {is_inline = true}
-               {define = true} binding (set_default_class cid_pos) doc_attrs
-      fun generate_fig_ltx_ctxt ctxt cap_src oid body = 
-        Latex.macro0 "centering" 
-        @ body 
-        @ Latex.macro "caption" (generate_caption ctxt cap_src)
-        @ Latex.macro "label" (DOF_core.get_instance_name_global oid (Proof_Context.theory_of ctxt)
-                               |> DOF_core.output_name
-                               |> Latex.string)
-      fun parse_and_tex (margs as ((binding,_), _), cap_src) ctxt =
-        let val oid = Binding.name_of binding
-        in
-          (convert_src_from_margs ctxt margs)
-          |> pair (upd_caption (K Input.empty) #> convert_meta_args ctxt margs)
-          |> fig_content ctxt 
-          |> generate_fig_ltx_ctxt ctxt cap_src oid
-          |> (Latex.environment ("figure") )
-        end
-  in  Monitor_Command_Parser.onto_macro_cmd_command (name, pos) descr create_instance parse_and_tex
-  end
-
-fun listing_command (name, pos) descr cid  =
-  let fun set_default_class NONE = SOME(cid,pos)
-         |set_default_class (SOME X) = SOME X 
-      fun create_instance  (((binding,cid_pos), doc_attrs) : ODL_Meta_Args_Parser.meta_args_t)  =
-                Value_Command.Docitem_Parser.create_and_check_docitem 
-               {is_monitor = false} 
-               {is_inline = true}
-               {define = true} binding (set_default_class cid_pos) doc_attrs
-      fun parse_and_tex (margs as ((binding,_), _), _) _ =
-        let val pos = Binding.pos_of binding
-        in
-          ISA_core.err ("Not yet implemented.\n Please use text*[oid::listing]\<open>\<close> instead.") pos
-        end
-  in  Monitor_Command_Parser.onto_macro_cmd_command (name, pos) descr create_instance parse_and_tex
-  end
-  
-
-(* *********************************************************************** *)
-(* Ontological Macro Command Support                                       *)
-(* *********************************************************************** *)
-
-val _ = float_command \<^command_keyword>\<open>figure*\<close> "figure" "Isa_COL.figure" ;
-val _ = listing_command \<^command_keyword>\<open>listing*\<close> "listing" "Isa_COL.listing" ;  (* Hack ! *)
-\<close>
-
-
-subsection\<open>Tables\<close>
-(* Under development *)
-
-text\<open>Tables are (sub) document-elements represented inside the documentation antiquotation
-language. The used technology is similar to the existing railroad-diagram support 
-(cf. \<^url>\<open>https://isabelle.in.tum.de/doc/isar-ref.pdf\<close>, Sec. 4.5). 
-
-However, tables are not directly based on the idiosyncrasies of Knuth-based language design ---
-
-However, tables come with a more abstract structure model than conventional typesetting in the 
-LaTeX tradition. It is based of the following principles:
-  \<^item> The core unit of a table is a \<^emph>\<open>cell\<close> having a \<^emph>\<open>configuration\<close>, i.e. a
-    number of attributes specifying its width, height, borderline, etc. 
-    A cell may be \<^emph>\<open>elementary\<close>, i.e. containing structured text or \<^emph>\<open>compound\<close>, 
-    i.e. containing a sub-table.
-  \<^item> A \<^emph>\<open>table\<close> contains either a list of \<^emph>\<open>rows\<close> or a list of \<^emph>\<open>columns\<close>, which are both
-    lists of cells.
-  \<^item> The tables, rows and columns posses own configurations.
-  \<^item> Concerning the layout, \<^emph>\<open>propagation\<close>  laws of configurations control that 
-    information flows top-down from tables to rows or columns, from rows/columns to cells,
-    from left to right within rows and from top to bottom in columns; propagation produces
-    the desired presentation effect of tables that cells appear somewhat uniform in it. 
-  \<^item> Since rows are lists of cells, configurations are also a list of attributes.
-    Attributes of the same kind may appear repeatedly. If the sub-list of attributes 
-    of the same kind is shorter than the list of cells it is referring to, than
-    the last element in this sub-list is duplicated as many times as necessary. This feature
-    of configuration propagation is called \<^emph>\<open>filling\<close>.
-  \<^item> Lists of rows and lists of cells consists of the same number of cells.
-  \<^item> Since propagation and filling induce a congruence relation on table trees, a normalisation
-    process is a necessary pre-requisite for the compilation to LaTeX.
-\<close>
-
-ML\<open>
-local
-
-fun mk_line _ st2 [a] =  [a @ Latex.string st2]
-   |mk_line st1 st2 (a::S) = [a @ Latex.string st1] @ mk_line st1 st2 S;
-
-(* tab attributes for global setup *)
-
-type cell_config =   {cell_placing    : string list, 
-                      cell_height     : string list,
-                      cell_width      : string list,
-                      cell_bgnd_color : string list,
-                      cell_line_color : string list,
-                      cell_line_width : string list}
-
-val mt_cell_config = {cell_placing   = [],
-                      cell_height    = [],    
-                      cell_width     = [],    
-                      cell_bgnd_color= [], 
-                      cell_line_color= [], 
-                      cell_line_width= [] }: cell_config
-
-fun upd_cell_placing key 
-            {cell_placing,cell_height,cell_width, cell_bgnd_color,   
-             cell_line_color,cell_line_width} : cell_config = 
-            {cell_placing   = cell_placing @ [key],  cell_height    = cell_height,    
-             cell_width     = cell_width,            cell_bgnd_color= cell_bgnd_color, 
-             cell_line_color= cell_line_color,       cell_line_width= cell_line_width } 
-            : cell_config
-
-fun upd_cell_height num 
-            {cell_placing,cell_height,cell_width, cell_bgnd_color,   
-             cell_line_color,cell_line_width} : cell_config = 
-            {cell_placing   = cell_placing ,  cell_height    = cell_height @ [num],    
-             cell_width     = cell_width,     cell_bgnd_color= cell_bgnd_color, 
-             cell_line_color= cell_line_color,cell_line_width= cell_line_width } 
-            : cell_config
-
-fun upd_cell_width num 
-            {cell_placing,cell_height,cell_width, cell_bgnd_color,   
-             cell_line_color,cell_line_width} : cell_config = 
-            {cell_placing   = cell_placing ,   cell_height    = cell_height,    
-             cell_width     = cell_width@[num],cell_bgnd_color= cell_bgnd_color, 
-             cell_line_color= cell_line_color, cell_line_width= cell_line_width } 
-            : cell_config
-
-fun upd_cell_bgnd_color str 
-            {cell_placing,cell_height,cell_width, cell_bgnd_color,   
-             cell_line_color,cell_line_width} : cell_config = 
-            {cell_placing   = cell_placing ,   cell_height    = cell_height,    
-             cell_width     = cell_width,      cell_bgnd_color= cell_bgnd_color@[str], 
-             cell_line_color= cell_line_color, cell_line_width= cell_line_width } 
-            : cell_config
-
-fun upd_cell_line_color str 
-            {cell_placing,cell_height,cell_width, cell_bgnd_color,   
-             cell_line_color,cell_line_width} : cell_config = 
-            {cell_placing   = cell_placing ,         cell_height    = cell_height,    
-             cell_width     = cell_width,            cell_bgnd_color= cell_bgnd_color, 
-             cell_line_color= cell_line_color@[str], cell_line_width= cell_line_width } 
-            : cell_config
-
-fun upd_cell_line_width num 
-            {cell_placing,cell_height,cell_width, cell_bgnd_color,   
-             cell_line_color,cell_line_width} : cell_config = 
-            {cell_placing    = cell_placing ,   cell_height     = cell_height,    
-             cell_width      = cell_width,      cell_bgnd_color = cell_bgnd_color, 
-             cell_line_color = cell_line_color, cell_line_width = cell_line_width@[num] } 
-            : cell_config
-
-(* global default configs *)
-val (tab_cell_placing, tab_cell_placing_setup)
-     = Attrib.config_string \<^binding>\<open>tab_cell_placing\<close> (K "center");
-val (tab_cell_height, tab_cell_height_setup)
-     = Attrib.config_string \<^binding>\<open>tab_cell_height\<close> (K "0.0cm");
-val (tab_cell_width, tab_cell_width_setup)
-     = Attrib.config_string \<^binding>\<open>tab_cell_width\<close> (K "0.0cm");
-val (tab_cell_bgnd_color, tab_cell_bgnd_color_setup)
-     = Attrib.config_string \<^binding>\<open>tab_cell_bgnd_height\<close> (K "white");
-val (tab_cell_line_color, tab_cell_line_color_setup)
-     = Attrib.config_string \<^binding>\<open>tab_cell_line_color\<close> (K "black");
-val (tab_cell_line_width, tab_cell_line_width_setup)
-     = Attrib.config_string \<^binding>\<open>tab_cell_line_height\<close> (K "0.0cm");
-
-fun default_cell_config ctxt = {cell_placing    = [Config.get ctxt tab_cell_placing],
-                                cell_height     = [Config.get ctxt tab_cell_height],    
-                                cell_width      = [Config.get ctxt tab_cell_width],    
-                                cell_bgnd_color = [Config.get ctxt tab_cell_bgnd_color], 
-                                cell_line_color = [Config.get ctxt tab_cell_line_color], 
-                                cell_line_width = [Config.get ctxt tab_cell_line_width]}
-                              : cell_config
-
-
-val _ = Theory.setup(   tab_cell_placing_setup
-                     #> tab_cell_height_setup
-                     #> tab_cell_width_setup
-                     #> tab_cell_bgnd_color_setup
-                     #> tab_cell_line_color_setup
-                     #> tab_cell_line_width_setup
-                    )
-
-
-(*syntax for local tab specifier *)
-val cell_placingN    = "cell_placing"
-val cell_heightN     = "cell_height" 
-val cell_widthN      = "cell_width"
-val cell_bgnd_colorN = "cell_bgnd_color" 
-val cell_line_colorN = "cell_line_color"
-val cell_line_widthN = "cell_line_width" 
-
-val placing_scan = Args.$$$ "left" || Args.$$$ "center" || Args.$$$ "right" 
-
-val color_scan   =   Args.$$$ "none" || Args.$$$ "red" || Args.$$$ "green"                   
-                  || Args.$$$ "blue" || Args.$$$ "black"
-
-
-fun lift scan (st, xs) =
-  let val (y, xs') = scan xs
-  in (y, (st, xs')) end;
-
-
-fun tabitem_modes (ctxt, toks) = 
-       let val (y, toks') = ((((Scan.optional 
-                      (Args.parens 
-                         (Parse.list1
-                           (   (Args.$$$ cell_placingN |-- Args.$$$ "=" -- placing_scan
-                                >> (fn (_, k) => upd_cell_placing k))   
-                            || (Args.$$$ cell_heightN |-- Args.$$$ "=" -- parse_latex_measure
-                                >> (fn (_, k) => upd_cell_height k))    
-                            || (Args.$$$ cell_widthN |-- Args.$$$ "=" -- parse_latex_measure
-                                >> (fn (_, k) => upd_cell_width k))    
-                            || (Args.$$$ cell_bgnd_colorN |-- Args.$$$ "=" -- color_scan
-                                >> (fn (_, k) => upd_cell_bgnd_color k))
-                            || (Args.$$$ cell_line_colorN |-- Args.$$$ "=" -- color_scan
-                                >> (fn (_, k) => upd_cell_line_color k))
-                            || (Args.$$$ cell_line_widthN |-- Args.$$$ "=" -- parse_latex_measure
-                                >> (fn (_, k) => upd_cell_line_width k))
-                      ))) [K (default_cell_config (Context.the_proof ctxt))]) 
-                      : (cell_config -> cell_config) list parser)
-                      >> (foldl1 (op #>)))
-                      : (cell_config -> cell_config) parser)
-                      (toks)
-        in (y, (ctxt, toks')) end
-
-
-datatype table_tree  = mk_tab    of cell_config * cell_group
-                     | mk_cell   of cell_config * Input.source
-   and   cell_group  = mk_row    of cell_config * table_tree list
-                     | mk_column of cell_config * table_tree list
-                                             
-
-
-val tab_config_parser =  tabitem_modes : ((cell_config -> cell_config) ) context_parser
-val table_parser =  tab_config_parser -- Scan.repeat1(Scan.repeat1(Scan.lift Args.cartouche_input))
-
-fun table_antiquotation name scan =
-  Document_Output.antiquotation_raw_embedded name 
-    scan
-    (fn ctxt => 
-      (fn (cfg_trans,content:Input.source list list) =>
-          let val cfg = cfg_trans mt_cell_config
-              val _ = writeln ("XXX"^ @{make_string} cfg)
-              fun check _ = ()  (* ToDo *)
-              val _  = check content
-          in  content 
-              |> (map(map (Document_Output.output_document ctxt {markdown = false})
-                  #> mk_line "&" "\\\\"
-                  #> List.concat )
-                  #> List.concat)
-              |> XML.enclose "\\table[allerhandquatsch]{" "}"
-          end
-      )
-    );
-
-fun cell_antiquotation name scan =
-    Document_Output.antiquotation_raw_embedded name 
-    scan
-    (fn ctxt => 
-      (fn (cfg_trans,content:Input.source) => 
-          let val cfg = cfg_trans mt_cell_config
-              val _ = writeln ("XXX"^ @{make_string} cfg) 
-          in  content |> Document_Output.output_document ctxt {markdown = false}
-          end
-      )
-    )
-
-fun row_antiquotation name scan =
-    Document_Output.antiquotation_raw_embedded name 
-    scan
-    (fn ctxt => 
-      (fn (cfg_trans,content:Input.source list) => 
-          let val cfg = cfg_trans mt_cell_config
-              val _ = writeln ("XXX"^ @{make_string} cfg) 
-          in  content |> (map (Document_Output.output_document ctxt {markdown = false})
-                          #> List.concat)
-          end
-      )
-    )
-
-fun column_antiquotation name scan =
-    Document_Output.antiquotation_raw_embedded name 
-    scan
-    (fn ctxt => 
-      (fn (cfg_trans,content:Input.source list) => 
-          let val cfg = cfg_trans mt_cell_config
-              val _ = writeln ("XXX"^ @{make_string} cfg) 
-          in  content |> (map (Document_Output.output_document ctxt {markdown = false})
-                          #> List.concat)
-          end
-      )
-    )
-
-in
-
-val _ = Theory.setup 
-           (   table_antiquotation  \<^binding>\<open>table_inline\<close> 
-                                    table_parser
-            #> table_antiquotation  \<^binding>\<open>subtab\<close> table_parser
-            #> cell_antiquotation   \<^binding>\<open>cell\<close>   
-                                    (tab_config_parser--Scan.lift Args.cartouche_input)
-            #> row_antiquotation    \<^binding>\<open>row\<close>  
-                                    (tab_config_parser--Scan.repeat1(Scan.lift Args.cartouche_input))  
-            #> column_antiquotation \<^binding>\<open>column\<close> 
-                                    (tab_config_parser--Scan.repeat1(Scan.lift Args.cartouche_input))
-           );
-
-end
-\<close>
-
-
-
-(*<*)
-
-declare[[tab_cell_placing="left",tab_cell_height="18.0cm"]]
 
 section\<open>Some Rudimentary Tests\<close>
 
 text\<open> @{fig_content   [display] (height = 80, width=80, caption=\<open>this is \<^term>\<open>\<sigma>\<^sub>i+2\<close> \<dots>\<close>) 
                       \<open>figures/isabelle-architecture.pdf\<close>}\<close>
-text\<open> @{table_inline  [display] (cell_placing = center,cell_height =\<open>12.0cm\<close>,
-                                 cell_height =\<open>13pt\<close>,  cell_width = \<open>12.0cm\<close>,
-                                 cell_bgnd_color=black,cell_line_color=red,cell_line_width=\<open>12.0cm\<close>)
-          \<open>\<open>\<^cell>\<open>dfg\<close> \<^col>\<open>dfg\<close> \<^row>\<open>dfg\<close> @{cell (cell_height =\<open>12.0cm\<close>) \<open>abracadabra\<close>}\<close>
-           \<open>\<open>1\<close>  \<open>2\<close>  \<open>3\<sigma>\<close>\<close>
-          \<close>}
-      \<^cell>\<open>dfg\<close>  @{row \<open>is technical\<close> \<open> \<open>\<sigma> * a\<^sub>4\<close> \<close>}\<close>
-
 (*>*)
 
 text\<open>beamer support\<close>
@@ -869,7 +364,7 @@ fun frame_command (name, pos) descr cid  =
   let fun set_default_class NONE = SOME(cid,pos)
          |set_default_class (SOME X) = SOME X
       fun create_instance  (((binding,cid_pos), doc_attrs) : ODL_Meta_Args_Parser.meta_args_t)  =
-                Value_Command.Docitem_Parser.create_and_check_docitem
+                DOF_Value_Cmd.Docitem_Parser.create_and_check_docitem
                {is_monitor = false}
                {is_inline = true}
                {define = true} binding (set_default_class cid_pos) doc_attrs
@@ -898,10 +393,10 @@ fun frame_command (name, pos) descr cid  =
         |> generate_src_ltx_ctxt ctxt src
         |> Latex.environment ("frame")
         |> Latex.environment ("isamarkuptext")
-  in Monitor_Command_Parser.onto_macro_cmd_command (name, pos) descr create_instance parse_and_tex
+  in Document_Output_Commands.onto_macro_cmd_command (name, pos) descr create_instance parse_and_tex
   end
 
-val _ = frame_command \<^command_keyword>\<open>frame*\<close> "frame environment" "Isa_COL.frame" ;
+val _ = frame_command \<^command_keyword>\<open>frame*\<close> "frame environment" \<^const_name>\<open>Isa_COL.frame\<close> ;
 \<close>
 
 end

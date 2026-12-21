@@ -1,0 +1,480 @@
+%
+\begin{isabellebody}%
+\setisabellecontext{M{\isacharunderscore}{\kern0pt}{\isadigit{0}}{\isadigit{2}}{\isacharunderscore}{\kern0pt}Background}%
+%
+\begin{isadelimtheory}
+\isanewline
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+
+\begin{isamarkupchapter*}
+[label = {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTbackground},type = {scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsection}, args={label = {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTbackground},type = {scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsection}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTreferentiable = {False}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTvariants = {{STR ''outline'', STR ''document''}}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTmainUNDERSCOREauthor = {}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTfixmeUNDERSCORElist = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}}]Background
+\end{isamarkupchapter*}\isamarkuptrue%
+
+\begin{isamarkupsection*}
+[label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTbgrndONE},type = {scholarlyUNDERSCOREpaperDOTintroduction}, args={label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTbgrndONE},type = {scholarlyUNDERSCOREpaperDOTintroduction}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTreferentiable = {False}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTvariants = {{STR ''outline'', STR ''document''}}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTmainUNDERSCOREauthor = {}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTfixmeUNDERSCORElist = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}}]The Isabelle System Architecture
+\end{isamarkupsection*}\isamarkuptrue%
+
+\begin{figure}
+\centering\includegraphics[keepaspectratio, width=0.95\textwidth, ]{figures/isabelle-architecture.pdf}\caption{The system architecture of Isabelle (left-hand side) and the 
+     asynchronous communication between the Isabelle system and 
+     the IDE (right-hand side).}\label{MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTarchitecture}
+\end{figure}\isamarkuptrue%
+
+\begin{isamarkuptext*}
+[label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTbg},type = {scholarlyUNDERSCOREpaperDOTintroduction}, args={label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTbg},type = {scholarlyUNDERSCOREpaperDOTintroduction}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTreferentiable = {False}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTvariants = {{STR ''outline'', STR ''document''}}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTmainUNDERSCOREauthor = {}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTfixmeUNDERSCORElist = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}}]While Isabelle is widely perceived as an interactive theorem 
+prover for HOL (Higher-order Logic)~\cite{nipkow.ea:isabelle:2002}, we would like to emphasize
+the view that Isabelle is far more than that: it is the \emph{Eclipse of Formal Methods Tools}.  This 
+refers to the ``\emph{generic system framework of Isabelle/Isar underlying recent versions of Isabelle.  
+Among other things, Isabelle provides an infrastructure for Isabelle plug-ins, comprising extensible 
+state components and extensible syntax that can be bound to SML programs. Thus, the Isabelle 
+architecture may be understood as an extension and refinement of the traditional `LCF approach', 
+with explicit infrastructure for building derivative systems.}''~\cite{wenzel.ea:building:2007} 
+
+The current system framework offers moreover the following features:
+
+
+\begin{itemize}
+\item a build management grouping components into to pre-compiled sessions,
+
+\item a prover IDE (PIDE) framework~\cite{wenzel:asynchronous:2014} with various front-ends, 
+
+\item documentation-generation,
+
+\item code generators for various target languages,
+
+\item an extensible front-end language Isabelle/Isar, and,
+
+\item last but not least, an LCF style, generic theorem prover kernel as 
+the most prominent and deeply integrated system component.
+\end{itemize}
+\end{isamarkuptext*}\isamarkuptrue%
+
+\begin{isamarkuptext}
+The Isabelle system architecture shown in {\isaDofDOTref[type={IsaUNDERSCORECOLDOTfigure}]     {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTarchitecture}} comes with many layers, 
+with Standard ML (SML) at the bottom layer as implementation  language. The architecture actually 
+foresees a \emph{Nano-Kernel} (our terminology) which resides in the SML structure \inlinesml{Context}. 
+This structure provides a kind of container called \emph{context} providing an identity, an 
+ancestor-list as well as typed, user-defined state for plugins such as \isadof{}. 
+On top of the latter, the LCF-Kernel, tactics, automated proof procedures as well as specific 
+support for higher specification constructs were built.\footnote{We use the term \emph{plugin} for a collection 
+of HOL-definitions, SML and Scala code in order to distinguish it from the official Isabelle 
+term \emph{component} which implies a particular format and support by the Isabelle build system.}
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkupsection*}
+[label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTdof},type = {scholarlyUNDERSCOREpaperDOTintroduction}, args={label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTdof},type = {scholarlyUNDERSCOREpaperDOTintroduction}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTreferentiable = {False}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTvariants = {{STR ''outline'', STR ''document''}}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTmainUNDERSCOREauthor = {}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTfixmeUNDERSCORElist = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}}]The Document Model Required by \dof
+\end{isamarkupsection*}\isamarkuptrue%
+
+\begin{isamarkuptext}
+In this section, we explain the assumed document model underlying our Document Ontology Framework 
+  (\dof) in general. In particular we discuss the concepts 
+   \emph{integrated document}\bindex{integrated document}, \emph{sub-document}\bindex{sub-document},  
+  \emph{document-element}\bindex{document-element}, and \emph{semantic macros}\bindex{semantic macros} occurring 
+  inside document-elements. This type of document structure is quite common for scripts interactively
+  evaluated in an incremental fashion. 
+  Furthermore, we assume a bracketing mechanism that unambiguously allows to separate different 
+  syntactic fragments and that can be nested. In the case of Isabelle, these are the guillemot 
+  symbols \isa{{\isasymopen}{\isachardot}{\kern0pt}{\isachardot}{\kern0pt}{\isachardot}{\kern0pt}{\isasymclose}}, which represent the begin and end of a \emph{cartouche}\bindex{cartouche}.
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkuptext}
+The Isabelle Framework is based on a \emph{document-centric view}\bindex{document-centric view} of 
+  a document, treating the input in its integrality as set of (user-programmable) \emph{document element} 
+  that may mutually depend on and link to each other; A \emph{document} in our sense is what is configured 
+  in a set of  \isatt{R{\kern0pt}O{\kern0pt}O{\kern0pt}T{\kern0pt}}- and \isatt{R{\kern0pt}O{\kern0pt}O{\kern0pt}T{\kern0pt}S{\kern0pt}}-files.
+
+  Isabelle assumes a hierarchical document model\index{document model}, \ie , an \emph{integrated} document 
+  consist of a hierarchy of \emph{sub-documents}  (files); dependencies are restricted to be
+  acyclic at this level (c.f. {\isaDofDOTref[type={IsaUNDERSCORECOLDOTfigure}]     {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTdocModGenConcr}}). 
+  Document parts can have different document types in order to capture documentations consisting of 
+  documentation, models, proofs, code of various forms and other technical artifacts.  We call the 
+  main sub-document type, for historical reasons, \emph{theory}-files.  A theory file\bindex{theory!file}
+  consists of a \emph{header}\bindex{header}, a \emph{context definition}\index{context}, and a body 
+  consisting of a sequence of document elements called
+  \emph{command}s (see {\isaDofDOTref[type={IsaUNDERSCORECOLDOTfigure}]     {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTdocModGenConcr}} (left-hand side)). Even
+  the header consists of a sequence of commands used for introductory text elements not depending on 
+  any context. The context-definition contains an \inlineisarbox{\isa{import}} and a 
+  \inlineisarbox{\isa{keyword}} section, for example:
+
+\begin{isarbox}
+
+\begin{isabelle}
+\isanewline
+\ \ \isakeywordONE{theory}\ Example\ \ \ \ \ \ \ \ \ %
+\isamarkupcmt{Name of the 'theory'%
+}\isanewline
+\ \ \ \ \isakeywordTWO{imports}\ \ \ \ \ \ \ \ \ \ \ \ \ \ %
+\isamarkupcmt{Declaration of 'theory' dependencies%
+}\isanewline
+\ \ \ \ \ \ Main\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ %
+\isamarkupcmt{Imports a library called 'Main'%
+}\isanewline
+\ \ \ \ \isakeywordTWO{keywords}\ \ \ \ \ \ \ \ \ \ \ \ \ %
+\isamarkupcmt{Registration of keywords defined locally%
+}\isanewline
+\ \ \ \ \ \ requirement\ \ \ \ \ \ \ \ %
+\isamarkupcmt{A command for describing requirements%
+}\ 
+\end{isabelle}
+\end{isarbox}
+  where \inlineisarbox{\isa{Example}} is the abstract name of the text-file, \inlineisarbox{\isa{Main}} 
+  refers to an imported theory (recall that the import relation must be acyclic) and 
+  \inlineisarbox{\isa{\isakeywordTWO{keywords}}} are used to separate commands from each other.
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkuptext*}
+[label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTdocModGenConcr},type = {IsaUNDERSCORECOLDOTfloat}, args={label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTdocModGenConcr},type = {IsaUNDERSCORECOLDOTfloat}, IsaUNDERSCORECOLDOTfloatDOTmainUNDERSCOREcaption = {A Representation of a Document Model.}, IsaUNDERSCORECOLDOTfloatDOTspawnUNDERSCOREcolumns = {False}}]
+\begin{subcaptionblock}
+{0.45\textwidth}\centering\includegraphics[keepaspectratio, width=\textwidth, ]{figures/doc-mod-generic.pdf}\caption{Schematic Representation.}
+\end{subcaptionblock}\hfill
+\begin{subcaptionblock}
+{0.45\textwidth}\centering\includegraphics[keepaspectratio, width=\textwidth, ]{figures/doc-mod-isar.pdf}\caption{The Isar Instance.}
+\end{subcaptionblock}
+\end{isamarkuptext*}\isamarkuptrue%
+
+\begin{isamarkuptext}
+The body of a theory file consists of a sequence of \emph{commands} that must be introduced
+by a command keyword such as \inlineisarbox{\isa{requirement}} above. Command keywords may mark 
+the the begin of a text that is parsed by a command-specific parser;  the end of the 
+command-span is defined by the next keyword. Commands were used to define definitions, lemmas, 
+code and text-elements (see {\isaDofDOTref[type={IsaUNDERSCORECOLDOTfloat}]     {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTdocModGenConcr}} (right-hand side)).
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkuptext}
+A simple text-element \index{text-element} may look like this:
+
+  
+\begin{isarbox}
+
+\begin{isabelle}
+\isanewline
+\isakeywordONE{text}{\isacartoucheopen}\ This\ is\ a\ simple\ text{\isachardot}{\kern0pt}{\isacartoucheclose}
+\end{isabelle}
+\end{isarbox}
+\ldots so it is a command \isa{\isakeywordONE{text}} followed by an argument (here in  \isa{{\isasymopen}\ {\isachardot}{\kern0pt}{\isachardot}{\kern0pt}{\isachardot}{\kern0pt}\ {\isasymclose}} parenthesis) which 
+contains characters. While \isa{\isakeywordONE{text}}-elements play a major role in this manual---document 
+generation is the main use-case of \dof in its current stage---it is important to note that there 
+are actually three families of ``ontology aware'' document elements with analogous 
+syntax to standard ones. The difference is a bracket with meta-data of the form:
+
+\begin{isabelle}
+\ \ \ \ \ \isanewline
+\ \ \ \ \ \isakeywordONE{text{\isacharasterisk}{\kern0pt}}{\isacharbrackleft}{\kern0pt}label{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}classid{\isacharcomma}{\kern0pt}\ attr\isactrlsub {\isadigit{1}}{\isacharequal}{\kern0pt}E\isactrlsub {\isadigit{1}}{\isacharcomma}{\kern0pt}\ \isakeywordONE{{\isachardot}{\kern0pt}{\isachardot}{\kern0pt}}\isakeywordONE{{\isachardot}{\kern0pt}}\ attr\isactrlsub n{\isacharequal}{\kern0pt}E\isactrlsub n{\isacharbrackright}{\kern0pt}{\isacartoucheopen}\ some\ semi{\isacharminus}{\kern0pt}formal\ text\ {\isacartoucheclose}\isanewline
+\ \ \ \ \ \isakeywordONE{ML{\isacharasterisk}{\kern0pt}}{\isacharbrackleft}{\kern0pt}label{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}classid{\isacharcomma}{\kern0pt}\ attr\isactrlsub {\isadigit{1}}{\isacharequal}{\kern0pt}E\isactrlsub {\isadigit{1}}{\isacharcomma}{\kern0pt}\ \isakeywordONE{{\isachardot}{\kern0pt}{\isachardot}{\kern0pt}}\isakeywordONE{{\isachardot}{\kern0pt}}\ attr\isactrlsub n{\isacharequal}{\kern0pt}E\isactrlsub n{\isacharbrackright}{\kern0pt}{\isacartoucheopen}\ some\ SML\ code\ {\isacartoucheclose}\isanewline
+\ \ \ \ \ \isakeywordONE{value{\isacharasterisk}{\kern0pt}}{\isacharbrackleft}{\kern0pt}label{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}classid{\isacharcomma}{\kern0pt}\ attr\isactrlsub {\isadigit{1}}{\isacharequal}{\kern0pt}E\isactrlsub {\isadigit{1}}{\isacharcomma}{\kern0pt}\ \isakeywordONE{{\isachardot}{\kern0pt}{\isachardot}{\kern0pt}}\isakeywordONE{{\isachardot}{\kern0pt}}\ attr\isactrlsub n{\isacharequal}{\kern0pt}E\isactrlsub n{\isacharbrackright}{\kern0pt}{\isacartoucheopen}\ some\ annotated\ {\isasymlambda}{\isacharminus}{\kern0pt}term\ {\isacartoucheclose}\isanewline
+\ \ \ \ \ 
+\end{isabelle}
+
+Other instances of document elements belonging to these families are, for example, the free-form
+\isa{\isakeywordONE{Definition{\isacharasterisk}{\kern0pt}}} and \isa{\isakeywordONE{Lemma{\isacharasterisk}{\kern0pt}}} as well as their formal counterparts \isa{\isakeywordONE{definition{\isacharasterisk}{\kern0pt}}} and \isa{\isakeywordONE{lemma{\isacharasterisk}{\kern0pt}}},
+which allow in addition to their standard Isabelle functionality the creation and management of
+ontology-generated meta-data associated to them (cf. -{\isaDofDOTref[type={scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsection}]     {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTwritingUNDERSCOREdoc}}).
+
+Depending on the family, we will speak about \emph{(formal) text-contexts},\bindex{formal text-contexts} 
+\emph{(ML) code-contexts}\bindex{code-contexts} and \emph{term-contexts}\bindex{term-contexts} if we refer 
+to sub-elements inside the \isa{{\isasymopen}{\isachardot}{\kern0pt}{\isachardot}{\kern0pt}{\isachardot}{\kern0pt}{\isasymclose}} cartouches of these command families. 
+
+Text- code- or term contexts may contain a special form comment, that may be considered as a
+"semantic macro" or a machine-checked annotation: the so-called antiquotations\bindex{antiquotation}. 
+Its Its general syntactic format reads as follows:
+
+
+\begin{isarbox}
+
+\begin{isabelle}
+\ {\isacharat}{\kern0pt}\isakeywordONE{{\isacharbraceleft}{\kern0pt}}antiquotation{\isacharunderscore}{\kern0pt}name\ {\isacharparenleft}{\kern0pt}args{\isacharparenright}{\kern0pt}\ {\isacharbrackleft}{\kern0pt}more{\isacharunderscore}{\kern0pt}args{\isacharbrackright}{\kern0pt}\ {\isacartoucheopen}sub{\isacharminus}{\kern0pt}context{\isacartoucheclose}\ \isakeywordONE{{\isacharbraceright}{\kern0pt}}
+\end{isabelle}
+\end{isarbox}
+
+The sub-context may be different from the surrounding one; therefore, it is possible
+to switch from a text-context to a term-context, for example. Therefore, antiquotations allow
+ the nesting of cartouches, albeit not all combinations are actually supported.\footnote{In the 
+literature, this concept has been referred to \isa{Cascade{\isacharminus}{\kern0pt}Syntax} and was used in the 
+Centaur-system and is existing in some limited form in some Emacs-implementations these days.} 
+Isabelle comes with a number of built-in antiquotations for text- and code-contexts;
+a detailed overview can be found in \cite{wenzel:isabelle-isar:2020}. \dof reuses this general
+infrastructure but \emph{generates} its own families of antiquotations from ontologies.
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkuptext}
+An example for a text-element \index{text-element} using built-in antoquotations 
+may look like this:
+
+
+\begin{isarbox}
+
+\begin{isabelle}
+\isanewline
+\isakeywordONE{text}{\isacartoucheopen}\ According\ to\ the\ \isactrlemph {\isasymopen}reflexivity{\isasymclose}\ axiom\ {\isacharat}{\kern0pt}{\isacharbraceleft}{\kern0pt}thm\ refl{\isacharbraceright}{\kern0pt}{\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ we\ obtain\ in\ {\isasymGamma}\ for\ {\isacharat}{\kern0pt}{\isacharbraceleft}{\kern0pt}term\ {\isachardoublequote}{\kern0pt}fac\ {\isadigit{5}}{\isachardoublequote}{\kern0pt}{\isacharbraceright}{\kern0pt}\ the\ result\ {\isacharat}{\kern0pt}{\isacharbraceleft}{\kern0pt}value\ {\isachardoublequote}{\kern0pt}fac\ {\isadigit{5}}{\isachardoublequote}{\kern0pt}{\isacharbraceright}{\kern0pt}{\isachardot}{\kern0pt}{\isacartoucheclose}
+\end{isabelle}
+\end{isarbox}
+... so it is a command \isa{\isakeywordONE{text}} followed by an argument (here in  \isa{{\isasymopen}\ {\isachardot}{\kern0pt}{\isachardot}{\kern0pt}{\isachardot}{\kern0pt}\ {\isasymclose}} parenthesis) which 
+contains characters and a special notation for semantic macros \bindex{semantic macros} 
+(here \isa{{\isacharat}{\kern0pt}\isakeywordONE{{\isacharbraceleft}{\kern0pt}}\isakeywordONE{term}\ {\isachardoublequoteopen}fac\ {\isadigit{5}}{\isachardoublequoteclose}\isakeywordONE{{\isacharbraceright}{\kern0pt}}}).
+
+The above text element is represented in the final document (\eg, a PDF) by:
+
+%
+\begin{out}
+According to the $\emph{reflexivity}$ axiom $\mathrm{x = x}$, we obtain in $\Gamma$ 
+for $\operatorname{fac} \text{\textrm{5}}$ the result $\text{\textrm{120}}$.
+\end{out}
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkuptext}
+Antiquotations seen as semantic macros are partial functions of type \isa{logical{\isacharunderscore}{\kern0pt}context\ {\isasymrightarrow}\ text}; 
+  since they can use the system state, they can perform all sorts of specific checks or evaluations 
+  (type-checks, executions of code-elements, references to text-elements or proven theorems such as 
+  \isa{refl}, which is the reference to the axiom of reflexivity).
+
+  Therefore, semantic macros can establish \emph{formal content} inside informal content; they can be 
+  type-checked before being displayed and can be used for calculations before being 
+  typeset. They represent the device for linking formal with the informal content.
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkuptext*}
+[label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTdocModOnto},type = {IsaUNDERSCORECOLDOTfloat}, args={label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTdocModOnto},type = {IsaUNDERSCORECOLDOTfloat}, IsaUNDERSCORECOLDOTfloatDOTmainUNDERSCOREcaption = {Documents conform to Ontologies.}, IsaUNDERSCORECOLDOTfloatDOTspawnUNDERSCOREcolumns = {False}}]
+\begin{subcaptionblock}
+{0.47\textwidth}\centering\includegraphics[keepaspectratio, width=\textwidth, ]{figures/doc-mod-DOF.pdf}\caption{A Document with Ontological Annotations.}
+\end{subcaptionblock}\hfill
+\begin{subcaptionblock}
+{0.47\textwidth}\centering\includegraphics[keepaspectratio, width=\textwidth, ]{figures/doc-mod-onto-docinst.pdf}\caption{Ontological References.}
+\end{subcaptionblock}
+\end{isamarkuptext*}\isamarkuptrue%
+
+\begin{isamarkuptext}
+Since Isabelle's commands are freely programmable, it is possible to implement  \dof as an 
+extension of the system. In particular, the ontology language of \dof provides an  ontology 
+definition language ODL\bindex{ODL} that \emph{generates} anti-quotations and the infrastructure to check and evaluate 
+them. This allows for checking an annotated document with respect to a given ontology, which may be 
+specific for  a given domain-specific universe of discourse (see {\isaDofDOTref[type={IsaUNDERSCORECOLDOTfloat}]     {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTdocModOnto}}). ODL will 
+be described in  {\isaDofDOTref[type={scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsection}]     {MUNDERSCOREZEROONEUNDERSCOREIntroductionDOTisadofUNDERSCOREtour}} in more detail.
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkupsection*}
+[label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTbgrndTWOONE},type = {scholarlyUNDERSCOREpaperDOTintroduction}, args={label = {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTbgrndTWOONE},type = {scholarlyUNDERSCOREpaperDOTintroduction}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTreferentiable = {False}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTvariants = {{STR ''outline'', STR ''document''}}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTmainUNDERSCOREauthor = {}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTfixmeUNDERSCORElist = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}}]Implementability of the Document Model in other ITP's
+\end{isamarkupsection*}\isamarkuptrue%
+
+\begin{isamarkuptext}
+Batch-mode checkers for \dof can be implemented in all systems of the LCF-style prover family, 
+  \ie , systems with a type-checked \isa{term}, and abstract \isa{thm}-type for theorems 
+  (protected by a kernel).  This includes, \eg, ProofPower, HOL4, HOL-light, Isabelle, or Coq
+  and its derivatives. \dof is, however, designed for fast interaction in an IDE. If a user wants
+  to benefit from this experience, only Isabelle and Coq have the necessary infrastructure of 
+  asynchronous proof-processing and support by a PIDE~\cite{wenzel:asynchronous:2014,wenzel:system:2014,barras.ea:pervasive:2013,faithfull.ea:coqoon:2018} which 
+  in many features over-accomplishes the required  features of \dof.
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{figure}
+\centering\includegraphics[keepaspectratio, width=0.95\textwidth, ]{figures/cicm2018-combined.png}\caption{The \isadof{} IDE (left) and the corresponding PDF (right), showing the first page
+      of~\cite{brucker.ea:isabelle-ontologies:2018}.}\label{MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTfigUNDERSCOREdofUNDERSCOREide}
+\end{figure}\isamarkuptrue%
+
+\begin{isamarkuptext}
+We call the present implementation of \dof on the Isabelle platform  \isadof{} . 
+  {\isaDofDOTref[type={IsaUNDERSCORECOLDOTfigure}]     {MUNDERSCOREZEROTWOUNDERSCOREBackgroundDOTfigUNDERSCOREdofUNDERSCOREide}} shows a screenshot of an introductory paper on 
+  \isadof{}~\cite{brucker.ea:isabelle-ontologies:2018}: the \isadof{} PIDE can be seen on the left, 
+  while the generated presentation in PDF is shown on the right.
+
+  Isabelle provides, beyond the features required for \dof, a lot of additional benefits. 
+  Besides UTF8-support for characters used in text-elements, Isabelle offers built-in already a 
+  mechanism for user-programmable antiquotations \index{antiquotations} which we use to implement
+  semantic macros \index{semantic macros} in \isadof{} (We will actually use these two terms
+  as synonym in the context of \isadof{}). Moreover, \isadof{} allows for the asynchronous 
+  evaluation and checking of the document content~\cite{wenzel:asynchronous:2014,wenzel:system:2014,barras.ea:pervasive:2013} and is dynamically extensible. Its PIDE 
+  provides a  \emph{continuous build, continuous check}  functionality, syntax highlighting, and 
+  auto-completion. It also provides infrastructure for displaying meta-information (\eg, binding 
+  and type annotation) as pop-ups, while hovering over sub-expressions.  A fine-grained dependency 
+  analysis allows the processing of individual parts of theory files asynchronously, allowing 
+  Isabelle to interactively process large (hundreds of theory files) documents.  Isabelle can group 
+  sub-documents into sessions, \ie , sub-graphs of the document-structure that can be ``pre-compiled'' 
+  and loaded instantaneously, \ie , without re-processing, which is an important means to scale up.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\end{isabellebody}%
+\endinput
+%:%file=~/codebox/Isabelle_DOF/upstream_afp/Isabelle_DOF/thys/refman/M_02_Background.thy%:%
+%:%6=12%:%
+%:%20=20%:%
+%:%24=21%:%
+%:%28=24%:%
+%:%29=25%:%
+%:%30=26%:%
+%:%34=29%:%
+%:%35=30%:%
+%:%36=31%:%
+%:%37=32%:%
+%:%38=33%:%
+%:%39=34%:%
+%:%40=35%:%
+%:%41=36%:%
+%:%43=38%:%
+%:%47=39%:%
+%:%49=40%:%
+%:%51=41%:%
+%:%53=42%:%
+%:%55=43%:%
+%:%57=44%:%
+%:%58=45%:%
+%:%63=48%:%
+%:%64=49%:%
+%:%65=50%:%
+%:%66=51%:%
+%:%67=52%:%
+%:%68=53%:%
+%:%69=54%:%
+%:%70=55%:%
+%:%71=56%:%
+%:%75=59%:%
+%:%79=61%:%
+%:%80=62%:%
+%:%81=63%:%
+%:%82=64%:%
+%:%83=65%:%
+%:%84=66%:%
+%:%85=67%:%
+%:%86=68%:%
+%:%87=69%:%
+%:%91=76%:%
+%:%92=77%:%
+%:%93=78%:%
+%:%94=79%:%
+%:%95=80%:%
+%:%96=81%:%
+%:%97=82%:%
+%:%98=83%:%
+%:%99=84%:%
+%:%100=85%:%
+%:%101=86%:%
+%:%102=87%:%
+%:%103=88%:%
+%:%104=89%:%
+%:%105=90%:%
+%:%106=91%:%
+%:%107=92%:%
+%:%129=98%:%
+%:%130=99%:%
+%:%131=100%:%
+%:%132=101%:%
+%:%138=107%:%
+%:%141=108%:%
+%:%146=111%:%
+%:%147=112%:%
+%:%148=113%:%
+%:%149=114%:%
+%:%150=115%:%
+%:%154=117%:%
+%:%155=118%:%
+%:%156=119%:%
+%:%163=120%:%
+%:%164=121%:%
+%:%165=122%:%
+%:%166=123%:%
+%:%167=124%:%
+%:%168=125%:%
+%:%176=131%:%
+%:%177=132%:%
+%:%178=133%:%
+%:%179=134%:%
+%:%180=135%:%
+%:%181=136%:%
+%:%182=137%:%
+%:%183=138%:%
+%:%184=139%:%
+%:%185=140%:%
+%:%186=141%:%
+%:%187=142%:%
+%:%188=143%:%
+%:%189=144%:%
+%:%190=145%:%
+%:%197=146%:%
+%:%198=147%:%
+%:%199=148%:%
+%:%200=149%:%
+%:%201=150%:%
+%:%202=151%:%
+%:%203=152%:%
+%:%204=153%:%
+%:%205=154%:%
+%:%206=155%:%
+%:%210=157%:%
+%:%211=158%:%
+%:%212=159%:%
+%:%221=162%:%
+%:%222=163%:%
+%:%223=164%:%
+%:%224=165%:%
+%:%225=166%:%
+%:%226=167%:%
+%:%227=168%:%
+%:%230=170%:%
+%:%236=175%:%
+%:%237=176%:%
+%:%238=177%:%
+%:%239=178%:%
+%:%240=179%:%
+%:%241=180%:%
+%:%242=181%:%
+%:%243=182%:%
+%:%249=188%:%
+%:%252=189%:%
+%:%257=192%:%
+%:%258=193%:%
+%:%259=194%:%
+%:%260=195%:%
+%:%261=196%:%
+%:%262=197%:%
+%:%266=199%:%
+%:%270=201%:%
+%:%271=202%:%
+%:%272=203%:%
+%:%273=204%:%
+%:%274=205%:%
+%:%275=206%:%
+%:%275=207%:%
+%:%276=208%:%
+%:%280=212%:%
+%:%281=213%:%
+%:%285=216%:%
+%:%286=217%:%
+%:%287=218%:%
+%:%288=219%:%
+%:%289=220%:%
+%:%290=221%:%
+%:%291=222%:%
+%:%292=223%:%
+%:%293=224%:%
+%:%294=225%:%
+%:%295=226%:%
+%:%295=227%:%
+%:%296=228%:%
+%:%297=229%:%
+%:%298=230%:%
+%:%299=231%:%
+%:%300=232%:%
+%:%301=233%:%
+%:%302=234%:%

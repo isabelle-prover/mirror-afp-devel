@@ -1,0 +1,61 @@
+%% Copyright (C) 2018 The University of Sheffield
+%%               2018 The University of Paris-Saclay
+%%               2019 The University of Exeter
+%%
+%% License:
+%%   This program can be redistributed and/or modified under the terms
+%%   of the LaTeX Project Public License Distributed from CTAN
+%%   archives in directory macros/latex/base/lppl.txt; either
+%%   version 1.3c of the License, or (at your option) any later version.
+%%   OR
+%%   The 2-clause BSD-style license.
+%%
+%%   SPDX-License-Identifier: LPPL-1.3c+ OR BSD-2-Clause
+
+\NeedsTeXFormat{LaTeX2e}\relax
+\ProvidesPackage{DOF-COL}
+  [00/00/0000 Document-Type Support Framework for Isabelle.]
+
+\RequirePackage{DOF-core}
+\RequirePackage{DOF-gridtbl}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% outmat: the presentation of output material, \ie the macro \<^outmat> of the COL, as it is used in
+% documentations to show what the document contains after the processing of a piece of text: a box
+% with a green bar on the left and the label "Document". The source of the piece (\<^isarbox>) is
+% defined in the documentation itself.
+\RequirePackage[many]{tcolorbox}
+\providecolor{outmat}{named}{green}
+\NewTColorBox[]{outmat}{}{
+  ,boxrule=0pt
+  ,boxsep=0pt
+  ,colback=white!90!outmat
+  ,enhanced jigsaw
+  ,borderline west={2pt}{0pt}{outmat!60!black}
+  ,sharp corners
+  ,enlarge top by=0mm
+  ,enhanced
+  ,overlay={\node[draw,fill=outmat!60!black,xshift=0pt,anchor=north
+    east,font=\bfseries\footnotesize\color{white}]
+    at (frame.north east) {Document};}
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% begin: float*
+\NewEnviron{isamarkupfloat*}[1][]{\isaDof[env={float},#1]{\BODY}}
+\newisadof{IsaUNDERSCORECOLDOTfloat}%
+[label=,type=%
+,IsaUNDERSCORECOLDOTfloatDOTplacement=%
+,IsaUNDERSCORECOLDOTfloatDOTfloatUNDERSCOREkind=%
+,IsaUNDERSCORECOLDOTfloatDOTmainUNDERSCOREcaption=%
+,IsaUNDERSCORECOLDOTfloatDOTspawnUNDERSCOREcolumns=enum False True%
+][1]{%
+  \begin{figure}
+    #1
+    \caption{\commandkey{IsaUNDERSCORECOLDOTfloatDOTmainUNDERSCOREcaption}}
+    \label{\commandkey{label}}%
+  \end{figure}
+}
+% end: float*
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

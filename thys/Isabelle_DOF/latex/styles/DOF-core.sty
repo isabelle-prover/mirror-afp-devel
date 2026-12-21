@@ -27,6 +27,7 @@
 \RequirePackage{xspace}
 \RequirePackage{etoolbox}
 \RequirePackage{fp}
+\RequirePackage{DOF-gridtbl}
 \usepackage{amsmath}
 \usepackage{DOF-amssymb}
 
@@ -41,10 +42,10 @@
 \RequirePackage{dof-config}
 \newcommand{\isabelleversion}{\dof@isabelleversion\xspace}
 \newcommand{\dofversion}{\dof@version\xspace}
-\newcommand{\isadofversion}{\dofversion/\isabelleversion}
+\newcommand{\isadofversion}{\dofversion/\dof@release}
 \newcommand{\isadoflatestversion}{\doflatestversion/\isabellelatestversion}
-\newcommand{\isadofdir}{Isabelle_DOF-\dof@version_\dof@isabelleversion}
-\newcommand{\isadofdirn}{Isabelle\_DOF-\dof@version\_\dof@isabelleversion}
+\newcommand{\isadofdir}{Isabelle_DOF-\dof@version_\dof@release}
+\newcommand{\isadofdirn}{Isabelle\_DOF-\dof@version\_\dof@release}
 \newcommand{\isadofarchive}{\isadofdir.tar.xz}
 \newcommand{\isadofarchiven}{\isadofdirn.tar.xz}
 \newcommand{\isadofarchiveurl}{\dof@artifacturl/\isadofarchive}

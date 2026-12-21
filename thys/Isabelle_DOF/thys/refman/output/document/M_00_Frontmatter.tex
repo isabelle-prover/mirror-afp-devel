@@ -1,0 +1,143 @@
+%
+\begin{isabellebody}%
+\setisabellecontext{M{\isacharunderscore}{\kern0pt}{\isadigit{0}}{\isadigit{0}}{\isacharunderscore}{\kern0pt}Frontmatter}%
+%
+\begin{isadelimtheory}
+\isanewline
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isadelimML}
+%
+\end{isadelimML}
+%
+\begin{isatagML}
+%
+\end{isatagML}
+{\isafoldML}%
+%
+\begin{isadelimML}
+%
+\end{isadelimML}
+
+\begin{isamarkuptitle*}
+[label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTtitle},type = {scholarlyUNDERSCOREpaperDOTtitle}, args={label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTtitle},type = {scholarlyUNDERSCOREpaperDOTtitle}, scholarlyUNDERSCOREpaperDOTtitleDOTshortUNDERSCOREtitle = {}}]Isabelle/DOF
+\end{isamarkuptitle*}\isamarkuptrue%
+
+\begin{isamarkupsubtitle*}
+[label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTsubtitle},type = {scholarlyUNDERSCOREpaperDOTsubtitle}, args={label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTsubtitle},type = {scholarlyUNDERSCOREpaperDOTsubtitle}, scholarlyUNDERSCOREpaperDOTsubtitleDOTabbrev = {}}]User and Implementation Manual
+\end{isamarkupsubtitle*}\isamarkuptrue%
+
+\begin{isamarkupauthor*}
+[label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTadb},type = {scholarlyUNDERSCOREpaperDOTauthor}, args={label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTadb},type = {scholarlyUNDERSCOREpaperDOTauthor}, scholarlyUNDERSCOREpaperDOTauthorDOTemail = {a.brucker@exeter.ac.uk}, scholarlyUNDERSCOREpaperDOTauthorDOTorcid = {0000-0002-6355-1200}, scholarlyUNDERSCOREpaperDOTauthorDOThttpUNDERSCOREsite = {https://www.brucker.ch/}, scholarlyUNDERSCOREpaperDOTauthorDOTaffiliation = {University of Exeter, Exeter, UK}}]Achim D. Brucker
+\end{isamarkupauthor*}\isamarkuptrue%
+
+\begin{isamarkupauthor*}
+[label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTnico},type = {scholarlyUNDERSCOREpaperDOTauthor}, args={label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTnico},type = {scholarlyUNDERSCOREpaperDOTauthor}, scholarlyUNDERSCOREpaperDOTauthorDOTemail = {nicolas.meric@lri.fr}, scholarlyUNDERSCOREpaperDOTauthorDOTaffiliation = {Université Paris-Saclay, LRI, Paris, France}, scholarlyUNDERSCOREpaperDOTauthorDOThttpUNDERSCOREsite = {}, scholarlyUNDERSCOREpaperDOTauthorDOTorcid = {}}]Nicolas Méric
+\end{isamarkupauthor*}\isamarkuptrue%
+
+\begin{isamarkupauthor*}
+[label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTbu},type = {scholarlyUNDERSCOREpaperDOTauthor}, args={label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTbu},type = {scholarlyUNDERSCOREpaperDOTauthor}, scholarlyUNDERSCOREpaperDOTauthorDOTemail = {wolff@lri.fr}, scholarlyUNDERSCOREpaperDOTauthorDOTaffiliation = {Université Paris-Saclay, LRI, Paris, France}, scholarlyUNDERSCOREpaperDOTauthorDOThttpUNDERSCOREsite = {}, scholarlyUNDERSCOREpaperDOTauthorDOTorcid = {}}]Burkhart Wolff
+\end{isamarkupauthor*}\isamarkuptrue%
+
+\begin{isamarkupabstract*}
+[label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTabs},type = {scholarlyUNDERSCOREpaperDOTabstract}, args={label = {MUNDERSCOREZEROZEROUNDERSCOREFrontmatterDOTabs},type = {scholarlyUNDERSCOREpaperDOTabstract}, scholarlyUNDERSCOREpaperDOTabstractDOTkeywordlist = {{Ontology, Ontological Modeling, Document Management, Formal Document Development, Isabelle/DOF}}}]\isadof{} provides an implementation of \dof on top of Isabelle/HOL. 
+    \dof itself is a novel framework for \emph{defining} ontologies
+    and \emph{enforcing} them during document development and document
+    evolution. \isadof{} targets use-cases such as mathematical texts referring
+    to a theory development or technical reports requiring a particular structure.
+    A major application of \dof is the integrated development of
+    formal certification documents (\eg, for Common Criteria or CENELEC
+    50128) that require consistency across both formal and informal
+    arguments.
+
+    \isadof{} is integrated into Isabelle's IDE, which
+    allows for smooth ontology development as well as immediate
+    ontological feedback during the editing of a document.
+    Its checking facilities leverage the collaborative 
+    development of documents required to be consistent with an
+    underlying ontological structure.
+    
+    In this user-manual, we give an in-depth presentation of the design
+    concepts of \dof's Ontology Definition Language (ODL) and describe
+    comprehensively its major commands. Many examples show typical best-practice
+    applications of the system.
+  
+    It is a unique feature of  \isadof{}  that ontologies may be used to control
+    the link between formal and informal content in documents inan automatic-checked way. 
+    These links can connect both text elements and formal
+    modeling elements such as terms, definitions, code  and logical formulas,
+    altogether \emph{integrated} into a state-of-the-art interactive theorem prover.
+\end{isamarkupabstract*}\isamarkuptrue%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\end{isabellebody}%
+\endinput
+%:%file=~/codebox/Isabelle_DOF/upstream_afp/Isabelle_DOF/thys/refman/M_00_Frontmatter.thy%:%
+%:%6=12%:%
+%:%46=135%:%
+%:%50=136%:%
+%:%54=141%:%
+%:%58=144%:%
+%:%62=147%:%
+%:%66=151%:%
+%:%67=152%:%
+%:%68=153%:%
+%:%69=154%:%
+%:%70=155%:%
+%:%71=156%:%
+%:%72=157%:%
+%:%73=158%:%
+%:%74=159%:%
+%:%75=160%:%
+%:%76=161%:%
+%:%77=162%:%
+%:%78=163%:%
+%:%79=164%:%
+%:%80=165%:%
+%:%81=166%:%
+%:%82=167%:%
+%:%83=168%:%
+%:%84=169%:%
+%:%85=170%:%
+%:%86=171%:%
+%:%87=172%:%
+%:%88=173%:%
+%:%89=174%:%
+%:%90=175%:%
+%:%91=176%:%
+%:%92=177%:%

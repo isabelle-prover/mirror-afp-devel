@@ -1,0 +1,97 @@
+%
+\begin{isabellebody}%
+\setisabellecontext{M{\isacharunderscore}{\kern0pt}{\isadigit{0}}{\isadigit{4}}{\isacharunderscore}{\kern0pt}Document{\isacharunderscore}{\kern0pt}Ontology}%
+%
+\begin{isadelimtheory}
+\isanewline
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+\isanewline
+\isanewline
+%
+\begin{isadelimML}
+%
+\end{isadelimML}
+%
+\begin{isatagML}
+%
+\end{isatagML}
+{\isafoldML}%
+%
+\begin{isadelimML}
+%
+\end{isadelimML}
+\isanewline
+\isanewline
+
+\begin{isamarkuptext*}
+[label = {MUNDERSCOREZEROFOURUNDERSCOREDocumentUNDERSCOREOntologyDOTpaperUNDERSCOREm},type = {IsaUNDERSCORECOLDOTfloat}, args={label = {MUNDERSCOREZEROFOURUNDERSCOREDocumentUNDERSCOREOntologyDOTpaperUNDERSCOREm},type = {IsaUNDERSCORECOLDOTfloat}, IsaUNDERSCORECOLDOTfloatDOTmainUNDERSCOREcaption = {A Basic Document Ontology: paper$^m$}, IsaUNDERSCORECOLDOTfloatDOTspawnUNDERSCOREcolumns = {False}}]
+\begin{isarbox}
+
+\begin{isabelle}
+\ \ \ \ \ \isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\ {\isachardoublequoteopen}title{\isachardoublequoteclose}\ \ {\isacharequal}{\kern0pt}\ short{\isacharunderscore}{\kern0pt}title\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}string\ option{\isachardoublequoteclose}\ {\isacharless}{\kern0pt}{\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}None{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\ affiliation\ {\isacharequal}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ journal{\isacharunderscore}{\kern0pt}style\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isacharprime}{\kern0pt}{\isasymalpha}\isanewline
+\ \ \ \ \ \isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\ author\ {\isacharequal}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ affiliations\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}{\isacharprime}{\kern0pt}{\isasymalpha}\ affiliation\ list{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ name\ \ \ \ \ \ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ \ \ \ \ \ \ \ email\ \ \ \ \ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}string{\isachardoublequoteclose}\ \ \ {\isacharless}{\kern0pt}{\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ \isakeywordTWO{invariant}\ ne{\isacharunderscore}{\kern0pt}name\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}name\ {\isasymsigma}\ {\isasymnoteq}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\ {\isachardoublequoteopen}text{\isacharunderscore}{\kern0pt}element{\isachardoublequoteclose}\ {\isacharequal}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ authored{\isacharunderscore}{\kern0pt}by\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}{\isacharparenleft}{\kern0pt}{\isacharprime}{\kern0pt}{\isasymalpha}\ author{\isacharparenright}{\kern0pt}\ set{\isachardoublequoteclose}\ \ {\isacharless}{\kern0pt}{\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}{\isacharbraceleft}{\kern0pt}{\isacharbraceright}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ level\ \ \ \ \ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}int\ \ option{\isachardoublequoteclose}\ \ {\isacharless}{\kern0pt}{\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}None{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ \isakeywordTWO{invariant}\ authors{\isacharunderscore}{\kern0pt}req\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}authored{\isacharunderscore}{\kern0pt}by\ {\isasymnoteq}\ {\isacharbraceleft}{\kern0pt}{\isacharbraceright}{\kern0pt}{\isachardoublequoteclose}\ \isanewline
+\ \ \ \ \ \ \ \ \ \isakeywordTWO{and}\ \ \ \ \ \ \ \ level{\isacharunderscore}{\kern0pt}req\ \ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}the\ {\isacharparenleft}{\kern0pt}level{\isacharparenright}{\kern0pt}\ {\isachargreater}{\kern0pt}\ {\isadigit{1}}{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\ {\isachardoublequoteopen}introduction{\isachardoublequoteclose}\ {\isacharequal}{\kern0pt}\ text{\isacharunderscore}{\kern0pt}element\ {\isacharplus}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ authored{\isacharunderscore}{\kern0pt}by\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}{\isacharparenleft}{\kern0pt}{\isacharprime}{\kern0pt}{\isasymalpha}\ author{\isacharparenright}{\kern0pt}\ set{\isachardoublequoteclose}\ \ {\isacharless}{\kern0pt}{\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}UNIV{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\ {\isachardoublequoteopen}technical{\isachardoublequoteclose}\ {\isacharequal}{\kern0pt}\ text{\isacharunderscore}{\kern0pt}element\ {\isacharplus}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ formal{\isacharunderscore}{\kern0pt}results\ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}thm\ list{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\ {\isachardoublequoteopen}definition{\isachardoublequoteclose}\ {\isacharequal}{\kern0pt}\ technical\ {\isacharplus}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ is{\isacharunderscore}{\kern0pt}formal\ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}bool{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\ {\isachardoublequoteopen}theorem{\isachardoublequoteclose}\ {\isacharequal}{\kern0pt}\ technical\ {\isacharplus}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ assumptions\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}term\ list{\isachardoublequoteclose}\ \ \ \ \ \ \ \ {\isacharless}{\kern0pt}{\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}{\isacharbrackleft}{\kern0pt}{\isacharbrackright}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ statement\ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}term\ option{\isachardoublequoteclose}\ \ \ \ \ \ {\isacharless}{\kern0pt}{\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}None{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\ {\isachardoublequoteopen}conclusion{\isachardoublequoteclose}\ {\isacharequal}{\kern0pt}\ text{\isacharunderscore}{\kern0pt}element\ {\isacharplus}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ resumee\ \ \ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}{\isacharparenleft}{\kern0pt}definition\ set\ {\isasymtimes}\ theorem\ set{\isacharparenright}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ \isakeywordTWO{invariant}\ {\isacharparenleft}{\kern0pt}{\isasymforall}x{\isasymin}fst\ resumee\isakeywordONE{{\isachardot}{\kern0pt}}\ is{\isacharunderscore}{\kern0pt}formal\ x{\isacharparenright}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isasymlongrightarrow}\ {\isacharparenleft}{\kern0pt}{\isasymexists}y{\isasymin}snd\ resumee\isakeywordONE{{\isachardot}{\kern0pt}}\ is{\isacharunderscore}{\kern0pt}formal\ y{\isacharparenright}{\kern0pt}\isanewline
+\ \ \ \ \ \isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\ {\isachardoublequoteopen}article{\isachardoublequoteclose}\ {\isacharequal}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ style{\isacharunderscore}{\kern0pt}id\ \ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\ \ \ {\isacharless}{\kern0pt}{\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}LNCS{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ \isakeywordTWO{accepts}\ {\isachardoublequoteopen}{\isacharparenleft}{\kern0pt}title\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ {\isasymlbrace}author{\isasymrbrace}\isactrlsup {\isacharplus}{\kern0pt}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ {\isasymlbrace}introduction{\isasymrbrace}\isactrlsup {\isacharplus}{\kern0pt}\ \ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ {\isasymlbrace}{\isasymlbrace}definition\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ example{\isasymrbrace}\isactrlsup {\isacharplus}{\kern0pt}\ {\isacharbar}{\kern0pt}{\isacharbar}{\kern0pt}\ theorem{\isasymrbrace}\isactrlsup {\isacharplus}{\kern0pt}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ {\isasymlbrace}conclusion{\isasymrbrace}\isactrlsup {\isacharplus}{\kern0pt}{\isacharparenright}{\kern0pt}{\isachardoublequoteclose}
+\end{isabelle}
+\end{isarbox}
+\end{isamarkuptext*}\isamarkuptrue%
+\isanewline
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\end{isabellebody}%
+\endinput
+%:%file=~/codebox/Isabelle_DOF/upstream_afp/Isabelle_DOF/thys/refman/M_04_Document_Ontology.thy%:%
+%:%6=12%:%
+%:%18=22%:%
+%:%19=23%:%
+%:%33=41%:%
+%:%34=42%:%
+%:%74=223%:%

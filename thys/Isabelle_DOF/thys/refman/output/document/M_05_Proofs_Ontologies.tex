@@ -1,0 +1,998 @@
+%
+\begin{isabellebody}%
+\setisabellecontext{M{\isacharunderscore}{\kern0pt}{\isadigit{0}}{\isadigit{5}}{\isacharunderscore}{\kern0pt}Proofs{\isacharunderscore}{\kern0pt}Ontologies}%
+%
+\begin{isadelimtheory}
+\isanewline
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+
+\begin{isamarkupchapter*}
+[label = {MUNDERSCOREZEROFIVEUNDERSCOREProofsUNDERSCOREOntologiesDOTontoUNDERSCOREproofs},type = {MUNDERSCOREZEROFOURUNDERSCOREDocumentUNDERSCOREOntologyDOTtechnical}, args={label = {MUNDERSCOREZEROFIVEUNDERSCOREProofsUNDERSCOREOntologiesDOTontoUNDERSCOREproofs},type = {MUNDERSCOREZEROFOURUNDERSCOREDocumentUNDERSCOREOntologyDOTtechnical}, MUNDERSCOREZEROFOURUNDERSCOREDocumentUNDERSCOREOntologyDOTtextUNDERSCOREelementDOTauthoredUNDERSCOREby = {{}}, MUNDERSCOREZEROFOURUNDERSCOREDocumentUNDERSCOREOntologyDOTtextUNDERSCOREelementDOTlevel = {}}]Proofs over Ontologies
+\end{isamarkupchapter*}\isamarkuptrue%
+
+\begin{isamarkuptext}
+It is a distinguishing feature of \dof that it does not directly generate meta-data rather
+than generating a \emph{theory of meta-data} that can be used in HOL-terms on various levels
+of the Isabelle-system and its document generation technology. Meta-data theories can be 
+converted into executable code and efficiently used in validations, but also used for theoretic
+reasoning over given ontologies. While the full potential of this latter possibility still
+needs to be explored, we present in the following sections two applications:
+
+
+\begin{enumerate}
+\item Verified ontological morphisms, also called \emph{ontological mappings} in the literature
+\cite{books/daglib/0032976,atl,BGPP95}, \ie  proofs of invariant preservation
+along translation-functions of all instances of \isatt{d{\kern0pt}o{\kern0pt}c{\kern0pt}{\char`\_}{\kern0pt}c{\kern0pt}l{\kern0pt}a{\kern0pt}s{\kern0pt}s{\kern0pt}}-es.
+
+\item Verified refinement relations between the structural descriptions of theory documents,
+\ie  proofs of language inclusions of monitors of global ontology classes.   
+\end{enumerate}
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkupsection*}
+[label = {MUNDERSCOREZEROFIVEUNDERSCOREProofsUNDERSCOREOntologiesDOTmorphisms},type = {scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsection}, args={label = {MUNDERSCOREZEROFIVEUNDERSCOREProofsUNDERSCOREOntologiesDOTmorphisms},type = {scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsection}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTreferentiable = {False}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTvariants = {{STR ''outline'', STR ''document''}}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTmainUNDERSCOREauthor = {}, scholarlyUNDERSCOREpaperDOTtextUNDERSCOREsectionDOTfixmeUNDERSCORElist = {}, IsaUNDERSCORECOLDOTtextUNDERSCOREelementDOTlevel = {}}]Proving Properties over Ontologies
+\end{isamarkupsection*}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsubsection{Ontology-Morphisms: a Prototypical Example%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+We define a small ontology with the following classes:
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ AA\ {\isacharequal}{\kern0pt}\ aa\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ nat\isanewline
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ BB\ {\isacharequal}{\kern0pt}\ bb\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ CC\ {\isacharequal}{\kern0pt}\ cc\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\isanewline
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ DD\ {\isacharequal}{\kern0pt}\ dd\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ EE\ {\isacharequal}{\kern0pt}\ ee\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ FF\ {\isacharequal}{\kern0pt}\ ff\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}morphism}\isamarkupfalse%
+\ {\isacharparenleft}{\kern0pt}AA{\isacharcomma}{\kern0pt}\ BB{\isacharparenright}{\kern0pt}\ \isakeywordTWO{to}\ CC\ \ \isakeywordTWO{and}\ {\isacharparenleft}{\kern0pt}DD{\isacharcomma}{\kern0pt}\ EE{\isacharparenright}{\kern0pt}\ \isakeywordTWO{to}\ FF\isanewline
+\ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}convert\isactrlsub A\isactrlsub A\isactrlsub {\isasymtimes}\isactrlsub B\isactrlsub B\isactrlsub {\isasymRightarrow}\isactrlsub C\isactrlsub C\ {\isasymsigma}\ {\isacharequal}{\kern0pt}\ {\isasymlparr}\ CC{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isacharequal}{\kern0pt}\ {\isadigit{1}}{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}int{\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ CC{\isachardot}{\kern0pt}cc\ {\isacharequal}{\kern0pt}\ int{\isacharparenleft}{\kern0pt}aa\ {\isacharparenleft}{\kern0pt}fst\ {\isasymsigma}{\isacharparenright}{\kern0pt}{\isacharparenright}{\kern0pt}\ {\isacharplus}{\kern0pt}\ bb\ {\isacharparenleft}{\kern0pt}snd\ {\isasymsigma}{\isacharparenright}{\kern0pt}{\isasymrparr}{\isachardoublequoteclose}\isanewline
+\ \ \isakeywordTWO{and}\ \ \ {\isachardoublequoteopen}convert\isactrlsub D\isactrlsub D\isactrlsub {\isasymtimes}\isactrlsub E\isactrlsub E\isactrlsub {\isasymRightarrow}\isactrlsub F\isactrlsub F\ {\isasymsigma}\ {\isacharequal}{\kern0pt}\ {\isasymlparr}\ FF{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isacharequal}{\kern0pt}\ {\isadigit{1}}{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}int{\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ FF{\isachardot}{\kern0pt}ff\ {\isacharequal}{\kern0pt}\ dd\ {\isacharparenleft}{\kern0pt}fst\ {\isasymsigma}{\isacharparenright}{\kern0pt}\ {\isacharplus}{\kern0pt}\ ee\ {\isacharparenleft}{\kern0pt}snd\ {\isasymsigma}{\isacharparenright}{\kern0pt}\ {\isasymrparr}{\isachardoublequoteclose}
+\begin{isamarkuptext}
+Note that the \isa{convert\isactrlsub A\isactrlsub A\isactrlsub {\isasymtimes}\isactrlsub B\isactrlsub B\isactrlsub {\isasymRightarrow}\isactrlsub C\isactrlsub C}-morphism involves a data-format conversion, and that the
+resulting transformation of \isa{\isaconst{AA}}-instances and \isa{\isaconst{BB}}-instances is surjective 
+but not injective. The \isa{\isaconst{CC{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute}} is used to potentially differentiate instances with
+equal attribute-content and is irrelevant here.
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkuptext}
+This specification construct  introduces the following constants and definitions:
+
+
+\begin{itemize}
+\item \isa{convert\isactrlsub A\isactrlsub A\isactrlsub {\isacharunderscore}{\kern0pt}\isactrlsub B\isactrlsub B\isactrlsub {\isacharunderscore}{\kern0pt}\isactrlsub C\isactrlsub C\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ AA\ {\isasymtimes}\ BB\ {\isasymRightarrow}\ CC}
+
+\item \isa{convert\isactrlsub D\isactrlsub D\isactrlsub {\isacharunderscore}{\kern0pt}\isactrlsub E\isactrlsub E\isactrlsub {\isacharunderscore}{\kern0pt}\isactrlsub F\isactrlsub F\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ DD\ {\isasymtimes}\ EE\ {\isasymRightarrow}\ FF}
+% \isa{convert\isactrlsub A\isactrlsub {\isacharunderscore}{\kern0pt}\isactrlsub A\isactrlsub {\isasymtimes}\isactrlsub B\isactrlsub B\isactrlsub {\isacharprime}{\kern0pt}\isactrlsub {\isasymtimes}\isactrlsub C\isactrlsub C\isactrlsub {\isasymtimes}\isactrlsub D\isactrlsub D\isactrlsub {\isasymtimes}\isactrlsub E\isactrlsub E\isactrlsub {\isasymRightarrow}\isactrlsub F\isactrlsub F\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ A{\isacharunderscore}{\kern0pt}A\ {\isasymtimes}\ BB{\isacharprime}{\kern0pt}\ {\isasymtimes}\ CC\ {\isasymtimes}\ DD\ {\isasymtimes}\ EE\ {\isasymRightarrow}\ FF}
+\end{itemize}
+
+and corresponding definitions. 
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsubsection{Proving the Preservation of Ontological Mappings : A Document-Ontology Morphism%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+\dof as a system is currently particularly geared towards \emph{document}-ontologies, in 
+particular for documentations generated from Isabelle theories. We used it meanwhile for the
+generation of various conference and journal papers, notably using the
+ \isa{Isabelle{\isacharunderscore}{\kern0pt}DOF{\isachardot}{\kern0pt}scholarly{\isacharunderscore}{\kern0pt}paper} and  \isa{Isabelle{\isacharunderscore}{\kern0pt}DOF{\isachardot}{\kern0pt}technical{\isacharunderscore}{\kern0pt}report}-ontologies, 
+targeting a (small) variety of \LaTeX{} style-files. A particular aspect of these ontologies,
+especially when targeting journals from publishers such as ACM, Springer or Elsevier, is the
+description of publication meta-data. Publishers tend to have their own styles on what kind 
+meta-data should be associated with a journal publication; thus, the depth and 
+precise format of affiliations, institution, their relation to authors, and author descriptions
+(with photos or without, hair left-combed or right-combed, etcpp...)  varies.
+
+In the following, we present an attempt to generalized ontology with several ontology mappings 
+to more specialized ones such as concrete journals and/or the  \isa{Isabelle{\isacharunderscore}{\kern0pt}DOF{\isachardot}{\kern0pt}scholarly{\isacharunderscore}{\kern0pt}paper}-
+ontology which we mostly used for our own publications.
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ elsevier{\isacharunderscore}{\kern0pt}org\ {\isacharequal}{\kern0pt}\isanewline
+\ \ organization\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ address{\isacharunderscore}{\kern0pt}line\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ postcode\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\ \ city\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ \isanewline
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ acm{\isacharunderscore}{\kern0pt}org\ {\isacharequal}{\kern0pt}\isanewline
+\ \ position\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ institution\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ department\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\ \ street{\isacharunderscore}{\kern0pt}address\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ city\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ state\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\ \ country\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ postcode\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\isanewline
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ lncs{\isacharunderscore}{\kern0pt}inst\ {\isacharequal}{\kern0pt}\isanewline
+\ \ institution\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\isanewline
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ author\ {\isacharequal}{\kern0pt}\isanewline
+\ \ \ \ name\ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ \ \ email\ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}string{\isachardoublequoteclose}\ \ \ {\isacharless}{\kern0pt}{\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\ \ \ \ \isakeywordTWO{invariant}\ ne{\isacharunderscore}{\kern0pt}fsnames\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}name\ {\isasymsigma}\ {\isasymnoteq}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\isanewline
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ elsevierAuthor\ {\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}author{\isachardoublequoteclose}\ {\isacharplus}{\kern0pt}\isanewline
+\ \ affiliations\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}elsevier{\isacharunderscore}{\kern0pt}org\ list{\isachardoublequoteclose}\isanewline
+\ \ firstname\ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ surname\ \ \ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ short{\isacharunderscore}{\kern0pt}author\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ url\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ footnote\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ \isakeywordTWO{invariant}\ ne{\isacharunderscore}{\kern0pt}fsnames\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}firstname\ {\isasymsigma}\ {\isasymnoteq}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}\ {\isasymand}\ surname\ {\isasymsigma}\ {\isasymnoteq}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isachardoublequoteclose}\isanewline
+
+\begin{isamarkuptext}
+
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ acmAuthor\ {\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}author{\isachardoublequoteclose}\ {\isacharplus}{\kern0pt}\isanewline
+\ \ affiliations\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}acm{\isacharunderscore}{\kern0pt}org\ list{\isachardoublequoteclose}\isanewline
+\ \ firstname\ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ familyname\ \ \ \ \ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ orcid\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\ \ footnote\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ \isakeywordTWO{invariant}\ ne{\isacharunderscore}{\kern0pt}fsnames\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}firstname\ {\isasymsigma}\ {\isasymnoteq}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}\ {\isasymand}\ familyname\ {\isasymsigma}\ {\isasymnoteq}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isachardoublequoteclose}\isanewline
+
+\begin{isamarkuptext}
+
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{doc{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ lncs{\isacharunderscore}{\kern0pt}author\ {\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}author{\isachardoublequoteclose}\ {\isacharplus}{\kern0pt}\isanewline
+\ \ affiliations\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}lncs\ list{\isachardoublequoteclose}\isanewline
+\ \ orcid\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\ \ short{\isacharunderscore}{\kern0pt}author\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ footnote\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+
+\begin{isamarkuptext}
+
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{definition}\isamarkupfalse%
+\ acm{\isacharunderscore}{\kern0pt}name\ \isakeywordTWO{where}\ {\isachardoublequoteopen}acm{\isacharunderscore}{\kern0pt}name\ f\ s\ {\isacharequal}{\kern0pt}\ f\ {\isacharat}{\kern0pt}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}\ {\isacharat}{\kern0pt}\ s{\isachardoublequoteclose}\isanewline
+\isanewline
+\isakeywordONE{fun}\isamarkupfalse%
+\ concatWith\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}string\ {\isasymRightarrow}\ string\ list\ {\isasymRightarrow}\ string{\isachardoublequoteclose}\isanewline
+\ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}concatWith\ str\ {\isacharbrackleft}{\kern0pt}{\isacharbrackright}{\kern0pt}\ {\isacharequal}{\kern0pt}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ {\isacharbar}{\kern0pt}{\isachardoublequoteopen}concatWith\ str\ {\isacharbrackleft}{\kern0pt}a{\isacharbrackright}{\kern0pt}\ {\isacharequal}{\kern0pt}\ a{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ {\isacharbar}{\kern0pt}{\isachardoublequoteopen}concatWith\ str\ {\isacharparenleft}{\kern0pt}a{\isacharhash}{\kern0pt}R{\isacharparenright}{\kern0pt}\ {\isacharequal}{\kern0pt}\ a{\isacharat}{\kern0pt}str{\isacharat}{\kern0pt}{\isacharparenleft}{\kern0pt}concatWith\ str\ R{\isacharparenright}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\isanewline
+\isakeywordONE{lemma}\isamarkupfalse%
+\ concatWith{\isacharunderscore}{\kern0pt}non{\isacharunderscore}{\kern0pt}mt\ {\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}{\isacharparenleft}{\kern0pt}S{\isasymnoteq}{\isacharbrackleft}{\kern0pt}{\isacharbrackright}{\kern0pt}\ {\isasymand}\ {\isacharparenleft}{\kern0pt}{\isasymexists}\ s{\isasymin}set\ S{\isachardot}{\kern0pt}\ s{\isasymnoteq}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharparenright}{\kern0pt}{\isacharparenright}{\kern0pt}\ {\isasymlongrightarrow}\ \ {\isacharparenleft}{\kern0pt}concatWith\ sep\ S{\isacharparenright}{\kern0pt}\ {\isasymnoteq}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isachardoublequoteclose}\isanewline
+%
+\begin{isadelimproof}
+%
+\end{isadelimproof}
+%
+\begin{isatagproof}
+\isakeywordONE{proof}\isamarkupfalse%
+{\isacharparenleft}{\kern0pt}induct\ S{\isacharparenright}{\kern0pt}\isanewline
+\ \ \isakeywordTHREE{case}\isamarkupfalse%
+\ Nil\isanewline
+\ \ \isakeywordONE{then}\isamarkupfalse%
+\ \isakeywordTHREE{show}\isamarkupfalse%
+\ {\isacharquery}{\kern0pt}case\ \isakeywordONE{by}\isamarkupfalse%
+\ simp\isanewline
+\isakeywordONE{next}\isamarkupfalse%
+\isanewline
+\ \ \isakeywordTHREE{case}\isamarkupfalse%
+\ {\isacharparenleft}{\kern0pt}Cons\ a\ S{\isacharparenright}{\kern0pt}\isanewline
+\ \ \isakeywordONE{then}\isamarkupfalse%
+\ \isakeywordTHREE{show}\isamarkupfalse%
+\ {\isacharquery}{\kern0pt}case\ \isakeywordONE{by}\isamarkupfalse%
+\ {\isacharparenleft}{\kern0pt}cases\ a{\isacharsemicolon}{\kern0pt}\ cases\ S{\isacharsemicolon}{\kern0pt}\ auto{\isacharparenright}{\kern0pt}\isanewline
+\isakeywordONE{qed}\isamarkupfalse%
+%
+\end{isatagproof}
+{\isafoldproof}%
+%
+\begin{isadelimproof}
+\isanewline
+%
+\end{isadelimproof}
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}morphism}\isamarkupfalse%
+\ {\isacharparenleft}{\kern0pt}acm{\isacharparenright}{\kern0pt}\ \isakeywordTWO{to}\ elsevier\isanewline
+\ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}convert\isactrlsub a\isactrlsub c\isactrlsub m\isactrlsub {\isasymRightarrow}\isactrlsub e\isactrlsub l\isactrlsub s\isactrlsub e\isactrlsub v\isactrlsub i\isactrlsub e\isactrlsub r\ {\isasymsigma}\ {\isacharequal}{\kern0pt}\ \ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isasymlparr}elsevier{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isacharequal}{\kern0pt}\ acm{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isasymsigma}{\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ organization\ {\isacharequal}{\kern0pt}\ acm{\isachardot}{\kern0pt}institution\ {\isasymsigma}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ address{\isacharunderscore}{\kern0pt}line\ {\isacharequal}{\kern0pt}\ concatWith\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharcomma}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}\ {\isacharbrackleft}{\kern0pt}acm{\isachardot}{\kern0pt}street{\isacharunderscore}{\kern0pt}address\ {\isasymsigma}{\isacharcomma}{\kern0pt}\ acm{\isachardot}{\kern0pt}city\ {\isasymsigma}{\isacharbrackright}{\kern0pt}{\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ postcode\ \ \ \ \ {\isacharequal}{\kern0pt}\ \ acm{\isachardot}{\kern0pt}postcode\ {\isasymsigma}\ {\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ city\ \ \ \ \ \ \ \ \ {\isacharequal}{\kern0pt}\ \ acm{\isachardot}{\kern0pt}city\ {\isasymsigma}\ {\isasymrparr}{\isachardoublequoteclose}
+\begin{isamarkuptext}
+Here is a more basic, but equivalent definition for the other way round:
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{definition}\isamarkupfalse%
+\ elsevier{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}acm{\isacharunderscore}{\kern0pt}morphism\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}elsevier{\isacharunderscore}{\kern0pt}org\ {\isasymRightarrow}\ acm{\isacharunderscore}{\kern0pt}org{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ \ {\isacharparenleft}{\kern0pt}{\isacartoucheopen}{\isacharunderscore}{\kern0pt}\ {\isasymlangle}acm{\isasymrangle}\isactrlsub e\isactrlsub l\isactrlsub s\isactrlsub e\isactrlsub v\isactrlsub i\isactrlsub e\isactrlsub r{\isacartoucheclose}\ {\isacharbrackleft}{\kern0pt}{\isadigit{1}}{\isadigit{0}}{\isadigit{0}}{\isadigit{0}}{\isacharbrackright}{\kern0pt}{\isadigit{9}}{\isadigit{9}}{\isadigit{9}}{\isacharparenright}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}{\isasymsigma}\ {\isasymlangle}acm{\isasymrangle}\isactrlsub e\isactrlsub l\isactrlsub s\isactrlsub e\isactrlsub v\isactrlsub i\isactrlsub e\isactrlsub r\ {\isacharequal}{\kern0pt}\ {\isasymlparr}\ acm{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isacharequal}{\kern0pt}\ {\isadigit{1}}{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}int{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ acm{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}position\ {\isacharequal}{\kern0pt}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}no\ position{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ acm{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}institution\ {\isacharequal}{\kern0pt}\ organization\ {\isasymsigma}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ acm{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}department\ {\isacharequal}{\kern0pt}\ {\isadigit{0}}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ acm{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}street{\isacharunderscore}{\kern0pt}address\ {\isacharequal}{\kern0pt}\ address{\isacharunderscore}{\kern0pt}line\ {\isasymsigma}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ acm{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}city\ {\isacharequal}{\kern0pt}\ elsevier{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}city\ {\isasymsigma}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ acm{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}state\ {\isacharequal}{\kern0pt}\ {\isadigit{0}}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ acm{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}country\ {\isacharequal}{\kern0pt}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}no\ country{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ acm{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}postcode\ {\isacharequal}{\kern0pt}\ elsevier{\isacharunderscore}{\kern0pt}org{\isachardot}{\kern0pt}postcode\ {\isasymsigma}\ \ {\isasymrparr}{\isachardoublequoteclose}
+\begin{isamarkuptext}
+The following onto-morphism links \isa{\isatconst{elsevierAuthor}}'s and \isa{\isatconst{acmAuthor}}. Note that
+the conversion implies trivial data-conversions (renaming of attributes in the classes), 
+string-representation conversions, and conversions of second-staged, referenced instances.
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}morphism}\isamarkupfalse%
+\ {\isacharparenleft}{\kern0pt}elsevierAuthor{\isacharparenright}{\kern0pt}\ \isakeywordTWO{to}\ acmAuthor\isanewline
+\ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}convert\isactrlsub e\isactrlsub l\isactrlsub s\isactrlsub e\isactrlsub v\isactrlsub i\isactrlsub e\isactrlsub r\isactrlsub A\isactrlsub u\isactrlsub t\isactrlsub h\isactrlsub o\isactrlsub r\isactrlsub {\isasymRightarrow}\isactrlsub a\isactrlsub c\isactrlsub m\isactrlsub A\isactrlsub u\isactrlsub t\isactrlsub h\isactrlsub o\isactrlsub r\ {\isasymsigma}\ {\isacharequal}{\kern0pt}\ \ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isasymlparr}author{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isacharequal}{\kern0pt}\ undefined{\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ name\ {\isacharequal}{\kern0pt}\ concatWith\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharcomma}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}\ {\isacharbrackleft}{\kern0pt}elsevierAuthor{\isachardot}{\kern0pt}firstname\ {\isasymsigma}{\isacharcomma}{\kern0pt}elsevierAuthor{\isachardot}{\kern0pt}surname\ {\isasymsigma}{\isacharbrackright}{\kern0pt}{\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ email\ {\isacharequal}{\kern0pt}\ author{\isachardot}{\kern0pt}email\ {\isasymsigma}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ acmAuthor{\isachardot}{\kern0pt}affiliations\ {\isacharequal}{\kern0pt}\ {\isacharparenleft}{\kern0pt}elsevierAuthor{\isachardot}{\kern0pt}affiliations\ {\isasymsigma}{\isacharparenright}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isacharbar}{\kern0pt}{\isachargreater}{\kern0pt}\ map\ {\isacharparenleft}{\kern0pt}{\isasymlambda}x{\isachardot}{\kern0pt}\ x\ {\isasymlangle}acm{\isasymrangle}\isactrlsub e\isactrlsub l\isactrlsub s\isactrlsub e\isactrlsub v\isactrlsub i\isactrlsub e\isactrlsub r{\isacharparenright}{\kern0pt}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ firstname\ {\isacharequal}{\kern0pt}\ elsevierAuthor{\isachardot}{\kern0pt}firstname\ {\isasymsigma}{\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ familyname\ {\isacharequal}{\kern0pt}\ elsevierAuthor{\isachardot}{\kern0pt}surname\ {\isasymsigma}{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ orcid\ {\isacharequal}{\kern0pt}\ {\isadigit{0}}{\isacharcomma}{\kern0pt}\ \ %
+\isamarkupcmt{la triche ! ! !%
+}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ footnote\ {\isacharequal}{\kern0pt}\ elsevierAuthor{\isachardot}{\kern0pt}footnote\ {\isasymsigma}{\isasymrparr}{\isachardoublequoteclose}\isanewline
+\isanewline
+\isanewline
+\isakeywordONE{lemma}\isamarkupfalse%
+\ elsevier{\isacharunderscore}{\kern0pt}inv{\isacharunderscore}{\kern0pt}preserved\ {\isacharcolon}{\kern0pt}\isanewline
+\ \ {\isachardoublequoteopen}elsevierAuthor{\isachardot}{\kern0pt}ne{\isacharunderscore}{\kern0pt}fsnames{\isacharunderscore}{\kern0pt}inv\ {\isasymsigma}\ \isanewline
+\ \ \ {\isasymLongrightarrow}\ acmAuthor{\isachardot}{\kern0pt}ne{\isacharunderscore}{\kern0pt}fsnames{\isacharunderscore}{\kern0pt}inv\ {\isacharparenleft}{\kern0pt}convert\isactrlsub e\isactrlsub l\isactrlsub s\isactrlsub e\isactrlsub v\isactrlsub i\isactrlsub e\isactrlsub r\isactrlsub A\isactrlsub u\isactrlsub t\isactrlsub h\isactrlsub o\isactrlsub r\isactrlsub {\isasymRightarrow}\isactrlsub a\isactrlsub c\isactrlsub m\isactrlsub A\isactrlsub u\isactrlsub t\isactrlsub h\isactrlsub o\isactrlsub r\ {\isasymsigma}{\isacharparenright}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ {\isasymand}\ author{\isachardot}{\kern0pt}ne{\isacharunderscore}{\kern0pt}fsnames{\isacharunderscore}{\kern0pt}inv\ {\isacharparenleft}{\kern0pt}convert\isactrlsub e\isactrlsub l\isactrlsub s\isactrlsub e\isactrlsub v\isactrlsub i\isactrlsub e\isactrlsub r\isactrlsub A\isactrlsub u\isactrlsub t\isactrlsub h\isactrlsub o\isactrlsub r\isactrlsub {\isasymRightarrow}\isactrlsub a\isactrlsub c\isactrlsub m\isactrlsub A\isactrlsub u\isactrlsub t\isactrlsub h\isactrlsub o\isactrlsub r\ {\isasymsigma}{\isacharparenright}{\kern0pt}{\isachardoublequoteclose}\isanewline
+%
+\begin{isadelimproof}
+\ \ %
+\end{isadelimproof}
+%
+\begin{isatagproof}
+\isakeywordONE{unfolding}\isamarkupfalse%
+\ elsevierAuthor{\isachardot}{\kern0pt}ne{\isacharunderscore}{\kern0pt}fsnames{\isacharunderscore}{\kern0pt}inv{\isacharunderscore}{\kern0pt}def\ acmAuthor{\isachardot}{\kern0pt}ne{\isacharunderscore}{\kern0pt}fsnames{\isacharunderscore}{\kern0pt}inv{\isacharunderscore}{\kern0pt}def\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ convert\isactrlsub e\isactrlsub l\isactrlsub s\isactrlsub e\isactrlsub v\isactrlsub i\isactrlsub e\isactrlsub r\isactrlsub A\isactrlsub u\isactrlsub t\isactrlsub h\isactrlsub o\isactrlsub r\isactrlsub {\isacharunderscore}{\kern0pt}\isactrlsub a\isactrlsub c\isactrlsub m\isactrlsub A\isactrlsub u\isactrlsub t\isactrlsub h\isactrlsub o\isactrlsub r{\isacharunderscore}{\kern0pt}def\ author{\isachardot}{\kern0pt}ne{\isacharunderscore}{\kern0pt}fsnames{\isacharunderscore}{\kern0pt}inv{\isacharunderscore}{\kern0pt}def\isanewline
+\ \ \isakeywordONE{by}\isamarkupfalse%
+\ auto%
+\end{isatagproof}
+{\isafoldproof}%
+%
+\begin{isadelimproof}
+%
+\end{isadelimproof}
+
+\begin{isamarkuptext}
+The proof is, in order to quote Tony Hoare, ``as simple as it should be''. Note that it involves
+the lemmas like \isa{\isavar{{\isacharquery}{\kern0pt}S}\ {\isasymnoteq}\ {\isacharbrackleft}{\kern0pt}{\isacharbrackright}{\kern0pt}\ {\isasymand}\ {\isacharparenleft}{\kern0pt}{\isasymexists}\isabound{s}{\isasymin}\isaconst{set}\ \isavar{{\isacharquery}{\kern0pt}S}{\isachardot}{\kern0pt}\ \isabound{s}\ {\isasymnoteq}\ {\isacharbrackleft}{\kern0pt}{\isacharbrackright}{\kern0pt}{\isacharparenright}{\kern0pt}\ {\isasymlongrightarrow}\ \isaconst{concatWith}\ \isavar{{\isacharquery}{\kern0pt}sep}\ \isavar{{\isacharquery}{\kern0pt}S}\ {\isasymnoteq}\ {\isacharbrackleft}{\kern0pt}{\isacharbrackright}{\kern0pt}} which in itself require inductions, \ie , which are out of
+reach of pure ATP proof-techniques.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsubsection{Proving the Preservation of Ontological Mappings : A Domain-Ontology Morphism%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+The following example is drawn from a domain-specific scenario: For conventional data-models,
+be it represented by UML-class diagrams or SQL-like "tables" or Excel-sheet like presentations
+of uniform data, we can conceive an ontology (which is equivalent here to a conventional style-sheet)
+and annotate textual raw data. This example describes how meta-data can be used to 
+calculate and transform this kind of representations in a type-safe and verified way.
+\end{isamarkuptext}\isamarkuptrue%
+
+\begin{isamarkuptext}
+We model some basic enumerations as inductive data-types:
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{datatype}\isamarkupfalse%
+\ Hardware{\isacharunderscore}{\kern0pt}Type\ {\isacharequal}{\kern0pt}\ \isanewline
+\ \ Motherboard\ \ \ \ \ {\isacharbar}{\kern0pt}\ \ Expansion{\isacharunderscore}{\kern0pt}Card\ {\isacharbar}{\kern0pt}\ \ Storage{\isacharunderscore}{\kern0pt}Device\ {\isacharbar}{\kern0pt}\ \ \ Fixed{\isacharunderscore}{\kern0pt}Media\ {\isacharbar}{\kern0pt}\ \isanewline
+\ \ Removable{\isacharunderscore}{\kern0pt}Media\ {\isacharbar}{\kern0pt}\ Input{\isacharunderscore}{\kern0pt}Device\ \ \ \ {\isacharbar}{\kern0pt}\ Output{\isacharunderscore}{\kern0pt}Device\isanewline
+\isanewline
+\isakeywordONE{datatype}\isamarkupfalse%
+\ Software{\isacharunderscore}{\kern0pt}Type\ {\isacharequal}{\kern0pt}\isanewline
+\ \ Operating{\isacharunderscore}{\kern0pt}system\ {\isacharbar}{\kern0pt}\ \ Text{\isacharunderscore}{\kern0pt}editor\ {\isacharbar}{\kern0pt}\ Web{\isacharunderscore}{\kern0pt}Navigator\ {\isacharbar}{\kern0pt}\ \ Development{\isacharunderscore}{\kern0pt}Environment
+\begin{isamarkuptext}
+In the sequel, we model a ''Reference Ontology'', \ie  a data structure in which we assume
+that standards or some de-facto-standard data-base refer to the data in the domain of electronic
+devices:
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Resource\ {\isacharequal}{\kern0pt}\isanewline
+\ \ name\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Electronic\ {\isacharequal}{\kern0pt}\ Resource\ {\isacharplus}{\kern0pt}\isanewline
+\ \ provider\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ manufacturer\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Component\ {\isacharequal}{\kern0pt}\ Electronic\ {\isacharplus}{\kern0pt}\isanewline
+\ \ mass\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Simulation{\isacharunderscore}{\kern0pt}Model\ {\isacharequal}{\kern0pt}\ Electronic\ {\isacharplus}{\kern0pt}\isanewline
+\ \ simulate\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ Component\isanewline
+\ \ composed{\isacharunderscore}{\kern0pt}of\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}Component\ list{\isachardoublequoteclose}\ \isanewline
+\ \ version\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Informatic\ {\isacharequal}{\kern0pt}\ Resource\ {\isacharplus}{\kern0pt}\isanewline
+\ \ description\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Hardware\ {\isacharequal}{\kern0pt}\ Informatic\ {\isacharplus}{\kern0pt}\isanewline
+\ \ type\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ Hardware{\isacharunderscore}{\kern0pt}Type\isanewline
+\ \ mass\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\ \ composed{\isacharunderscore}{\kern0pt}of\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}Component\ list{\isachardoublequoteclose}\ \isanewline
+\ \ \isakeywordTWO{invariant}\ c{\isadigit{1}}\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}mass\ {\isasymsigma}\ {\isacharequal}{\kern0pt}\ sum{\isacharparenleft}{\kern0pt}map\ Component{\isachardot}{\kern0pt}mass\ {\isacharparenleft}{\kern0pt}composed{\isacharunderscore}{\kern0pt}of\ {\isasymsigma}{\isacharparenright}{\kern0pt}{\isacharparenright}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Software\ {\isacharequal}{\kern0pt}\ Informatic\ {\isacharplus}{\kern0pt}\isanewline
+\ \ type\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ \ Software{\isacharunderscore}{\kern0pt}Type\isanewline
+\ \ version\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int
+\begin{isamarkuptext}
+Finally, we present a \emph{local ontology},  \ie  a data structure used in a local store
+in its data-base of cash-system:
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Item\ {\isacharequal}{\kern0pt}\isanewline
+\ \ name\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Product\ {\isacharequal}{\kern0pt}\ Item\ {\isacharplus}{\kern0pt}\isanewline
+\ \ serial{\isacharunderscore}{\kern0pt}number\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\ \ provider\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ string\isanewline
+\ \ mass\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Electronic{\isacharunderscore}{\kern0pt}Component\ {\isacharequal}{\kern0pt}\ Product\ {\isacharplus}{\kern0pt}\isanewline
+\ \ serial{\isacharunderscore}{\kern0pt}number\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Monitor\ {\isacharequal}{\kern0pt}\ Product\ {\isacharplus}{\kern0pt}\isanewline
+\ \ composed{\isacharunderscore}{\kern0pt}of\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}Electronic{\isacharunderscore}{\kern0pt}Component\ list{\isachardoublequoteclose}\ \isanewline
+\ \ \isakeywordTWO{invariant}\ c{\isadigit{2}}\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}Product{\isachardot}{\kern0pt}mass\ {\isasymsigma}\ {\isacharequal}{\kern0pt}\ sum{\isacharparenleft}{\kern0pt}map\ Product{\isachardot}{\kern0pt}mass\ {\isacharparenleft}{\kern0pt}composed{\isacharunderscore}{\kern0pt}of\ {\isasymsigma}{\isacharparenright}{\kern0pt}{\isacharparenright}{\kern0pt}{\isachardoublequoteclose}\isanewline
+\isanewline
+\isakeywordONE{term}\isamarkupfalse%
+{\isacartoucheopen}Product{\isachardot}{\kern0pt}mass\ {\isasymsigma}\ {\isacharequal}{\kern0pt}\ sum{\isacharparenleft}{\kern0pt}map\ Product{\isachardot}{\kern0pt}mass\ {\isacharparenleft}{\kern0pt}composed{\isacharunderscore}{\kern0pt}of\ {\isasymsigma}{\isacharparenright}{\kern0pt}{\isacharparenright}{\kern0pt}{\isacartoucheclose}\isanewline
+\isanewline
+\isakeywordONE{onto{\isacharunderscore}{\kern0pt}class}\isamarkupfalse%
+\ Computer{\isacharunderscore}{\kern0pt}Software\ {\isacharequal}{\kern0pt}\ Item\ {\isacharplus}{\kern0pt}\isanewline
+\ \ type\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ \ Software{\isacharunderscore}{\kern0pt}Type\isanewline
+\ \ version\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ int
+\begin{isamarkuptext}
+These two example ontologies were linked via conversion functions called \emph{morphisms}.
+The hic is that we can prove for the morphisms connecting these ontologies, that the conversions
+are guaranteed to preserve the data-invariants, although the data-structures (and, of course,
+the presentation of them) is very different. Besides, morphisms functions can be ``forgetful''
+(\ie  surjective), ``embedding'' (\ie  injective) or even ``one-to-one'' ((\ie  bijective).
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{definition}\isamarkupfalse%
+\ Item{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}Resource{\isacharunderscore}{\kern0pt}morphism\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}Item\ {\isasymRightarrow}\ Resource{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ \ {\isacharparenleft}{\kern0pt}{\isacartoucheopen}{\isacharunderscore}{\kern0pt}\ {\isasymlangle}Resource{\isasymrangle}\isactrlsub I\isactrlsub t\isactrlsub e\isactrlsub m{\isacartoucheclose}\ {\isacharbrackleft}{\kern0pt}{\isadigit{1}}{\isadigit{0}}{\isadigit{0}}{\isadigit{0}}{\isacharbrackright}{\kern0pt}{\isadigit{9}}{\isadigit{9}}{\isadigit{9}}{\isacharparenright}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}\ \ {\isasymsigma}\ {\isasymlangle}Resource{\isasymrangle}\isactrlsub I\isactrlsub t\isactrlsub e\isactrlsub m\ {\isacharequal}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isasymlparr}\ Resource{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isacharequal}{\kern0pt}\ {\isadigit{1}}{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}int\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Resource{\isachardot}{\kern0pt}name\ {\isacharequal}{\kern0pt}\ name\ {\isasymsigma}\ {\isasymrparr}{\isachardoublequoteclose}\ \isanewline
+\isanewline
+\isakeywordONE{definition}\isamarkupfalse%
+\ Product{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}Resource{\isacharunderscore}{\kern0pt}morphism\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}Product\ {\isasymRightarrow}\ Resource{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ {\isacharparenleft}{\kern0pt}{\isacartoucheopen}{\isacharunderscore}{\kern0pt}\ {\isasymlangle}Resource{\isasymrangle}\isactrlsub P\isactrlsub r\isactrlsub o\isactrlsub d\isactrlsub u\isactrlsub c\isactrlsub t{\isacartoucheclose}\ {\isacharbrackleft}{\kern0pt}{\isadigit{1}}{\isadigit{0}}{\isadigit{0}}{\isadigit{0}}{\isacharbrackright}{\kern0pt}{\isadigit{9}}{\isadigit{9}}{\isadigit{9}}{\isacharparenright}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}\ \ {\isasymsigma}\ {\isasymlangle}Resource{\isasymrangle}\isactrlsub P\isactrlsub r\isactrlsub o\isactrlsub d\isactrlsub u\isactrlsub c\isactrlsub t\ {\isacharequal}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isasymlparr}\ Resource{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isacharequal}{\kern0pt}\ {\isadigit{2}}{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}int\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Resource{\isachardot}{\kern0pt}name\ {\isacharequal}{\kern0pt}\ name\ {\isasymsigma}\ {\isasymrparr}{\isachardoublequoteclose}\ \isanewline
+\isanewline
+\isakeywordONE{definition}\isamarkupfalse%
+\ Computer{\isacharunderscore}{\kern0pt}Software{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}Software{\isacharunderscore}{\kern0pt}morphism\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}Computer{\isacharunderscore}{\kern0pt}Software\ {\isasymRightarrow}\ Software{\isachardoublequoteclose}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ {\isacharparenleft}{\kern0pt}{\isacartoucheopen}{\isacharunderscore}{\kern0pt}\ {\isasymlangle}Software{\isasymrangle}\isactrlsub S\isactrlsub o\isactrlsub f\isactrlsub t\isactrlsub C\isactrlsub m\isactrlsub p{\isacartoucheclose}\ {\isacharbrackleft}{\kern0pt}{\isadigit{1}}{\isadigit{0}}{\isadigit{0}}{\isadigit{0}}{\isacharbrackright}{\kern0pt}{\isadigit{9}}{\isadigit{9}}{\isadigit{9}}{\isacharparenright}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}{\isasymsigma}\ {\isasymlangle}Software{\isasymrangle}\isactrlsub S\isactrlsub o\isactrlsub f\isactrlsub t\isactrlsub C\isactrlsub m\isactrlsub p\ {\isacharequal}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isasymlparr}\ Resource{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isacharequal}{\kern0pt}\ {\isadigit{3}}{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}int\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Resource{\isachardot}{\kern0pt}name\ {\isacharequal}{\kern0pt}\ name\ {\isasymsigma}\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Informatic{\isachardot}{\kern0pt}description\ {\isacharequal}{\kern0pt}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}no\ description{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Software{\isachardot}{\kern0pt}type\ \ {\isacharequal}{\kern0pt}\ type\ \ {\isasymsigma}\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Software{\isachardot}{\kern0pt}version\ {\isacharequal}{\kern0pt}\ version\ {\isasymsigma}\ {\isasymrparr}{\isachardoublequoteclose}\isanewline
+\isanewline
+\isakeywordONE{definition}\isamarkupfalse%
+\ Electronic{\isacharunderscore}{\kern0pt}Component{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}Component{\isacharunderscore}{\kern0pt}morphism\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}Electronic{\isacharunderscore}{\kern0pt}Component\ {\isasymRightarrow}\ Component{\isachardoublequoteclose}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ {\isacharparenleft}{\kern0pt}{\isacartoucheopen}{\isacharunderscore}{\kern0pt}\ {\isasymlangle}Component{\isasymrangle}\isactrlsub E\isactrlsub l\isactrlsub e\isactrlsub c\isactrlsub C\isactrlsub m\isactrlsub p{\isacartoucheclose}\ {\isacharbrackleft}{\kern0pt}{\isadigit{1}}{\isadigit{0}}{\isadigit{0}}{\isadigit{0}}{\isacharbrackright}{\kern0pt}{\isadigit{9}}{\isadigit{9}}{\isadigit{9}}{\isacharparenright}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}{\isasymsigma}\ {\isasymlangle}Component{\isasymrangle}\isactrlsub E\isactrlsub l\isactrlsub e\isactrlsub c\isactrlsub C\isactrlsub m\isactrlsub p\ {\isacharequal}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isasymlparr}\ Resource{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isacharequal}{\kern0pt}\ {\isadigit{4}}{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}int\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Resource{\isachardot}{\kern0pt}name\ {\isacharequal}{\kern0pt}\ name\ {\isasymsigma}\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Electronic{\isachardot}{\kern0pt}provider\ {\isacharequal}{\kern0pt}\ provider\ \ {\isasymsigma}\ \ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Electronic{\isachardot}{\kern0pt}manufacturer\ {\isacharequal}{\kern0pt}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}no\ manufacturer{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Component{\isachardot}{\kern0pt}mass\ {\isacharequal}{\kern0pt}\ mass\ \ {\isasymsigma}\ {\isasymrparr}{\isachardoublequoteclose}\isanewline
+\isanewline
+\isakeywordONE{definition}\isamarkupfalse%
+\ Monitor{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}Hardware{\isacharunderscore}{\kern0pt}morphism\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}Monitor\ {\isasymRightarrow}\ Hardware{\isachardoublequoteclose}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ {\isacharparenleft}{\kern0pt}{\isacartoucheopen}{\isacharunderscore}{\kern0pt}\ {\isasymlangle}Hardware{\isasymrangle}\isactrlsub C\isactrlsub o\isactrlsub m\isactrlsub p\isactrlsub u\isactrlsub t\isactrlsub e\isactrlsub r\isactrlsub H\isactrlsub a\isactrlsub r\isactrlsub d\isactrlsub w\isactrlsub a\isactrlsub r\isactrlsub e{\isacartoucheclose}\ {\isacharbrackleft}{\kern0pt}{\isadigit{1}}{\isadigit{0}}{\isadigit{0}}{\isadigit{0}}{\isacharbrackright}{\kern0pt}{\isadigit{9}}{\isadigit{9}}{\isadigit{9}}{\isacharparenright}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}{\isasymsigma}\ {\isasymlangle}Hardware{\isasymrangle}\isactrlsub C\isactrlsub o\isactrlsub m\isactrlsub p\isactrlsub u\isactrlsub t\isactrlsub e\isactrlsub r\isactrlsub H\isactrlsub a\isactrlsub r\isactrlsub d\isactrlsub w\isactrlsub a\isactrlsub r\isactrlsub e\ {\isacharequal}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isasymlparr}\ \ Resource{\isachardot}{\kern0pt}tag{\isacharunderscore}{\kern0pt}attribute\ {\isacharequal}{\kern0pt}\ {\isadigit{5}}{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}int\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Resource{\isachardot}{\kern0pt}name\ {\isacharequal}{\kern0pt}\ name\ {\isasymsigma}\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Informatic{\isachardot}{\kern0pt}description\ {\isacharequal}{\kern0pt}\ {\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}no\ description{\isacharprime}{\kern0pt}{\isacharprime}{\kern0pt}{\isacharcomma}{\kern0pt}\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Hardware{\isachardot}{\kern0pt}type\ {\isacharequal}{\kern0pt}\ Output{\isacharunderscore}{\kern0pt}Device{\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Hardware{\isachardot}{\kern0pt}mass\ {\isacharequal}{\kern0pt}\ mass\ {\isasymsigma}\ {\isacharcomma}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Hardware{\isachardot}{\kern0pt}composed{\isacharunderscore}{\kern0pt}of\ {\isacharequal}{\kern0pt}\ map\ \ Electronic{\isacharunderscore}{\kern0pt}Component{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}Component{\isacharunderscore}{\kern0pt}morphism\ {\isacharparenleft}{\kern0pt}composed{\isacharunderscore}{\kern0pt}of\ {\isasymsigma}{\isacharparenright}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ {\isasymrparr}{\isachardoublequoteclose}
+\begin{isamarkuptext}
+On this basis, we can state the following invariant preservation theorems:
+\end{isamarkuptext}\isamarkuptrue%
+\isakeywordONE{lemma}\isamarkupfalse%
+\ inv{\isacharunderscore}{\kern0pt}c{\isadigit{2}}{\isacharunderscore}{\kern0pt}preserved\ {\isacharcolon}{\kern0pt}\isanewline
+\ \ {\isachardoublequoteopen}c{\isadigit{2}}{\isacharunderscore}{\kern0pt}inv\ {\isasymsigma}\ {\isasymLongrightarrow}\ c{\isadigit{1}}{\isacharunderscore}{\kern0pt}inv\ {\isacharparenleft}{\kern0pt}{\isasymsigma}\ {\isasymlangle}Hardware{\isasymrangle}\isactrlsub C\isactrlsub o\isactrlsub m\isactrlsub p\isactrlsub u\isactrlsub t\isactrlsub e\isactrlsub r\isactrlsub H\isactrlsub a\isactrlsub r\isactrlsub d\isactrlsub w\isactrlsub a\isactrlsub r\isactrlsub e{\isacharparenright}{\kern0pt}{\isachardoublequoteclose}\isanewline
+%
+\begin{isadelimproof}
+\ \ %
+\end{isadelimproof}
+%
+\begin{isatagproof}
+\isakeywordONE{unfolding}\isamarkupfalse%
+\ c{\isadigit{1}}{\isacharunderscore}{\kern0pt}inv{\isacharunderscore}{\kern0pt}def\ c{\isadigit{2}}{\isacharunderscore}{\kern0pt}inv{\isacharunderscore}{\kern0pt}def\ \isanewline
+\ \ \ \ \ \ \ \ \ \ \ \ Monitor{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}Hardware{\isacharunderscore}{\kern0pt}morphism{\isacharunderscore}{\kern0pt}def\ Electronic{\isacharunderscore}{\kern0pt}Component{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}Component{\isacharunderscore}{\kern0pt}morphism{\isacharunderscore}{\kern0pt}def\isanewline
+\ \ \isakeywordONE{by}\isamarkupfalse%
+\ {\isacharparenleft}{\kern0pt}auto\ simp{\isacharcolon}{\kern0pt}\ comp{\isacharunderscore}{\kern0pt}def{\isacharparenright}{\kern0pt}%
+\end{isatagproof}
+{\isafoldproof}%
+%
+\begin{isadelimproof}
+\isanewline
+%
+\end{isadelimproof}
+\isanewline
+\isakeywordONE{lemma}\isamarkupfalse%
+\ Monitor{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}Hardware{\isacharunderscore}{\kern0pt}morphism{\isacharunderscore}{\kern0pt}total\ {\isacharcolon}{\kern0pt}\isanewline
+\ \ {\isachardoublequoteopen}Monitor{\isacharunderscore}{\kern0pt}to{\isacharunderscore}{\kern0pt}Hardware{\isacharunderscore}{\kern0pt}morphism\ {\isacharbackquote}{\kern0pt}\ {\isacharparenleft}{\kern0pt}{\isacharbraceleft}{\kern0pt}X{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}Monitor{\isachardot}{\kern0pt}\ c{\isadigit{2}}{\isacharunderscore}{\kern0pt}inv\ X{\isacharbraceright}{\kern0pt}{\isacharparenright}{\kern0pt}\ {\isasymsubseteq}\ {\isacharparenleft}{\kern0pt}{\isacharbraceleft}{\kern0pt}X{\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}Hardware{\isachardot}{\kern0pt}\ c{\isadigit{1}}{\isacharunderscore}{\kern0pt}inv\ X{\isacharbraceright}{\kern0pt}{\isacharparenright}{\kern0pt}{\isachardoublequoteclose}\isanewline
+%
+\begin{isadelimproof}
+\ \ %
+\end{isadelimproof}
+%
+\begin{isatagproof}
+\isakeywordONE{using}\isamarkupfalse%
+\ inv{\isacharunderscore}{\kern0pt}c{\isadigit{2}}{\isacharunderscore}{\kern0pt}preserved\ \isanewline
+\ \ \isakeywordONE{by}\isamarkupfalse%
+\ auto%
+\end{isatagproof}
+{\isafoldproof}%
+%
+\begin{isadelimproof}
+\isanewline
+%
+\end{isadelimproof}
+\isanewline
+\isakeywordONE{type{\isacharunderscore}{\kern0pt}synonym}\isamarkupfalse%
+\ local{\isacharunderscore}{\kern0pt}ontology\ {\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}Item\ {\isacharasterisk}{\kern0pt}\ Electronic{\isacharunderscore}{\kern0pt}Component\ {\isacharasterisk}{\kern0pt}\ Monitor{\isachardoublequoteclose}\isanewline
+\isakeywordONE{type{\isacharunderscore}{\kern0pt}synonym}\isamarkupfalse%
+\ reference{\isacharunderscore}{\kern0pt}ontology\ {\isacharequal}{\kern0pt}\ {\isachardoublequoteopen}Resource\ {\isacharasterisk}{\kern0pt}\ Component\ {\isacharasterisk}{\kern0pt}\ Hardware{\isachardoublequoteclose}\isanewline
+\isanewline
+\isakeywordONE{fun}\isamarkupfalse%
+\ ontology{\isacharunderscore}{\kern0pt}mapping\ {\isacharcolon}{\kern0pt}{\isacharcolon}{\kern0pt}\ {\isachardoublequoteopen}local{\isacharunderscore}{\kern0pt}ontology\ {\isasymRightarrow}\ reference{\isacharunderscore}{\kern0pt}ontology{\isachardoublequoteclose}\ \isanewline
+\ \ \isakeywordTWO{where}\ {\isachardoublequoteopen}ontology{\isacharunderscore}{\kern0pt}mapping\ {\isacharparenleft}{\kern0pt}x{\isacharcomma}{\kern0pt}\ y{\isacharcomma}{\kern0pt}\ z{\isacharparenright}{\kern0pt}\ {\isacharequal}{\kern0pt}\ {\isacharparenleft}{\kern0pt}x{\isasymlangle}Resource{\isasymrangle}\isactrlsub I\isactrlsub t\isactrlsub e\isactrlsub m{\isacharcomma}{\kern0pt}\ y{\isasymlangle}Component{\isasymrangle}\isactrlsub E\isactrlsub l\isactrlsub e\isactrlsub c\isactrlsub C\isactrlsub m\isactrlsub p{\isacharcomma}{\kern0pt}\ z{\isasymlangle}Hardware{\isasymrangle}\isactrlsub C\isactrlsub o\isactrlsub m\isactrlsub p\isactrlsub u\isactrlsub t\isactrlsub e\isactrlsub r\isactrlsub H\isactrlsub a\isactrlsub r\isactrlsub d\isactrlsub w\isactrlsub a\isactrlsub r\isactrlsub e{\isacharparenright}{\kern0pt}{\isachardoublequoteclose}\ \isanewline
+\isanewline
+\isakeywordONE{lemma}\isamarkupfalse%
+\ ontology{\isacharunderscore}{\kern0pt}mapping{\isacharunderscore}{\kern0pt}total\ {\isacharcolon}{\kern0pt}\isanewline
+\ \ \ \ \ \ \ \ {\isachardoublequoteopen}ontology{\isacharunderscore}{\kern0pt}mapping\ {\isacharbackquote}{\kern0pt}\ {\isacharbraceleft}{\kern0pt}X{\isachardot}{\kern0pt}\ \ c{\isadigit{2}}{\isacharunderscore}{\kern0pt}inv\ {\isacharparenleft}{\kern0pt}snd\ {\isacharparenleft}{\kern0pt}snd\ X{\isacharparenright}{\kern0pt}{\isacharparenright}{\kern0pt}{\isacharbraceright}{\kern0pt}\ {\isasymsubseteq}\ {\isacharbraceleft}{\kern0pt}X{\isachardot}{\kern0pt}\ \ c{\isadigit{1}}{\isacharunderscore}{\kern0pt}inv\ {\isacharparenleft}{\kern0pt}snd\ {\isacharparenleft}{\kern0pt}snd\ X{\isacharparenright}{\kern0pt}{\isacharparenright}{\kern0pt}{\isacharbraceright}{\kern0pt}{\isachardoublequoteclose}\isanewline
+%
+\begin{isadelimproof}
+\ \ %
+\end{isadelimproof}
+%
+\begin{isatagproof}
+\isakeywordONE{using}\isamarkupfalse%
+\ \ inv{\isacharunderscore}{\kern0pt}c{\isadigit{2}}{\isacharunderscore}{\kern0pt}preserved\ \isanewline
+\ \ \isakeywordONE{by}\isamarkupfalse%
+\ auto%
+\end{isatagproof}
+{\isafoldproof}%
+%
+\begin{isadelimproof}
+%
+\end{isadelimproof}
+
+\begin{isamarkuptext}
+Note that in contrast to conventional data-translations, the preservation of a class-invariant
+is not just established by a validation of the result, it is proven once and for all for all instances
+of the classes.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+%
+\begin{isatagdocument}
+%
+\isamarkupsubsection{Proving Monitor-Refinements%
+}
+\isamarkuptrue%
+%
+\end{isatagdocument}
+{\isafolddocument}%
+%
+\begin{isadelimdocument}
+%
+\end{isadelimdocument}
+
+\begin{isamarkuptext}
+Monitors are regular-expressions that allow for specifying instances of classes to appear in 
+a particular order in a document. They are used to specify some structural aspects of a document.
+Based on an AFP theory by Tobias Nipkow on Functional Automata
+(\ie  a characterization of regular automata using functional polymorphic descriptions of transition
+functions avoiding any of the ad-hoc finitizations commonly used in automata theory), which 
+comprises also functions to generate executable deterministic and non-deterministic automata,
+this theory is compiled to SML-code that was integrated in the \dof system. The necessary
+adaptions of this integration can be found in the theory \isa{Isabelle{\isacharunderscore}{\kern0pt}DOF{\isachardot}{\kern0pt}RegExpInterface},
+which also contains the basic definitions and theorems for the concepts used here.
+
+Recall that the monitor of \isa{\isaconst{scholarly{\isacharunderscore}{\kern0pt}paper{\isachardot}{\kern0pt}article}} is defined by:  \vspace{0.5cm}
+
+\isa{\isaconst{article{\isacharunderscore}{\kern0pt}monitor}\ {\isasymequiv}\ \isaconst{title}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ \isaconst{opt}\ \isaconst{subtitle}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ \isaconst{rep{\isadigit{1}}}\ \isaconst{author}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ \isaconst{abstract}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ \isaconst{rep{\isadigit{1}}}\ \isaconst{introduction}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ {\isasymlbrace}\isaconst{background}{\isasymrbrace}\isactrlsup {\isacharasterisk}{\kern0pt}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ \isaconst{rep{\isadigit{1}}}\ {\isacharparenleft}{\kern0pt}\isaconst{technical}\ {\isacharbar}{\kern0pt}{\isacharbar}{\kern0pt}\ \isaconst{example}\ {\isacharbar}{\kern0pt}{\isacharbar}{\kern0pt}\ \isaconst{float}{\isacharparenright}{\kern0pt}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ \isaconst{rep{\isadigit{1}}}\ \isaconst{conclusion}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ \isaconst{bibliography}\ {\isachartilde}{\kern0pt}{\isachartilde}{\kern0pt}\ {\isasymlbrace}\isaconst{annex}{\isasymrbrace}\isactrlsup {\isacharasterisk}{\kern0pt}}
+
+ \vspace{0.5cm} However, it is possible to reason over the language of monitors and prove classical 
+refinement notions such as trace-refinement on the monitor-level, so once-and-for-all for all 
+instances of validated documents conforming to a particular ontology. The primitive recursive 
+operators \isa{\isaconst{Lang}} and \isa{\isaconst{L\isactrlsub s\isactrlsub u\isactrlsub b}} generate the languages of the
+regular expression language, where \isa{\isaconst{L\isactrlsub s\isactrlsub u\isactrlsub b}} takes the sub-ordering relation of classes into 
+account. 
+
+The proof of : \vspace{0.5cm}
+
+  \isa{\isaconst{Lang}\ \isaconst{article{\isacharunderscore}{\kern0pt}monitor}\ {\isasymsubseteq}\ \isaconst{Lang}\ \isaconst{report{\isacharunderscore}{\kern0pt}monitor}}
+
+ \vspace{0.5cm} can be found in theory  \isa{Isabelle{\isacharunderscore}{\kern0pt}DOF{\isachardot}{\kern0pt}technical{\isacharunderscore}{\kern0pt}report}; 
+it is, again, "as simple as it should be" (to cite Tony Hoare). 
+
+The proof of: \vspace{0.5cm}
+
+  \isa{\isaconst{L\isactrlsub s\isactrlsub u\isactrlsub b}\ \isaconst{article{\isacharunderscore}{\kern0pt}monitor}\ {\isasymsubseteq}\ \isaconst{L\isactrlsub s\isactrlsub u\isactrlsub b}\ \isaconst{report{\isacharunderscore}{\kern0pt}monitor}}
+
+ \vspace{0.5cm} is slightly more evolved; this is due to the fact that \dof does not generate a proof of 
+the acyclicity of the graph of the class-hierarchy \isa{\isaconst{doc{\isacharunderscore}{\kern0pt}class{\isacharunderscore}{\kern0pt}rel}} automatically. For a given 
+hierarchy, this proof will always succeed (since  \dof checks this on the meta-level, of course), 
+which permits to deduce the anti-symmetry of the transitive closure of \isa{\isaconst{doc{\isacharunderscore}{\kern0pt}class{\isacharunderscore}{\kern0pt}rel}} 
+and therefore to establish that the doc-classes can be organized in an order (\ie  the
+type \isa{\isatconst{doc{\isacharunderscore}{\kern0pt}class}} is an instance of the type-class \isa{order}). On this basis, the proof
+of the above language refinement is quasi automatic. This proof is also part of 
+ \isa{Isabelle{\isacharunderscore}{\kern0pt}DOF{\isachardot}{\kern0pt}technical{\isacharunderscore}{\kern0pt}report}.
+\end{isamarkuptext}\isamarkuptrue%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\begin{isatagtheory}
+%
+\end{isatagtheory}
+{\isafoldtheory}%
+%
+\begin{isadelimtheory}
+%
+\end{isadelimtheory}
+%
+\end{isabellebody}%
+\endinput
+%:%file=~/codebox/Isabelle_DOF/upstream_afp/Isabelle_DOF/thys/refman/M_05_Proofs_Ontologies.thy%:%
+%:%6=12%:%
+%:%20=23%:%
+%:%24=25%:%
+%:%25=26%:%
+%:%26=27%:%
+%:%27=28%:%
+%:%28=29%:%
+%:%29=30%:%
+%:%33=32%:%
+%:%34=33%:%
+%:%35=34%:%
+%:%37=35%:%
+%:%38=36%:%
+%:%43=39%:%
+%:%52=41%:%
+%:%64=43%:%
+%:%66=45%:%
+%:%67=45%:%
+%:%68=46%:%
+%:%69=46%:%
+%:%70=47%:%
+%:%71=47%:%
+%:%72=48%:%
+%:%73=49%:%
+%:%74=49%:%
+%:%75=50%:%
+%:%76=50%:%
+%:%77=51%:%
+%:%78=51%:%
+%:%79=52%:%
+%:%80=53%:%
+%:%81=53%:%
+%:%82=54%:%
+%:%83=55%:%
+%:%84=56%:%
+%:%87=59%:%
+%:%88=60%:%
+%:%89=61%:%
+%:%90=62%:%
+%:%94=74%:%
+%:%101=77%:%
+%:%104=79%:%
+%:%113=81%:%
+%:%125=83%:%
+%:%126=84%:%
+%:%127=85%:%
+%:%128=86%:%
+%:%129=87%:%
+%:%130=88%:%
+%:%131=89%:%
+%:%132=90%:%
+%:%133=91%:%
+%:%134=92%:%
+%:%135=93%:%
+%:%136=94%:%
+%:%137=95%:%
+%:%138=96%:%
+%:%140=100%:%
+%:%141=100%:%
+%:%142=101%:%
+%:%143=102%:%
+%:%144=103%:%
+%:%145=104%:%
+%:%146=105%:%
+%:%147=106%:%
+%:%148=106%:%
+%:%149=107%:%
+%:%150=108%:%
+%:%151=109%:%
+%:%152=110%:%
+%:%153=111%:%
+%:%154=112%:%
+%:%155=113%:%
+%:%156=114%:%
+%:%157=115%:%
+%:%158=116%:%
+%:%159=116%:%
+%:%160=117%:%
+%:%161=118%:%
+%:%162=119%:%
+%:%163=119%:%
+%:%164=120%:%
+%:%165=121%:%
+%:%166=122%:%
+%:%167=123%:%
+%:%168=124%:%
+%:%169=124%:%
+%:%170=125%:%
+%:%171=126%:%
+%:%172=127%:%
+%:%173=128%:%
+%:%174=129%:%
+%:%175=130%:%
+%:%176=131%:%
+%:%181=140%:%
+%:%182=140%:%
+%:%183=141%:%
+%:%184=142%:%
+%:%185=143%:%
+%:%186=144%:%
+%:%187=145%:%
+%:%188=146%:%
+%:%193=153%:%
+%:%194=153%:%
+%:%195=154%:%
+%:%196=155%:%
+%:%197=156%:%
+%:%198=157%:%
+%:%203=166%:%
+%:%204=166%:%
+%:%205=167%:%
+%:%206=168%:%
+%:%207=168%:%
+%:%208=169%:%
+%:%209=170%:%
+%:%210=171%:%
+%:%211=172%:%
+%:%212=173%:%
+%:%213=173%:%
+%:%220=174%:%
+%:%221=174%:%
+%:%222=175%:%
+%:%223=175%:%
+%:%224=176%:%
+%:%225=176%:%
+%:%226=176%:%
+%:%227=176%:%
+%:%228=177%:%
+%:%229=177%:%
+%:%230=178%:%
+%:%231=178%:%
+%:%232=179%:%
+%:%233=179%:%
+%:%234=179%:%
+%:%235=179%:%
+%:%236=180%:%
+%:%242=180%:%
+%:%245=181%:%
+%:%246=182%:%
+%:%247=182%:%
+%:%248=183%:%
+%:%255=190%:%
+%:%257=192%:%
+%:%258=192%:%
+%:%259=193%:%
+%:%260=194%:%
+%:%270=204%:%
+%:%271=205%:%
+%:%272=206%:%
+%:%274=208%:%
+%:%275=208%:%
+%:%276=209%:%
+%:%285=217%:%
+%:%286=217%:%
+%:%287=218%:%
+%:%288=219%:%
+%:%289=220%:%
+%:%290=221%:%
+%:%291=221%:%
+%:%292=222%:%
+%:%294=224%:%
+%:%297=225%:%
+%:%301=225%:%
+%:%302=225%:%
+%:%303=226%:%
+%:%304=227%:%
+%:%305=227%:%
+%:%314=229%:%
+%:%315=230%:%
+%:%316=231%:%
+%:%325=233%:%
+%:%337=234%:%
+%:%338=235%:%
+%:%339=236%:%
+%:%340=237%:%
+%:%341=238%:%
+%:%345=250%:%
+%:%347=251%:%
+%:%348=251%:%
+%:%349=252%:%
+%:%350=253%:%
+%:%351=254%:%
+%:%352=255%:%
+%:%353=255%:%
+%:%354=256%:%
+%:%356=258%:%
+%:%357=259%:%
+%:%358=260%:%
+%:%360=262%:%
+%:%361=262%:%
+%:%362=263%:%
+%:%363=264%:%
+%:%364=265%:%
+%:%365=265%:%
+%:%366=266%:%
+%:%367=267%:%
+%:%368=268%:%
+%:%369=269%:%
+%:%370=269%:%
+%:%371=270%:%
+%:%372=271%:%
+%:%373=272%:%
+%:%374=272%:%
+%:%375=273%:%
+%:%376=274%:%
+%:%377=275%:%
+%:%378=276%:%
+%:%379=277%:%
+%:%380=277%:%
+%:%381=278%:%
+%:%382=279%:%
+%:%383=280%:%
+%:%384=280%:%
+%:%385=281%:%
+%:%386=282%:%
+%:%387=283%:%
+%:%388=284%:%
+%:%389=285%:%
+%:%390=286%:%
+%:%391=286%:%
+%:%392=287%:%
+%:%393=288%:%
+%:%395=290%:%
+%:%396=291%:%
+%:%398=293%:%
+%:%399=293%:%
+%:%400=294%:%
+%:%401=295%:%
+%:%402=296%:%
+%:%403=296%:%
+%:%404=297%:%
+%:%405=298%:%
+%:%406=299%:%
+%:%407=300%:%
+%:%408=301%:%
+%:%409=301%:%
+%:%410=302%:%
+%:%411=303%:%
+%:%412=304%:%
+%:%413=304%:%
+%:%414=305%:%
+%:%415=306%:%
+%:%416=307%:%
+%:%417=308%:%
+%:%418=308%:%
+%:%419=309%:%
+%:%420=310%:%
+%:%421=310%:%
+%:%422=311%:%
+%:%423=312%:%
+%:%425=314%:%
+%:%426=315%:%
+%:%427=316%:%
+%:%428=317%:%
+%:%429=318%:%
+%:%431=320%:%
+%:%432=320%:%
+%:%433=321%:%
+%:%434=322%:%
+%:%436=324%:%
+%:%437=325%:%
+%:%438=326%:%
+%:%439=326%:%
+%:%440=327%:%
+%:%441=328%:%
+%:%443=330%:%
+%:%444=331%:%
+%:%445=332%:%
+%:%446=332%:%
+%:%447=333%:%
+%:%448=334%:%
+%:%453=339%:%
+%:%454=340%:%
+%:%455=341%:%
+%:%456=341%:%
+%:%457=342%:%
+%:%458=343%:%
+%:%463=348%:%
+%:%464=349%:%
+%:%465=350%:%
+%:%466=350%:%
+%:%467=351%:%
+%:%468=352%:%
+%:%477=361%:%
+%:%479=363%:%
+%:%480=363%:%
+%:%481=364%:%
+%:%484=365%:%
+%:%488=365%:%
+%:%489=365%:%
+%:%490=366%:%
+%:%491=367%:%
+%:%492=367%:%
+%:%497=367%:%
+%:%500=368%:%
+%:%501=369%:%
+%:%502=369%:%
+%:%503=370%:%
+%:%506=371%:%
+%:%510=371%:%
+%:%511=371%:%
+%:%512=372%:%
+%:%513=372%:%
+%:%518=372%:%
+%:%521=373%:%
+%:%522=374%:%
+%:%523=374%:%
+%:%524=375%:%
+%:%525=375%:%
+%:%526=376%:%
+%:%527=377%:%
+%:%528=377%:%
+%:%529=378%:%
+%:%530=379%:%
+%:%531=380%:%
+%:%532=380%:%
+%:%533=381%:%
+%:%536=382%:%
+%:%540=382%:%
+%:%541=382%:%
+%:%542=383%:%
+%:%543=383%:%
+%:%552=385%:%
+%:%553=386%:%
+%:%554=387%:%
+%:%563=389%:%
+%:%575=400%:%
+%:%576=401%:%
+%:%577=402%:%
+%:%578=403%:%
+%:%579=404%:%
+%:%580=405%:%
+%:%581=406%:%
+%:%582=407%:%
+%:%583=408%:%
+%:%584=409%:%
+%:%585=410%:%
+%:%586=411%:%
+%:%587=412%:%
+%:%588=413%:%
+%:%589=414%:%
+%:%590=415%:%
+%:%591=416%:%
+%:%592=417%:%
+%:%593=418%:%
+%:%594=419%:%
+%:%595=420%:%
+%:%596=421%:%
+%:%597=422%:%
+%:%598=423%:%
+%:%599=424%:%
+%:%600=425%:%
+%:%601=426%:%
+%:%602=427%:%
+%:%603=428%:%
+%:%604=429%:%
+%:%605=430%:%
+%:%606=431%:%
+%:%607=432%:%
+%:%608=433%:%
+%:%609=434%:%
+%:%610=435%:%
+%:%611=436%:%
+%:%612=437%:%
+%:%613=438%:%
+%:%614=439%:%
