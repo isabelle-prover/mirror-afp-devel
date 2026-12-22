@@ -1,0 +1,50 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{isabelle,isabellesym}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta}
+\usepackage{float}
+\usepackage{pdfsetup}
+
+\urlstyle{rm}
+\isabellestyle{it}
+
+\begin{document}
+
+\title{Integer Frieze Patterns and Sign Changes}
+\author{Carles Mar\'in}
+\maketitle
+
+\begin{abstract}
+Tabachnikov asked whether, for two frieze patterns of positive numbers of the same width, the differences
+of the entries of a fixed row must change sign at least four times along the period. Cuntz found a
+counterexample with rational entries, and the case of frieze patterns of positive integers
+(Conway--Coxeter friezes) was left open. We formalize three infinite families of integer counterexamples, for
+frieze patterns of width $w = n - 3$. For every even $n \geq 14$, two friezes have middle rows that are strictly
+ordered at every position, so that their difference has no sign change at all. For every odd $n \geq 15$ and for
+every even $n \geq 16$, two friezes have rows $\lfloor w/2 \rfloor$ whose difference has no zero and exactly two
+sign changes. Hence four sign changes fail in the middle row for every $n \geq 14$, and in row
+$\lfloor w/2 \rfloor$, the last one of the range in which the question is stated, for every $n \geq 15$. Frieze
+patterns are represented by unimodular lattice polygons. We prove that inserting an ear preserves them and that
+their entries are continuants of the quiddity; each family is obtained by inserting two ears at every step.
+\end{abstract}
+
+\paragraph{Acknowledgement.} The formalization and the text of this document were prepared with the
+assistance of an AI system, and checked by the author. The computer searches
+that found the initial pairs, and the exhaustive check that no smaller width has two integer frieze
+patterns with strictly ordered rows, were done outside Isabelle and are not part of this entry.
+
+\tableofcontents
+
+\input{triangulations}
+
+\parindent 0pt\parskip 0.5ex
+
+\input{session}
+
+\bibliographystyle{abbrv}
+\bibliography{root}
+
+\end{document}
