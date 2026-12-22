@@ -11,6 +11,15 @@
     <loc>https://isa-afp.org/entries/Unsolvable_Prime_Degree.html</loc>
     <lastmod>2026-12-22T00:00:00+00:00</lastmod>
   </url><url>
+    <loc>https://isa-afp.org/entries/Bounded_Integer_Kernels.html</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://isa-afp.org/entries/Finite_Embedding_Bounds.html</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://isa-afp.org/entries/Gelfond_Schneider.html</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://isa-afp.org/entries/Integer_Frieze_Rows.html</loc>
     <lastmod>2026-12-15T00:00:00+00:00</lastmod>
   </url><url>
@@ -5669,6 +5678,8 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Bounded_Deducibility_Security/Trivia.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Bounded_Integer_Kernels/Integer_Kernel_Bounds.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Boustrophedon_Transform/Alternating_Permutations.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Boustrophedon_Transform/Boustrophedon_Transform.html</loc>
@@ -10421,6 +10432,14 @@
   </url><url>
     <loc>https://isa-afp.org/thys/Finite_Automata_HF/Finite_Automata_HF.html</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Finite_Embedding_Bounds/Embedding_Kernel_Bounds.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Finite_Embedding_Bounds/Finite_Embedding_House.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Finite_Embedding_Bounds/Gaussian_Integer_Example.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Finite_Embedding_Bounds/Structure_Constant_Kernels.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/thys/Finite_Fields/Card_Irreducible_Polynomials.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Finite_Fields/Card_Irreducible_Polynomials_Aux.html</loc>
@@ -11626,6 +11645,54 @@
     <loc>https://isa-afp.org/thys/Gelfand_Naimark_Segal/Gelfand_Naimark_Segal.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Gelfand_Naimark_Segal/Inner_Completion.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Common_Field.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Galois_Root_Bounds.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Gelfond_Schneider.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_Algebraic.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_Arithmetic.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_Auxiliary.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_Direct.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_House.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_Matrix.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_Order.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_Preliminaries.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_Setup.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_System.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/GS_Vanishing.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Power_Basis.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Power_Basis_Field_Norm.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Power_Basis_Inverse_Bounds.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Power_Basis_Norm_Direct.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Power_Basis_Norm_Target.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Power_Basis_Recovery.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Rho_Bounds.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Scaled_Bounded.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Scaled_Matrix.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Gelfond_Schneider/Statement_Shell.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/GenClock/GenClock.html</loc>
   </url><url>

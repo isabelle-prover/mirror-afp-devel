@@ -1,0 +1,38 @@
+title = "The Gelfond–Schneider Theorem"
+date = 2026-12-18
+topics = [
+  "Mathematics/Number theory",
+]
+abstract = """
+We formalise the Gelfond–Schneider theorem in Isabelle/HOL for every
+branch of the complex power. If \\(a\\) and \\(b\\) are algebraic,
+\\(a\\ne 0,1\\), and \\(b\\) is irrational, then every value of \\(a^b\\)
+is transcendental. The proof constructs an auxiliary exponential
+function and a bounded nonzero integer-matrix kernel, then derives a
+contradiction using estimates on a finite normal field and its
+algebraic norm. Supporting sessions develop bounded integer kernels
+and bounds for finite families of complex embeddings."""
+license = "bsd"
+note = ""
+creation_note = """
+Generated using clod or codex, heavily refactored manually. 
+
+"""
+
+[authors]
+
+[authors.paulson]
+email = "paulson_email"
+
+[contributors]
+
+[notify]
+paulson = "paulson_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = []
+pubs = []
