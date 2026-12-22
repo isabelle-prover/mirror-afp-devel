@@ -1,0 +1,13 @@
+chapter AFP
+
+session Finite_Embedding_Bounds = Bounded_Integer_Kernels +
+  options [timeout = 1800]
+  sessions
+    "Jordan_Normal_Form"
+  theories
+    Structure_Constant_Kernels
+    Finite_Embedding_House
+    Embedding_Kernel_Bounds
+    Gaussian_Integer_Example
+  document_files
+    "root.tex"
