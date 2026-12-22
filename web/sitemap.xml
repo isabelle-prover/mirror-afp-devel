@@ -3,10 +3,13 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://isa-afp.org/entries/index.json</loc>
-    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/</loc>
-    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://isa-afp.org/entries/Integer_Frieze_Rows.html</loc>
+    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/entries/RG_CLH_MCS_Locks.html</loc>
     <lastmod>2026-12-11T00:00:00+00:00</lastmod>
@@ -15617,6 +15620,16 @@
     <loc>https://isa-afp.org/thys/Inherent_Ambiguity_Ogden/Inherent_Ambiguity_Ogden.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Inherent_Ambiguity_Ogden/Ogden_Tree.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Integer_Frieze_Rows/Even_Frieze_Rows.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Integer_Frieze_Rows/Frieze_Rows.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Integer_Frieze_Rows/Frieze_Sign_Changes.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Integer_Frieze_Rows/Integer_Frieze_Rows.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Integer_Frieze_Rows/Odd_Frieze_Rows.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Integration/Failure.html</loc>
   </url><url>
