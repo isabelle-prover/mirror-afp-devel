@@ -1,5 +1,24 @@
 [
  {
+  "abstract": "We formalise the classical criterion that an irreducible polynomial over \\(\\mathbb{Q}\\) of prime degree \\(p\\ge 5\\) with exactly two non-real roots has a non-solvable Galois group and is therefore not solvable by radicals. Complex conjugation transposes the two non-real roots and irreducibility makes the action on the roots transitive. The proof builds on the entry on the Abel–Ruffini theorem, whose example quintic is an instance of the criterion with \\(p=5\\). As an application, for every prime \\(p\\ge 5\\), with \\(k=(p-3)/2\\), the polynomial \\(x\\,(x^2+2(k+1)^3)\\prod_{i=1}^{k}(x^2-4i^2)-2\\) of degree \\(p\\) is irreducible by Eisenstein's criterion at \\(2\\), has exactly two non-real roots, and is not solvable by radicals. This family is an explicit instance of a classical construction credited to Brauer.",
+  "authors": [
+   "Carles Marín"
+  ],
+  "date": "2026-12-22",
+  "link": "../entries/Unsolvable_Prime_Degree.html",
+  "permalink": "https://isa-afp.org/entries/Unsolvable_Prime_Degree.html",
+  "related": [],
+  "shortname": "Unsolvable_Prime_Degree",
+  "title": "Unsolvable Polynomials of Every Prime Degree",
+  "topic_links": [
+   "../topics/mathematics/algebra/"
+  ],
+  "topics": [
+   "Mathematics/Algebra"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "Tabachnikov asked whether, for two frieze patterns of positive numbers of the same width, the differences of the entries of a fixed row must change sign at least four times along the period. Cuntz found a counterexample with rational entries, and the case of frieze patterns of positive integers (Conway–Coxeter friezes) was left open. We formalize three infinite families of integer counterexamples, for frieze patterns of width \\(w = n - 3\\). For every even \\(n \\geq 14\\), two friezes have middle rows that are strictly ordered at every position, so that their difference has no sign change at all. For every odd \\(n \\geq 15\\) and for every even \\(n \\geq 16\\), two friezes have rows \\(\\lfloor w/2 \\rfloor\\) whose difference has no zero and exactly two sign changes. Hence four sign changes fail in the middle row for every \\(n \\geq 14\\), and in row \\(\\lfloor w/2 \\rfloor\\), the last one of the range in which the question is stated, for every \\(n \\geq 15\\). Frieze patterns are represented by unimodular lattice polygons. We prove that inserting an ear preserves them and that their entries are continuants of the quiddity; each family is obtained by inserting two ears at every step.",
   "authors": [
    "Carles Marín"

@@ -3,10 +3,13 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://isa-afp.org/entries/index.json</loc>
-    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-22T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/</loc>
-    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-22T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://isa-afp.org/entries/Unsolvable_Prime_Degree.html</loc>
+    <lastmod>2026-12-22T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/entries/Integer_Frieze_Rows.html</loc>
     <lastmod>2026-12-15T00:00:00+00:00</lastmod>
@@ -26846,6 +26849,10 @@
     <loc>https://isa-afp.org/thys/Universal_Turing_Machine/UTM.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Universal_Turing_Machine/WeakCopyTM.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Unsolvable_Prime_Degree/Prime_Degree_Criterion.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Unsolvable_Prime_Degree/Prime_Degree_Family.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Unsolvable_Quintic/Abel_Ruffini_Quintic.html</loc>
   </url><url>
