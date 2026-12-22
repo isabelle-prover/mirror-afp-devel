@@ -29,6 +29,9 @@
     <loc>https://isa-afp.org/entries/Ehrenfeucht_Fraisse_Games.html</loc>
     <lastmod>2026-11-26T00:00:00+00:00</lastmod>
   </url><url>
+    <loc>https://isa-afp.org/entries/Koenig_Edge_Colouring.html</loc>
+    <lastmod>2026-11-22T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://isa-afp.org/entries/Lexicographic_BFS.html</loc>
     <lastmod>2026-11-18T00:00:00+00:00</lastmod>
   </url><url>
@@ -4052,6 +4055,8 @@
     <loc>https://isa-afp.org/thys/Architectural_Design_Patterns/RF_LTL.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Architectural_Design_Patterns/Singleton.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/authors/gilchrist/</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Aristotles_Assertoric_Syllogistic/AristotlesAssertoric.html</loc>
   </url><url>
@@ -17518,6 +17523,8 @@
     <loc>https://isa-afp.org/thys/Knuth_Morris_Pratt/KMP.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/KnuthMorrisPratt/KnuthMorrisPratt.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Koenig_Edge_Colouring/Koenig_Edge_Colouring.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Koenigsberg_Friendship/FriendshipTheory.html</loc>
   </url><url>

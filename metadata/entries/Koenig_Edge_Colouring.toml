@@ -1,0 +1,30 @@
+title = "König's Edge Colouring Theorem"
+date = 2026-11-22
+topics = [
+  "Mathematics/Graph theory",
+]
+abstract = "We formalise Kőnig's edge colouring theorem (1916): for any finite bipartite graph, the chromatic index is the maximum degree. The proof follows the classical Kempe chain argument, with the chain defined in terms of alternating walks rather than maximal simple paths. As a corollary, we show that the edge set of every finite $k$-regular bipartite graph is the disjoint union of $k$ perfect matchings. Our development builds on the <em>Undirected Graph Theory</em> library."
+license = "bsd"
+note = ""
+creation_note = "This formalisation was generated almost entirely by Anthropic's Claude Opus 5.5, which designed the proof strategy, wrote and debugged the Isabelle code, and drafted the accompanying document. The author only reviewed the development, revised the text, and verified that the definitions and theorem statements capture the intended mathematics."
+
+[authors]
+
+[authors.gilchrist]
+email = "gilchrist_email"
+
+[contributors]
+
+[notify]
+gilchrist = "gilchrist_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = [
+  "10.1007/BF01456961",
+  "10.1007/978-3-662-53622-3",
+]
+pubs = []

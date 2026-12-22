@@ -168,6 +168,32 @@
   "year": "2026"
  },
  {
+  "abstract": "We formalise Kőnig's edge colouring theorem (1916): for any finite bipartite graph, the chromatic index is the maximum degree. The proof follows the classical Kempe chain argument, with the chain defined in terms of alternating walks rather than maximal simple paths. As a corollary, we show that the edge set of every finite $k$-regular bipartite graph is the disjoint union of $k$ perfect matchings. Our development builds on the Undirected Graph Theory library.",
+  "authors": [
+   "Ari Gilchrist"
+  ],
+  "date": "2026-11-22",
+  "link": "../entries/Koenig_Edge_Colouring.html",
+  "permalink": "https://isa-afp.org/entries/Koenig_Edge_Colouring.html",
+  "related": [
+   {
+    "doi": "10.1007/BF01456961"
+   },
+   {
+    "doi": "10.1007/978-3-662-53622-3"
+   }
+  ],
+  "shortname": "Koenig_Edge_Colouring",
+  "title": "König's Edge Colouring Theorem",
+  "topic_links": [
+   "../topics/mathematics/graph-theory/"
+  ],
+  "topics": [
+   "Mathematics/Graph theory"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "Despite widespread use of the lexicographic breadth-first search graph ordering algorithm, the literature lacks a complete proof characterizing its output. We verify that the standard characterization provides a sound and complete specification. Our approach introduces a binary reformulation of the label function, exposing intermediate states and enabling proof through monadic refinement.",
   "authors": [
    "Thomas Holme Surlykke",

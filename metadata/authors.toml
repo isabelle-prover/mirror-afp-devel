@@ -2643,6 +2643,24 @@ host = [
 
 [ghourabi.homepages]
 
+[gilchrist]
+name = "Ari Gilchrist"
+
+[gilchrist.emails]
+
+[gilchrist.emails.gilchrist_email]
+user = [
+  "ari",
+  "gilchrist",
+  "work",
+]
+host = [
+  "gmail",
+  "com",
+]
+
+[gilchrist.homepages]
+
 [ginel]
 name = "Antonio Yuste-Ginel"
 orcid = "0000-0002-4380-3095"

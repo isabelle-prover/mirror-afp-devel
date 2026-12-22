@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ari Gilchrist</title>
+    <link>https://isa-afp.org/authors/gilchrist/</link>
+    <description>AFP entries of Ari Gilchrist</description><item>
+  <title>König&#39;s Edge Colouring Theorem</title>
+  <link>https://isa-afp.org/entries/Koenig_Edge_Colouring.html</link>
+  <pubDate>Sun, 22 Nov 2026 00:00:00 +0000</pubDate>
+  <description>König&#39;s Edge Colouring Theorem in the AFP</description>
+    <category>Mathematics/Graph theory</category>
+</item>
+
+  </channel>
+</rss>
