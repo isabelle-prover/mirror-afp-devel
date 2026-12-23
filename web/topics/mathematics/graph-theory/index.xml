@@ -11,6 +11,14 @@
     <category>Mathematics/Graph theory</category>
 </item>
 <item>
+  <title>Kirchhoff&#39;s Matrix-Tree Theorem</title>
+  <link>https://isa-afp.org/entries/Kirchhoff_Matrix_Tree.html</link>
+  <pubDate>Tue, 27 Oct 2026 00:00:00 +0000</pubDate>
+  <description>Kirchhoff&#39;s Matrix-Tree Theorem in the AFP</description>
+    <category>Mathematics/Graph theory</category>
+    <category>Mathematics/Combinatorics</category>
+</item>
+<item>
   <title>The Földes–Hammer Characterization of Split Graphs</title>
   <link>https://isa-afp.org/entries/Foldes_Hammer.html</link>
   <pubDate>Fri, 11 Sep 2026 00:00:00 +0000</pubDate>

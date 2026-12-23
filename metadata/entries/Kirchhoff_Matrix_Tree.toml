@@ -1,0 +1,30 @@
+title = "Kirchhoff's Matrix-Tree Theorem"
+date = 2026-10-27
+topics = [
+  "Mathematics/Graph theory",
+  "Mathematics/Combinatorics",
+]
+abstract = "For a finite simple graph and any vertex $r$, the determinant of the reduced Laplacian, the Laplacian with the row and the column of $r$ deleted, is the number of spanning trees of the graph. We formalize this theorem of Kirchhoff for the graphs of the entry <a href=\"https://www.isa-afp.org/entries/Tree_Enumeration.html\">Verified Enumeration of Trees</a>. The reduced Laplacian factors as $N N^T$ through the reduced oriented incidence matrix $N$; by the Cauchy&ndash;Binet formula of the entry <a href=\"https://www.isa-afp.org/entries/Smith_Normal_Form.html\">A verified algorithm for computing the Smith normal form of a matrix</a>, its determinant is the sum of the squares of the maximal minors of $N$. A minor vanishes when its edges do not connect the graph, and its square is $1$ when they form a spanning tree, by induction on the tree."
+license = "bsd"
+note = ""
+creation_note = "The Isabelle proofs and the text of the document were developed with the assistance of generative AI systems; the author checked them."
+
+[authors]
+
+[authors.marin]
+email = "marin_email"
+
+[contributors]
+
+[notify]
+marin = "marin_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = [
+  "10.1002/andp.18471481202",
+]
+pubs = []

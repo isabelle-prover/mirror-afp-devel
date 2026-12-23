@@ -33,6 +33,14 @@
     <category>Mathematics/Combinatorics</category>
 </item>
 <item>
+  <title>Kirchhoff&#39;s Matrix-Tree Theorem</title>
+  <link>https://isa-afp.org/entries/Kirchhoff_Matrix_Tree.html</link>
+  <pubDate>Tue, 27 Oct 2026 00:00:00 +0000</pubDate>
+  <description>Kirchhoff&#39;s Matrix-Tree Theorem in the AFP</description>
+    <category>Mathematics/Graph theory</category>
+    <category>Mathematics/Combinatorics</category>
+</item>
+<item>
   <title>A Formal Counterexample to the Cost-Preserving Single-Source Unsplittable Flow Conjecture</title>
   <link>https://isa-afp.org/entries/Dinitz_Garg_Goemans_Counterexample.html</link>
   <pubDate>Wed, 22 Jul 2026 00:00:00 +0000</pubDate>

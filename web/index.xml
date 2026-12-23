@@ -163,6 +163,14 @@
     <category>Mathematics/Algebra</category>
 </item>
 <item>
+  <title>Kirchhoff&#39;s Matrix-Tree Theorem</title>
+  <link>https://isa-afp.org/entries/Kirchhoff_Matrix_Tree.html</link>
+  <pubDate>Tue, 27 Oct 2026 00:00:00 +0000</pubDate>
+  <description>Kirchhoff&#39;s Matrix-Tree Theorem in the AFP</description>
+    <category>Mathematics/Graph theory</category>
+    <category>Mathematics/Combinatorics</category>
+</item>
+<item>
   <title>The Irrationality of ζ(5)</title>
   <link>https://isa-afp.org/entries/Zeta_5_Irrational.html</link>
   <pubDate>Mon, 26 Oct 2026 00:00:00 +0000</pubDate>
