@@ -4,6 +4,22 @@
     <title>Computer science/Programming languages</title>
     <link>https://isa-afp.org/topics/computer-science/programming-languages/</link>
     <description>AFP entries in Programming languages</description><item>
+  <title>Nano Refine: Lightweight Top-Down Refinement</title>
+  <link>https://isa-afp.org/entries/Nano_Refine.html</link>
+  <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Nano Refine: Lightweight Top-Down Refinement in the AFP</description>
+    <category>Computer science/Programming languages</category>
+    <category>Tools</category>
+</item>
+<item>
+  <title>Type safety for Isabelle/Solidity</title>
+  <link>https://isa-afp.org/entries/Solidity_Type_Safety.html</link>
+  <pubDate>Thu, 29 Oct 2026 00:00:00 +0000</pubDate>
+  <description>Type safety for Isabelle/Solidity in the AFP</description>
+    <category>Computer science/Programming languages</category>
+    <category>Computer science/Programming languages/Type systems</category>
+</item>
+<item>
   <title>IMP_concur - A Semantics for a Language with Concurrency based on HOL-CSP</title>
   <link>https://isa-afp.org/entries/IMP_concur.html</link>
   <pubDate>Mon, 31 Aug 2026 00:00:00 +0000</pubDate>

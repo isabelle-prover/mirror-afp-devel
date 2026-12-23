@@ -1,0 +1,53 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{isabelle,isabellesym}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% This must be the last package loaded.
+\usepackage{pdfsetup}
+
+\urlstyle{rm}
+\isabellestyle{it}
+
+\begin{document}
+
+\title{Brownian Motion}
+\author{Christian Pardillo-Laursen and Simon Foster}
+\maketitle
+
+\begin{abstract}
+Brownian motion is a mathematical model of continuous random movement. It
+starts at zero, has independent changes over disjoint time intervals, and
+the change over an interval of length $t$ has a centred normal distribution
+with variance $t$. It is a fundamental example of a continuous-time
+stochastic process; see, for example, Klenke~\cite{klenke2020}.
+
+In this work, we construct Brownian motion in Isabelle/HOL. We first build
+consistent Gaussian joint distributions for its values at any finite
+collection of times, and use them to obtain a Gaussian process. We then
+apply the AFP formalisation of the Kolmogorov--Chentsov theorem
+\cite{kolmogorov-chentsov-afp} to construct a continuous modification of this
+process and prove that it starts
+at zero and has the required independent normal increments. In fact, its
+paths satisfy a stronger local H\"older-continuity property. We then construct
+Brownian motion in arbitrary finite-dimensional Euclidean spaces from
+independent coordinate processes, proving path continuity and independent
+centred multivariate-normal increments with covariance proportional to the
+elapsed time. Finally, for the real-valued process, we show that rescaling
+time by $c>0$ and space by $1/\sqrt{c}$ leaves the distribution of the entire
+process unchanged.
+\end{abstract}
+
+\tableofcontents
+
+\parindent 0pt\parskip 0.5ex
+
+\input{session}
+
+\vspace{4ex}
+\bibliographystyle{abbrv}
+\bibliography{root}
+
+\end{document}

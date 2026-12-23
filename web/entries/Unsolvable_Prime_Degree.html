@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Unsolvable Polynomials of Every Prime Degree - Archive of Formal Proofs</title>
+    <meta name="description" content="Unsolvable Polynomials of Every Prime Degree in the Archive of Formal Proofs">
+    <meta property="og:description" content="Unsolvable Polynomials of Every Prime Degree in the Archive of Formal Proofs">
+    <meta property="og:title" content="Unsolvable Polynomials of Every Prime Degree">
+    <meta property="og:url" content="https://isa-afp.org/entries/Unsolvable_Prime_Degree.html">
+    <meta property="og:image" content="https://isa-afp.org/images/afp.png">
+    <meta property="og:type" content="article">
+  <link rel="stylesheet" type="text/css" href="../css/front.min.css">
+  <link rel="icon" href="../images/favicon.ico" type="image/icon">
+    
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [["$", "$"], ["\\(", "\\)"]]
+        },
+        processEscapes: true,
+        svg: {
+          fontCache: "global"
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="../js/mathjax/es5/tex-mml-chtml.js">
+    </script>
+
+  <script src="../js/library.js"></script>
+  <script src="../js/flexsearch.bundle.js"></script>
+  <script src="../js/search-autocomplete.js"></script>
+    <script src="../js/obfuscate.js"></script>
+    <script src="../js/entries.js"></script>
+</head>
+
+  <body class="mathjax_ignore">
+    <aside><div id="menu-toggle">
+  <input id="toggle" type="checkbox">
+  <label for="toggle">
+    <span>menu</span>
+    <img src="../images/menu.svg" alt="Menu">
+  </label>
+  <a href="../" class="logo-link">
+    <img src="../images/afp.png" alt="Logo of the Archive of Formal Proofs" class="logo">
+  </a>
+  <nav id="menu">
+    <div>
+      <a href="../" class="logo-link">
+        <img src="../images/afp.png" alt="Logo of the Archive of Formal Proofs" class="logo">
+      </a>
+      <ul>
+          <li >
+            <a href="../">Home</a>
+          </li>
+          <li >
+            <a href="../topics/">Topics</a>
+          </li>
+          <li >
+            <a href="../download/">Download</a>
+          </li>
+          <li >
+            <a href="../help/">Help</a>
+          </li>
+          <li >
+            <a href="../submission/">Submission</a>
+          </li>
+          <li >
+            <a href="../statistics/">Statistics</a>
+          </li>
+          <li >
+            <a href="../about/">About</a>
+          </li>
+      </ul>
+    </div>
+  </nav>
+</div>
+    </aside>
+
+    <div class="content entries"><header>
+    <form autocomplete="off" action="../search/">
+      <div class="form-container">
+        <input id="search-input" name="s" type="search" size="31" maxlength="255" value=""
+               aria-label="Search the AFP" list="autocomplete"><button id="search-button" type="submit">
+          <img src="../images/search.svg" alt="Search">
+        </button>
+        <datalist id="autocomplete"></datalist>
+      </div>
+    </form>
+  <h1>
+    <span class='first'>U</span>nsolvable <span class='first'>P</span>olynomials of <span class='first'>E</span>very <span class='first'>P</span>rime <span class='first'>D</span>egree
+  </h1>
+  <div>
+      <p><a href="../authors/marin/">Carles Marín</a> <a class="obfuscated" data="eyJ1c2VyIjpbImthcmxlc21hcmluIl0sImhvc3QiOlsiZ21haWwiLCJjb20iXX0=">📧</a>
+      </p>
+      <p class="date">December 22, 2026</p>
+  </div>
+</header>
+      <div>
+  <main>
+
+    <h3>Abstract</h3>
+    <div class="abstract mathjax_process">We formalise the classical criterion that an irreducible polynomial over \(\mathbb{Q}\) of prime degree \(p\ge 5\) with exactly two non-real roots has a non-solvable Galois group and is therefore not solvable by radicals. Complex conjugation transposes the two non-real roots and irreducibility makes the action on the roots transitive. The proof builds on the entry on the Abel–Ruffini theorem, whose example quintic is an instance of the criterion with \(p=5\). As an application, for every prime \(p\ge 5\), with \(k=(p-3)/2\), the polynomial \(x\,(x^2+2(k+1)^3)\prod_{i=1}^{k}(x^2-4i^2)-2\) of degree \(p\) is irreducible by Eisenstein's criterion at \(2\), has exactly two non-real roots, and is not solvable by radicals. This family is an explicit instance of a classical construction credited to Brauer.</div>
+
+    <h3>License</h3>
+    <div>
+        <a href="https://isa-afp.org/LICENSE">BSD License</a>
+    </div>
+      <h3>Note</h3>
+      <p><em>The Isabelle proofs and the text of the document were developed with the assistance of generative AI systems; the author checked them.</em></p>
+      <h3>Topics</h3>
+      <ul>
+          <li><a href="../topics/mathematics/algebra/">Mathematics/Algebra</a></li>
+      </ul>
+      <h3>Session Unsolvable_Prime_Degree</h3>
+      <ul>
+          <li><a href="../thys/Unsolvable_Prime_Degree/Prime_Degree_Criterion.html">Prime_Degree_Criterion</a></li>
+          <li><a href="../thys/Unsolvable_Prime_Degree/Prime_Degree_Family.html">Prime_Degree_Family</a></li>
+      </ul>
+
+    <div class="flex-wrap">
+        <div>
+          <h3>Depends on</h3>
+          <ul class="horizontal-list">
+              <li><a href="../entries/Unsolvable_Quintic.html">The Abel-Ruffini theorem and the unsolvability of the quintic</a></li>
+          </ul>
+        </div>
+    </div>
+  </main>
+
+  <nav class="links">
+    <a class="popup-button" href="#cite-popup">Cite</a>
+    <a class="popup-button" href="#download-popup">Download</a>
+    <h4>PDFs</h4>
+    <a href="https://isa-afp.org/browser_info/current/AFP/Unsolvable_Prime_Degree/outline.pdf">Proof outline</a>
+    <a href="https://isa-afp.org/browser_info/current/AFP/Unsolvable_Prime_Degree/document.pdf">Proof document</a>
+    <a href="https://isa-afp.org/browser_info/current/AFP/Unsolvable_Prime_Degree/session_graph.pdf">Dependencies</a>
+  </nav>
+
+  <div id="cite-popup" class="overlay">
+    <a class="cancel" href="#"></a>
+    <div class="popup">
+      <h2>Cite</h2>
+      <a class="close" href="#">&times;</a>
+      <div>
+        <p style="display:none;" id="bibtex-filename">Unsolvable_Prime_Degree-AFP</p>
+        <pre id="copy-text">@article{Unsolvable_Prime_Degree-AFP,
+  author  = {Carles Marín},
+  title   = {Unsolvable Polynomials of Every Prime Degree},
+  journal = {Archive of Formal Proofs},
+  month   = {December},
+  year    = {2026},
+  note    = {\url{https://isa-afp.org/entries/Unsolvable_Prime_Degree.html},
+             Formal proof development},
+  ISSN    = {2150-914x},
+}</pre>
+        <button id="copy-bibtex">Copy</button> <a id="download-bibtex">Download</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="download-popup" class="overlay">
+    <a class="cancel" href="#"></a>
+    <div class="popup">
+      <h2>Download</h2>
+      <a class="close" href="#">&times;</a>
+      <a href="https://isa-afp.org/release/afp-Unsolvable_Prime_Degree-current.tar.gz" download>
+        Download latest</a>
+    </div>
+  </div>
+      </div>
+    </div>
+  </body>
+</html>

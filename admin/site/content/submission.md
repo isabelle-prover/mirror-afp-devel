@@ -11,6 +11,7 @@ weight = 5
 
 **The submission must follow the following Isabelle style rules.** For additional guidelines on Isabelle proofs, also see the this [guide](https://proofcraft.org/blog/isabelle-style.html) (feel free to follow all of these; only the below are mandatory). For technical details about the submission process see the [submission form section](#submission-form).
 
+*   Submissions should be based on work published in reputable academic venues or from an author with established track record in the AFP.
 *   No use of the commands `sorry` or `back`.
 *   Instantiations must not use Isabelle-generated names such as `xa` — use Isar, the `subgoal` command or `rename_tac` to avoid such names.
 *   No use of the commands `sledgehammer` or `smt_oracle`.

@@ -1,0 +1,46 @@
+title = "Bounds for Finite Families of Complex Embeddings"
+date = 2026-12-18
+topics = [
+  "Mathematics/Algebra",
+  "Mathematics/Number theory",
+]
+abstract = """
+We develop maximum-modulus bounds for finite families of complex-valued
+maps, recover basis coordinates through an indexed inverse basis matrix,
+and lift bounded integer kernels to complex kernels using integral
+structure constants. The lifted results include Hadamard, linear, and
+Siegel-exponent bounds. A two-point family models the conjugate images of
+the Gaussian basis $1,i$. The session depends on the AFP entry Bounded
+Integer Kernels and abstracts techniques in Mathlib's number-field house
+and Siegel-lemma developments."""
+license = "bsd"
+note = ""
+creation_note = """
+Generated using clod or codex, heavily refactored manually. 
+
+
+
+
+
+
+
+
+"""
+
+[authors]
+
+[authors.paulson]
+email = "paulson_email"
+
+[contributors]
+
+[notify]
+paulson = "paulson_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = []
+pubs = []

@@ -1,0 +1,48 @@
+title = "Bounded Integer Kernels"
+date = 2026-12-18
+topics = [
+  "Mathematics/Number theory",
+  "Mathematics/Combinatorics",
+]
+abstract = "We prove that an underdetermined integer matrix has a nonzero integer kernel vector with explicitly bounded coordinates. One bound uses Hadamard's determinant estimate. A sharper pigeonhole argument gives a counting form of Siegel's lemma and the coordinate bound $(q\\max(1,B))^{p/(q-p)}$ for a $p\\times q$ matrix with entries bounded in absolute value by $B$, where $0\\lt p\\lt q$. We also retain a linear bound when the number of columns is at least twice the number of rows. The development uses the AFP entries Jordan Normal Form and Linear Inequalities. It was motivated by the integer-matrix theorem in Mathlib's <code>NumberTheory/SiegelsLemma</code>, due to Fabrizio Barroero, Laura Capuano, and Amos Turchet."
+license = "bsd"
+note = ""
+creation_note = """
+Mostly Codex, but carefully refactored by hand afterwards.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"""
+
+[authors]
+
+[authors.paulson]
+email = "paulson_email"
+
+[contributors]
+
+[notify]
+paulson = "paulson_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = []
+pubs = []

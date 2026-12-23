@@ -922,6 +922,15 @@ host = [
   "com",
 ]
 
+[bortin.emails.bortin_email2]
+user = [
+  "mb",
+]
+host = [
+  "quantifier",
+  "cloud",
+]
+
 [bortin.homepages]
 
 [bottesch]
@@ -1378,6 +1387,14 @@ host = [
 ]
 
 [campo.homepages]
+
+[chaabani]
+name = "Mohamed Chaabani"
+orcid = "0000-0002-7301-3764"
+
+[chaabani.emails]
+
+[chaabani.homepages]
 
 [chaieb]
 name = "Amine Chaieb"
@@ -2151,7 +2168,7 @@ host = [
 [eriksson.homepages]
 
 [escallon]
-name = "Felipe Escallón"
+name = "Felipe Escallón Tapias"
 
 [escallon.emails]
 
@@ -2496,6 +2513,23 @@ host = [
 
 [fuenmayor.homepages]
 
+[fuerer]
+name = "Basil Fürer"
+
+[fuerer.emails]
+
+[fuerer.emails.fuerer_email]
+user = [
+  "basil",
+  "fuerer",
+]
+host = [
+  "protonmail",
+  "com",
+]
+
+[fuerer.homepages]
+
 [furusawa]
 name = "Hitoshi Furusawa"
 
@@ -2617,6 +2651,24 @@ host = [
 ]
 
 [ghourabi.homepages]
+
+[gilchrist]
+name = "Ari Gilchrist"
+
+[gilchrist.emails]
+
+[gilchrist.emails.gilchrist_email]
+user = [
+  "ari",
+  "gilchrist",
+  "work",
+]
+host = [
+  "gmail",
+  "com",
+]
+
+[gilchrist.homepages]
 
 [ginel]
 name = "Antonio Yuste-Ginel"
@@ -3586,6 +3638,23 @@ host = [
 [hupel.homepages]
 hupel_homepage = "https://lars.hupel.info/"
 
+[hyman]
+name = "Alex Raymond Hyman"
+orcid = "0009-0000-2270-885X"
+
+[hyman.emails]
+
+[hyman.emails.hyman_email]
+user = [
+  "hymanimy",
+]
+host = [
+  "gmail",
+  "com",
+]
+
+[hyman.homepages]
+
 [ijbema]
 name = "Mark Ijbema"
 
@@ -4100,6 +4169,24 @@ host = [
 
 [ketland.homepages]
 
+[khade]
+name = "Hrishikesh Khade"
+
+[khade.emails]
+
+[khade.emails.khade_email]
+user = [
+  "hrishikeshhk",
+  "mcs2025",
+]
+host = [
+  "cmi",
+  "ac",
+  "in",
+]
+
+[khade.homepages]
+
 [khu]
 name = "Derek Khu"
 orcid = "0009-0000-0293-0664"
@@ -4569,13 +4656,11 @@ name = "Christian Pardillo-Laursen"
 
 [laursen.emails.laursen_email]
 user = [
-  "christian",
-  "laursen",
+  "christiansfd",
 ]
 host = [
-  "york",
-  "ac",
-  "uk",
+  "gmail",
+  "com",
 ]
 
 [laursen.homepages]
@@ -5170,6 +5255,22 @@ host = [
 
 [maricf.homepages]
 maricf_homepage = "http://www.matf.bg.ac.rs/~filip"
+
+[marin]
+name = "Carles Marín"
+
+[marin.emails]
+
+[marin.emails.marin_email]
+user = [
+  "karlesmarin",
+]
+host = [
+  "gmail",
+  "com",
+]
+
+[marin.homepages]
 
 [markovic]
 name = "Jelena Markovic"
@@ -6922,6 +7023,16 @@ name = "Simon Robillard"
 
 [robillard.emails]
 
+[robillard.emails.robillard_email]
+user = [
+  "simon",
+  "robillard",
+]
+host = [
+  "umontpellier",
+  "fr",
+]
+
 [robillard.homepages]
 robillard_homepage = "https://simon-robillard.net/"
 
@@ -7902,6 +8013,16 @@ name = "Alexander Steen"
 
 [steen.emails]
 
+[steen.emails.steen_email]
+user = [
+  "alx",
+  "steen",
+]
+host = [
+  "gmail",
+  "com",
+]
+
 [steen.homepages]
 
 [steinberg]
@@ -8478,6 +8599,14 @@ host = [
 ]
 
 [thomson.homepages]
+
+[thornton]
+name = "Billy Thornton"
+orcid = "0000-0001-7242-5890"
+
+[thornton.emails]
+
+[thornton.homepages]
 
 [tilscher]
 name = "Sarah Tilscher"
@@ -9196,6 +9325,15 @@ user = [
 host = [
   "tum",
   "de",
+]
+
+[wimmer.emails.wimmer_email1]
+user = [
+  "s_wimmer",
+]
+host = [
+  "apple",
+  "com",
 ]
 
 [wimmer.homepages]

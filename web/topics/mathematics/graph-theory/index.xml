@@ -4,11 +4,28 @@
     <title>Mathematics/Graph theory</title>
     <link>https://isa-afp.org/topics/mathematics/graph-theory/</link>
     <description>AFP entries in Graph theory</description><item>
+  <title>König&#39;s Edge Colouring Theorem</title>
+  <link>https://isa-afp.org/entries/Koenig_Edge_Colouring.html</link>
+  <pubDate>Sun, 22 Nov 2026 00:00:00 +0000</pubDate>
+  <description>König&#39;s Edge Colouring Theorem in the AFP</description>
+    <category>Mathematics/Graph theory</category>
+</item>
+<item>
   <title>The Földes–Hammer Characterization of Split Graphs</title>
   <link>https://isa-afp.org/entries/Foldes_Hammer.html</link>
   <pubDate>Fri, 11 Sep 2026 00:00:00 +0000</pubDate>
   <description>The Földes–Hammer Characterization of Split Graphs in the AFP</description>
     <category>Mathematics/Graph theory</category>
+</item>
+<item>
+  <title>Foundations and Limits of Essentially Ordered Causal Regress Arguments</title>
+  <link>https://isa-afp.org/entries/Thomistic_Causal_Arguments.html</link>
+  <pubDate>Fri, 07 Aug 2026 00:00:00 +0000</pubDate>
+  <description>Foundations and Limits of Essentially Ordered Causal Regress Arguments in the AFP</description>
+    <category>Logic/Philosophical aspects</category>
+    <category>Logic/General logic/Mechanization of proofs</category>
+    <category>Mathematics/Graph theory</category>
+    <category>Mathematics/Order</category>
 </item>
 <item>
   <title>Countable Infinite Version of Dilworth&#39;s Theorem</title>

@@ -10,6 +10,7 @@ Abortable_Linearizable_Modules
 Abs_Int_ITP2012
 Abstract-Hoare-Logics
 Abstract-Rewriting
+Abstract_Argumentation
 Abstract_Completeness
 Abstract_Consistency_Property
 Abstract_Soundness
@@ -21,6 +22,7 @@ Affine_Arithmetic
 Aggregation_Algebras
 Aho_Corasick
 Akra_Bazzi
+Algebra_Towers
 Algebraic_Numbers
 Algebraic_VCs
 Allen_Calculus
@@ -75,13 +77,16 @@ Birkhoff_Finite_Distributive_Lattices
 Bisimulation_Logic
 Blue_Eyes
 BMSSP_Correctness
+BMSSP_Runtime_Extensions
 Bondy
 Boolean_Expression_Checkers
 Boolos_Curious_Inference
 Boolos_Curious_Inference_Automated
 Bounded_Deducibility_Security
+Bounded_Integer_Kernels
 Boustrophedon_Transform
 Broadcast_Psi
+Brownian_Motion
 Buchi_Complementation
 Budan_Fourier
 Buffons_Needle
@@ -124,6 +129,7 @@ Category_Set
 Catoids
 Cauchy
 Cauchy_Davenport_Vosper
+Cauchy_Functional_Equation
 Cayley_Hamilton
 Certification_Monads
 Ceva
@@ -133,6 +139,8 @@ Chebyshev_Prime_Bounds
 Chevalley_Warning
 Chomsky_Schuetzenberger
 Chord_Segments
+Chvatal_Tree_Ramsey
+Circle_Torus_Algebraic_Topology
 Circus
 Clean
 Clique_and_Monotone_Circuits
@@ -265,6 +273,7 @@ EdmondsKarp_Maxflow
 Edwards_Elliptic_Curves_Group
 Efficient-Mergesort
 Efficient_Weighted_Path_Order
+Ehrenfeucht_Fraisse_Games
 Elementary_Ultrametric_Spaces
 Elimination_Of_Repeated_Factors
 Elliptic_Curves_Group_Law
@@ -289,6 +298,7 @@ Expander_Graphs
 Exp_Log_Integral
 Extended_Finite_State_Machine_Inference
 Extended_Finite_State_Machines
+Extreme_Value_Theory
 Fair_Games_Theorem
 FFT
 FLP
@@ -316,6 +326,7 @@ FinFun
 Finger-Trees
 Finite-Map-Extras
 Finite_Automata_HF
+Finite_Embedding_Bounds
 Finite_Fields
 Finitely_Generated_Abelian_Groups
 First_Order_Clause
@@ -360,6 +371,7 @@ Gauss_Jordan
 Gauss_Sums
 Gaussian_Integers
 Gelfand_Naimark_Segal
+Gelfond_Schneider
 GenClock
 General-Triangle
 General_Weierstrass
@@ -401,6 +413,7 @@ HOL-CSP_RS
 HOL-CSPM
 HOLCF-Prelude
 HRB-Slicing
+Hadamard_668
 Hahn_Jordan_Decomposition
 Hales_Jewett
 Heard_Of
@@ -409,11 +422,14 @@ Hello_World
 HereditarilyFinite
 Hermite
 Hermite_Lindemann
+Hermitian_Functional_Calculus
 Hidden_Markov_Models
 Hidden_Number_Problem
 Higher_Order_Terms
 Hilbert_Basis
 Hilbert_Space_Tensor_Product
+HoTT_HIT_Metatheory
+HoTT_Object_Logic
 HoareForDivergence
 Hoare_Time
 Hood_Melville_Queue
@@ -455,6 +471,8 @@ InfPathElimination
 Infinite_Descent_Criteria
 InformationFlowSlicing
 InformationFlowSlicing_Inter
+Inherent_Ambiguity_Ogden
+Integer_Frieze_Rows
 Integration
 Interpolation_Polynomials_HOL_Algebra
 Interpreter_Optimizations
@@ -475,6 +493,7 @@ Isabelle_Lex-Yacc
 Isabelle_Marries_Dirac
 Isabelle_Meta_Model
 Isabelle-Solidity
+Isoperimetric
 Iteration_Algebra
 Jacobian_Counterexample
 Jacobson_Basic_Algebra
@@ -500,6 +519,7 @@ Knot_Theory
 KnuthMorrisPratt
 Knuth_Bendix_Order
 Knuth_Morris_Pratt
+Koenig_Edge_Colouring
 Koenigsberg_Friendship
 Kolmogorov_Chentsov
 Kraus_Maps
@@ -538,6 +558,7 @@ Lazy_Case
 Lebesgue_Stieltjes_Integral
 Lehmer
 Levy_Prokhorov_Metric
+Lexicographic_BFS
 Lie_Groups
 Lifting_Definition_Option
 Lifting_the_Exponent
@@ -633,6 +654,7 @@ NREST
 Nagata-Factoriality
 Name_Carrying_Type_Inference
 Nano_JSON
+Nano_Refine
 Napoleon
 Nash_Equilibrium
 Nash_Williams
@@ -773,8 +795,9 @@ Quasi_Borel_Spaces
 Quaternions
 Query_Optimization
 Quick_Sort_Cost
-RG_VDM_Garbage_Collector
+RG_CLH_MCS_Locks
 RG_Locks
+RG_VDM_Garbage_Collector
 RIPEMD-160-SPARK
 ROBDD
 RSAPSS
@@ -803,6 +826,7 @@ Regression_Test_Selection
 Regular-Sets
 Regular_Algebras
 Regular_Tree_Relations
+Regular_Variation
 Relation_Algebra
 Relational-Incorrectness-Logic
 Relational_Cardinality
@@ -892,6 +916,7 @@ Sliding_Window_Algorithm
 Smith_Normal_Form
 Smooth_Manifolds
 Solidity
+Solidity_Type_Safety
 Sophie_Germain
 Sophomores_Dream
 Sort_Encodings
@@ -950,12 +975,17 @@ Szemeredi_Regularity
 Szpilrajn
 Tabulation_Hashing
 TESL_Language
+TIGER_Lexer_Parser
 TLA
+TSP_Dyn_Prog
 Tail_Recursive_Functions
 Tarskis_Geometry
 Taylor_Models
 Teichmuller_Tukey_Lemma
+Term_Indexing
+Theorema_Egregium
 Theta_Functions
+Thomistic_Causal_Arguments
 Three_Circles
 Three_Squares
 Timed_Automata
@@ -997,6 +1027,8 @@ Unconstrained_Optimization
 Undirected_Graph_Theory
 Universal_Hash_Families
 Universal_Turing_Machine
+Unsolvable_Prime_Degree
+Unsolvable_Quintic
 UpDown_Scheme
 VYDRA_MDL
 Valuation
@@ -1038,6 +1070,7 @@ ZFC_in_HOL
 Z_Toolkit
 Zeckendorf
 Zeta_3_Irrational
+Zeta_5_Irrational
 Zeta_Function
 Zippy
 pGCL

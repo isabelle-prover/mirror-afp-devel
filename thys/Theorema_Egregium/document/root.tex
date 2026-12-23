@@ -1,0 +1,141 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{isabelle,isabellesym}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Theorema Egregium for Regular Surface Patches},
+  pdfauthor={Arthur Freitas Ramos, David Barros Hulak, Ruy J. G. B. de Queiroz}}
+\urlstyle{rm}
+\isabellestyle{it}
+\emergencystretch=2em
+\begin{document}
+\title{Theorema Egregium for Regular Surface Patches}
+\author{Arthur Freitas Ramos\\David Barros Hulak\\Ruy J. G. B. de Queiroz}
+\date{}
+\maketitle
+\begin{abstract}
+Gaussian curvature is invariant under local isometries of regular
+$C^3$ surface patches in $\mathbb R^3$. We derive the Gauss equation from
+derivatives of the immersion and prove curvature invariance under nonsingular
+$C^3$ changes of parameters, including orientation reversal. Explicit plane
+and cylinder patches are locally isometric. Every regular patch on a sphere
+of radius $r>0$ has curvature $1/r^2$. Nonempty sphere patches admit no local
+isometry to a plane or to a sphere of a different radius.
+\end{abstract}
+
+\section{Mathematical setting}
+Gauss's intrinsic-curvature theorem is the central result of his investigations
+of curved surfaces~\cite{Gauss}. This development gives a derivative-based
+proof in Isabelle/HOL. It uses the higher differentiability infrastructure of
+Immler and Zhan's \emph{Smooth Manifolds} entry~\cite{SmoothManifolds} and the
+Euclidean analysis and cross-product libraries of Isabelle/HOL.
+
+A regular patch is a map $X:U\to\mathbb R^3$, where $U$ is an open subset of
+$\mathbb R^2$, $X$ is $C^3$, and $X_u\times X_v$ is nonzero everywhere on $U$.
+The patch need not be globally injective. Its tangent plane at a parameter is
+the range of $DX$, and its metric is
+\[
+ I_p(a,b)=\langle DX_p a,DX_p b\rangle.
+\]
+The chosen unit normal is $N=(X_u\times X_v)/\|X_u\times X_v\|$.
+The second form is $II_p(a,b)=\langle D^2X_p(a,b),N_p\rangle$.
+We use the convention $S=-DN\circ(DX)^{-1}$ on the tangent plane; the inverse
+is used only where injectivity and tangent-plane membership justify it.
+The determinant of its coordinate matrix agrees with
+\[
+ K=\frac{II_{11}II_{22}-II_{12}II_{21}}{I_{11}I_{22}-I_{12}^2}.
+\]
+In particular, the outward normal on the unit sphere gives $S=-\mathrm{id}$,
+but still $K=1$.
+
+\section{Proof and coordinate changes}
+Mixed second derivatives are derived from the symmetry theorem in the AFP
+Ordinary Differential Equations entry~\cite{OrdinaryDifferentialEquations}.
+We specialize it to scalar functions and lift through inner products, retaining
+real inner-product codomains without a completeness assumption.
+Applying the result to first derivatives
+also supplies the required commutation of third derivatives. No curvature
+identity or mixed-derivative commutation is an assumption of the regular-patch
+locale.
+
+For fixed parameter vectors, write $\Gamma_p(a,b)$ for the tangent
+coordinates of $D^2X_p(a,b)$ and
+$L_p(a,b,c)=I_p(\Gamma_p(a,b),c)$. Metric compatibility and symmetry give
+\[
+  2L_p(a,b,c)=D_a I_p(b,c)+D_b I_p(a,c)-D_c I_p(a,b),
+\]
+where $D_a$ differentiates the parameter-dependent quantity in direction $a$.
+Positive definiteness of $I_p$ therefore determines $\Gamma_p$ from the metric. Differentiating
+the lower connection coefficients and commuting third derivatives gives the
+Gauss equation:
+\begin{align*}
+ D_a L_p(b,c,d)-D_b L_p(a,c,d)
+ &-I_p(\Gamma_p(b,c),\Gamma_p(a,d))\\
+ &+I_p(\Gamma_p(a,c),\Gamma_p(b,d))\\
+ &=II_p(b,c)II_p(a,d)-II_p(a,c)II_p(b,d).
+\end{align*}
+Taking $(a,b,c,d)=(e_1,e_2,e_2,e_1)$ yields the numerator of $K$.
+Consequently two patches with equal metrics on an open neighborhood have
+identical connections, equal derivatives of $L$, and equal curvature there.
+Equality at just one point would not suffice.
+
+For a $C^3$ parameter map $f:U\to V$ with nonzero Jacobian, the actual chain
+rule gives the pullback metric and second form of $Y\circ f$. The normal
+acquires the sign of the Jacobian. Both determinants in the curvature quotient
+acquire its square, proving $K_{Y\circ f}(p)=K_Y(f(p))$.
+The local-isometry interface assumes
+\[
+ I^X_p(a,b)=I^Y_{f(p)}(Df_p a,Df_p b)
+\]
+and $C^3$ regularity of the patches and parameter map. Positive definiteness
+of the source metric forces $Df$ to be injective, so nonsingularity is proved
+rather than assumed. The theorem concludes $K_X(p)=K_Y(f(p))$. This coordinate formulation does not assume global
+bijectivity of $f$; nor does it formalize a global Riemannian manifold or a
+distance-space notion of isometry.
+
+Coordinate changes and local isometries compose. Isometries restrict to open
+subdomains, and the identity is an isometry. A $C^3$ map $g:V\to U$ satisfying
+$f\circ g=\mathrm{id}$ is a coordinate change in the reverse direction and
+preserves the metric when $f$ does. These inverse-chart results take a smooth
+inverse map as input; they do not construct one using an inverse function
+theorem. No global injectivity assumption is added to the main theorem.
+
+\section{Consequences and source organization}
+The explicit maps $(u,v)\mapsto(u,v,0)$ and
+$(u,v)\mapsto(\cos u,\sin u,v)$ have equal metrics. On
+$-\pi/2<u<\pi/2$, continuous chart inverses yield rolling and unrolling
+homeomorphisms, and their coordinate expression is the identity.
+For any regular $X$ with $\|X(p)-c\|=r>0$, differentiation proves that
+$X(p)-c$ is normal. Writing $s=\langle X(p)-c,N(p)\rangle$, one obtains
+$s^2=r^2$ and $II=-I/s$. Hence $K=1/r^2$, independently of the center,
+coordinates, and orientation. Curvature invariance rules out local isometries
+from nonempty sphere patches to planes or to spheres of different positive
+radii. The unit-sphere interface is retained as the $c=0$, $r=1$ specialization.
+
+An explicit reflection $\rho(u,v)=(-u,v)$ has Jacobian $-1$ and is its own
+inverse. For every regular patch, $X\circ\rho$ is regular on
+$\rho^{-1}(U)$ and is locally isometric to $X$ through $\rho$. Its unit
+normal is $-N_X\circ\rho$, and its second form is the negative of the
+pullback of $II_X$. Curvature is unchanged. In particular, the reflected
+unit-sphere parametrization has inward normal and $II=I$, yet still has
+$K=1$. The arbitrary-radius result gives $K=1/r^2$ after reflection as well.
+
+The theory sequence is: mixed derivatives; regular patch geometry; Gauss
+equation and metric determination; reparametrization and Theorema Egregium;
+composition and inverse charts; explicit plane/cylinder and sphere examples;
+arbitrary sphere patches;
+the common isometry interface for the examples; and orientation-reversing
+patches with nonzero curvature. The formal source below
+contains the definitions, hypotheses, and complete proofs.
+
+\clearpage
+\tableofcontents
+\newpage
+\input{session}
+\clearpage
+\bibliographystyle{abbrv}
+\bibliography{root}
+\end{document}

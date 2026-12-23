@@ -30,6 +30,16 @@
     <category>Logic/General logic/Mechanization of proofs</category>
 </item>
 <item>
+  <title>Foundations and Limits of Essentially Ordered Causal Regress Arguments</title>
+  <link>https://isa-afp.org/entries/Thomistic_Causal_Arguments.html</link>
+  <pubDate>Fri, 07 Aug 2026 00:00:00 +0000</pubDate>
+  <description>Foundations and Limits of Essentially Ordered Causal Regress Arguments in the AFP</description>
+    <category>Logic/Philosophical aspects</category>
+    <category>Logic/General logic/Mechanization of proofs</category>
+    <category>Mathematics/Graph theory</category>
+    <category>Mathematics/Order</category>
+</item>
+<item>
   <title>A deep embedding of HOL in HOL: soundness, completeness, consistency</title>
   <link>https://isa-afp.org/entries/HOL_in_HOL_Deep.html</link>
   <pubDate>Wed, 05 Aug 2026 00:00:00 +0000</pubDate>
@@ -44,6 +54,14 @@
   <description>Completeness of the Q0 Higher-Order Logic in the AFP</description>
     <category>Logic/General logic</category>
     <category>Logic/General logic/Mechanization of proofs</category>
+</item>
+<item>
+  <title>A Minimal Homotopy Type Theory Object Logic for Isabelle/Pure</title>
+  <link>https://isa-afp.org/entries/HoTT_Object_Logic.html</link>
+  <pubDate>Fri, 24 Jul 2026 00:00:00 +0000</pubDate>
+  <description>A Minimal Homotopy Type Theory Object Logic for Isabelle/Pure in the AFP</description>
+    <category>Logic/General logic/Mechanization of proofs</category>
+    <category>Computer science/Programming languages/Type systems</category>
 </item>
 <item>
   <title>Formal Verification of an Explicit Counterexample to the Jacobian Conjecture</title>
@@ -63,6 +81,14 @@
     <category>Mathematics/Graph theory</category>
     <category>Logic/General logic/Classical propositional logic</category>
     <category>Logic/Set theory</category>
+    <category>Logic/General logic/Mechanization of proofs</category>
+</item>
+<item>
+  <title>Runtime Extensions for BMSSP</title>
+  <link>https://isa-afp.org/entries/BMSSP_Runtime_Extensions.html</link>
+  <pubDate>Wed, 15 Jul 2026 00:00:00 +0000</pubDate>
+  <description>Runtime Extensions for BMSSP in the AFP</description>
+    <category>Computer science/Algorithms/Graph</category>
     <category>Logic/General logic/Mechanization of proofs</category>
 </item>
 <item>

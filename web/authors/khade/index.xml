@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Hrishikesh Khade</title>
+    <link>https://isa-afp.org/authors/khade/</link>
+    <description>AFP entries of Hrishikesh Khade</description><item>
+  <title>Ehrenfeucht-Fraïssé Games for First-Order Logic</title>
+  <link>https://isa-afp.org/entries/Ehrenfeucht_Fraisse_Games.html</link>
+  <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Ehrenfeucht-Fraïssé Games for First-Order Logic in the AFP</description>
+    <category>Logic/General logic/Classical first-order logic</category>
+</item>
+
+  </channel>
+</rss>

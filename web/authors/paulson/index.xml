@@ -4,6 +4,44 @@
     <title>Lawrence C. Paulson</title>
     <link>https://isa-afp.org/authors/paulson/</link>
     <description>AFP entries of Lawrence C. Paulson</description><item>
+  <title>The Gelfond–Schneider Theorem</title>
+  <link>https://isa-afp.org/entries/Gelfond_Schneider.html</link>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+  <description>The Gelfond–Schneider Theorem in the AFP</description>
+    <category>Mathematics/Number theory</category>
+</item>
+<item>
+  <title>Bounds for Finite Families of Complex Embeddings</title>
+  <link>https://isa-afp.org/entries/Finite_Embedding_Bounds.html</link>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Bounds for Finite Families of Complex Embeddings in the AFP</description>
+    <category>Mathematics/Algebra</category>
+    <category>Mathematics/Number theory</category>
+</item>
+<item>
+  <title>Bounded Integer Kernels</title>
+  <link>https://isa-afp.org/entries/Bounded_Integer_Kernels.html</link>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Bounded Integer Kernels in the AFP</description>
+    <category>Mathematics/Number theory</category>
+    <category>Mathematics/Combinatorics</category>
+</item>
+<item>
+  <title>The Isoperimetric Inequality for Rectifiable Simple Closed Curves</title>
+  <link>https://isa-afp.org/entries/Isoperimetric.html</link>
+  <pubDate>Thu, 29 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Isoperimetric Inequality for Rectifiable Simple Closed Curves in the AFP</description>
+    <category>Mathematics/Geometry</category>
+    <category>Mathematics/Analysis</category>
+</item>
+<item>
+  <title>The Abel-Ruffini theorem and the unsolvability of the quintic</title>
+  <link>https://isa-afp.org/entries/Unsolvable_Quintic.html</link>
+  <pubDate>Wed, 28 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Abel-Ruffini theorem and the unsolvability of the quintic in the AFP</description>
+    <category>Mathematics/Algebra</category>
+</item>
+<item>
   <title>Modular Forms</title>
   <link>https://isa-afp.org/entries/Modular_Forms.html</link>
   <pubDate>Sat, 04 Jul 2026 00:00:00 +0000</pubDate>

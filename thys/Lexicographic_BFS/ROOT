@@ -1,0 +1,12 @@
+chapter AFP
+
+session Lexicographic_BFS = Collections +
+  options [timeout=300]
+  sessions
+    "HOL-Library"
+	"Tree_Decomposition"
+  theories
+    Lexicographic_BFS
+  document_files
+    "root.tex"
+	"root.bib"

@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{isabelle,isabellesym}
+
+% this should be the last package used
+\usepackage{pdfsetup}
+
+% urls in roman style, theory text in math-similar italics
+\urlstyle{rm}
+\isabellestyle{it}
+
+
+\begin{document}
+
+\title{Term Indexing}
+\author{Mohamed Chaabani \and Simon Robillard}
+\maketitle
+
+\begin{abstract}
+  
+We formalize two data structures for term indexing: discrimination
+trees, and path indexing. Each indexing structure is equipped with
+insertion and removal operations, as well as query operations,
+allowing for retrieval of variants and generalizations of a given
+query term, and in the case of the path indexing data structure,
+retrieval of instances and unifiable terms, under an overapproximate
+unification condition (linear unification). This formalization uses
+the definition of first-order terms provided by Sternagel et
+al.~\cite{sternagel2018terms}. The formalization of the algorithms is
+based on their presentation in the \textit{Handbook of Automated
+  Reasoning}~\cite{sekar2001term}, and adds formal invariants and
+correctness arguments.  Details of the formalization of the path
+indexing structure and algorithms have been published in the
+proceedings of \textit{CADE 30}~\cite{chaabani2025verified}, while the
+formalization of discrimination trees is an hitherto unpublished
+extension of that work.
+
+\end{abstract}
+
+
+\tableofcontents
+
+% include generated text of all theories
+\input{session}
+
+\bibliographystyle{abbrv}
+\bibliography{root}
+
+\end{document}

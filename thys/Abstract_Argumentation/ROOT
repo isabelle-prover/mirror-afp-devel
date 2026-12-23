@@ -1,0 +1,18 @@
+chapter AFP
+
+session "Abstract_Argumentation" = HOL +
+  options [timeout = 300]
+  theories
+    Argumentation_Misc
+    Argumentation_Base
+    Extensions
+    Ext_Properties
+    Labellings
+    Lab_Properties
+    Ext_Relationships
+    Lab_Relationships
+    Correspondence
+    Argumentation_Adequacy
+  document_files
+    "root.bib"
+    "root.tex"

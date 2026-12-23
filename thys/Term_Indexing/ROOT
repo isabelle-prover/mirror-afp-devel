@@ -1,0 +1,15 @@
+chapter AFP
+
+session "Term_Indexing" = First_Order_Terms +
+  description "Term indexing algorithms"
+  options [timeout = 600]
+  sessions
+    "Finite-Map-Extras"
+  theories
+    Linear_Unification
+    Update_Map_Entries
+    Discrimination_Tree
+    Path_Indexing
+  document_files
+    "root.tex"
+    "root.bib"

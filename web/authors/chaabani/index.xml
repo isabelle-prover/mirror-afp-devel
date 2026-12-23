@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Mohamed Chaabani</title>
+    <link>https://isa-afp.org/authors/chaabani/</link>
+    <description>AFP entries of Mohamed Chaabani</description><item>
+  <title>Term Indexing</title>
+  <link>https://isa-afp.org/entries/Term_Indexing.html</link>
+  <pubDate>Fri, 27 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Term Indexing in the AFP</description>
+    <category>Computer science/Algorithms</category>
+</item>
+
+  </channel>
+</rss>

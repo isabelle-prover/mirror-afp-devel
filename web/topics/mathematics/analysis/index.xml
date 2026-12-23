@@ -4,6 +4,44 @@
     <title>Mathematics/Analysis</title>
     <link>https://isa-afp.org/topics/mathematics/analysis/</link>
     <description>AFP entries in Analysis</description><item>
+  <title>The Isoperimetric Inequality for Rectifiable Simple Closed Curves</title>
+  <link>https://isa-afp.org/entries/Isoperimetric.html</link>
+  <pubDate>Thu, 29 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Isoperimetric Inequality for Rectifiable Simple Closed Curves in the AFP</description>
+    <category>Mathematics/Geometry</category>
+    <category>Mathematics/Analysis</category>
+</item>
+<item>
+  <title>The Irrationality of ζ(5)</title>
+  <link>https://isa-afp.org/entries/Zeta_5_Irrational.html</link>
+  <pubDate>Mon, 26 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Irrationality of ζ(5) in the AFP</description>
+    <category>Mathematics/Analysis</category>
+</item>
+<item>
+  <title>The Functional Calculus of Hermitian Matrices and Product Formulas</title>
+  <link>https://isa-afp.org/entries/Hermitian_Functional_Calculus.html</link>
+  <pubDate>Sat, 24 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Functional Calculus of Hermitian Matrices and Product Formulas in the AFP</description>
+    <category>Mathematics/Algebra</category>
+    <category>Mathematics/Analysis</category>
+    <category>Computer science/Algorithms/Quantum computing</category>
+</item>
+<item>
+  <title>Regular Variation</title>
+  <link>https://isa-afp.org/entries/Regular_Variation.html</link>
+  <pubDate>Fri, 11 Sep 2026 00:00:00 +0000</pubDate>
+  <description>Regular Variation in the AFP</description>
+    <category>Mathematics/Analysis</category>
+</item>
+<item>
+  <title>Cauchy&#39;s Functional Equation</title>
+  <link>https://isa-afp.org/entries/Cauchy_Functional_Equation.html</link>
+  <pubDate>Fri, 11 Sep 2026 00:00:00 +0000</pubDate>
+  <description>Cauchy&#39;s Functional Equation in the AFP</description>
+    <category>Mathematics/Analysis</category>
+</item>
+<item>
   <title>Laurent Series Expansions on an Annulus</title>
   <link>https://isa-afp.org/entries/Laurent_Annulus.html</link>
   <pubDate>Sat, 22 Aug 2026 00:00:00 +0000</pubDate>

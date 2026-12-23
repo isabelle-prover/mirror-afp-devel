@@ -4,6 +4,14 @@
     <title>Thomas Holme Surlykke</title>
     <link>https://isa-afp.org/authors/surlykke/</link>
     <description>AFP entries of Thomas Holme Surlykke</description><item>
+  <title>Formalization of Lexicographic Breadth-First Search</title>
+  <link>https://isa-afp.org/entries/Lexicographic_BFS.html</link>
+  <pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Formalization of Lexicographic Breadth-First Search in the AFP</description>
+    <category>Computer science/Algorithms</category>
+    <category>Computer science/Algorithms/Graph</category>
+</item>
+<item>
   <title>Impossibility of the Dissection of a Cube</title>
   <link>https://isa-afp.org/entries/Cube_Dissection.html</link>
   <pubDate>Fri, 22 Nov 2024 00:00:00 +0000</pubDate>

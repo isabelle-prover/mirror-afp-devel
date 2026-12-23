@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{isabelle,isabellesym}
+
+% further packages required for unusual symbols (see also
+% isabellesym.sty), use only when needed
+
+%\usepackage{amssymb}
+  %for \<leadsto>, \<box>, \<diamond>, \<sqsupset>, \<mho>, \<Join>,
+  %\<lhd>, \<lesssim>, \<greatersim>, \<lessapprox>, \<greaterapprox>,
+  %\<triangleq>, \<yen>, \<lozenge>
+
+%\usepackage{eurosym}
+  %for \<euro>
+
+\usepackage[only,bigsqcap,bigparallel,fatsemi,interleave,sslash]{stmaryrd}
+  %for \<Sqinter>, \<Parallel>, \<Zsemi>, \<Parallel>, \<sslash>
+
+%\usepackage{eufrak}
+  %for \<AA> ... \<ZZ>, \<aa> ... \<zz> (also included in amssymb)
+
+%\usepackage{textcomp}
+  %for \<onequarter>, \<onehalf>, \<threequarters>, \<degree>, \<cent>,
+  %\<currency>
+
+% this should be the last package used
+\usepackage{pdfsetup}
+
+% urls in roman style, theory text in math-similar italics
+\urlstyle{rm}
+\isabellestyle{tt}
+
+% for uniform font size
+%\renewcommand{\isastyle}{\isastyleminor}
+
+%-------------------------------------------------------------------------------
+\usepackage[margin=1in]{geometry}
+
+%-------------------------------------------------------------------------------
+\begin{document}
+
+\title{Rely-Guarantee Verification of the CLH and MCS Locks}
+\author{Robert J. Colvin, Scott Heiner, Peter H\"ofner, Roger C. Su}
+\maketitle
+
+\begin{abstract}
+The CLH and MCS Locks are first-in first-out queue locks,
+whose queues are implemented as linked lists.
+We model the CLH and MCS Locks under the rely-guarantee reasoning paradigm,
+using existing tool-support in Isabelle/HOL,
+and verify that these locks implement the specification of
+the abstract queue lock.
+\end{abstract}
+
+\tableofcontents
+
+%-------------------------------------------------------------------------------
+\section{Introduction}
+
+The CLH Lock (named after Craig~\cite{craig-93} and
+Landin and Hagersten~\cite{MLH-94-tech,MLH-94})
+and the MCS Lock (named after Mellor-Crummey and Scott~\cite{MCS-91-jour})
+are first-in first-out \emph{locks} (i.e.\ \emph{mutex})
+whose queues are implemented as linked lists.
+
+The \emph{rely-guarantee} (RG) paradigm,
+first introduced by Jones~\cite{Jones-RG2},
+allows for reasoning about interference in concurrent programs.
+The interference is encapsulated as a \emph{rely-relation}
+and a \emph{guarantee-relation} that supplement the precondition
+and postcondition of classical Hoare logic.
+
+Isabelle/HOL is shipped with a built-in library for RG reasoning,
+which was developed around 2005 by Prensa Nieto~\cite{RGinIsabelle}.
+This library was later improved by Colvin et al.~\cite{VSTTE-25} into
+an extended library that supports more flexible syntax and more powerful
+proof-automation.
+This extended library is available on the AFP~\cite{AFP-VSTTE},
+and we use this to specify and verify the CLH and MCS Locks.
+
+This entry is structured as follows.
+Section~\ref{sec:pointers} sets up some machinery for manipulating
+pointers in the RG library
+Using this support for pointers,
+Section~\ref{sec:CLH} then presents the verification of the CLH Lock;
+this is an improved version of our earlier work~\cite{CLH-seL4-verif-24}.
+Next, Sections~\ref{sec:MCS-0} and~\ref{sec:MCS-2} presents the
+verification of two versions of the MCS Lock, in two levels of abstractions;
+more details on our verification of the MCS Lock can be found in
+the companion article~\cite{VSTTE-extension}.
+
+%-------------------------------------------------------------------------------
+
+% sane default for proof documents
+\parindent 0pt\parskip 0.5ex
+
+% generated text of all theories
+\input{session}
+
+% optional bibliography
+\bibliographystyle{plainurl}
+\bibliography{root}
+
+\end{document}
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: t
+%%% End:

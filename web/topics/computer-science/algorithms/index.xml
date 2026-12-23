@@ -4,6 +4,21 @@
     <title>Computer science/Algorithms</title>
     <link>https://isa-afp.org/topics/computer-science/algorithms/</link>
     <description>AFP entries in Algorithms</description><item>
+  <title>Term Indexing</title>
+  <link>https://isa-afp.org/entries/Term_Indexing.html</link>
+  <pubDate>Fri, 27 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Term Indexing in the AFP</description>
+    <category>Computer science/Algorithms</category>
+</item>
+<item>
+  <title>Formalization of Lexicographic Breadth-First Search</title>
+  <link>https://isa-afp.org/entries/Lexicographic_BFS.html</link>
+  <pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Formalization of Lexicographic Breadth-First Search in the AFP</description>
+    <category>Computer science/Algorithms</category>
+    <category>Computer science/Algorithms/Graph</category>
+</item>
+<item>
   <title>Aho-Corasick String Matching</title>
   <link>https://isa-afp.org/entries/Aho_Corasick.html</link>
   <pubDate>Mon, 04 May 2026 00:00:00 +0000</pubDate>

@@ -173,6 +173,16 @@
  },
  {
   "emails": [
+   "eyJ1c2VyIjpbImh5bWFuaW15Il0sImhvc3QiOlsiZ21haWwiLCJjb20iXX0="
+  ],
+  "homepages": [],
+  "id": "hyman",
+  "link": "../authors/hyman/",
+  "name": "Alex Raymond Hyman",
+  "orcid": "0009-0000-2270-885X"
+ },
+ {
+  "emails": [
    "eyJ1c2VyIjpbImJlbnRrYW1wIl0sImhvc3QiOlsiZ21haWwiLCJjb20iXX0="
   ],
   "homepages": [
@@ -470,6 +480,15 @@
  },
  {
   "emails": [
+   "eyJ1c2VyIjpbImFyaSIsImdpbGNocmlzdCIsIndvcmsiXSwiaG9zdCI6WyJnbWFpbCIsImNvbSJdfQ=="
+  ],
+  "homepages": [],
+  "id": "gilchrist",
+  "link": "../authors/gilchrist/",
+  "name": "Ari Gilchrist"
+ },
+ {
+  "emails": [
    "eyJ1c2VyIjpbImFyamFuLWZhYmVyIl0sImhvc3QiOlsiaG90bWFpbCIsImNvbSJdfQ=="
   ],
   "homepages": [],
@@ -584,6 +603,15 @@
   "id": "kastermans",
   "link": "../authors/kastermans/",
   "name": "Bart Kastermans"
+ },
+ {
+  "emails": [
+   "eyJ1c2VyIjpbImJhc2lsIiwiZnVlcmVyIl0sImhvc3QiOlsicHJvdG9ubWFpbCIsImNvbSJdfQ=="
+  ],
+  "homepages": [],
+  "id": "fuerer",
+  "link": "../authors/fuerer/",
+  "name": "Basil Fürer"
  },
  {
   "emails": [],
@@ -726,6 +754,14 @@
  {
   "emails": [],
   "homepages": [],
+  "id": "thornton",
+  "link": "../authors/thornton/",
+  "name": "Billy Thornton",
+  "orcid": "0000-0001-7242-5890"
+ },
+ {
+  "emails": [],
+  "homepages": [],
   "id": "ravindran",
   "link": "../authors/ravindran/",
   "name": "Binoy Ravindran"
@@ -826,6 +862,15 @@
  },
  {
   "emails": [
+   "eyJ1c2VyIjpbImthcmxlc21hcmluIl0sImhvc3QiOlsiZ21haWwiLCJjb20iXX0="
+  ],
+  "homepages": [],
+  "id": "marin",
+  "link": "../authors/marin/",
+  "name": "Carles Marín"
+ },
+ {
+  "emails": [
    "eyJ1c2VyIjpbImNhcm9saW5lIiwibGVta2UiXSwiaG9zdCI6WyJ1bmktb2xkZW5idXJnIiwiZGUiXX0="
   ],
   "homepages": [],
@@ -899,7 +944,7 @@
  },
  {
   "emails": [
-   "eyJ1c2VyIjpbImNocmlzdGlhbiIsImxhdXJzZW4iXSwiaG9zdCI6WyJ5b3JrIiwiYWMiLCJ1ayJdfQ=="
+   "eyJ1c2VyIjpbImNocmlzdGlhbnNmZCJdLCJob3N0IjpbImdtYWlsIiwiY29tIl19"
   ],
   "homepages": [],
   "id": "laursen",
@@ -1368,6 +1413,7 @@
  },
  {
   "emails": [
+   "eyJ1c2VyIjpbInRyYXl0ZWwiXSwiaG9zdCI6WyJkaSIsImt1IiwiZGsiXX0=",
    "eyJ1c2VyIjpbInRyYXl0ZWwiXSwiaG9zdCI6WyJpbiIsInR1bSIsImRlIl19"
   ],
   "homepages": [
@@ -1602,7 +1648,7 @@
   "homepages": [],
   "id": "escallon",
   "link": "../authors/escallon/",
-  "name": "Felipe Escallón"
+  "name": "Felipe Escallón Tapias"
  },
  {
   "emails": [],
@@ -2125,6 +2171,15 @@
   "id": "blasum",
   "link": "../authors/blasum/",
   "name": "Holger Blasum"
+ },
+ {
+  "emails": [
+   "eyJ1c2VyIjpbImhyaXNoaWtlc2hoayIsIm1jczIwMjUiXSwiaG9zdCI6WyJjbWkiLCJhYyIsImluIl19"
+  ],
+  "homepages": [],
+  "id": "khade",
+  "link": "../authors/khade/",
+  "name": "Hrishikesh Khade"
  },
  {
   "emails": [
@@ -3174,7 +3229,8 @@
  {
   "emails": [
    "eyJ1c2VyIjpbIm1ha3N5bSIsImJvcnRpbiJdLCJob3N0IjpbIm5pY3RhIiwiY29tIiwiYXUiXX0=",
-   "eyJ1c2VyIjpbIm1ib3J0aW4iXSwiaG9zdCI6WyJnbWFpbCIsImNvbSJdfQ=="
+   "eyJ1c2VyIjpbIm1ib3J0aW4iXSwiaG9zdCI6WyJnbWFpbCIsImNvbSJdfQ==",
+   "eyJ1c2VyIjpbIm1iIl0sImhvc3QiOlsicXVhbnRpZmllciIsImNsb3VkIl19"
   ],
   "homepages": [],
   "id": "bortin",
@@ -3728,6 +3784,14 @@
   "id": "echenim",
   "link": "../authors/echenim/",
   "name": "Mnacho Echenim"
+ },
+ {
+  "emails": [],
+  "homepages": [],
+  "id": "chaabani",
+  "link": "../authors/chaabani/",
+  "name": "Mohamed Chaabani",
+  "orcid": "0000-0002-7301-3764"
  },
  {
   "emails": [
@@ -4615,7 +4679,9 @@
   "name": "Simon Griebel"
  },
  {
-  "emails": [],
+  "emails": [
+   "eyJ1c2VyIjpbInNpbW9uIiwicm9iaWxsYXJkIl0sImhvc3QiOlsidW1vbnRwZWxsaWVyIiwiZnIiXX0="
+  ],
   "homepages": [
    "https://simon-robillard.net/"
   ],
@@ -4634,7 +4700,8 @@
  },
  {
   "emails": [
-   "eyJ1c2VyIjpbInNpbW9uIiwid2ltbWVyIl0sImhvc3QiOlsidHVtIiwiZGUiXX0="
+   "eyJ1c2VyIjpbInNpbW9uIiwid2ltbWVyIl0sImhvc3QiOlsidHVtIiwiZGUiXX0=",
+   "eyJ1c2VyIjpbInNfd2ltbWVyIl0sImhvc3QiOlsiYXBwbGUiLCJjb20iXX0="
   ],
   "homepages": [
    "http://home.in.tum.de/~wimmers/"

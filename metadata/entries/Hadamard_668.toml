@@ -1,0 +1,42 @@
+title = "A Hadamard Matrix of Order 668"
+date = 2026-10-30
+topics = [
+  "Mathematics/Combinatorics",
+]
+abstract = "We construct a Hadamard matrix of order 668 over the integers. Every entry is $-1$ or $1$, and its row Gram matrix is $668 I$."
+license = "bsd"
+note = ""
+creation_note = """
+AI assistance was used for proof engineering.
+
+
+
+
+
+"""
+
+[authors]
+
+[authors.ramos]
+email = "ramos_email"
+
+[authors.hulak]
+email = "hulak_email"
+
+[authors.queiroz]
+email = "queiroz_email"
+
+[contributors]
+
+[notify]
+ramos = "ramos_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = [
+  "10.48550/arXiv.2610.27175",
+]
+pubs = []

@@ -1,0 +1,16 @@
+chapter AFP
+
+session Integer_Frieze_Rows = HOL +
+  options [timeout = 600]
+  theories
+    Integer_Frieze_Rows
+    Frieze_Rows
+    Odd_Frieze_Rows
+    Even_Frieze_Rows
+    Frieze_Sign_Changes
+  document_files
+    "root.tex"
+    "root.bib"
+    "triangulations.tex"
+    "roadmap.tex"
+    "insertion.tex"

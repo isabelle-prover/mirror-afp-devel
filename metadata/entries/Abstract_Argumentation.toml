@@ -1,0 +1,38 @@
+title = "Abstract Argumentation"
+date = 2026-11-26
+topics = [
+  "Computer science/Artificial intelligence",
+  "Computer science/Semantics and reasoning",
+]
+abstract = "We present an encoding of abstract argumentation frameworks in classical higher-order logic. This provides a uniform framework for computer-assisted assessment of abstract argumentation frameworks using interactive and automated reasoning tools. It enables the formal analysis and verification of meta-theoretical properties as well as the flexible generation of extensions and labellings with respect to well-known argumentation semantics."
+license = "bsd"
+note = ""
+creation_note = """
+GPT-6.1 Sol was used to generate missing proofs. All output was checked by the authors (and Isabelle).
+
+
+
+
+"""
+
+[authors]
+
+[authors.steen]
+
+[authors.fuenmayor]
+email = "fuenmayor_email"
+
+[contributors]
+
+[notify]
+steen = "steen_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = [
+  "10.1093/logcom/exac027",
+]
+pubs = []

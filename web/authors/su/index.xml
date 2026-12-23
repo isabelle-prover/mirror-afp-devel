@@ -4,6 +4,15 @@
     <title>Roger C. Su</title>
     <link>https://isa-afp.org/authors/su/</link>
     <description>AFP entries of Roger C. Su</description><item>
+  <title>Rely-Guarantee Verification of the CLH and MCS Locks</title>
+  <link>https://isa-afp.org/entries/RG_CLH_MCS_Locks.html</link>
+  <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Rely-Guarantee Verification of the CLH and MCS Locks in the AFP</description>
+    <category>Computer science/Concurrency</category>
+    <category>Computer science/Programming languages/Logics</category>
+    <category>Computer science/Algorithms/Concurrent</category>
+</item>
+<item>
   <title>Rely-Guarantee Specification of a Concurrent Garbage Collector</title>
   <link>https://isa-afp.org/entries/RG_VDM_Garbage_Collector.html</link>
   <pubDate>Thu, 15 Oct 2026 00:00:00 +0000</pubDate>

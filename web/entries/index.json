@@ -1,5 +1,574 @@
 [
  {
+  "abstract": "We formalise the classical criterion that an irreducible polynomial over \\(\\mathbb{Q}\\) of prime degree \\(p\\ge 5\\) with exactly two non-real roots has a non-solvable Galois group and is therefore not solvable by radicals. Complex conjugation transposes the two non-real roots and irreducibility makes the action on the roots transitive. The proof builds on the entry on the Abel–Ruffini theorem, whose example quintic is an instance of the criterion with \\(p=5\\). As an application, for every prime \\(p\\ge 5\\), with \\(k=(p-3)/2\\), the polynomial \\(x\\,(x^2+2(k+1)^3)\\prod_{i=1}^{k}(x^2-4i^2)-2\\) of degree \\(p\\) is irreducible by Eisenstein's criterion at \\(2\\), has exactly two non-real roots, and is not solvable by radicals. This family is an explicit instance of a classical construction credited to Brauer.",
+  "authors": [
+   "Carles Marín"
+  ],
+  "date": "2026-12-22",
+  "link": "../entries/Unsolvable_Prime_Degree.html",
+  "permalink": "https://isa-afp.org/entries/Unsolvable_Prime_Degree.html",
+  "related": [],
+  "shortname": "Unsolvable_Prime_Degree",
+  "title": "Unsolvable Polynomials of Every Prime Degree",
+  "topic_links": [
+   "../topics/mathematics/algebra/"
+  ],
+  "topics": [
+   "Mathematics/Algebra"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We prove that an underdetermined integer matrix has a nonzero integer kernel vector with explicitly bounded coordinates. One bound uses Hadamard's determinant estimate. A sharper pigeonhole argument gives a counting form of Siegel's lemma and the coordinate bound $(q\\max(1,B))^{p/(q-p)}$ for a $p\\times q$ matrix with entries bounded in absolute value by $B$, where $0\\lt p\\lt q$. We also retain a linear bound when the number of columns is at least twice the number of rows. The development uses the AFP entries Jordan Normal Form and Linear Inequalities. It was motivated by the integer-matrix theorem in Mathlib's NumberTheory/SiegelsLemma, due to Fabrizio Barroero, Laura Capuano, and Amos Turchet.",
+  "authors": [
+   "Lawrence C. Paulson"
+  ],
+  "date": "2026-12-18",
+  "link": "../entries/Bounded_Integer_Kernels.html",
+  "permalink": "https://isa-afp.org/entries/Bounded_Integer_Kernels.html",
+  "related": [],
+  "shortname": "Bounded_Integer_Kernels",
+  "title": "Bounded Integer Kernels",
+  "topic_links": [
+   "../topics/mathematics/number-theory/",
+   "../topics/mathematics/combinatorics/"
+  ],
+  "topics": [
+   "Mathematics/Number theory",
+   "Mathematics/Combinatorics"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We develop maximum-modulus bounds for finite families of complex-valued maps, recover basis coordinates through an indexed inverse basis matrix, and lift bounded integer kernels to complex kernels using integral structure constants. The lifted results include Hadamard, linear, and Siegel-exponent bounds. A two-point family models the conjugate images of the Gaussian basis $1,i$. The session depends on the AFP entry Bounded Integer Kernels and abstracts techniques in Mathlib's number-field house and Siegel-lemma developments.",
+  "authors": [
+   "Lawrence C. Paulson"
+  ],
+  "date": "2026-12-18",
+  "link": "../entries/Finite_Embedding_Bounds.html",
+  "permalink": "https://isa-afp.org/entries/Finite_Embedding_Bounds.html",
+  "related": [],
+  "shortname": "Finite_Embedding_Bounds",
+  "title": "Bounds for Finite Families of Complex Embeddings",
+  "topic_links": [
+   "../topics/mathematics/algebra/",
+   "../topics/mathematics/number-theory/"
+  ],
+  "topics": [
+   "Mathematics/Algebra",
+   "Mathematics/Number theory"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We formalise the Gelfond–Schneider theorem in Isabelle/HOL for every branch of the complex power. If \\(a\\) and \\(b\\) are algebraic, \\(a\\ne 0,1\\), and \\(b\\) is irrational, then every value of \\(a^b\\) is transcendental. The proof constructs an auxiliary exponential function and a bounded nonzero integer-matrix kernel, then derives a contradiction using estimates on a finite normal field and its algebraic norm. Supporting sessions develop bounded integer kernels and bounds for finite families of complex embeddings.",
+  "authors": [
+   "Lawrence C. Paulson"
+  ],
+  "date": "2026-12-18",
+  "link": "../entries/Gelfond_Schneider.html",
+  "permalink": "https://isa-afp.org/entries/Gelfond_Schneider.html",
+  "related": [],
+  "shortname": "Gelfond_Schneider",
+  "title": "The Gelfond–Schneider Theorem",
+  "topic_links": [
+   "../topics/mathematics/number-theory/"
+  ],
+  "topics": [
+   "Mathematics/Number theory"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "Tabachnikov asked whether, for two frieze patterns of positive numbers of the same width, the differences of the entries of a fixed row must change sign at least four times along the period. Cuntz found a counterexample with rational entries, and the case of frieze patterns of positive integers (Conway–Coxeter friezes) was left open. We formalize three infinite families of integer counterexamples, for frieze patterns of width \\(w = n - 3\\). For every even \\(n \\geq 14\\), two friezes have middle rows that are strictly ordered at every position, so that their difference has no sign change at all. For every odd \\(n \\geq 15\\) and for every even \\(n \\geq 16\\), two friezes have rows \\(\\lfloor w/2 \\rfloor\\) whose difference has no zero and exactly two sign changes. Hence four sign changes fail in the middle row for every \\(n \\geq 14\\), and in row \\(\\lfloor w/2 \\rfloor\\), the last one of the range in which the question is stated, for every \\(n \\geq 15\\). Frieze patterns are represented by unimodular lattice polygons. We prove that inserting an ear preserves them and that their entries are continuants of the quiddity; each family is obtained by inserting two ears at every step.",
+  "authors": [
+   "Carles Marín"
+  ],
+  "date": "2026-12-15",
+  "link": "../entries/Integer_Frieze_Rows.html",
+  "permalink": "https://isa-afp.org/entries/Integer_Frieze_Rows.html",
+  "related": [
+   {
+    "doi": "10.1007/s00283-018-9832-4"
+   }
+  ],
+  "shortname": "Integer_Frieze_Rows",
+  "title": "Integer Frieze Patterns and Sign Changes",
+  "topic_links": [
+   "../topics/mathematics/combinatorics/"
+  ],
+  "topics": [
+   "Mathematics/Combinatorics"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "The CLH and MCS Locks are first-in first-out queue locks, whose queues are implemented as linked lists. We model the CLH and MCS Locks under the rely-guarantee reasoning paradigm, using existing tool-support in Isabelle/HOL, and verify that these locks implement the specification of the abstract queue lock.",
+  "authors": [
+   "Robert J. Colvin",
+   "Scott Heiner",
+   "Peter Höfner",
+   "Roger C. Su"
+  ],
+  "date": "2026-12-11",
+  "link": "../entries/RG_CLH_MCS_Locks.html",
+  "permalink": "https://isa-afp.org/entries/RG_CLH_MCS_Locks.html",
+  "related": [
+   {
+    "doi": "10.1007/978-3-031-66676-6_4"
+   },
+   {
+    "html": "arXiv:2612.04726"
+   }
+  ],
+  "shortname": "RG_CLH_MCS_Locks",
+  "title": "Rely-Guarantee Verification of the CLH and MCS Locks",
+  "topic_links": [
+   "../topics/computer-science/concurrency/",
+   "../topics/computer-science/programming-languages/logics/",
+   "../topics/computer-science/algorithms/concurrent/"
+  ],
+  "topics": [
+   "Computer science/Concurrency",
+   "Computer science/Programming languages/Logics",
+   "Computer science/Algorithms/Concurrent"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We provide refine, an alternative to transfer_prover that proves theorems in a top-down rather than bottom-up manner. This makes the machinery amenable to refinement proofs between pure HOL functions, rather than just proving parametricity theorems following the type structure. Refinement theorems have exactly the same shape as transfer rules, making refine backwards compatible with transfer. One possible application is to refine Cryptol programs to abstract cryptographic specifications.\n",
+  "authors": [
+   "Simon Wimmer"
+  ],
+  "date": "2026-12-02",
+  "link": "../entries/Nano_Refine.html",
+  "permalink": "https://isa-afp.org/entries/Nano_Refine.html",
+  "related": [],
+  "shortname": "Nano_Refine",
+  "title": "Nano Refine: Lightweight Top-Down Refinement",
+  "topic_links": [
+   "../topics/computer-science/programming-languages/",
+   "../topics/tools/"
+  ],
+  "topics": [
+   "Computer science/Programming languages",
+   "Tools"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We formalize two data structures for term indexing: discrimination trees, and path indexing. Each indexing structure is equipped with insertion and removal operations, as well as query operations, allowing for retrieval of variants and generalizations of a given query term, and in the case of the path indexing data structure, retrieval of instances and unifiable terms, under an overapproximate unification condition (linear unification). This formalization uses the definition of first-order terms provided by Sternagel et al. The formalization of the algorithms is based on their presentation in the Handbook of Automated Reasoning, and adds formal invariants and correctness arguments.  Details of the formalization of the path indexing structure and algorithms have been published in the proceedings of CADE 30, while the formalization of discrimination trees is an hitherto unpublished extension of that work.",
+  "authors": [
+   "Mohamed Chaabani",
+   "Simon Robillard"
+  ],
+  "date": "2026-11-27",
+  "link": "../entries/Term_Indexing.html",
+  "permalink": "https://isa-afp.org/entries/Term_Indexing.html",
+  "related": [
+   {
+    "doi": "10.1007/978-3-031-99984-0_14"
+   }
+  ],
+  "shortname": "Term_Indexing",
+  "title": "Term Indexing",
+  "topic_links": [
+   "../topics/computer-science/algorithms/"
+  ],
+  "topics": [
+   "Computer science/Algorithms"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We present an encoding of abstract argumentation frameworks in classical higher-order logic. This provides a uniform framework for computer-assisted assessment of abstract argumentation frameworks using interactive and automated reasoning tools. It enables the formal analysis and verification of meta-theoretical properties as well as the flexible generation of extensions and labellings with respect to well-known argumentation semantics.",
+  "authors": [
+   "Alexander Steen",
+   "David Fuenmayor"
+  ],
+  "date": "2026-11-26",
+  "link": "../entries/Abstract_Argumentation.html",
+  "permalink": "https://isa-afp.org/entries/Abstract_Argumentation.html",
+  "related": [
+   {
+    "doi": "10.1093/logcom/exac027"
+   }
+  ],
+  "shortname": "Abstract_Argumentation",
+  "title": "Abstract Argumentation",
+  "topic_links": [
+   "../topics/computer-science/artificial-intelligence/",
+   "../topics/computer-science/semantics-and-reasoning/"
+  ],
+  "topics": [
+   "Computer science/Artificial intelligence",
+   "Computer science/Semantics and reasoning"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": " Brownian motion is a mathematical model of continuous random movement. It starts at zero, has independent changes over disjoint time intervals, and the change over an interval of length \\(t\\) has a centred normal distribution with variance \\(t\\). It is a fundamental example of a continuous-time stochastic process. In this work, we construct Brownian motion in Isabelle/HOL. We first build consistent Gaussian joint distributions for its values at any finite collection of times and use them to obtain a Gaussian process. We then apply the AFP formalisation of the Kolmogorov\u0026ndash;Chentsov theorem to construct a continuous modification of this process and prove that it starts at zero and has the required independent normal increments. In fact, its paths satisfy a stronger local H\u0026ouml;lder-continuity property. We also construct Brownian motion in arbitrary finite-dimensional Euclidean spaces from independent coordinate processes, proving path continuity and independent centred multivariate-normal increments with covariance proportional to the elapsed time. Finally, for the real-valued process, we show that rescaling time by \\(c\u0026gt;0\\) and space by \\(1/\\sqrt{c}\\) leaves the distribution of the entire process unchanged. ",
+  "authors": [
+   "Simon Foster",
+   "Christian Pardillo-Laursen"
+  ],
+  "date": "2026-11-26",
+  "link": "../entries/Brownian_Motion.html",
+  "permalink": "https://isa-afp.org/entries/Brownian_Motion.html",
+  "related": [],
+  "shortname": "Brownian_Motion",
+  "title": "Brownian Motion",
+  "topic_links": [
+   "../topics/mathematics/probability-theory/",
+   "../topics/mathematics/measure-and-integration/"
+  ],
+  "topics": [
+   "Mathematics/Probability theory",
+   "Mathematics/Measure and integration"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We formalise Ehrenfeucht-Fraïssé games on top of the first-order syntax and semantics of the AFP entry \"Compactness Theorem for First-Order Logic\". The duplicator wins an $n$-round game from a position of two tuples if there is an answer for every spoiler move while preserving atomic types. We prove soundness of the method for the relational fragment (even for formulas that reuse variable names), and, for finite vocabularies, the converse (Fraïssé's theorem) via Hintikka formulas. Consequently two structures satisfy the same relational sentences iff the duplicator wins for every number of rounds. As an application, equality is encoded by a reserved predicate and we show that pure sets with at least $n$ elements are $n$-round equivalent, hence evenness is not first-order definable.",
+  "authors": [
+   "Hrishikesh Khade"
+  ],
+  "date": "2026-11-26",
+  "link": "../entries/Ehrenfeucht_Fraisse_Games.html",
+  "permalink": "https://isa-afp.org/entries/Ehrenfeucht_Fraisse_Games.html",
+  "related": [],
+  "shortname": "Ehrenfeucht_Fraisse_Games",
+  "title": "Ehrenfeucht-Fraïssé Games for First-Order Logic",
+  "topic_links": [
+   "../topics/logic/general-logic/classical-first-order-logic/"
+  ],
+  "topics": [
+   "Logic/General logic/Classical first-order logic"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We formalise Kőnig's edge colouring theorem (1916): for any finite bipartite graph, the chromatic index is the maximum degree. The proof follows the classical Kempe chain argument, with the chain defined in terms of alternating walks rather than maximal simple paths. As a corollary, we show that the edge set of every finite $k$-regular bipartite graph is the disjoint union of $k$ perfect matchings. Our development builds on the Undirected Graph Theory library.",
+  "authors": [
+   "Ari Gilchrist"
+  ],
+  "date": "2026-11-22",
+  "link": "../entries/Koenig_Edge_Colouring.html",
+  "permalink": "https://isa-afp.org/entries/Koenig_Edge_Colouring.html",
+  "related": [
+   {
+    "doi": "10.1007/BF01456961"
+   },
+   {
+    "doi": "10.1007/978-3-662-53622-3"
+   }
+  ],
+  "shortname": "Koenig_Edge_Colouring",
+  "title": "König's Edge Colouring Theorem",
+  "topic_links": [
+   "../topics/mathematics/graph-theory/"
+  ],
+  "topics": [
+   "Mathematics/Graph theory"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "Despite widespread use of the lexicographic breadth-first search graph ordering algorithm, the literature lacks a complete proof characterizing its output. We verify that the standard characterization provides a sound and complete specification. Our approach introduces a binary reformulation of the label function, exposing intermediate states and enabling proof through monadic refinement.",
+  "authors": [
+   "Thomas Holme Surlykke",
+   "Dmitriy Traytel"
+  ],
+  "date": "2026-11-18",
+  "link": "../entries/Lexicographic_BFS.html",
+  "permalink": "https://isa-afp.org/entries/Lexicographic_BFS.html",
+  "related": [
+   {
+    "doi": "10.1137/0205021"
+   },
+   {
+    "doi": "10.1007/978-3-540-30559-0_1"
+   }
+  ],
+  "shortname": "Lexicographic_BFS",
+  "title": "Formalization of Lexicographic Breadth-First Search",
+  "topic_links": [
+   "../topics/computer-science/algorithms/",
+   "../topics/computer-science/algorithms/graph/"
+  ],
+  "topics": [
+   "Computer science/Algorithms",
+   "Computer science/Algorithms/Graph"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "Two definitional packages for Isabelle/HOL that turn the source text of a language into verified values: The command \\textbf{lexer} elaborates a flex-style specification, with modes, longest match and rule priority, into an inductive lexing judgment and an executable lexer on precomputed DFA tables. The command \\textbf{grammar} elaborates an indentation-sensitive context-free grammar with semantic actions into a grammar specification, decoders from parse trees to the values of the semantic actions and an inductive relation. The related command \\textbf{parser} emits an executable LR parser for it. Both executable constants for lexing and parsing are proved sound and complete with respect to their specifications. The parser completeness, and with it the unambiguity of the grammar, follows from an LALR conflict analysis that the command carries out by evaluation.",
+  "authors": [
+   "Basil Fürer",
+   "Dmitriy Traytel"
+  ],
+  "date": "2026-11-13",
+  "link": "../entries/TIGER_Lexer_Parser.html",
+  "permalink": "https://isa-afp.org/entries/TIGER_Lexer_Parser.html",
+  "related": [
+   {
+    "doi": "10.1145/2429069.2429129"
+   },
+   {
+    "doi": "10.1145/3133906"
+   },
+   {
+    "doi": "10.1016/S0019-9958(65)90426-2"
+   },
+   {
+    "doi": "10.1145/69622.357187"
+   },
+   {
+    "doi": "10.1145/321239.321249"
+   },
+   {
+    "doi": "10.1017/S0956796808007090"
+   }
+  ],
+  "shortname": "TIGER_Lexer_Parser",
+  "title": "Tokenization, Indentation-sensitive Grammars \u0026 Executable Recognizers",
+  "topic_links": [
+   "../topics/computer-science/automata-and-formal-languages/",
+   "../topics/computer-science/programming-languages/compiling/",
+   "../topics/tools/"
+  ],
+  "topics": [
+   "Computer science/Automata and formal languages",
+   "Computer science/Programming languages/Compiling",
+   "Tools"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We formalize Chvátal's theorem (1977): for every tree T with n vertices, the graph Ramsey number R(K_3, T) equals 2n - 1. The upper bound is proved by induction on n, removing a leaf; the lower bound is the complete bipartite graph with two parts of size n - 1. As a corollary, every connected graph with n vertices and at most n - 1 edges, being a tree, has the same Ramsey number. Graphs, cliques and Ramsey numbers are those of the entry Ramsey_Bounds, and trees those of the entry Tree_Enumeration.",
+  "authors": [
+   "Carles Marín"
+  ],
+  "date": "2026-11-06",
+  "link": "../entries/Chvatal_Tree_Ramsey.html",
+  "permalink": "https://isa-afp.org/entries/Chvatal_Tree_Ramsey.html",
+  "related": [],
+  "shortname": "Chvatal_Tree_Ramsey",
+  "title": "Chvátal's Theorem on the Ramsey Number of a Triangle versus a Tree",
+  "topic_links": [
+   "../topics/mathematics/combinatorics/"
+  ],
+  "topics": [
+   "Mathematics/Combinatorics"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "This is a formalization of Ogden’s proof that the language $L = \\{a^i b^j c^k \\mid i = j \\lor j= k\\}$ is inherently ambiguous: for every context free grammar that generates $L$ there is a word in $L$ that has two different parse trees. The formalization roughly follows Ogden’s proof but works on the level of parse trees throughout.",
+  "authors": [
+   "Tobias Nipkow"
+  ],
+  "date": "2026-11-02",
+  "link": "../entries/Inherent_Ambiguity_Ogden.html",
+  "permalink": "https://isa-afp.org/entries/Inherent_Ambiguity_Ogden.html",
+  "related": [
+   {
+    "doi": "10.1007/BF01694004"
+   }
+  ],
+  "shortname": "Inherent_Ambiguity_Ogden",
+  "title": "Inherent Ambiguity following Ogden",
+  "topic_links": [
+   "../topics/computer-science/automata-and-formal-languages/"
+  ],
+  "topics": [
+   "Computer science/Automata and formal languages"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We construct a Hadamard matrix of order 668 over the integers. Every entry is $-1$ or $1$, and its row Gram matrix is $668 I$.",
+  "authors": [
+   "Arthur Freitas Ramos",
+   "David Barros Hulak",
+   "Ruy Jose Guerra Barretto de Queiroz"
+  ],
+  "date": "2026-10-30",
+  "link": "../entries/Hadamard_668.html",
+  "permalink": "https://isa-afp.org/entries/Hadamard_668.html",
+  "related": [
+   {
+    "doi": "10.48550/arXiv.2610.27175"
+   }
+  ],
+  "shortname": "Hadamard_668",
+  "title": "A Hadamard Matrix of Order 668",
+  "topic_links": [
+   "../topics/mathematics/combinatorics/"
+  ],
+  "topics": [
+   "Mathematics/Combinatorics"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "This entry develops an explicit-action API for compatible scalar towers \\(R \\longrightarrow S \\longrightarrow A\\). It provides restriction of scalars, composition of bases, multiplication of finite dimensions, regular representations, and algebra trace and norm. The final tower laws identify trace and norm over the bottom field with the iterated trace and norm through the intermediate field. Concrete examples treat \\(\\mathbb{F}_2 \\subseteq \\mathbb{F}_4\\) and \\(\\mathbb{R} \\subseteq \\mathbb{C}\\). The development follows the standard finite-extension treatment in Lang.",
+  "authors": [
+   "Arthur Freitas Ramos",
+   "David Barros Hulak",
+   "Ruy Jose Guerra Barretto de Queiroz"
+  ],
+  "date": "2026-10-30",
+  "link": "../entries/Algebra_Towers.html",
+  "permalink": "https://isa-afp.org/entries/Algebra_Towers.html",
+  "related": [
+   {
+    "doi": "10.1007/978-1-4613-0041-0"
+   }
+  ],
+  "shortname": "Algebra_Towers",
+  "title": "Finite-Dimensional Algebras and Scalar Towers",
+  "topic_links": [
+   "../topics/mathematics/algebra/"
+  ],
+  "topics": [
+   "Mathematics/Algebra"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "This entry formalises the planar isoperimetric inequality for rectifiable simple closed curves. If a curve has length $L$, the area of its inside is at most $L^2/(4\\pi)$; equality implies that its image is a circle. The development proves a Wirtinger inequality, a special area formula for convex curves, and a convexification argument. It builds on the Fourier AFP entry and analysis material incorporated into Isabelle2026.",
+  "authors": [
+   "Lawrence C. Paulson"
+  ],
+  "date": "2026-10-29",
+  "link": "../entries/Isoperimetric.html",
+  "permalink": "https://isa-afp.org/entries/Isoperimetric.html",
+  "related": [],
+  "shortname": "Isoperimetric",
+  "title": "The Isoperimetric Inequality for Rectifiable Simple Closed Curves",
+  "topic_links": [
+   "../topics/mathematics/geometry/",
+   "../topics/mathematics/analysis/"
+  ],
+  "topics": [
+   "Mathematics/Geometry",
+   "Mathematics/Analysis"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "Smart contracts are programs stored on the blockchain that are often developed in a high-level programming language, the most popular of which is Solidity. Smart contracts are used to automate financial transactions; thus, bugs can lead to large financial losses. In Solidity, programs have access to different types of stores which can store different types of data. However, data is stored without typing information therefore it is important to ensure that Solidity programs do not compromise type consistency of the data contained in these stores. With this work, we use an existing formal semantics of Solidity to verify type consistency of Solidity programs. To this end, we define type safety in the context of Solidity and prove that it is preserved by the semantics. The definition of type safety as well as its verification is formalized in the proof assistant Isabelle. To the best of our knowledge this is the first attempt to verify this type of property for Solidity.",
+  "authors": [
+   "Billy Thornton",
+   "Diego Marmsoler"
+  ],
+  "date": "2026-10-29",
+  "link": "../entries/Solidity_Type_Safety.html",
+  "permalink": "https://isa-afp.org/entries/Solidity_Type_Safety.html",
+  "related": [
+   {
+    "doi": "10.1007/978-3-031-77019-7_18"
+   },
+   {
+    "doi": "10.1016/j.tcs.2025.115632"
+   }
+  ],
+  "shortname": "Solidity_Type_Safety",
+  "title": "Type safety for Isabelle/Solidity",
+  "topic_links": [
+   "../topics/computer-science/programming-languages/",
+   "../topics/computer-science/programming-languages/type-systems/"
+  ],
+  "topics": [
+   "Computer science/Programming languages",
+   "Computer science/Programming languages/Type systems"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "This entry proves the Abel--Ruffini theorem — a polynomial equation   solvable by radicals has a solvable Galois group — and applies it to a   concrete quintic to conclude that the general quintic is not solvable by   radicals.  We follow the corresponding mathlib formalisation.    The forward direction — solvable by radicals implies solvable Galois   group — is assembled on the session New_Algebra: cyclotomic and Kummer extensions have solvable (indeed   abelian) Galois groups, solvability is preserved by the tower correspondence,   and the normal closure of a radical tower is again a radical tower obtained by   splicing the Galois conjugates of the original tower.    For the concrete witness we study the rational quintic $\\Phi = x^5 - 4x + 2$   and show that the Galois group of its splitting field over $\\mathbb{Q}$ is   not solvable.  We prove that $\\Phi$ is irreducible over $\\mathbb{Q}$   (Eisenstein's criterion at 2) and, using the AFP   entry Sturm_Sequences, show that it has exactly three   real roots and one conjugate pair of non-real roots. Complex conjugation   therefore acts on the five roots as a transposition, while irreducibility   makes the Galois action transitive; a transitive subgroup of $S_5$ containing   a transposition is the whole of $S_5$, which is not solvable.  Combining the   two halves yields the headline result that $\\Phi$ is not solvable by radicals.",
+  "authors": [
+   "Lawrence C. Paulson"
+  ],
+  "date": "2026-10-28",
+  "link": "../entries/Unsolvable_Quintic.html",
+  "permalink": "https://isa-afp.org/entries/Unsolvable_Quintic.html",
+  "related": [],
+  "shortname": "Unsolvable_Quintic",
+  "title": "The Abel-Ruffini theorem and the unsolvability of the quintic",
+  "topic_links": [
+   "../topics/mathematics/algebra/"
+  ],
+  "topics": [
+   "Mathematics/Algebra"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We formalise the proof that $\\zeta(5)$ is irrational from A. Fauzan's 2026 preprint (Zenodo, doi:10.5281/zenodo.22826419), following the Lean 4/Mathlib formalisation of the same argument by domino14 (github.com/domino14/zeta5), of which this entry is a port. The argument builds integer polynomials $Q_n$ with $0 \u0026lt; Q_n(\\zeta(5)) \u0026lt; e^{-cn^2}$ as Hankel determinants of a rational functional: a positive moment representation of $\\zeta(5)$ gives positivity, $p$-adic estimates through unimodular bases in two prime ranges and a uniform asymptotic for the valuations give the integrality factor, and a logarithmic-energy estimate for an explicit measure gives the archimedean bound, proving irrationality. The main theorem is zeta 5 ∉ ℚ for the zeta of the AFP entry Zeta_Function; the only oracle is holds, from the 72 numeric inequalities discharged by approximation. The port is not exact, as Lean's dependently typed Fin n matrices and $\\Sigma$-indexed bases become Jordan_Normal_Form matrices over explicit index lists, and the $p$-adic field $\\mathbb{Q}_p$ is replaced by truncated rational series with congruences modulo powers of $p$, so that the whole development lives in HOL over $\\mathbb{Q}$ without Types-To-Sets; Lean's kernel computation on 1052 dyadic intervals becomes approximation with splitting.\nThirteen theories are independent of the proof and reusable: a calculus for lower bounds on $p$-adic valuations of rationals and polynomials with a mod-$p$ unimodularity criterion (unimodular_criterion), the Vandermonde determinant for Jordan_Normal_Form matrices (det_vandermonde_jnf) and positivity of Gram determinants, Riemann-sum limits (outer_prime_sum_bound) of sums over primes from the prime number theorem, the log-sine integral and the circle average of $\\ln|z-a|$ (ln_sin_integral, circle_avg_log), the arcsine law and its potential (arcsine_potential), Andr\u0026eacute;ief's identity for $\\sigma$-finite measures (andreief), and the zero-mass logarithmic energy inequality on $\\mathbb{C}$ (log_energy_zero_mass_nonpos).\n",
+  "authors": [
+   "Alex Raymond Hyman"
+  ],
+  "date": "2026-10-26",
+  "link": "../entries/Zeta_5_Irrational.html",
+  "permalink": "https://isa-afp.org/entries/Zeta_5_Irrational.html",
+  "related": [
+   {
+    "doi": "10.5281/zenodo.22826418"
+   },
+   {
+    "html": "https://github.com/domino14/zeta5"
+   }
+  ],
+  "shortname": "Zeta_5_Irrational",
+  "title": "The Irrationality of ζ(5)",
+  "topic_links": [
+   "../topics/mathematics/analysis/"
+  ],
+  "topics": [
+   "Mathematics/Analysis"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "For a Hermitian matrix \\(A\\) and a function \\(g:\\mathbb{R}\\to\\mathbb{C}\\), we define \\(g(A)\\) as the matrix that multiplies every eigenvector of \\(A\\) with eigenvalue \\(\\lambda\\) by \\(g(\\lambda)\\). We prove that this matrix exists and is unique, and establish the algebraic properties of this functional calculus: it is linear in \\(g\\), \\(g(A)h(A)=(gh)(A)\\), \\(g(A)^*=\\overline{g}(A)\\), \\(g(A)^k=(g^k)(A)\\), and \\(g(f(A))=(g\\circ f)(A)\\) for real-valued \\(f\\). We also prove that \\(g(A)\\) is unitary when \\(|g|=1\\) on the spectrum of \\(A\\), and that \\(g(A)\\) depends only on the values of \\(g\\) on that spectrum. Special cases include the time evolution \\(e^{itA}\\), satisfying \\(e^{isA}e^{itA}=e^{i(s+t)A}\\), and the matrix inverse. We further verify the Lie–Trotter product formula with an explicit error bound, \\[ \\left\\|(e^{itH_1/r}\\cdots e^{itH_m/r})^r-e^{it(H_1+\\cdots+H_m)}\\right\\| \\le \\frac{2(mLt)^2}{r}, \\] for Hermitian matrices \\(H_j\\) with norm at most \\(L\\). Finally, we formalize Suzuki's higher-order product formulas, proving the order conditions that palindromic formulas have odd order and that Suzuki's recursion \\(S_{2k+2}\\) agrees with \\(e^{itH}\\) through degree \\(2k+2\\) in its Taylor expansion. For \\(r\\) steps of a formula with \\(|F|\\) factors and total weight \\(\\Lambda\\), we prove the error bound \\[ \\frac{r(2|F|+1)(\\Lambda|t|/r)^{2k+3}e^{\\Lambda|t|/r}}{(2k+3)!}. \\] The development uses the matrices defined in Jordan_Normal_Form, with the spectral theorem derived from the Schur decomposition in QHLProver.",
+  "authors": [
+   "Dustin Bryant"
+  ],
+  "date": "2026-10-24",
+  "link": "../entries/Hermitian_Functional_Calculus.html",
+  "permalink": "https://isa-afp.org/entries/Hermitian_Functional_Calculus.html",
+  "related": [
+   {
+    "doi": "10.1090/S0002-9939-1959-0108732-6"
+   },
+   {
+    "doi": "10.1063/1.529425"
+   },
+   {
+    "doi": "10.1126/science.273.5278.1073"
+   },
+   {
+    "doi": "10.1007/s00220-006-0150-x"
+   }
+  ],
+  "shortname": "Hermitian_Functional_Calculus",
+  "title": "The Functional Calculus of Hermitian Matrices and Product Formulas",
+  "topic_links": [
+   "../topics/mathematics/algebra/",
+   "../topics/mathematics/analysis/",
+   "../topics/computer-science/algorithms/quantum-computing/"
+  ],
+  "topics": [
+   "Mathematics/Algebra",
+   "Mathematics/Analysis",
+   "Computer science/Algorithms/Quantum computing"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "We specify a model of the Ben-Ari concurrent garbage collector in the rely-guarantee paradigm, and verify its correctness. The aim is to show that the algorithm can be verified with rely-guarantee without the use of shared auxiliary variables. The approach is to reason that a certain property is maintained by one component for all instances of a variable, and then instantiate it to the particular instance required by the rely of the other component.",
   "authors": [
    "Roger C. Su",
@@ -49,6 +618,32 @@
   "year": "2026"
  },
  {
+  "abstract": "Travelling Salesman Problem (TSP) is well-known to be NP-hard. The computational solution, derived in this theory, follows the Bellman-Held-Karp approach utilising the power set of locations to be visited by the salesman.",
+  "authors": [
+   "Maksym Bortin"
+  ],
+  "date": "2026-09-24",
+  "link": "../entries/TSP_Dyn_Prog.html",
+  "permalink": "https://isa-afp.org/entries/TSP_Dyn_Prog.html",
+  "related": [
+   {
+    "doi": "10.1145/321105.321111"
+   },
+   {
+    "doi": "10.1145/800029.808532"
+   }
+  ],
+  "shortname": "TSP_Dyn_Prog",
+  "title": "Travelling Salesman via dynamic programming",
+  "topic_links": [
+   "../topics/computer-science/algorithms/optimization/"
+  ],
+  "topics": [
+   "Computer science/Algorithms/Optimization"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "This entry formalises the complexity analysis of set operations on strongly joinable trees as defined by Blelloch, Ferizovic and Sun. It is proved that union, intersection, and difference run in time $O(m \\log(n/m + 1))$ for input sets of size $m$ and $n$ where $m \\le n$.",
   "authors": [
    "Marco Haucke"
@@ -92,6 +687,105 @@
   ],
   "topics": [
    "Logic/Set theory"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "We formalize real path lifts of based loops in the circle and prove that their integer endpoints classify these loops up to path homotopy. For the torus, the two coordinate lifts give a classification by pairs of integers and an explicit fundamental-group isomorphism with \\(\\mathbb{Z}\\times\\mathbb{Z}\\). Every continuous circle self-map acts on first singular homology by multiplication by its winding number. We construct a radial deformation retraction of the punctured complex plane onto the circle and compute the reduced homology of both spaces: it is isomorphic to the additive group of integers in degree one and trivial in every other degree. Neither space is contractible. The development also provides a reusable interface for path lifting in covering spaces.",
+  "authors": [
+   "Arthur Freitas Ramos",
+   "David Barros Hulak",
+   "Ruy Jose Guerra Barretto de Queiroz"
+  ],
+  "date": "2026-09-12",
+  "link": "../entries/Circle_Torus_Algebraic_Topology.html",
+  "permalink": "https://isa-afp.org/entries/Circle_Torus_Algebraic_Topology.html",
+  "related": [],
+  "shortname": "Circle_Torus_Algebraic_Topology",
+  "title": "Algebraic Invariants of the Circle, Torus, and Punctured Plane",
+  "topic_links": [
+   "../topics/mathematics/topology/"
+  ],
+  "topics": [
+   "Mathematics/Topology"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "Gaussian curvature is invariant under local isometries of regular \\(C^3\\) surface patches in \\(\\mathbb{R}^3\\). We derive the Gauss equation from derivatives of the immersion and prove curvature invariance under nonsingular \\(C^3\\) changes of parameters, including orientation reversal. Explicit plane and cylinder patches are locally isometric. Every regular patch on a sphere of radius \\(r\u003e0\\) has curvature \\(1/r^2\\). Nonempty sphere patches admit no local isometry to a plane or to a sphere of a different radius.",
+  "authors": [
+   "Arthur Freitas Ramos",
+   "David Barros Hulak",
+   "Ruy Jose Guerra Barretto de Queiroz"
+  ],
+  "date": "2026-09-12",
+  "link": "../entries/Theorema_Egregium.html",
+  "permalink": "https://isa-afp.org/entries/Theorema_Egregium.html",
+  "related": [],
+  "shortname": "Theorema_Egregium",
+  "title": "Theorema Egregium for Regular Surface Patches",
+  "topic_links": [
+   "../topics/mathematics/geometry/"
+  ],
+  "topics": [
+   "Mathematics/Geometry"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "Cauchy's functional equation is the equation \\[ h(x + y) = h(x) + h(y). \\] This entry formalizes properties of the solutions \\(h : \\mathbb{R} \\to \\mathbb{R}\\) of Cauchy's functional equation, including: A function \\(h\\) satisfying Cauchy's functional equation has the form \\(h(x) = cx\\) for some \\(c\\) if one of the following conditions holds: \\(h\\) is continuous at some point. \\(h\\) is continuous. \\(h\\) is bounded on some interval. \\(h\\) is (anti)monotone on some interval. \\(h\\) is measurable. There are non-linear solutions to Cauchy's functional equation. The set of non-linear solutions has cardinality \\(|\\mathbb{R}^{\\mathbb{R}}|\\). The graph of a non-linear solution\\(\\{(x, h(x)) \\mid x \\in \\mathbb{R}\\}\\) is dense in \\(\\mathbb{R} \\times \\mathbb{R}\\). ",
+  "authors": [
+   "Michikazu Hirata"
+  ],
+  "date": "2026-09-11",
+  "link": "../entries/Cauchy_Functional_Equation.html",
+  "permalink": "https://isa-afp.org/entries/Cauchy_Functional_Equation.html",
+  "related": [],
+  "shortname": "Cauchy_Functional_Equation",
+  "title": "Cauchy's Functional Equation",
+  "topic_links": [
+   "../topics/mathematics/analysis/"
+  ],
+  "topics": [
+   "Mathematics/Analysis"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "This entry is a formalization of extreme value theory (EVT). EVT is a branch of probability theory and statistics that studies rare events. We formalize two main results of EVT, mainly following the books by de Haan and Ferreira and by Embrechts et al. The Fisher\u0026ndash;Tippett\u0026ndash;Gnedenko theorem, stating that if the properly normalized maximum of i.i.d.\u0026nbsp;random variables converges in distribution to a non-degenerate limit, then the limit is an extreme value distribution. The Pickands\u0026ndash;Balkema\u0026ndash;de Haan theorem, stating that the conditional distribution of the excesses over a threshold \\(u\\) converges uniformly in the excess, with a suitable scale \\(\\beta(u)\\), to a generalized Pareto distribution as \\(u\\) tends to the right endpoint of the support, if and only if the underlying distribution belongs to the maximum domain of attraction of an extreme value distribution. ",
+  "authors": [
+   "Michikazu Hirata"
+  ],
+  "date": "2026-09-11",
+  "link": "../entries/Extreme_Value_Theory.html",
+  "permalink": "https://isa-afp.org/entries/Extreme_Value_Theory.html",
+  "related": [],
+  "shortname": "Extreme_Value_Theory",
+  "title": "Extreme Value Theory",
+  "topic_links": [
+   "../topics/mathematics/probability-theory/"
+  ],
+  "topics": [
+   "Mathematics/Probability theory"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "This entry formalizes regularly varying functions. Roughly speaking, a regularly varying function is a function whose behavior at infinity is similar to that of a power-law function. Regularly varying functions are typically used in extreme value theory, a branch of statistics. We formalize the definition of regularly varying functions and standard results about them, including: the uniform convergence theorem, Karamata's representation theorem, and Karamata's theorem. ",
+  "authors": [
+   "Michikazu Hirata"
+  ],
+  "date": "2026-09-11",
+  "link": "../entries/Regular_Variation.html",
+  "permalink": "https://isa-afp.org/entries/Regular_Variation.html",
+  "related": [],
+  "shortname": "Regular_Variation",
+  "title": "Regular Variation",
+  "topic_links": [
+   "../topics/mathematics/analysis/"
+  ],
+  "topics": [
+   "Mathematics/Analysis"
   ],
   "year": "2026"
  },
@@ -436,6 +1130,52 @@
   "year": "2026"
  },
  {
+  "abstract": "This entry formalizes a carrier-restricted theory of causal and grounding regress arguments in Isabelle/HOL. It distinguishes acyclicity, well-foundedness, explicit chain termination, local foundation, global foundation, and full grounding, and proves the valid implications together with finite and infinite separation models. An executable finite checker returns either an exact independent-root certificate or a concrete missing-foundation witness. A bounded cycle analyzer produces explicit finite return-path certificates, and a certified finite profile links five declarative properties to two executable tests. The entry also formalizes Cohoe-style and Romero-Pérez-style Second-Way reconstructions with explicit translation assumptions and premise-deletion countermodels. All conclusions are conditional on stated dependency premises; no formal first cause is identified with God, and the First and Third Ways are deliberately outside scope.",
+  "authors": [
+   "Arthur Freitas Ramos",
+   "David Barros Hulak",
+   "Ruy Jose Guerra Barretto de Queiroz"
+  ],
+  "date": "2026-08-07",
+  "link": "../entries/Thomistic_Causal_Arguments.html",
+  "permalink": "https://isa-afp.org/entries/Thomistic_Causal_Arguments.html",
+  "related": [
+   {
+    "doi": "10.1080/09608788.2013.816934"
+   },
+   {
+    "doi": "10.1007/s11153-012-9337-6"
+   },
+   {
+    "doi": "10.1111/meta.12072"
+   },
+   {
+    "doi": "10.1007/s10992-015-9376-4"
+   },
+   {
+    "doi": "10.1093/mind/fzv112"
+   },
+   {
+    "doi": "10.1007/s11406-022-00593-x"
+   }
+  ],
+  "shortname": "Thomistic_Causal_Arguments",
+  "title": "Foundations and Limits of Essentially Ordered Causal Regress Arguments",
+  "topic_links": [
+   "../topics/logic/philosophical-aspects/",
+   "../topics/logic/general-logic/mechanization-of-proofs/",
+   "../topics/mathematics/graph-theory/",
+   "../topics/mathematics/order/"
+  ],
+  "topics": [
+   "Logic/Philosophical aspects",
+   "Logic/General logic/Mechanization of proofs",
+   "Mathematics/Graph theory",
+   "Mathematics/Order"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "This entry presents a machine-checked deep embedding of classical higher-order logic (HOL) in Isabelle/HOL, following Benzmüller, Brown and Kohlhase (BKK). Throughout, HOL means Church's simple theory of types: it is the embedded object logic, while Isabelle/HOL serves as the ambient meta-logic. The language of BKK §2 is formalised in a locally nameless representation, which makes BKK's identification of α-equivalent terms a literal equality, so that no α-conversion or bound-variable renaming is needed. The semantics of BKK §3 is rendered abstractly, up to the class Mβfb of Σ-Henkin models; standard models arise as the full special case. The signature includes BKK's optional primitive equality (Remark 7.9) and — following Andrews, beyond BKK — typed description operators.\nOn this basis the natural-deduction calculus NK of BKK §7 is proved sound (Theorem 7.3) and Henkin-complete, via the model-existence method of BKK §6, with the term model realised as a term evaluation. Completeness holds in a form stronger than BKK's Corollary 7.7: at every infinite value carrier, for every signature with infinitely many parameters, and for open formulas. It also holds relative to hypotheses. For derivability from hypotheses in Andrews' sense — some finite part of the hypothesis set (the context) derives the conclusion — any context of open formulas is admitted, over any infinite signature, once the carrier is at least as large as the signature; semantic compactness of the Henkin consequence follows. For the calculus itself, a finite context needs nothing beyond well-formedness, and over a countable signature a context of open formulas that leaves infinitely many parameters unused is admitted at every infinite carrier. Consistency — that ⊥ is not derivable — follows from a concrete Σ-standard model with finite domains: a single individual and finitely many non-logical constants suffice, so no axiom of infinity is assumed for the embedded logic. Model existence is likewise concrete: from the consistency of a sentence over a countable signature, a Henkin (general) model of it with countable total domain is defined in plain HOL — non-effectively, via a maximal-consistent extension, but with consistency as the only premise.\nAs an illustration, Cantor's theorem is derived inside NK, in surjective and injective form and at every type. Finally, two senses of infinity are compared: infinity as a semantic property of the individual domain, axiomatised by first-order sentences, and infinity as a single syntactic axiom. The constant-free first-order sentences \"there are at least n individuals\" — the axiomatisation of \"the domain is infinite\" in the language of equality — are consistent with NK, by compactness over arbitrarily large finite models: the consistency proof constructs no infinite model. The single Dedekind-style axiom of infinity derives each of these sentences, but they do not derive the axiom: no finite part of them does, and a Henkin model of them all, countable over a countable signature, refutes it.\nThis contribution is part of the LogiKEy project.\n",
   "authors": [
    "Christoph Benzmüller",
@@ -502,6 +1242,67 @@
   ],
   "topics": [
    "Mathematics/Geometry"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "This entry develops the structural metatheory of a finitary, one-dimensional, nondependent calculus of higher inductive types directly in Isabelle/HOL. Its inductive syntax, raw typing relation, reduction relation, and signature environment uniformly describe ordinary inductive types and higher inductive types.\nSignatures declare finite point and path constructors with checked endpoints. Path methods must respect both declared faces. A finite open-term boundary criterion checks each method once under canonical constructor arguments, and simultaneous substitution transports those obligations to every typed instance. Strong normalization and confluence yield a canonical normal-form comparison theorem: typed terms are joinable exactly when their unique normal forms agree. The selected canonical function uses Hilbert choice and is not an executable normalizer.\nThe development proves weakening, term and dimension substitution, subject reduction, progress, strong normalization, Church-Rosser confluence, unique normal forms, canonicity, and empty-signature consistency. It also formalizes the boundary-computation square and dimension-capture counterexample that motivate the calculus design.\n",
+  "authors": [
+   "Arthur Freitas Ramos",
+   "David Barros Hulak",
+   "Ruy Jose Guerra Barretto de Queiroz"
+  ],
+  "date": "2026-07-27",
+  "link": "../entries/HoTT_HIT_Metatheory.html",
+  "permalink": "https://isa-afp.org/entries/HoTT_HIT_Metatheory.html",
+  "related": [
+   {
+    "doi": "10.4230/LIPIcs.ITP.2021.12"
+   },
+   {
+    "doi": "10.23638/LMCS-16(1:10)2020"
+   },
+   {
+    "doi": "10.1145/3290314"
+   },
+   {
+    "doi": "10.23638/LMCS-17(2:8)2021"
+   }
+  ],
+  "shortname": "HoTT_HIT_Metatheory",
+  "title": "Structural Metatheory for Finitary One-Dimensional Higher Inductive Types",
+  "topic_links": [
+   "../topics/computer-science/programming-languages/type-systems/",
+   "../topics/computer-science/semantics-and-reasoning/",
+   "../topics/logic/proof-theory/"
+  ],
+  "topics": [
+   "Computer science/Programming languages/Type systems",
+   "Computer science/Semantics and reasoning",
+   "Logic/Proof theory"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "This entry presents an independently authored higher-order abstract syntax encoding of intensional Martin-L\u0026ouml;f type theory and a core homotopy type theory library in Isabelle/Pure. The primitive object-logic rules are explicit axioms, so the complete trusted boundary is visible in ordinary Isabelle theory files.  Derived results cover identity-path algebra, transport, homotopies, contractibility, fibers, bi-invertibility, and the identity, inverse, and composite equivalences, so type equivalence is proved reflexive, symmetric, and transitive. The main characterization proves that a map is bi-invertible if and only if all of its fibers are contractible; contractibility is also shown to transfer along an equivalence in both directions. Function extensionality and univalence are isolated in separate final theories as optional additional axioms, each stated as bi-invertibility of its canonical map.  The entry deliberately has a small, automation-free implementation surface. It does not prove normalization, canonicity, consistency, decidability of type checking, or a semantic model, and it does not include higher inductive types, cubical computation, or automatic universe inference.",
+  "authors": [
+   "Arthur Freitas Ramos",
+   "David Barros Hulak",
+   "Ruy Jose Guerra Barretto de Queiroz"
+  ],
+  "date": "2026-07-24",
+  "link": "../entries/HoTT_Object_Logic.html",
+  "permalink": "https://isa-afp.org/entries/HoTT_Object_Logic.html",
+  "related": [],
+  "shortname": "HoTT_Object_Logic",
+  "title": "A Minimal Homotopy Type Theory Object Logic for Isabelle/Pure",
+  "topic_links": [
+   "../topics/logic/general-logic/mechanization-of-proofs/",
+   "../topics/computer-science/programming-languages/type-systems/"
+  ],
+  "topics": [
+   "Logic/General logic/Mechanization of proofs",
+   "Computer science/Programming languages/Type systems"
   ],
   "year": "2026"
  },
@@ -651,6 +1452,33 @@
   ],
   "topics": [
    "Logic/Rewriting"
+  ],
+  "year": "2026"
+ },
+ {
+  "abstract": "This entry extends the AFP formalization Correctness and Complexity of BMSSP in Isabelle/HOL, which formalizes the bounded multi-source shortest path algorithm of Duan, Mao, Mao, Shu, and Yin. The extension adds a charged direct-insert relation that records both the range charged by the recurrence and the semantic output returned by each recursive child. It proves that least costs are realized by verified-correct runs, exhibits a closed branching instance, and records a machine-checked totality obstruction for the older diagonal exact-concrete path-family relation. Its main theorem, path_nonvac_runtime_bigo_card_V_unconditional, proves without run-existence, cost-bound, or closed-bound assumptions that the least charged cost on the growing unit-weight path family is \\(O(|V_n| \\log^{2/3}|V_n|)\\) when the internal schedule is evaluated at \\(n^2\\). This is a cost-relation theorem, not a machine-step bound for the SML executable from the base entry.",
+  "authors": [
+   "Arthur Freitas Ramos",
+   "David Barros Hulak",
+   "Ruy Jose Guerra Barretto de Queiroz"
+  ],
+  "date": "2026-07-15",
+  "link": "../entries/BMSSP_Runtime_Extensions.html",
+  "permalink": "https://isa-afp.org/entries/BMSSP_Runtime_Extensions.html",
+  "related": [
+   {
+    "doi": "10.1145/3717823.3718179"
+   }
+  ],
+  "shortname": "BMSSP_Runtime_Extensions",
+  "title": "Runtime Extensions for BMSSP",
+  "topic_links": [
+   "../topics/computer-science/algorithms/graph/",
+   "../topics/logic/general-logic/mechanization-of-proofs/"
+  ],
+  "topics": [
+   "Computer science/Algorithms/Graph",
+   "Logic/General logic/Mechanization of proofs"
   ],
   "year": "2026"
  },
@@ -2635,7 +3463,7 @@
  {
   "abstract": "This theory presents a proof that two-way DFAs are as powerful as DFAs, i.e. they accept exactly the regular languages. The formalization follows Kozen.",
   "authors": [
-   "Felipe Escallón",
+   "Felipe Escallón Tapias",
    "Tobias Nipkow"
   ],
   "date": "2025-07-29",
@@ -5285,7 +6113,7 @@
   "year": "2024"
  },
  {
-  "abstract": "Isabelle/DOF provides an implementation of a document ontology framework on top of Isabelle/HOL. The framework allows both for defining ontologies and enforcing them during document development and document evolution. Isabelle/DOF targets use-cases such as mathematical texts referring to a theory development or technical reports requiring a particular structure. The documentation generation features are sufficiently powerful to typeset the most common cases without using LaTeX. Isabelle/DOF is integrated into Isabelle's IDE, which allows for smooth ontology development as well as immediate ontological conformance-checks during the editing of a document. Its checking facilities leverage the collaborative development of documents required to be consistent with an underlying ontological structure. This entry provides a user-manual with in-depth presentation of the design concepts of Isabelle/DOF's Ontology Definition Language (ODL) and describe comprehensively its major commands. Many examples show typical best-practice applications of the system.",
+  "abstract": "Isabelle/DOF provides an implementation of a document ontology framework on top of Isabelle/HOL. The framework allows both for defining ontologies and enforcing them during document development and document evolution. Isabelle/DOF targets use-cases such as mathematical texts referring to a theory development or technical reports requiring a particular structure. The documentation generation features are sufficiently powerful to typeset the most common cases without using LaTeX. Isabelle/DOF is integrated into Isabelle's IDE, which allows for smooth ontology development as well as immediate ontological conformance-checks during the editing of a document. Its checking facilities leverage the collaborative development of documents required to be consistent with an underlying ontological structure. This entry provides a user manual, which shows how to write documents with Isabelle/DOF. A reference manual with an in-depth presentation of the design concepts of Isabelle/DOF's Ontology Definition Language (ODL) and of its major commands can be generated from the session Isabelle_DOF-RefMan of this entry. Many examples show typical best-practice applications of the system. A ZENODO page containing more advanced examples and ontologies is available under https://zenodo.org/records/15274072.",
   "authors": [
    "Achim D. Brucker",
    "Nicolas Méric",

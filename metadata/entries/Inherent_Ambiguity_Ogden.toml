@@ -1,0 +1,36 @@
+title = "Inherent Ambiguity following Ogden"
+date = 2026-11-02
+topics = [
+  "Computer science/Automata and formal languages",
+]
+abstract = """
+This is a formalization of Ogden’s proof that the language $L =
+\\{a^i b^j c^k \\mid i = j \\lor j= k\\}$ is inherently ambiguous: for every context free
+grammar that generates $L$ there is a word in $L$ that has two different
+parse trees. The formalization roughly follows Ogden’s proof but works
+on the level of parse trees throughout."""
+license = "bsd"
+note = ""
+creation_note = """
+Claude helped with the formalization.
+"""
+
+[authors]
+
+[authors.nipkow]
+email = "nipkow_email"
+
+[contributors]
+
+[notify]
+nipkow = "nipkow_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = [
+  "10.1007/BF01694004",
+]
+pubs = []

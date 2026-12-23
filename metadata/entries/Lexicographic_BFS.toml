@@ -1,0 +1,43 @@
+title = "Formalization of Lexicographic Breadth-First Search"
+date = 2026-11-18
+topics = [
+  "Computer science/Algorithms",
+  "Computer science/Algorithms/Graph",
+]
+abstract = "Despite widespread use of the lexicographic breadth-first search graph ordering algorithm, the literature lacks a complete proof characterizing its output. We verify that the standard characterization provides a sound and complete specification. Our approach introduces a binary reformulation of the label function, exposing intermediate states and enabling proof through monadic refinement."
+license = "bsd"
+note = ""
+creation_note = """
+The formalization has been developed without use of GenAI. Claude Opus 5.5 proofread the abstract, introduction and the comments, as well as helped with converting ad hoc symbols to proper antiquotations.
+
+
+
+
+
+
+"""
+
+[authors]
+
+[authors.surlykke]
+email = "surlykke_email"
+
+[authors.traytel]
+email = "traytel_email2"
+
+[contributors]
+
+[notify]
+surlykke = "surlykke_email"
+traytel = "traytel_email2"
+
+[history]
+
+[extra]
+
+[related]
+dois = [
+  "10.1137/0205021",
+  "10.1007/978-3-540-30559-0_1",
+]
+pubs = []

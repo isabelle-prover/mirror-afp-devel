@@ -4,6 +4,23 @@
     <title>Dmitriy Traytel</title>
     <link>https://isa-afp.org/authors/traytel/</link>
     <description>AFP entries of Dmitriy Traytel</description><item>
+  <title>Formalization of Lexicographic Breadth-First Search</title>
+  <link>https://isa-afp.org/entries/Lexicographic_BFS.html</link>
+  <pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Formalization of Lexicographic Breadth-First Search in the AFP</description>
+    <category>Computer science/Algorithms</category>
+    <category>Computer science/Algorithms/Graph</category>
+</item>
+<item>
+  <title>Tokenization, Indentation-sensitive Grammars &amp; Executable Recognizers</title>
+  <link>https://isa-afp.org/entries/TIGER_Lexer_Parser.html</link>
+  <pubDate>Fri, 13 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Tokenization, Indentation-sensitive Grammars &amp; Executable Recognizers in the AFP</description>
+    <category>Computer science/Automata and formal languages</category>
+    <category>Computer science/Programming languages/Compiling</category>
+    <category>Tools</category>
+</item>
+<item>
   <title>Formalization of Weighted Sets</title>
   <link>https://isa-afp.org/entries/Weighted_Set.html</link>
   <pubDate>Sat, 13 Jun 2026 00:00:00 +0000</pubDate>

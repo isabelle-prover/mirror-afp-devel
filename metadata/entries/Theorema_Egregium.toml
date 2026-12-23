@@ -1,0 +1,33 @@
+title = "Theorema Egregium for Regular Surface Patches"
+date = 2026-09-12
+topics = [
+  "Mathematics/Geometry",
+]
+abstract = "Gaussian curvature is invariant under local isometries of regular \\(C^3\\) surface patches in \\(\\mathbb{R}^3\\). We derive the Gauss equation from derivatives of the immersion and prove curvature invariance under nonsingular \\(C^3\\) changes of parameters, including orientation reversal. Explicit plane and cylinder patches are locally isometric. Every regular patch on a sphere of radius \\(r>0\\) has curvature \\(1/r^2\\). Nonempty sphere patches admit no local isometry to a plane or to a sphere of a different radius."
+license = "bsd"
+note = ""
+creation_note = "AI assistance was used for proof engineering. The final definitions, statements, and proofs are checked by Isabelle."
+
+[authors]
+
+[authors.ramos]
+email = "ramos_email"
+
+[authors.hulak]
+email = "hulak_email"
+
+[authors.queiroz]
+email = "queiroz_email"
+
+[contributors]
+
+[notify]
+ramos = "ramos_email"
+
+[history]
+
+[extra]
+
+[related]
+dois = []
+pubs = []

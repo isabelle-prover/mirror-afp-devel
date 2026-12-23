@@ -1,0 +1,14 @@
+chapter AFP
+
+session Nano_Refine = HOL +
+  options [timeout = 300]
+  sessions
+    AutoCorres2
+  theories
+    Refinement_Infrastructure
+    Refinement_Tutorial
+    Refinement_Library
+    Refinement_Example
+  document_files
+    "root.tex"
+    "root.bib"

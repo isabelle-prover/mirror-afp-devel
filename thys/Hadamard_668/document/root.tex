@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{isabelle,isabellesym}
+\usepackage{amsmath,amssymb,url}
+\usepackage{pdfsetup}
+% Keep the proof-listing font size and give long Isabelle lines room on A4.
+\addtolength{\textwidth}{50pt}
+\addtolength{\oddsidemargin}{-25pt}
+\addtolength{\evensidemargin}{-25pt}
+\urlstyle{rm}
+\begin{document}
+\title{A Hadamard Matrix of Order 668}
+\author{Arthur Freitas Ramos\\David Barros Hulak\\Ruy Jose Guerra Barretto de Queiroz}
+\hypersetup{pdftitle={A Hadamard Matrix of Order 668},
+  pdfauthor={Arthur Freitas Ramos; David Barros Hulak; Ruy Jose Guerra Barretto de Queiroz}}
+\maketitle
+\begin{abstract}
+We construct a Hadamard matrix of order 668 over the integers. Every entry
+is $-1$ or $1$, and its row Gram matrix is $668 I$.
+\end{abstract}
+\tableofcontents
+\section{Introduction}
+A Hadamard matrix is a square sign matrix whose distinct rows are
+orthogonal: $H H^{\mathsf T}=nI_n$, with $H_{ij}\in\{-1,1\}$.
+Such matrices attain Hadamard's upper bound $n^{n/2}$ for the absolute
+determinant of a real $n\times n$ matrix whose entries have absolute value
+at most one \cite{hadamard1893}. Apart from orders 1 and 2, their order
+must be divisible by 4. The Hadamard conjecture asks whether a matrix
+exists at every positive order divisible by 4 \cite{eliahou2025}.
+
+\paragraph{Why order 668 matters.}
+The order $668=4\cdot167$ was the smallest unsettled case for roughly two
+decades. Eliahou's 2025 paper still lists it as the first open order and
+constructs a matrix satisfying the weaker congruence
+$H H^{\mathsf T}\equiv668I\pmod{64}$ \cite{eliahou2025}.
+In their preprint of 19 October 2026, Egan, Kotsireas, London, and
+\'{O} Cath\'{a}in report exact verification of matrices announced on
+12 August 2026 by Alp\"oge, Voinov, and Reynolds-Haertle, including
+order 668 \cite{egan2026}. This is historical context for the existence
+question; it does not establish the provenance of the particular certificate
+formalized here. The contribution of this entry is an Isabelle/HOL proof
+of Arthur Freitas Ramos's concrete certificate, transcribed from the pinned
+Lean source identified below. Independent verification here refers to the
+Isabelle proof, without asserting independent discovery of the underlying
+matrix. The general Hadamard conjecture remains outside the entry's scope.
+
+\paragraph{Why an explicit certificate matters.}
+An existence witness supplies data that can be reconstructed and checked:
+here there are $668^2=446224$ sign entries and
+$\binom{668}{2}=222778$ distinct row pairs. The required conclusion is
+exact integer orthogonality. A modular congruence alone, or small numerical
+rounding errors in a floating-point product, would not establish that
+conclusion. The compact data below determine every entry and reduce the
+verification to a finite collection of exact cyclic identities.
+
+\paragraph{Combinatorial meaning.}
+The standard correspondence between a Hadamard matrix of order $4t$ and
+a symmetric $2$-$(4t-1,2t-1,t-1)$ design \cite[Lemma~1]{seberry2015}
+gives parameters $2$-$(667,333,166)$ in this case. It normalizes the first
+row and column to $+1$, deletes them, and replaces remaining $-1$ entries
+by zero. There is also an immediate coding interpretation: binary encodings
+of two orthogonal sign rows differ in 334 positions, since their dot product
+is $668-2d$, where $d$ is their Hamming distance. Including the negatives
+of all rows gives 1336 binary words of length 668 with minimum distance 334.
+These design and code connections are mathematical context; the formal
+result of this entry is the sign-matrix existence theorem.
+
+\paragraph{What Isabelle verification contributes.}
+An external program can test the matrix, but its output alone is not an
+Isabelle theorem. Here the literal tables, their dimensions and sign
+constraints, the rotation reductions, and every required finite identity
+are linked by proofs to an unconditional existence statement in HOL.
+The arithmetic uses proof-producing simplification, and the final facts
+are checked for residual assumptions and oracle dependencies. The Lean
+source supplies concrete input data; its proof terms and computational
+results are not assumed by this Isabelle development. This supplies an
+independently reconstructed proof in a second proof assistant, with an
+explicit statement that downstream Isabelle developments can use.
+
+\paragraph{The concrete construction.}
+
+The concrete certificate is due to Arthur Freitas Ramos. The data used for
+this Isabelle reconstruction are transcribed from the pinned Lean source
+\cite{lean668}. Four border rows and four families of 166 cyclic rows
+give a matrix of order $4+4\cdot166=668$. Each cyclic row consists of a
+four-entry border followed by four blocks of length 166. The block on the
+family diagonal rotates to the right; the other blocks rotate to the left.
+
+The proof reduces row products to cyclic correlations. Four autocorrelation
+conditions handle rows in the same family. Six conditions between different
+families express the cancellation of their cyclic contributions. Constant
+border blocks make the products with the first four rows independent of
+the shift. The finite calculations use proved equations and simplification.
+
+\paragraph{Provenance.}
+The concrete input used for this reconstruction is pinned as follows:
+\begin{quote}\small
+Repository: \path{Arthur742Ramos/hadamard-668-lean}\\
+File: \path{Hadamard668/CertificateData.lean}\\
+Commit: \texttt{78fbae8d69b6fdb66705b662469692d60e346ef0}
+\end{quote}
+The certificate is credited to Arthur Freitas Ramos. Its literal tables
+are reconstructed and checked independently in Isabelle/HOL.
+
+\paragraph{AI assistance.}
+AI assistance was used for proof engineering. 
+
+\newpage
+\input{session}
+\bibliographystyle{abbrv}
+\bibliography{root}
+\end{document}

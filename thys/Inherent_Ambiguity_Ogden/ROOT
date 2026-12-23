@@ -1,0 +1,12 @@
+chapter AFP
+
+session Inherent_Ambiguity_Ogden = Context_Free_Grammar +
+
+  options [timeout = 300]
+
+  theories
+    Inherent_Ambiguity_Ogden
+
+  document_files
+    "root.bib"
+    "root.tex"

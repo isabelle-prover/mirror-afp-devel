@@ -4,6 +4,181 @@
     <title>Archive of Formal Proofs</title>
     <link>https://isa-afp.org/</link>
     <description>Formal developments in the AFP</description><item>
+  <title>Unsolvable Polynomials of Every Prime Degree</title>
+  <link>https://isa-afp.org/entries/Unsolvable_Prime_Degree.html</link>
+  <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Unsolvable Polynomials of Every Prime Degree in the AFP</description>
+    <category>Mathematics/Algebra</category>
+</item>
+<item>
+  <title>The Gelfond–Schneider Theorem</title>
+  <link>https://isa-afp.org/entries/Gelfond_Schneider.html</link>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+  <description>The Gelfond–Schneider Theorem in the AFP</description>
+    <category>Mathematics/Number theory</category>
+</item>
+<item>
+  <title>Bounds for Finite Families of Complex Embeddings</title>
+  <link>https://isa-afp.org/entries/Finite_Embedding_Bounds.html</link>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Bounds for Finite Families of Complex Embeddings in the AFP</description>
+    <category>Mathematics/Algebra</category>
+    <category>Mathematics/Number theory</category>
+</item>
+<item>
+  <title>Bounded Integer Kernels</title>
+  <link>https://isa-afp.org/entries/Bounded_Integer_Kernels.html</link>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Bounded Integer Kernels in the AFP</description>
+    <category>Mathematics/Number theory</category>
+    <category>Mathematics/Combinatorics</category>
+</item>
+<item>
+  <title>Integer Frieze Patterns and Sign Changes</title>
+  <link>https://isa-afp.org/entries/Integer_Frieze_Rows.html</link>
+  <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Integer Frieze Patterns and Sign Changes in the AFP</description>
+    <category>Mathematics/Combinatorics</category>
+</item>
+<item>
+  <title>Rely-Guarantee Verification of the CLH and MCS Locks</title>
+  <link>https://isa-afp.org/entries/RG_CLH_MCS_Locks.html</link>
+  <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Rely-Guarantee Verification of the CLH and MCS Locks in the AFP</description>
+    <category>Computer science/Concurrency</category>
+    <category>Computer science/Programming languages/Logics</category>
+    <category>Computer science/Algorithms/Concurrent</category>
+</item>
+<item>
+  <title>Nano Refine: Lightweight Top-Down Refinement</title>
+  <link>https://isa-afp.org/entries/Nano_Refine.html</link>
+  <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Nano Refine: Lightweight Top-Down Refinement in the AFP</description>
+    <category>Computer science/Programming languages</category>
+    <category>Tools</category>
+</item>
+<item>
+  <title>Term Indexing</title>
+  <link>https://isa-afp.org/entries/Term_Indexing.html</link>
+  <pubDate>Fri, 27 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Term Indexing in the AFP</description>
+    <category>Computer science/Algorithms</category>
+</item>
+<item>
+  <title>Ehrenfeucht-Fraïssé Games for First-Order Logic</title>
+  <link>https://isa-afp.org/entries/Ehrenfeucht_Fraisse_Games.html</link>
+  <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Ehrenfeucht-Fraïssé Games for First-Order Logic in the AFP</description>
+    <category>Logic/General logic/Classical first-order logic</category>
+</item>
+<item>
+  <title>Brownian Motion</title>
+  <link>https://isa-afp.org/entries/Brownian_Motion.html</link>
+  <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Brownian Motion in the AFP</description>
+    <category>Mathematics/Probability theory</category>
+    <category>Mathematics/Measure and integration</category>
+</item>
+<item>
+  <title>Abstract Argumentation</title>
+  <link>https://isa-afp.org/entries/Abstract_Argumentation.html</link>
+  <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Abstract Argumentation in the AFP</description>
+    <category>Computer science/Artificial intelligence</category>
+    <category>Computer science/Semantics and reasoning</category>
+</item>
+<item>
+  <title>König&#39;s Edge Colouring Theorem</title>
+  <link>https://isa-afp.org/entries/Koenig_Edge_Colouring.html</link>
+  <pubDate>Sun, 22 Nov 2026 00:00:00 +0000</pubDate>
+  <description>König&#39;s Edge Colouring Theorem in the AFP</description>
+    <category>Mathematics/Graph theory</category>
+</item>
+<item>
+  <title>Formalization of Lexicographic Breadth-First Search</title>
+  <link>https://isa-afp.org/entries/Lexicographic_BFS.html</link>
+  <pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Formalization of Lexicographic Breadth-First Search in the AFP</description>
+    <category>Computer science/Algorithms</category>
+    <category>Computer science/Algorithms/Graph</category>
+</item>
+<item>
+  <title>Tokenization, Indentation-sensitive Grammars &amp; Executable Recognizers</title>
+  <link>https://isa-afp.org/entries/TIGER_Lexer_Parser.html</link>
+  <pubDate>Fri, 13 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Tokenization, Indentation-sensitive Grammars &amp; Executable Recognizers in the AFP</description>
+    <category>Computer science/Automata and formal languages</category>
+    <category>Computer science/Programming languages/Compiling</category>
+    <category>Tools</category>
+</item>
+<item>
+  <title>Chvátal&#39;s Theorem on the Ramsey Number of a Triangle versus a Tree</title>
+  <link>https://isa-afp.org/entries/Chvatal_Tree_Ramsey.html</link>
+  <pubDate>Fri, 06 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Chvátal&#39;s Theorem on the Ramsey Number of a Triangle versus a Tree in the AFP</description>
+    <category>Mathematics/Combinatorics</category>
+</item>
+<item>
+  <title>Inherent Ambiguity following Ogden</title>
+  <link>https://isa-afp.org/entries/Inherent_Ambiguity_Ogden.html</link>
+  <pubDate>Mon, 02 Nov 2026 00:00:00 +0000</pubDate>
+  <description>Inherent Ambiguity following Ogden in the AFP</description>
+    <category>Computer science/Automata and formal languages</category>
+</item>
+<item>
+  <title>A Hadamard Matrix of Order 668</title>
+  <link>https://isa-afp.org/entries/Hadamard_668.html</link>
+  <pubDate>Fri, 30 Oct 2026 00:00:00 +0000</pubDate>
+  <description>A Hadamard Matrix of Order 668 in the AFP</description>
+    <category>Mathematics/Combinatorics</category>
+</item>
+<item>
+  <title>Finite-Dimensional Algebras and Scalar Towers</title>
+  <link>https://isa-afp.org/entries/Algebra_Towers.html</link>
+  <pubDate>Fri, 30 Oct 2026 00:00:00 +0000</pubDate>
+  <description>Finite-Dimensional Algebras and Scalar Towers in the AFP</description>
+    <category>Mathematics/Algebra</category>
+</item>
+<item>
+  <title>Type safety for Isabelle/Solidity</title>
+  <link>https://isa-afp.org/entries/Solidity_Type_Safety.html</link>
+  <pubDate>Thu, 29 Oct 2026 00:00:00 +0000</pubDate>
+  <description>Type safety for Isabelle/Solidity in the AFP</description>
+    <category>Computer science/Programming languages</category>
+    <category>Computer science/Programming languages/Type systems</category>
+</item>
+<item>
+  <title>The Isoperimetric Inequality for Rectifiable Simple Closed Curves</title>
+  <link>https://isa-afp.org/entries/Isoperimetric.html</link>
+  <pubDate>Thu, 29 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Isoperimetric Inequality for Rectifiable Simple Closed Curves in the AFP</description>
+    <category>Mathematics/Geometry</category>
+    <category>Mathematics/Analysis</category>
+</item>
+<item>
+  <title>The Abel-Ruffini theorem and the unsolvability of the quintic</title>
+  <link>https://isa-afp.org/entries/Unsolvable_Quintic.html</link>
+  <pubDate>Wed, 28 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Abel-Ruffini theorem and the unsolvability of the quintic in the AFP</description>
+    <category>Mathematics/Algebra</category>
+</item>
+<item>
+  <title>The Irrationality of ζ(5)</title>
+  <link>https://isa-afp.org/entries/Zeta_5_Irrational.html</link>
+  <pubDate>Mon, 26 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Irrationality of ζ(5) in the AFP</description>
+    <category>Mathematics/Analysis</category>
+</item>
+<item>
+  <title>The Functional Calculus of Hermitian Matrices and Product Formulas</title>
+  <link>https://isa-afp.org/entries/Hermitian_Functional_Calculus.html</link>
+  <pubDate>Sat, 24 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Functional Calculus of Hermitian Matrices and Product Formulas in the AFP</description>
+    <category>Mathematics/Algebra</category>
+    <category>Mathematics/Analysis</category>
+    <category>Computer science/Algorithms/Quantum computing</category>
+</item>
+<item>
   <title>Rely-Guarantee Specification of a Concurrent Garbage Collector</title>
   <link>https://isa-afp.org/entries/RG_VDM_Garbage_Collector.html</link>
   <pubDate>Thu, 15 Oct 2026 00:00:00 +0000</pubDate>
@@ -16,6 +191,13 @@
   <pubDate>Tue, 06 Oct 2026 00:00:00 +0000</pubDate>
   <description>Steiner&#39;s Line Theorem in Isabelle/HOL in the AFP</description>
     <category>Mathematics/Geometry</category>
+</item>
+<item>
+  <title>Travelling Salesman via dynamic programming</title>
+  <link>https://isa-afp.org/entries/TSP_Dyn_Prog.html</link>
+  <pubDate>Thu, 24 Sep 2026 00:00:00 +0000</pubDate>
+  <description>Travelling Salesman via dynamic programming in the AFP</description>
+    <category>Computer science/Algorithms/Optimization</category>
 </item>
 <item>
   <title>Work Bounds for Strongly Joinable Balanced Binary Search Trees</title>
@@ -32,11 +214,46 @@
     <category>Logic/Set theory</category>
 </item>
 <item>
+  <title>Theorema Egregium for Regular Surface Patches</title>
+  <link>https://isa-afp.org/entries/Theorema_Egregium.html</link>
+  <pubDate>Sat, 12 Sep 2026 00:00:00 +0000</pubDate>
+  <description>Theorema Egregium for Regular Surface Patches in the AFP</description>
+    <category>Mathematics/Geometry</category>
+</item>
+<item>
+  <title>Algebraic Invariants of the Circle, Torus, and Punctured Plane</title>
+  <link>https://isa-afp.org/entries/Circle_Torus_Algebraic_Topology.html</link>
+  <pubDate>Sat, 12 Sep 2026 00:00:00 +0000</pubDate>
+  <description>Algebraic Invariants of the Circle, Torus, and Punctured Plane in the AFP</description>
+    <category>Mathematics/Topology</category>
+</item>
+<item>
+  <title>Regular Variation</title>
+  <link>https://isa-afp.org/entries/Regular_Variation.html</link>
+  <pubDate>Fri, 11 Sep 2026 00:00:00 +0000</pubDate>
+  <description>Regular Variation in the AFP</description>
+    <category>Mathematics/Analysis</category>
+</item>
+<item>
   <title>The Földes–Hammer Characterization of Split Graphs</title>
   <link>https://isa-afp.org/entries/Foldes_Hammer.html</link>
   <pubDate>Fri, 11 Sep 2026 00:00:00 +0000</pubDate>
   <description>The Földes–Hammer Characterization of Split Graphs in the AFP</description>
     <category>Mathematics/Graph theory</category>
+</item>
+<item>
+  <title>Extreme Value Theory</title>
+  <link>https://isa-afp.org/entries/Extreme_Value_Theory.html</link>
+  <pubDate>Fri, 11 Sep 2026 00:00:00 +0000</pubDate>
+  <description>Extreme Value Theory in the AFP</description>
+    <category>Mathematics/Probability theory</category>
+</item>
+<item>
+  <title>Cauchy&#39;s Functional Equation</title>
+  <link>https://isa-afp.org/entries/Cauchy_Functional_Equation.html</link>
+  <pubDate>Fri, 11 Sep 2026 00:00:00 +0000</pubDate>
+  <description>Cauchy&#39;s Functional Equation in the AFP</description>
+    <category>Mathematics/Analysis</category>
 </item>
 <item>
   <title>HOL in HOL over a set-theoretic universe: consistency of NK with infinity and choice</title>
@@ -140,6 +357,16 @@
     <category>Mathematics/Geometry</category>
 </item>
 <item>
+  <title>Foundations and Limits of Essentially Ordered Causal Regress Arguments</title>
+  <link>https://isa-afp.org/entries/Thomistic_Causal_Arguments.html</link>
+  <pubDate>Fri, 07 Aug 2026 00:00:00 +0000</pubDate>
+  <description>Foundations and Limits of Essentially Ordered Causal Regress Arguments in the AFP</description>
+    <category>Logic/Philosophical aspects</category>
+    <category>Logic/General logic/Mechanization of proofs</category>
+    <category>Mathematics/Graph theory</category>
+    <category>Mathematics/Order</category>
+</item>
+<item>
   <title>A deep embedding of HOL in HOL: soundness, completeness, consistency</title>
   <link>https://isa-afp.org/entries/HOL_in_HOL_Deep.html</link>
   <pubDate>Wed, 05 Aug 2026 00:00:00 +0000</pubDate>
@@ -161,6 +388,23 @@
   <description>Completeness of the Q0 Higher-Order Logic in the AFP</description>
     <category>Logic/General logic</category>
     <category>Logic/General logic/Mechanization of proofs</category>
+</item>
+<item>
+  <title>Structural Metatheory for Finitary One-Dimensional Higher Inductive Types</title>
+  <link>https://isa-afp.org/entries/HoTT_HIT_Metatheory.html</link>
+  <pubDate>Mon, 27 Jul 2026 00:00:00 +0000</pubDate>
+  <description>Structural Metatheory for Finitary One-Dimensional Higher Inductive Types in the AFP</description>
+    <category>Computer science/Programming languages/Type systems</category>
+    <category>Computer science/Semantics and reasoning</category>
+    <category>Logic/Proof theory</category>
+</item>
+<item>
+  <title>A Minimal Homotopy Type Theory Object Logic for Isabelle/Pure</title>
+  <link>https://isa-afp.org/entries/HoTT_Object_Logic.html</link>
+  <pubDate>Fri, 24 Jul 2026 00:00:00 +0000</pubDate>
+  <description>A Minimal Homotopy Type Theory Object Logic for Isabelle/Pure in the AFP</description>
+    <category>Logic/General logic/Mechanization of proofs</category>
+    <category>Computer science/Programming languages/Type systems</category>
 </item>
 <item>
   <title>A Formal Counterexample to the Cost-Preserving Single-Source Unsplittable Flow Conjecture</title>
@@ -205,6 +449,14 @@
   <pubDate>Fri, 17 Jul 2026 00:00:00 +0000</pubDate>
   <description>Termination Restricted to Right-Forward Closures in the AFP</description>
     <category>Logic/Rewriting</category>
+</item>
+<item>
+  <title>Runtime Extensions for BMSSP</title>
+  <link>https://isa-afp.org/entries/BMSSP_Runtime_Extensions.html</link>
+  <pubDate>Wed, 15 Jul 2026 00:00:00 +0000</pubDate>
+  <description>Runtime Extensions for BMSSP in the AFP</description>
+    <category>Computer science/Algorithms/Graph</category>
+    <category>Logic/General logic/Mechanization of proofs</category>
 </item>
 <item>
   <title>Multitape Turing Machine Substrate</title>

@@ -4,6 +4,44 @@
     <title>Mathematics/Algebra</title>
     <link>https://isa-afp.org/topics/mathematics/algebra/</link>
     <description>AFP entries in Algebra</description><item>
+  <title>Unsolvable Polynomials of Every Prime Degree</title>
+  <link>https://isa-afp.org/entries/Unsolvable_Prime_Degree.html</link>
+  <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Unsolvable Polynomials of Every Prime Degree in the AFP</description>
+    <category>Mathematics/Algebra</category>
+</item>
+<item>
+  <title>Bounds for Finite Families of Complex Embeddings</title>
+  <link>https://isa-afp.org/entries/Finite_Embedding_Bounds.html</link>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Bounds for Finite Families of Complex Embeddings in the AFP</description>
+    <category>Mathematics/Algebra</category>
+    <category>Mathematics/Number theory</category>
+</item>
+<item>
+  <title>Finite-Dimensional Algebras and Scalar Towers</title>
+  <link>https://isa-afp.org/entries/Algebra_Towers.html</link>
+  <pubDate>Fri, 30 Oct 2026 00:00:00 +0000</pubDate>
+  <description>Finite-Dimensional Algebras and Scalar Towers in the AFP</description>
+    <category>Mathematics/Algebra</category>
+</item>
+<item>
+  <title>The Abel-Ruffini theorem and the unsolvability of the quintic</title>
+  <link>https://isa-afp.org/entries/Unsolvable_Quintic.html</link>
+  <pubDate>Wed, 28 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Abel-Ruffini theorem and the unsolvability of the quintic in the AFP</description>
+    <category>Mathematics/Algebra</category>
+</item>
+<item>
+  <title>The Functional Calculus of Hermitian Matrices and Product Formulas</title>
+  <link>https://isa-afp.org/entries/Hermitian_Functional_Calculus.html</link>
+  <pubDate>Sat, 24 Oct 2026 00:00:00 +0000</pubDate>
+  <description>The Functional Calculus of Hermitian Matrices and Product Formulas in the AFP</description>
+    <category>Mathematics/Algebra</category>
+    <category>Mathematics/Analysis</category>
+    <category>Computer science/Algorithms/Quantum computing</category>
+</item>
+<item>
   <title>Fast Chinese Remaindering via Product Trees</title>
   <link>https://isa-afp.org/entries/CRT_Product_Tree.html</link>
   <pubDate>Fri, 04 Sep 2026 00:00:00 +0000</pubDate>

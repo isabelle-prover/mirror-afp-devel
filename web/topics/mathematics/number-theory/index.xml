@@ -4,6 +4,29 @@
     <title>Mathematics/Number theory</title>
     <link>https://isa-afp.org/topics/mathematics/number-theory/</link>
     <description>AFP entries in Number theory</description><item>
+  <title>The Gelfond–Schneider Theorem</title>
+  <link>https://isa-afp.org/entries/Gelfond_Schneider.html</link>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+  <description>The Gelfond–Schneider Theorem in the AFP</description>
+    <category>Mathematics/Number theory</category>
+</item>
+<item>
+  <title>Bounds for Finite Families of Complex Embeddings</title>
+  <link>https://isa-afp.org/entries/Finite_Embedding_Bounds.html</link>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Bounds for Finite Families of Complex Embeddings in the AFP</description>
+    <category>Mathematics/Algebra</category>
+    <category>Mathematics/Number theory</category>
+</item>
+<item>
+  <title>Bounded Integer Kernels</title>
+  <link>https://isa-afp.org/entries/Bounded_Integer_Kernels.html</link>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+  <description>Bounded Integer Kernels in the AFP</description>
+    <category>Mathematics/Number theory</category>
+    <category>Mathematics/Combinatorics</category>
+</item>
+<item>
   <title>General Weierstrass Equations</title>
   <link>https://isa-afp.org/entries/General_Weierstrass.html</link>
   <pubDate>Tue, 21 Jul 2026 00:00:00 +0000</pubDate>

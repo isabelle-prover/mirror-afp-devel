@@ -4,11 +4,39 @@
     <title>David Barros Hulak</title>
     <link>https://isa-afp.org/authors/hulak/</link>
     <description>AFP entries of David Barros Hulak</description><item>
+  <title>A Hadamard Matrix of Order 668</title>
+  <link>https://isa-afp.org/entries/Hadamard_668.html</link>
+  <pubDate>Fri, 30 Oct 2026 00:00:00 +0000</pubDate>
+  <description>A Hadamard Matrix of Order 668 in the AFP</description>
+    <category>Mathematics/Combinatorics</category>
+</item>
+<item>
+  <title>Finite-Dimensional Algebras and Scalar Towers</title>
+  <link>https://isa-afp.org/entries/Algebra_Towers.html</link>
+  <pubDate>Fri, 30 Oct 2026 00:00:00 +0000</pubDate>
+  <description>Finite-Dimensional Algebras and Scalar Towers in the AFP</description>
+    <category>Mathematics/Algebra</category>
+</item>
+<item>
   <title>Steiner&#39;s Line Theorem in Isabelle/HOL</title>
   <link>https://isa-afp.org/entries/Steiner_Line_Theorem.html</link>
   <pubDate>Tue, 06 Oct 2026 00:00:00 +0000</pubDate>
   <description>Steiner&#39;s Line Theorem in Isabelle/HOL in the AFP</description>
     <category>Mathematics/Geometry</category>
+</item>
+<item>
+  <title>Theorema Egregium for Regular Surface Patches</title>
+  <link>https://isa-afp.org/entries/Theorema_Egregium.html</link>
+  <pubDate>Sat, 12 Sep 2026 00:00:00 +0000</pubDate>
+  <description>Theorema Egregium for Regular Surface Patches in the AFP</description>
+    <category>Mathematics/Geometry</category>
+</item>
+<item>
+  <title>Algebraic Invariants of the Circle, Torus, and Punctured Plane</title>
+  <link>https://isa-afp.org/entries/Circle_Torus_Algebraic_Topology.html</link>
+  <pubDate>Sat, 12 Sep 2026 00:00:00 +0000</pubDate>
+  <description>Algebraic Invariants of the Circle, Torus, and Punctured Plane in the AFP</description>
+    <category>Mathematics/Topology</category>
 </item>
 <item>
   <title>The Földes–Hammer Characterization of Split Graphs</title>
@@ -49,11 +77,38 @@
     <category>Mathematics/Geometry</category>
 </item>
 <item>
+  <title>Foundations and Limits of Essentially Ordered Causal Regress Arguments</title>
+  <link>https://isa-afp.org/entries/Thomistic_Causal_Arguments.html</link>
+  <pubDate>Fri, 07 Aug 2026 00:00:00 +0000</pubDate>
+  <description>Foundations and Limits of Essentially Ordered Causal Regress Arguments in the AFP</description>
+    <category>Logic/Philosophical aspects</category>
+    <category>Logic/General logic/Mechanization of proofs</category>
+    <category>Mathematics/Graph theory</category>
+    <category>Mathematics/Order</category>
+</item>
+<item>
   <title>The Wallace--Simson Line Theorem in Isabelle/HOL</title>
   <link>https://isa-afp.org/entries/Simson.html</link>
   <pubDate>Mon, 03 Aug 2026 00:00:00 +0000</pubDate>
   <description>The Wallace--Simson Line Theorem in Isabelle/HOL in the AFP</description>
     <category>Mathematics/Geometry</category>
+</item>
+<item>
+  <title>Structural Metatheory for Finitary One-Dimensional Higher Inductive Types</title>
+  <link>https://isa-afp.org/entries/HoTT_HIT_Metatheory.html</link>
+  <pubDate>Mon, 27 Jul 2026 00:00:00 +0000</pubDate>
+  <description>Structural Metatheory for Finitary One-Dimensional Higher Inductive Types in the AFP</description>
+    <category>Computer science/Programming languages/Type systems</category>
+    <category>Computer science/Semantics and reasoning</category>
+    <category>Logic/Proof theory</category>
+</item>
+<item>
+  <title>A Minimal Homotopy Type Theory Object Logic for Isabelle/Pure</title>
+  <link>https://isa-afp.org/entries/HoTT_Object_Logic.html</link>
+  <pubDate>Fri, 24 Jul 2026 00:00:00 +0000</pubDate>
+  <description>A Minimal Homotopy Type Theory Object Logic for Isabelle/Pure in the AFP</description>
+    <category>Logic/General logic/Mechanization of proofs</category>
+    <category>Computer science/Programming languages/Type systems</category>
 </item>
 <item>
   <title>A Formal Counterexample to the Cost-Preserving Single-Source Unsplittable Flow Conjecture</title>
@@ -79,6 +134,14 @@
   <description>Formal Verification of an Explicit Counterexample to the Jacobian Conjecture in the AFP</description>
     <category>Mathematics/Algebra</category>
     <category>Mathematics/Analysis</category>
+    <category>Logic/General logic/Mechanization of proofs</category>
+</item>
+<item>
+  <title>Runtime Extensions for BMSSP</title>
+  <link>https://isa-afp.org/entries/BMSSP_Runtime_Extensions.html</link>
+  <pubDate>Wed, 15 Jul 2026 00:00:00 +0000</pubDate>
+  <description>Runtime Extensions for BMSSP in the AFP</description>
+    <category>Computer science/Algorithms/Graph</category>
     <category>Logic/General logic/Mechanization of proofs</category>
 </item>
 <item>

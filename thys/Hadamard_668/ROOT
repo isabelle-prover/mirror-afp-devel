@@ -1,0 +1,14 @@
+chapter AFP
+
+session Hadamard_668 = HOL +
+  options [timeout = 1200]
+  theories
+    Hadamard_Certificate
+    Hadamard_Rotations
+    Hadamard_668_Data
+    Hadamard_668_Structure
+    Hadamard_668_Soundness
+    Hadamard_668_Checks
+  document_files
+    "root.tex"
+    "root.bib"
