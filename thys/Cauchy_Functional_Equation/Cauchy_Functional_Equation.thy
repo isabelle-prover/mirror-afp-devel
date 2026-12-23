@@ -76,7 +76,7 @@ proof
     then obtain N where "1 / (1 + real N) < r"
       using nat_approx_posE by auto
     hence "1 / (1 + real n) < r" if n:"N \<le> n" for n
-      using divide_mono[of "1 + real N" "1 + real n" 1 1] of_nat_mono[OF n] by simp
+      using divide_mono[of "1 + real N" "1 + real n" 1 1] of_nat_mono[OF n] n by simp
     thus "\<exists>no. \<forall>n\<ge>no. norm (qn n - x) < r"
       by(intro exI[where x=N]) (smt (verit, ccfv_SIG) qn real_norm_def)
   qed
