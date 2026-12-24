@@ -3,10 +3,13 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://isa-afp.org/entries/index.json</loc>
-    <lastmod>2026-12-22T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-23T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/</loc>
-    <lastmod>2026-12-22T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-23T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://isa-afp.org/entries/Schur_Number_Four.html</loc>
+    <lastmod>2026-12-23T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/entries/Unsolvable_Prime_Degree.html</loc>
     <lastmod>2026-12-22T00:00:00+00:00</lastmod>
@@ -70,6 +73,9 @@
   </url><url>
     <loc>https://isa-afp.org/entries/Unsolvable_Quintic.html</loc>
     <lastmod>2026-10-28T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://isa-afp.org/entries/Kirchhoff_Matrix_Tree.html</loc>
+    <lastmod>2026-10-27T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://isa-afp.org/entries/Zeta_5_Irrational.html</loc>
     <lastmod>2026-10-26T00:00:00+00:00</lastmod>
@@ -17500,6 +17506,8 @@
   </url><url>
     <loc>https://isa-afp.org/authors/dock/</loc>
   </url><url>
+    <loc>https://isa-afp.org/thys/Kirchhoff_Matrix_Tree/Matrix_Tree.html</loc>
+  </url><url>
     <loc>https://isa-afp.org/authors/peters/</loc>
   </url><url>
     <loc>https://isa-afp.org/authors/aehlig/</loc>
@@ -23819,6 +23827,10 @@
     <loc>https://isa-afp.org/thys/Schoenhage_Strassen/Z_mod_power_of_2.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Schoenhage_Strassen/Z_mod_power_of_2_TM.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Schur_Number_Four/LRAT_Replay.html</loc>
+  </url><url>
+    <loc>https://isa-afp.org/thys/Schur_Number_Four/Schur_Number_Four.html</loc>
   </url><url>
     <loc>https://isa-afp.org/thys/Schutz_Spacetime/Minkowski.html</loc>
   </url><url>
