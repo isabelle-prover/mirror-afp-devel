@@ -4,6 +4,14 @@
     <title>Archive of Formal Proofs</title>
     <link>https://isa-afp.org/</link>
     <description>Formal developments in the AFP</description><item>
+  <title>The Schur Number S(4) = 44, via Kernel Replay of LRAT Proofs</title>
+  <link>https://isa-afp.org/entries/Schur_Number_Four.html</link>
+  <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+  <description>The Schur Number S(4) = 44, via Kernel Replay of LRAT Proofs in the AFP</description>
+    <category>Mathematics/Combinatorics</category>
+    <category>Tools</category>
+</item>
+<item>
   <title>Unsolvable Polynomials of Every Prime Degree</title>
   <link>https://isa-afp.org/entries/Unsolvable_Prime_Degree.html</link>
   <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>

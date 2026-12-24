@@ -1,5 +1,30 @@
 [
  {
+  "abstract": "We prove in Isabelle/HOL that the Schur number \\(S(4)\\) is 44: \\(\\{1,\\dots,44\\}\\) has a 4-colouring without monochromatic solutions of \\(a+b=c\\), and \\(\\{1,\\dots,45\\}\\) has none. The statement is about colourings. A colour symmetry, proved in HOL, reduces the upper bound to four cases; each is encoded by explicit instances of three facts about the colouring, refuted by a SAT solver, and its LRAT proof is replayed by the Isabelle kernel. The replay method is part of the entry: it accepts RUP steps only, turns each into a resolution chain and replays them forwards, dropping every clause theorem after its last use.  No oracle is used and the lower bound is a witness checked by evaluation.",
+  "authors": [
+   "Carles Marín"
+  ],
+  "date": "2026-12-23",
+  "link": "../entries/Schur_Number_Four.html",
+  "permalink": "https://isa-afp.org/entries/Schur_Number_Four.html",
+  "related": [
+   {
+    "doi": "10.1145/321296.321300"
+   }
+  ],
+  "shortname": "Schur_Number_Four",
+  "title": "The Schur Number S(4) = 44, via Kernel Replay of LRAT Proofs",
+  "topic_links": [
+   "../topics/mathematics/combinatorics/",
+   "../topics/tools/"
+  ],
+  "topics": [
+   "Mathematics/Combinatorics",
+   "Tools"
+  ],
+  "year": "2026"
+ },
+ {
   "abstract": "We formalise the classical criterion that an irreducible polynomial over \\(\\mathbb{Q}\\) of prime degree \\(p\\ge 5\\) with exactly two non-real roots has a non-solvable Galois group and is therefore not solvable by radicals. Complex conjugation transposes the two non-real roots and irreducibility makes the action on the roots transitive. The proof builds on the entry on the Abel–Ruffini theorem, whose example quintic is an instance of the criterion with \\(p=5\\). As an application, for every prime \\(p\\ge 5\\), with \\(k=(p-3)/2\\), the polynomial \\(x\\,(x^2+2(k+1)^3)\\prod_{i=1}^{k}(x^2-4i^2)-2\\) of degree \\(p\\) is irreducible by Eisenstein's criterion at \\(2\\), has exactly two non-real roots, and is not solvable by radicals. This family is an explicit instance of a classical construction credited to Brauer.",
   "authors": [
    "Carles Marín"

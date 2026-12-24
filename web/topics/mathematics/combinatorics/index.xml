@@ -4,6 +4,14 @@
     <title>Mathematics/Combinatorics</title>
     <link>https://isa-afp.org/topics/mathematics/combinatorics/</link>
     <description>AFP entries in Combinatorics</description><item>
+  <title>The Schur Number S(4) = 44, via Kernel Replay of LRAT Proofs</title>
+  <link>https://isa-afp.org/entries/Schur_Number_Four.html</link>
+  <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+  <description>The Schur Number S(4) = 44, via Kernel Replay of LRAT Proofs in the AFP</description>
+    <category>Mathematics/Combinatorics</category>
+    <category>Tools</category>
+</item>
+<item>
   <title>Bounded Integer Kernels</title>
   <link>https://isa-afp.org/entries/Bounded_Integer_Kernels.html</link>
   <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>

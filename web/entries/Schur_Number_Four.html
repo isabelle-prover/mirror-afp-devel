@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Schur Number S(4) = 44, via Kernel Replay of LRAT Proofs - Archive of Formal Proofs</title>
+    <meta name="description" content="The Schur Number S(4) = 44, via Kernel Replay of LRAT Proofs in the Archive of Formal Proofs">
+    <meta property="og:description" content="The Schur Number S(4) = 44, via Kernel Replay of LRAT Proofs in the Archive of Formal Proofs">
+    <meta property="og:title" content="The Schur Number S(4) = 44, via Kernel Replay of LRAT Proofs">
+    <meta property="og:url" content="https://isa-afp.org/entries/Schur_Number_Four.html">
+    <meta property="og:image" content="https://isa-afp.org/images/afp.png">
+    <meta property="og:type" content="article">
+  <link rel="stylesheet" type="text/css" href="../css/front.min.css">
+  <link rel="icon" href="../images/favicon.ico" type="image/icon">
+    
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [["$", "$"], ["\\(", "\\)"]]
+        },
+        processEscapes: true,
+        svg: {
+          fontCache: "global"
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="../js/mathjax/es5/tex-mml-chtml.js">
+    </script>
+
+  <script src="../js/library.js"></script>
+  <script src="../js/flexsearch.bundle.js"></script>
+  <script src="../js/search-autocomplete.js"></script>
+    <script src="../js/obfuscate.js"></script>
+    <script src="../js/entries.js"></script>
+</head>
+
+  <body class="mathjax_ignore">
+    <aside><div id="menu-toggle">
+  <input id="toggle" type="checkbox">
+  <label for="toggle">
+    <span>menu</span>
+    <img src="../images/menu.svg" alt="Menu">
+  </label>
+  <a href="../" class="logo-link">
+    <img src="../images/afp.png" alt="Logo of the Archive of Formal Proofs" class="logo">
+  </a>
+  <nav id="menu">
+    <div>
+      <a href="../" class="logo-link">
+        <img src="../images/afp.png" alt="Logo of the Archive of Formal Proofs" class="logo">
+      </a>
+      <ul>
+          <li >
+            <a href="../">Home</a>
+          </li>
+          <li >
+            <a href="../topics/">Topics</a>
+          </li>
+          <li >
+            <a href="../download/">Download</a>
+          </li>
+          <li >
+            <a href="../help/">Help</a>
+          </li>
+          <li >
+            <a href="../submission/">Submission</a>
+          </li>
+          <li >
+            <a href="../statistics/">Statistics</a>
+          </li>
+          <li >
+            <a href="../about/">About</a>
+          </li>
+      </ul>
+    </div>
+  </nav>
+</div>
+    </aside>
+
+    <div class="content entries"><header>
+    <form autocomplete="off" action="../search/">
+      <div class="form-container">
+        <input id="search-input" name="s" type="search" size="31" maxlength="255" value=""
+               aria-label="Search the AFP" list="autocomplete"><button id="search-button" type="submit">
+          <img src="../images/search.svg" alt="Search">
+        </button>
+        <datalist id="autocomplete"></datalist>
+      </div>
+    </form>
+  <h1>
+    <span class='first'>T</span>he <span class='first'>S</span>chur <span class='first'>N</span>umber <span class='first'>S</span>(4) = 44, via <span class='first'>K</span>ernel <span class='first'>R</span>eplay of <span class='first'>L</span><span class='first'>R</span><span class='first'>A</span><span class='first'>T</span> <span class='first'>P</span>roofs
+  </h1>
+  <div>
+      <p><a href="../authors/marin/">Carles Marín</a> <a class="obfuscated" data="eyJ1c2VyIjpbImthcmxlc21hcmluIl0sImhvc3QiOlsiZ21haWwiLCJjb20iXX0=">📧</a>
+      </p>
+      <p class="date">December 23, 2026</p>
+  </div>
+</header>
+      <div>
+  <main>
+
+    <h3>Abstract</h3>
+    <div class="abstract mathjax_process">We prove in Isabelle/HOL that the Schur number \(S(4)\) is 44: \(\{1,\dots,44\}\) has a 4-colouring without monochromatic solutions of \(a+b=c\), and \(\{1,\dots,45\}\) has none. The statement is about colourings. A colour symmetry, proved in HOL, reduces the upper bound to four cases; each is encoded by explicit instances of three facts about the colouring, refuted by a SAT solver, and its LRAT proof is replayed by the Isabelle kernel. The replay method is part of the entry: it accepts RUP steps only, turns each into a resolution chain and replays them forwards, dropping every clause theorem after its last use.  No oracle is used and the lower bound is a witness checked by evaluation.</div>
+
+    <h3>License</h3>
+    <div>
+        <a href="https://isa-afp.org/LICENSE">BSD License</a>
+    </div>
+      <h3>Note</h3>
+      <p><em>The Isabelle proofs and the text of the document were developed with the assistance of generative AI systems; the author checked them.</em></p>
+      <h3>Topics</h3>
+      <ul>
+          <li><a href="../topics/mathematics/combinatorics/">Mathematics/Combinatorics</a></li>
+          <li><a href="../topics/tools/">Tools</a></li>
+      </ul>
+      <h3>Related publications</h3>
+      <ul>
+        <li>Golomb, S. W., & Baumert, L. D. (1965). Backtrack Programming. Journal of the ACM, 12(4), 516–524. <a href="https://doi.org/10.1145/321296.321300">https://doi.org/10.1145/321296.321300</a>
+</li>
+      </ul>
+      <h3>Session Schur_Number_Four</h3>
+      <ul>
+          <li><a href="../thys/Schur_Number_Four/LRAT_Replay.html">LRAT_Replay</a></li>
+          <li><a href="../thys/Schur_Number_Four/Schur_Number_Four.html">Schur_Number_Four</a></li>
+      </ul>
+
+    <div class="flex-wrap">
+    </div>
+  </main>
+
+  <nav class="links">
+    <a class="popup-button" href="#cite-popup">Cite</a>
+    <a class="popup-button" href="#download-popup">Download</a>
+    <h4>PDFs</h4>
+    <a href="https://isa-afp.org/browser_info/current/AFP/Schur_Number_Four/outline.pdf">Proof outline</a>
+    <a href="https://isa-afp.org/browser_info/current/AFP/Schur_Number_Four/document.pdf">Proof document</a>
+    <a href="https://isa-afp.org/browser_info/current/AFP/Schur_Number_Four/session_graph.pdf">Dependencies</a>
+  </nav>
+
+  <div id="cite-popup" class="overlay">
+    <a class="cancel" href="#"></a>
+    <div class="popup">
+      <h2>Cite</h2>
+      <a class="close" href="#">&times;</a>
+      <div>
+        <p style="display:none;" id="bibtex-filename">Schur_Number_Four-AFP</p>
+        <pre id="copy-text">@article{Schur_Number_Four-AFP,
+  author  = {Carles Marín},
+  title   = {The Schur Number S(4) = 44, via Kernel Replay of LRAT Proofs},
+  journal = {Archive of Formal Proofs},
+  month   = {December},
+  year    = {2026},
+  note    = {\url{https://isa-afp.org/entries/Schur_Number_Four.html},
+             Formal proof development},
+  ISSN    = {2150-914x},
+}</pre>
+        <button id="copy-bibtex">Copy</button> <a id="download-bibtex">Download</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="download-popup" class="overlay">
+    <a class="cancel" href="#"></a>
+    <div class="popup">
+      <h2>Download</h2>
+      <a class="close" href="#">&times;</a>
+      <a href="https://isa-afp.org/release/afp-Schur_Number_Four-current.tar.gz" download>
+        Download latest</a>
+    </div>
+  </div>
+      </div>
+    </div>
+  </body>
+</html>
