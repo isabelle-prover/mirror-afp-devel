@@ -13,7 +13,7 @@ let
   val (Type (qname, _)) = Proof_Context.read_type_name {proper = false, strict = false} (Proof_Context.init_global thy) tname
   val info = Record.the_info thy qname
   val r_ext = fst (#extension info)
-  fun mk_def ty x v = Const ("Pure.eq", ty --> ty --> Term.propT) $ Free (x, ty) $ v;
+  fun mk_def ty x v = \<^Const>\<open>Pure.eq ty for \<open>Free (x, ty)\<close> v\<close>;
   val lthy0 = Class.instantiation_cmd ([r_ext], ["default"], "default") thy;
   val Const (make, t) = Syntax.read_term lthy0 (tname ^ ".make");
   val args = length (Term.binder_types t);

@@ -56,11 +56,11 @@ fun enum_type tname cs thy =
     val lthy2 = Class.instantiation_cmd ([tname], [], "enum") thy0;
     val ty = Syntax.read_typ lthy2 tname;
     val cs' = map (Syntax.read_term lthy2) cs;
-    fun mk_def ty x v = Const ("Pure.eq", ty --> ty --> Term.propT) $ Const (x, ty) $ v;
+    fun mk_def ty x v = \<^Const>\<open>Pure.eq ty for \<open>Const (x, ty)\<close> v\<close>;
     val (thm1, lthy3) = define_overloaded ("enum_" ^ tname, mk_def (HOLogic.listT ty) (@{const_name "enum_class.enum"}) (HOLogic.mk_list dummyT cs')) lthy2
     val (thm2, lthy4) = define_overloaded ("enum_all_" ^ tname, mk_def dummyT (@{const_name "enum_class.enum_all"}) (Abs ("P", dummyT, foldl1 HOLogic.mk_conj (map (fn c => Bound 0 $ c) cs')))) lthy3
     val (thm3, lthy5) = define_overloaded ("enum_ex_" ^ tname, mk_def dummyT (@{const_name "enum_class.enum_ex"}) (Abs ("P", dummyT, foldl1 HOLogic.mk_disj (map (fn c => Bound 0 $ c) cs')))) lthy4
-    fun mk_def ty x v = Const ("Pure.eq", ty --> ty --> Term.propT) $ Free (x, ty) $ v;
+    fun mk_def ty x v = \<^Const>\<open>Pure.eq ty for \<open>Free (x, ty)\<close> v\<close>;
     (* FIXME: The following proof relies on the splitting variable being called "x"; if it breaks this is probably why *)
     val thy1 = Class.prove_instantiation_exit
           (fn _ => EVERY [Class.intro_classes_tac lthy5 [], auto_tac (fold Simplifier.add_simp ([thm1, thm2, thm3]) lthy5), ALLGOALS (fn i => Induct_Tacs.case_tac lthy5 "x" [] NONE i THEN auto_tac lthy5)]) lthy5;
@@ -73,7 +73,7 @@ fun enum_type tname cs thy =
            ((Binding.name tname, NoSyn)
          , ((Binding.name (tname ^ "_def")
            , @{attributes [code]})
-           , Syntax.check_term lthy6 (Const (@{const_name "top"}, Type ("Set.set", [ty]))))) lthy8)
+           , Syntax.check_term lthy6 (\<^Const>\<open>top \<^Type>\<open>set ty\<close>\<close>))) lthy8)
 (*    val lthy10 = Class.instantiation_cmd ([tname], [], "show") thy2; *)
   in
     Local_Theory.exit_global lthy9
