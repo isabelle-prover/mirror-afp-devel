@@ -24,7 +24,7 @@ translations
 text \<open> Setup pretty printing for homogeneous relations. \<close>
 
 print_translation \<open>
-let fun tr' ctx [ Const (@{type_syntax "prod"},_) $ a $ b ] = 
+let fun tr' ctxt [ Const (@{type_syntax "prod"},_) $ a $ b ] = 
       if a = b then Syntax.const @{type_syntax "rel"} $ a else raise Match;
 in [(@{type_syntax "set"},tr')]
 end

@@ -14,10 +14,10 @@ let
   val info = Record.the_info thy qname
   val r_ext = fst (#extension info)
   fun mk_def ty x v = Const ("Pure.eq", ty --> ty --> Term.propT) $ Free (x, ty) $ v;
-  val ctx0 = Class.instantiation_cmd ([r_ext], ["default"], "default") thy;
-  val Const (make, t) = Syntax.read_term ctx0 (tname ^ ".make");
+  val lthy0 = Class.instantiation_cmd ([r_ext], ["default"], "default") thy;
+  val Const (make, t) = Syntax.read_term lthy0 (tname ^ ".make");
   val args = length (Term.binder_types t);
-  val Const (extend, _) = Syntax.read_term ctx0 (tname ^ ".extend");
+  val Const (extend, _) = Syntax.read_term lthy0 (tname ^ ".extend");
   val default = @{const_name "default"};
   val def_tm = Syntax.const extend $ (foldl1 (op $) ((Syntax.const make) :: (replicate args (Syntax.const default)))) $ Syntax.const default;
   (* If the chosen record extends a parent, then select the contents of the more field. *)
@@ -25,8 +25,8 @@ let
     (case #parent info of
        NONE => def_tm |
        SOME (ts, pname) => Syntax.const (pname ^ ".more") $ def_tm)
-  val def_ty = Syntax.read_typ ctx0 ("'a " ^ r_ext);
-  val (_, ctx1) = Specification.definition {verbose = false} (SOME (Binding.name ("default_" ^ tname ^ "_ext"), NONE, NoSyn)) [] [] ((Binding.empty, []), mk_def def_ty ("default_" ^ tname ^ "_ext") def_tm_ext) ctx0
-in Class.prove_instantiation_exit (fn _ => Class.intro_classes_tac ctx1 []) ctx1 end
+  val def_ty = Syntax.read_typ lthy0 ("'a " ^ r_ext);
+  val (_, lthy1) = Specification.definition {verbose = false} (SOME (Binding.name ("default_" ^ tname ^ "_ext"), NONE, NoSyn)) [] [] ((Binding.empty, []), mk_def def_ty ("default_" ^ tname ^ "_ext") def_tm_ext) lthy0
+in Class.prove_instantiation_exit (fn _ => Class.intro_classes_tac lthy1 []) lthy1 end
 
 end

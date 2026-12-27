@@ -15,9 +15,9 @@ struct
 
 fun def_const (n, v) thy = 
   let val Const (pn, typ) = Proof_Context.read_const {proper = false, strict = false} (Named_Target.theory_init thy) n
-      val ctx = Overloading.overloading [(n, (pn, dummyT), false)] thy
-      val pt = Syntax.check_term ctx (Type.constraint typ (Syntax.parse_term ctx v))
-  in (Local_Theory.exit_global o snd o Local_Theory.define (((Binding.name n), NoSyn), ((Binding.name (n ^ "_def"), [Attrib.check_src @{context} (Token.make_src ("code", Position.none) [])]), pt))) ctx 
+      val lthy = Overloading.overloading [(n, (pn, dummyT), false)] thy
+      val pt = Syntax.check_term lthy (Type.constraint typ (Syntax.parse_term lthy v))
+  in (Local_Theory.exit_global o snd o Local_Theory.define (((Binding.name n), NoSyn), ((Binding.name (n ^ "_def"), [Attrib.check_src @{context} (Token.make_src ("code", Position.none) [])]), pt))) lthy 
   end 
 val def_consts = fold def_const
 

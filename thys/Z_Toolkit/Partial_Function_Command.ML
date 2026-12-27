@@ -34,14 +34,14 @@ fun zfun_body (Zfun (n, ps, t, P, Q)) =
                   $ HOLogic.tupled_lambda p (HOLogic.tupled_lambda (Free (res, t)) Qt)) 
    end;
 
-fun compile_zfun_decl ctx (ZfunDecl (n, ps, t, P, Q)) =
-  Zfun (n, map (fn (p, t) => (p, Syntax.read_typ ctx t)) ps, Syntax.read_typ ctx t, Library.foldr HOLogic.mk_conj (map (Syntax.parse_term ctx) P, @{term True}), Library.foldr HOLogic.mk_conj (map (Syntax.parse_term ctx) Q, @{term True}));
+fun compile_zfun_decl ctxt (ZfunDecl (n, ps, t, P, Q)) =
+  Zfun (n, map (fn (p, t) => (p, Syntax.read_typ ctxt t)) ps, Syntax.read_typ ctxt t, Library.foldr HOLogic.mk_conj (map (Syntax.parse_term ctxt) P, @{term True}), Library.foldr HOLogic.mk_conj (map (Syntax.parse_term ctxt) Q, @{term True}));
 
 fun compile_zfun x thy = 
   let
-      val ctx = (Named_Target.theory_init thy)
-      val f = Syntax.check_term ctx (zfun_body (compile_zfun_decl ctx x))
-  in Local_Theory.exit_global (snd (Specification.definition {verbose = false} NONE [] [] ((Binding.empty, []), f) ctx))
+      val lthy = (Named_Target.theory_init thy)
+      val f = Syntax.check_term lthy (zfun_body (compile_zfun_decl lthy x))
+  in Local_Theory.exit_global (snd (Specification.definition {verbose = false} NONE [] [] ((Binding.empty, []), f) lthy))
   end;
 
 val nameParser = Parse.name -- (Parse.$$$ "::" |-- Parse.typ);
