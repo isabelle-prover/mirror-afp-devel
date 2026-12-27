@@ -35,7 +35,7 @@ fun mk_fun termination simps binding lthy =
     val (f_name, f_ty) = get_fun_head (hd eqns)
     val s = Binding.name_of binding
     val replacement = (Const (f_name, f_ty), Free (s, f_ty))
-    val eqns = map (Term.subst_free (op aconv) [replacement]) eqns
+    val eqns = map (Term_Subst.subst_atomic (Terms.make1 replacement)) eqns
     fun prove_termination lthy' = lthy'
       |> Function.prove_termination NONE (Function_Common.termination_prover_tac false lthy')
   in

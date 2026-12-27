@@ -740,10 +740,13 @@ fun import_morphism thy (loc, (qual, mandatory)) given =
   let
     val rename = Term.map_atyps (fn TFree (a, S) => TFree (Name.internal a, S) | T => T);
     val subst =
-      Locale.params_of thy loc |> map_filter (fn ((x, T), _) =>
-        Option.map (fn t => (Free (x, rename T), t)) (AList.lookup (op =) given x));
+      Frees.build (Locale.params_of thy loc |> fold (fn ((x, T), _) =>
+        (case AList.lookup (op =) given x of
+          SOME t => Frees.add ((x, rename T), t)
+        | NONE => I)))
     val morph =
-      Morphism.term_morphism "Locale_Ext" (Term.subst_free (op aconv) subst o Term.map_types rename);
+      Morphism.term_morphism "Locale_Ext"
+        (Term_Subst.instantiate_frees (TFrees.empty, subst) o Term.map_types rename);
   in
     if qual = "" then morph
     else morph $> Morphism.binding_morphism "Locale_Ext" (Binding.prefix mandatory qual)

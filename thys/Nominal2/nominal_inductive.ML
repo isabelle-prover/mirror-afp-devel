@@ -225,15 +225,18 @@ val fresh_star_plus = @{lemma "fresh_star (permute q (permute p x)) c ==> fresh_
   by (simp add: permute_plus)}
 
 
-fun binder_tac prem intr_cvars param_trms Ps user_thm avoid_trm concl_args ctxt =
+fun binder_tac prem intr_cvars parameters Ps user_thm avoid_trm concl_args ctxt =
   Subgoal.FOCUS (fn {context = ctxt, params, prems, concl, ...} =>
     let
       val (prms, p, c) = split_last2 (map snd params)
       val prm_trms = map Thm.term_of prms
       val prm_tys = map fastype_of prm_trms
 
-      val avoid_trm' = Term.subst_free (op aconv) (param_trms ~~ prm_trms) avoid_trm
-      val concl_args' = map (Term.subst_free (op aconv) (param_trms ~~ prm_trms)) concl_args
+      val instantiate_params =
+        Term_Subst.instantiate_frees (TFrees.empty,
+          Frees.build (fold2 (fn p => fn q => Frees.add (p, q)) parameters prm_trms))
+      val avoid_trm' = instantiate_params avoid_trm
+      val concl_args' = map instantiate_params concl_args
 
       val user_thm' = map (infer_instantiate ctxt (map (#1 o dest_Var o Thm.term_of) intr_cvars ~~ prms)) user_thm
         |> map (full_simplify (ctxt |> put_simpset HOL_ss |> Simplifier.add_simps (@{thm fresh_star_Pair} :: prems)))
@@ -283,20 +286,20 @@ fun binder_tac prem intr_cvars param_trms Ps user_thm avoid_trm concl_args ctxt 
       resolve_tac ctxt [side_thm] 1
     end) ctxt
 
-fun case_tac ctxt Ps avoid avoid_trm intr_cvars param_trms prem user_thm concl_args =
+fun case_tac ctxt Ps avoid avoid_trm intr_cvars params prem user_thm concl_args =
   let
     val tac1 = non_binder_tac prem intr_cvars Ps ctxt
-    val tac2 = binder_tac prem intr_cvars param_trms Ps user_thm avoid_trm concl_args ctxt
+    val tac2 = binder_tac prem intr_cvars params Ps user_thm avoid_trm concl_args ctxt
   in
     EVERY' [ resolve_tac ctxt @{thms allI}, resolve_tac ctxt @{thms allI},
              if null avoid then tac1 else tac2 ]
   end
 
-fun prove_sinduct_tac raw_induct user_thms Ps avoids avoid_trms intr_cvars param_trms concl_args
+fun prove_sinduct_tac raw_induct user_thms Ps avoids avoid_trms intr_cvars params concl_args
   {prems, context = ctxt} =
   let
     val cases_tac =
-      @{map 7} (case_tac ctxt Ps) avoids avoid_trms intr_cvars param_trms prems user_thms concl_args
+      @{map 7} (case_tac ctxt Ps) avoids avoid_trms intr_cvars params prems user_thms concl_args
   in
     EVERY1 [ DETERM o resolve_tac ctxt [raw_induct], RANGE cases_tac ]
   end
@@ -360,7 +363,7 @@ fun prove_strong_inductive pred_names rule_names avoids raw_induct intrs ctxt =
     fun after_qed ctxt_outside user_thms ctxt =
       let
         val strong_ind_thms = Goal.prove ctxt [] ind_prems' ind_concl'
-        (prove_sinduct_tac raw_induct user_thms Ps avoids avoid_trms intr_cvars param_trms intr_concls_args)
+        (prove_sinduct_tac raw_induct user_thms Ps avoids avoid_trms intr_cvars params intr_concls_args)
           |> singleton (Proof_Context.export ctxt ctxt_outside)
           |> Old_Datatype_Aux.split_conj_thm
           |> map (fn thm => thm RS normalise)
