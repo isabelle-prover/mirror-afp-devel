@@ -471,7 +471,7 @@ struct
       val ty = fastype_of1 (map #2 bs,t');
     in
       if ty = @{typ assn} then
-        Logic.rlist_abs (bs,skip_ex t')
+        fold Term.abs bs (skip_ex t')
       else t
     end;
 

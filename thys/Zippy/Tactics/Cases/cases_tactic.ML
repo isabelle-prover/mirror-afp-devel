@@ -52,7 +52,7 @@ fun cases_lifted_insts_tac simp opt_rule insts facts ctxt =
           val st = Method.insert_tac ctxt facts i st |> Seq.hd
           val r_lifted = Drule.incr_indexes st r |> Thm.lift_rule (Thm.cprem_of st i)
           val insts = insts
-            |> map (Option.map (curry Logic.rlist_abs binders #> Thm.cterm_of ctxt))
+            |> map (Option.map (fold Term.abs binders #> Thm.cterm_of ctxt))
             |> append (replicate nvars_subgoal_prems NONE)
           val r_lifted = Drule.infer_instantiate' ctxt insts r_lifted
             handle exn as THM _ => (@{log Logger.ERR} ctxt (fn _ => Pretty.breaks [
