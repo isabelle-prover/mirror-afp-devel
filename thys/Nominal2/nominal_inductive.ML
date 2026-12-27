@@ -232,8 +232,8 @@ fun binder_tac prem intr_cvars param_trms Ps user_thm avoid_trm concl_args ctxt 
       val prm_trms = map Thm.term_of prms
       val prm_tys = map fastype_of prm_trms
 
-      val avoid_trm' = subst_free (param_trms ~~ prm_trms) avoid_trm
-      val concl_args' = map (subst_free (param_trms ~~ prm_trms)) concl_args
+      val avoid_trm' = Term.subst_free (op aconv) (param_trms ~~ prm_trms) avoid_trm
+      val concl_args' = map (Term.subst_free (op aconv) (param_trms ~~ prm_trms)) concl_args
 
       val user_thm' = map (infer_instantiate ctxt (map (#1 o dest_Var o Thm.term_of) intr_cvars ~~ prms)) user_thm
         |> map (full_simplify (ctxt |> put_simpset HOL_ss |> Simplifier.add_simps (@{thm fresh_star_Pair} :: prems)))

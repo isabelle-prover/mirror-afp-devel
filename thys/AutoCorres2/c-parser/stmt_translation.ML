@@ -283,7 +283,7 @@ fun read_annotation ctxt (state : CalculateState.mungedb) (str, T)  =
     val typetable = lookup_addr_vars state
     val theta = []
       |> Symtab.fold (fn (vnm,ty) => fn acc => (Free(vnm, dummyT), Free(vnm, ty)) :: acc) typetable
-    val eq = Const(@{const_name "HOL.eq"}, dummyT) $ subst_free theta raw_term $ mk_arbitrary T
+    val eq = Const(@{const_name "HOL.eq"}, dummyT) $ Term.subst_free (op aconv) theta raw_term $ mk_arbitrary T
     val (_ $ x $ _) = Syntax.check_term ctxt eq
   in
     x

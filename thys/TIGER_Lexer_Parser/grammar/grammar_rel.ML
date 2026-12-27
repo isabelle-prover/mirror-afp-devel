@@ -461,7 +461,7 @@ fun gen_define_relation gram_t gram_th (gram: Grammar_Common.grammar) lthy =
               if member (op =) comp (#lhs p) then SOME k else NONE)
             (map_index I prods);
         val intros =
-          map (fn k => nth intro_props k |> apsnd (Term.subst_free defined)) idxs;
+          map (fn k => nth intro_props k |> apsnd (Term.subst_free (op aconv) defined)) idxs;
         val specs = map (nth pred_specs o nt_index) comp;
         val label =
           "add_inductive " ^ space_implode " " comp ^ " (" ^ string_of_int (length comp) ^

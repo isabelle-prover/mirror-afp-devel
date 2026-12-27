@@ -226,7 +226,7 @@ fun wlog (pos:Position.T)  (* Position where the wlog-command was entered *)
              Note: `fixes` are the fixed variables x1\<dots>xn from before "next", 
                    while `fixed` are those fixed variables as returned by the "fix" command.
                    They look the same to the user but may be internally different. *)
-          val rename_fixed = Term.subst_free (map2 (fn (_,a,T) => fn b => (Free (a,T), Free(b,T))) fixes fixed)
+          val rename_fixed = Term.subst_free (op aconv) (map2 (fn (_,a,T) => fn b => (Free (a,T), Free(b,T))) fixes fixed)
           (* Find all let-bindings ("let ?x = \<dots>") from before the wlog-command (in initial_ctxt), and reintroduce them.
              (Remember to rename the fixed variables!) *)
           val let_bindings = Variable.binds_of initial_ctxt |> Vartab.dest

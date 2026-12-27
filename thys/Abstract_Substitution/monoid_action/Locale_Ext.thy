@@ -743,7 +743,7 @@ fun import_morphism thy (loc, (qual, mandatory)) given =
       Locale.params_of thy loc |> map_filter (fn ((x, T), _) =>
         Option.map (fn t => (Free (x, rename T), t)) (AList.lookup (op =) given x));
     val morph =
-      Morphism.term_morphism "Locale_Ext" (Term.subst_free subst o Term.map_types rename);
+      Morphism.term_morphism "Locale_Ext" (Term.subst_free (op aconv) subst o Term.map_types rename);
   in
     if qual = "" then morph
     else morph $> Morphism.binding_morphism "Locale_Ext" (Binding.prefix mandatory qual)

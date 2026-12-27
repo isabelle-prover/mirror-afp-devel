@@ -282,7 +282,7 @@ fun add_fixrec_cmd (lang : language) ({eqns_sys, fixes, eqns} : absy) (lthy : lo
 
         (* the equations as stated, proven by projection *)
         fun prove_eqn ((att, eq), i) lthy =
-              let val eq'  = Term.subst_free (map (apfst Free) inst) eq
+              let val eq'  = Term.subst_free (op aconv) (map (apfst Free) inst) eq
                   val xs   = Term.add_free_names eq' [] |> filter_out (Variable.is_fixed lthy)
                   val thm  = Goal.prove lthy xs [] (mk_Trueprop eq')
                                (fn {context, prems} => 

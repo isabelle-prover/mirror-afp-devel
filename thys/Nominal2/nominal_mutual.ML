@@ -438,7 +438,7 @@ fun prepare_nominal_function_mutual config defname fixes eqss lthy =
     val subst = [(G, Free (G_name_aux, G_type))]
     val GIntros_aux = GIntro_thms
       |> map Thm.prop_of
-      |> map (Term.subst_free subst)
+      |> map (Term.subst_free (op aconv) subst)
       |> map (subst_all case_sum_exp)
 
     val ((G_aux, GIntro_aux_thms, _, G_aux_induct), lthy3) =

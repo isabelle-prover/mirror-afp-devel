@@ -18,7 +18,7 @@ datatype zfun = Zfun of string * (string * typ) list * typ * term * term;
 
 datatype zfun_decl = ZfunDecl of string * (string * string) list * string * string list * string list
 
-fun add_free_types ps x = subst_free (map (fn (n, t) => (Free (n, dummyT), Free (n, t))) ps) x;
+fun add_free_types ps x = Term.subst_free (op aconv) (map (fn (n, t) => (Free (n, dummyT), Free (n, t))) ps) x;
 
 fun zfun_body (Zfun (n, ps, t, P, Q)) =
   let open Syntax; open HOLogic; open Type; open Logic;
