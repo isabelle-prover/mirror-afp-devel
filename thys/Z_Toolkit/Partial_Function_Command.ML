@@ -23,43 +23,36 @@ fun add_free_types ps x =
     Frees.build (ps |> fold (fn (n, t) => Frees.add ((n, dummyT), Free (n, t))))) x;
 
 fun zfun_body (Zfun (n, ps, t, P, Q)) =
-  let open Syntax; open HOLogic; open Type; open Logic;
+  let
       val res = "result"
-      val Pt = constraint boolT (add_free_types ps P)
-      val Qt = constraint boolT (add_free_types ((res, t) :: ps) Q)
-      val p = mk_tuple (map (fn (i, t) => Free (i, t)) ps)
-  in mk_equals (free n, 
-                const @{const_name pfun_spec}
-                  $ tupled_lambda p Pt
-                  $ tupled_lambda p (tupled_lambda (Free (res, t)) Qt)) 
+      val Pt = Type.constraint HOLogic.boolT (add_free_types ps P)
+      val Qt = Type.constraint HOLogic.boolT (add_free_types ((res, t) :: ps) Q)
+      val p = HOLogic.mk_tuple (map (fn (i, t) => Free (i, t)) ps)
+  in Logic.mk_equals (Syntax.free n, 
+                Syntax.const @{const_name pfun_spec}
+                  $ HOLogic.tupled_lambda p Pt
+                  $ HOLogic.tupled_lambda p (HOLogic.tupled_lambda (Free (res, t)) Qt)) 
    end;
 
 fun compile_zfun_decl ctx (ZfunDecl (n, ps, t, P, Q)) =
-  let open Syntax; open HOLogic in
-    Zfun (n, map (fn (p, t) => (p, read_typ ctx t)) ps, read_typ ctx t, Library.foldr mk_conj (map (parse_term ctx) P, @{term True}), Library.foldr mk_conj (map (parse_term ctx) Q, @{term True}))
-  end;
+  Zfun (n, map (fn (p, t) => (p, Syntax.read_typ ctx t)) ps, Syntax.read_typ ctx t, Library.foldr HOLogic.mk_conj (map (Syntax.parse_term ctx) P, @{term True}), Library.foldr HOLogic.mk_conj (map (Syntax.parse_term ctx) Q, @{term True}));
 
 fun compile_zfun x thy = 
-  let open Syntax;
+  let
       val ctx = (Named_Target.theory_init thy)
-      val f = check_term ctx (zfun_body (compile_zfun_decl ctx x))
+      val f = Syntax.check_term ctx (zfun_body (compile_zfun_decl ctx x))
   in Local_Theory.exit_global (snd (Specification.definition {verbose = false} NONE [] [] ((Binding.empty, []), f) ctx))
   end;
 
-open HOLogic;
-open Parse;
-open Scan;
-open Syntax;
-
-val nameParser = name -- ($$$ "::" |-- typ);
+val nameParser = Parse.name -- (Parse.$$$ "::" |-- Parse.typ);
 
 val parameterParser = 
-  @{keyword "("} |-- repeat (nameParser --| @{keyword ","}) -- nameParser --| @{keyword ")"}
+  @{keyword "("} |-- Scan.repeat (nameParser --| @{keyword ","}) -- nameParser --| @{keyword ")"}
   >> (fn (xs, x) => xs @ [x])
 
 val zfun_parser =
-  (name -- parameterParser -- ($$$ "::" |-- typ) --
-  repeat (@{keyword "precondition"} |-- term) --
-  repeat (@{keyword "postcondition"} |-- term)) >> quint1 >> ZfunDecl
+  (Parse.name -- parameterParser -- (Parse.$$$ "::" |-- Parse.typ) --
+  Scan.repeat (@{keyword "precondition"} |-- Parse.term) --
+  Scan.repeat (@{keyword "postcondition"} |-- Parse.term)) >> quint1 >> ZfunDecl
 
 end

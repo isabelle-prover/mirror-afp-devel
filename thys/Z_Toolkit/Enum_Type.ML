@@ -22,13 +22,13 @@ end;
 fun define_overloaded (name,eq) = define_overloaded_generic ((Binding.name name, @{attributes [code]}),eq);
 
 fun mk_show_eq n ctx =
-  let open Syntax; open HOLogic; 
-      val show = const @{const_name show}
+  let 
+      val show = Syntax.const @{const_name show}
       val ctr =   Proof_Context.read_const {proper = true, strict = false} ctx n;
  in
     Syntax.check_term ctx (
-      mk_Trueprop (eq_const dummyT $ (show $ ctr)
-                                   $ (mk_literal (Long_Name.base_name n)))
+      HOLogic.mk_Trueprop (HOLogic.eq_const dummyT $ (show $ ctr)
+                                   $ (HOLogic.mk_literal (Long_Name.base_name n)))
     )
   end; 
 
@@ -51,8 +51,7 @@ fun mk_show_inst tname ctrs thy =
 
 fun enum_type tname cs thy =
   let 
-    open BNF_FP_Def_Sugar; open BNF_FP_Rec_Sugar_Util; open BNF_LFP; open Ctr_Sugar; open Syntax; open Logic; open Specification; open HOLogic
-    val thy0 = Named_Target.theory_map (co_datatype_cmd Least_FP construct_lfp ((K Plugin_Name.default_filter, true), 
+    val thy0 = Named_Target.theory_map (BNF_FP_Def_Sugar.co_datatype_cmd BNF_FP_Rec_Sugar_Util.Least_FP BNF_LFP.construct_lfp ((K Plugin_Name.default_filter, true), 
         [((((([],Binding.name tname), Mixfix.NoSyn), map (fn n => (((Binding.empty, Binding.name n), []), Mixfix.NoSyn)) cs), (Binding.empty, Binding.empty, Binding.empty)),[])])) thy;
     val ctx2 = Class.instantiation_cmd ([tname], [], "enum") thy0;
     val ty = Syntax.read_typ ctx2 tname;
@@ -74,7 +73,7 @@ fun enum_type tname cs thy =
            ((Binding.name tname, NoSyn)
          , ((Binding.name (tname ^ "_def")
            , @{attributes [code]})
-           , check_term ctx6 (Const (@{const_name "top"}, Type ("Set.set", [ty]))))) ctx7)
+           , Syntax.check_term ctx6 (Const (@{const_name "top"}, Type ("Set.set", [ty]))))) ctx7)
 (*    val ctx8 = Class.instantiation_cmd ([tname], [], "show") thy2; *)
   in
     Local_Theory.exit_global ctx8

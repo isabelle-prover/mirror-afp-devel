@@ -35,22 +35,19 @@ fun print_table heads rows =
   
 fun tabulate_cmd raw_t state =
   let 
-    open Syntax
-    open Pretty
-    open HOLogic
     val ctx = Toplevel.context_of state;
     (* Parse the term we'd like to tabulate *)
     val t = Syntax.read_term ctx raw_t;
     val ctx' = Proof_Context.augment t ctx;
     (* Extract the set of free variables from the term *)
     val xs = Term.add_frees t []
-    val xp = foldr1 mk_prod (map Free (rev xs))
+    val xp = foldr1 HOLogic.mk_prod (map Free (rev xs))
     val t' = HOLogic.tupled_lambda xp t
     (* Close the term, apply the tabulate function, and evaluate *)
-    val ts' = dest_list (Value_Command.value ctx (check_term ctx (const @{const_name "tabulate"} $ t')));
-    fun term_string t = XML.content_of (YXML.parse_body (symbolic_string_of (pretty_term ctx' t)));
+    val ts' = HOLogic.dest_list (Value_Command.value ctx (Syntax.check_term ctx (Syntax.const @{const_name "tabulate"} $ t')));
+    fun term_string t = XML.content_of (YXML.parse_body (Pretty.symbolic_string_of (Syntax.pretty_term ctx' t)));
     val heads = (map term_string (map Free (rev xs)) @ [term_string t])
-    val rows = (map ((fn (x, y) => (map term_string (strip_tuple x) @ [term_string y])) o dest_prod) ts');
+    val rows = (map ((fn (x, y) => (map term_string (HOLogic.strip_tuple x) @ [term_string y])) o HOLogic.dest_prod) ts');
   in Pretty.writeln ((print_table heads rows)) end;
 
 end
