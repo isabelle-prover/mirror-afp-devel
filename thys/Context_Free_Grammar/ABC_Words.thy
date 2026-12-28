@@ -15,11 +15,14 @@ definition abcword :: "nat \<Rightarrow> nat \<Rightarrow> nat \<Rightarrow> let
 
 text \<open>Letter counts of an \<open>abcword\<close> recover its three exponents.\<close>
 
-lemma count_abcword:
+lemma count_abcword[simp]:
   "count_list (abcword i j k) A = i"
   "count_list (abcword i j k) B = j"
   "count_list (abcword i j k) C = k"
   by (auto simp: abcword_def)
+
+lemma length_abcword[simp]: "length (abcword i j k) = i + j + k"
+  by (simp add: abcword_def)
 
 lemma abcword_inj: "abcword i j k = abcword i' j' k' \<Longrightarrow> i = i' \<and> j = j' \<and> k = k'"
   by (metis count_abcword)

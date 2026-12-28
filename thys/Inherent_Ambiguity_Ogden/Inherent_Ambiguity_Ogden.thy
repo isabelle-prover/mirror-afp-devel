@@ -1,13 +1,24 @@
 section \<open>Inherent ambiguity of $\{a^i b^j c^k \mid i=j \lor j=k\}$\<close>
 
 theory Inherent_Ambiguity_Ogden
-imports Ogden_Tree
+imports Ogden_Tree Context_Free_Grammar.ABC_Words
 begin
 
-(* TODO Move to CFG session (?)
-   Ideally in List with bundle, but abbreviations cannot be bundled :( *)
 abbreviation Cons_power :: "'a \<Rightarrow> nat \<Rightarrow> 'a list" (infixl "#^" 70) where
 "a #^ n \<equiv> replicate n a"
+
+text \<open> \<open>#^\<close> could be used widely as an abbreviation for replicate, except that abbreviations
+cannot be hidden inside a bundle and would thus impact everybody.
+If \<open>replicate\<close> took its arguments in the reverse order, one could make \<open>#^\<close> a notation,
+which can be put in a bundle. 
+
+Theory \<open>List_Power\<close> overloads \<open>^^\<close> for lists. Many of the CFG theories use \<open>[t]^^n\<close>,
+which is hardly longer that \<open>t#^n\<close>, especially if \<open>t\<close> is a compound term and we need to write \<open>(t)#^n\<close>.
+Lemma \<open>pow_list_single\<close>: \<open>[a] ^^ n = replicate n a\<close> means that from a proof perspective,
+the two forms also very close.
+
+Summary: better leave \<open>#^\<close> a local experiment, unless the argument order of replicate is reversed.
+\<close>
 
 text \<open>
   The target language \<open>L = {a\<^sup>ib\<^sup>jc\<^sup>k | i = j \<or> j = k}\<close> is the classic inherently ambiguous
@@ -23,29 +34,10 @@ text \<open>
 \<close>
 
 
-subsection \<open>Alphabet and language\<close>
-
-datatype letter = A | B | C
-
-definition abcword :: "nat \<Rightarrow> nat \<Rightarrow> nat \<Rightarrow> letter list" where
-"abcword i j k = A#^i @ B#^j @ C#^k"
+subsection \<open>Language\<close>
 
 definition L :: "letter list set" where
 "L = {abcword i j k | i j k. i = j \<or> j = k}"
-
-text \<open>Letter counts of an \<open>abcword\<close> recover its three exponents, so the representation is unique.\<close>
-
-lemma count_abcword[simp]:
-  "count_list (abcword i j k) A = i"
-  "count_list (abcword i j k) B = j"
-  "count_list (abcword i j k) C = k"
-  by (auto simp: abcword_def)
-
-lemma abcword_inj: "abcword i j k = abcword i' j' k' \<Longrightarrow> i = i' \<and> j = j' \<and> k = k'"
-  by (metis count_abcword)
-
-lemma length_abcword[simp]: "length (abcword i j k) = i + j + k"
-  by (simp add: abcword_def)
 
 lemma in_L_iff: "w \<in> L \<longleftrightarrow> (\<exists>i j k. w = abcword i j k \<and> (i = j \<or> j = k))"
   by (auto simp: L_def)
@@ -56,54 +48,10 @@ lemma abcword_in_L_iff: "abcword i j k \<in> L \<longleftrightarrow> i = j \<or>
 
 subsection \<open>Words of \<open>L\<close> are sorted; squares inside them are uniform\<close>
 
-text \<open>Order the alphabet \<open>A < B < C\<close>, so that being an \<open>abcword\<close> is exactly being \<open>sorted\<close>.\<close>
-
-fun rank :: "letter \<Rightarrow> nat" where
-"rank A = 0" | "rank B = Suc 0" | "rank C = Suc (Suc 0)"
-
-lemma rank_inj: "rank x = rank y \<Longrightarrow> x = y"
-  by (cases x; cases y) simp_all
-
-instantiation letter :: linorder
-begin
-
-definition less_eq_letter :: "letter \<Rightarrow> letter \<Rightarrow> bool" where
-"less_eq_letter x y \<longleftrightarrow> rank x \<le> rank y"
-
-definition less_letter :: "letter \<Rightarrow> letter \<Rightarrow> bool" where
-"less_letter x y \<longleftrightarrow> rank x < rank y"
-
-instance
-  by intro_classes (auto simp: less_eq_letter_def less_letter_def dest: rank_inj)
-
-end
-
-lemma abcword_sorted: "sorted (abcword i j k)"
-  by (auto simp: abcword_def sorted_append less_eq_letter_def)
-
 lemma L_sorted: "w \<in> L \<Longrightarrow> sorted w"
   using abcword_sorted by (auto simp: in_L_iff)
 
-text \<open>A sorted square \<open>ys @ ys\<close> has all its letters equal.\<close>
-
-lemma sorted_square_uniform:
-  assumes "sorted (ys @ ys)" "a \<in> set ys" "b \<in> set ys"
-  shows "a = b"
-proof -
-  from assms(1) have "\<forall>x\<in>set ys. \<forall>y\<in>set ys. x \<le> y" by (auto simp: sorted_append)
-  thus ?thesis using assms(2,3) by (meson antisym)
-qed
-
-
 text \<open>Hence a block that occurs squared inside a word of \<open>L\<close> is uniform (all one letter).\<close>
-
-lemma sorted_factor_uniform:
-  assumes "sorted (u @ ys @ ys @ v)" "a \<in> set ys" "b \<in> set ys"
-  shows "a = b"
-proof -
-  have "sorted (ys @ ys)" using assms(1) by (auto simp: sorted_append)
-  thus ?thesis using sorted_square_uniform assms(2,3) by blast
-qed
 
 lemma L_pump_uniform:
   assumes "u @ ys ^^ 2 @ m @ zs ^^ 2 @ v \<in> L"
