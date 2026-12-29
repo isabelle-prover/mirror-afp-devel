@@ -1,6 +1,6 @@
 chapter AFP
 session Superposition_Calculus = First_Order_Clause +
-  options [timeout = 1200]
+  options [timeout = 600]
   sessions
     Saturation_Framework
     Saturation_Framework_Extensions
@@ -19,7 +19,7 @@ session Superposition_Calculus = First_Order_Clause +
     "root.tex"
 
 session Superposition_Calculus_Simplification in simplification = Superposition_Calculus +
-  options [timeout = 600]
+  options [timeout = 300]
   sessions
     First_Order_Clause_Simplification
   theories
@@ -28,7 +28,7 @@ session Superposition_Calculus_Simplification in simplification = Superposition_
     Superposition_Simplification
 
 session Superposition_Calculus_Models in models = Superposition_Calculus_Simplification +
-  options [timeout = 900]
+  options [timeout = 300]
   sessions
     First_Order_Clause_Models
   theories
@@ -38,7 +38,7 @@ session Superposition_Calculus_Models in models = Superposition_Calculus_Simplif
     Superposition_Saturation_Models
 
 session Superposition_Calculus_Instances in instances = Sorted_Free_Term_Instances +
-  options [timeout = 1800]
+  options [timeout = 1200]
   sessions
     Superposition_Calculus
   theories
@@ -48,8 +48,8 @@ session Superposition_Calculus_Instances in instances = Sorted_Free_Term_Instanc
     Levelled_Superposition
     Superposition_Ground_Term_Degeneration
 
-session Superposition_Calculus_Instances_Models in "instances/models" = Superposition_Calculus_Instances +
-  options [timeout = 3600]
+session Superposition_Calculus_Instances_Models (slow) in "instances/models" = Superposition_Calculus_Instances +
+  options [timeout = 6000]
   sessions
     Superposition_Calculus_Models
     Sorted_Free_Term_Models
@@ -62,7 +62,7 @@ session Superposition_Calculus_Instances_Models in "instances/models" = Superpos
     Levelled_Superposition_Models
 
 session Superposition_Calculus_Examples in examples = Superposition_Calculus_Instances +
-  options [timeout = 1200]
+  options [timeout = 1800]
   sessions
     Sorted_Free_Term_Examples
   theories
@@ -84,9 +84,9 @@ session Superposition_Calculus_Simplification_Examples in "examples/simplificati
     Levelled_Superposition_Simplification_Example
     Polymorphic_Superposition_Simplification_Example
 
-session Superposition_Calculus_Models_Examples in "examples/models" =
+session Superposition_Calculus_Models_Examples (slow) in "examples/models" =
   Superposition_Calculus_Instances_Models +
-  options [timeout = 3600]
+  options [timeout = 6000]
   sessions
     Sorted_Free_Term_Examples
     Sorted_Free_Term_Models_Examples
