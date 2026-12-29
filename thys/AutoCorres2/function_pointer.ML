@@ -99,7 +99,7 @@ end
 fun extract_map_of_defaults ctxt =
   let
     val ts_defs0 = Named_Theorems.get ctxt @{named_theorems ts_def}
-    val ts_defs = map (Variable.import_vars ctxt) ts_defs0
+    val ts_defs = map (Variable.import_vars_rule ctxt) ts_defs0
     fun dest_eq thm = Thm.cconcl_of thm |> Utils.dest_eq' |> apply2 (Thm.term_of) |> apfst (Term.term_name o head_of)
     fun extract rhs = extract_map_of_default [] rhs |> map (apsnd (dest_ptr ctxt)) |> distinct (op =) |> map (apfst (Thm.cterm_of ctxt))
     val res = map (apsnd extract o dest_eq) ts_defs

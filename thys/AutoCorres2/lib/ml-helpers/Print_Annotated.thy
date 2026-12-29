@@ -46,7 +46,7 @@ fun string_of_thm ctxt margin thm =
 
 fun print_thm ctxt margin thm =
   writeln (Active.sendback_markup_command ("lemma \"" ^
-    string_of_thm ctxt margin (Variable.import_vars ctxt thm) ^ "\""))
+    string_of_thm ctxt margin (Variable.import_vars_rule ctxt thm) ^ "\""))
 
 val _ =
   Outer_Syntax.command \<^command_keyword>\<open>print_annotated_thm\<close>
