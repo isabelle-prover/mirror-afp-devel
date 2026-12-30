@@ -17,10 +17,10 @@ val enabled = Attrib.setup_config_bool @{binding "constructor_funs"} (K false)
 
 structure Data = Generic_Data
 (
-  type T = term list * (int * thm) list * Symtab.set
-  val empty = ([], [], Symtab.empty)
+  type T = term list * (int * thm) list * Symset.T
+  val empty = ([], [], Symset.empty)
   fun merge ((ts1, unfolds1, s1), (ts2, unfolds2, s2)) =
-    (ts1 @ ts2, unfolds1 @ unfolds2, Symtab.merge op = (s1, s2))
+    (ts1 @ ts2, unfolds1 @ unfolds2, Symset.merge (s1, s2))
 )
 
 fun lenient_unvarify t =
@@ -64,9 +64,10 @@ fun mk_funs {T, ctrs, ...} lthy =
           Data.map (fn (ts, unfolds, s) =>
             (map (Morphism.term phi) ts' @ ts,
              map (morph_unfold phi) unfolds' @ unfolds,
-             Symtab.update_new (typ_name, ()) s)))
+             if Symset.member s typ_name then error ("Duplicate entry " ^ quote typ_name)
+             else Symset.insert typ_name s)))
 
-    val exists = Symtab.defined (#3 (Data.get (Context.Proof lthy))) typ_name
+    val exists = Symset.member (#3 (Data.get (Context.Proof lthy))) typ_name
     val warn = Pretty.separate "" [Syntax.pretty_typ lthy T, Pretty.str "already processed"]
       |> Pretty.block
     val _ = if exists then warning (Pretty.string_of warn) else ()

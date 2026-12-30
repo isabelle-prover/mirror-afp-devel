@@ -11,9 +11,9 @@ structure Lazy_Case : LAZY_CASE = struct
 
 structure Data = Generic_Data
 (
-  type T = Symtab.set
-  val empty = Symtab.empty
-  val merge = Symtab.merge op =
+  type T = Symset.T
+  val empty = Symset.empty
+  val merge = Symset.merge
 )
 
 fun init [] = error "empty list"
@@ -30,7 +30,7 @@ fun lazify {T, casex, ctrs, case_thms, case_cong, ...} lthy =
     val (name, typ) = dest_Const casex ||> Logic.unvarifyT_global
     val (typs, _) = strip_type typ
 
-    val exists = Symtab.defined (Data.get (Context.Proof lthy)) typ_name
+    val exists = Symset.member (Data.get (Context.Proof lthy)) typ_name
     val warn = Pretty.separate "" [Syntax.pretty_typ lthy T, Pretty.str "already lazified"]
       |> Pretty.block
     val _ = if exists then warning (Pretty.string_of warn) else ()
@@ -160,7 +160,9 @@ fun lazify {T, casex, ctrs, case_thms, case_cong, ...} lthy =
           Goal.prove_future lthy' ("t1" :: "t2" :: map fst frees_f @ map fst frees_g) [] cong_goal
             (fn {context, ...} => cong_tac context)
 
-        val upd = Data.map (Symtab.update_new (typ_name, ()))
+        val upd = Data.map (fn set =>
+          if Symset.member set typ_name then error ("Duplicate entry " ^ quote typ_name)
+          else Symset.insert typ_name set)
       in
         lthy'
         |> Code.declare_default_eqns (map (rpair true) def_thms)
