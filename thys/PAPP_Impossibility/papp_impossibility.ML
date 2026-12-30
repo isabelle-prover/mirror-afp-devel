@@ -427,10 +427,10 @@ let
     val wrs = weak_rep ctxt profs
     val _ = writeln (Timing.message (Timing.result start))
   in
-    val possible_committee_table = Array.fromList (map (Inttab.make_set o fst) wrs)
+    val possible_committee_table = Array.fromList (map (Intset.make o fst) wrs)
     val wr_thm_table = Array.fromList (map snd wrs)
     fun is_possible_committee (p : profile, i : int) =
-      Inttab.defined (Array.sub (possible_committee_table, #id p)) i
+      Intset.member (Array.sub (possible_committee_table, #id p)) i
   end
 
   val n_vars = Array.length committees * length profs
@@ -477,7 +477,7 @@ let
           val inst' = Thm.instantiate (TVars.empty, insts')
 
           val possible =
-            Inttab.keys (Array.sub (possible_committee_table, id))
+            Intset.dest (Array.sub (possible_committee_table, id))
           val total_clause = map (fn i => (false, id, i)) possible
           val wr_thms = Array.sub (wr_thm_table, id)
           val total_thm =

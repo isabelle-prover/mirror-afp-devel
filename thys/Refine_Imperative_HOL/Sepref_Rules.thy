@@ -1112,7 +1112,7 @@ begin
           "return x" for an argument x
         *)
         fun check_strip_leading args t f = (* Handle the case RETURN x, where x is an argument *)
-          if Termtab.defined args f then (t,false) else (f,true)
+          if Termset.member args f then (t,false) else (f,true)
     
         fun strip_leading_RETURN args (t as @{mpat "RETURN$(?f)"}) = check_strip_leading args t f
           | strip_leading_RETURN args (t as @{mpat "RETURN ?f"}) = check_strip_leading args t f
@@ -1135,7 +1135,7 @@ begin
           | strip_fun s (t as @{mpat "?f ?x"}) = check_arg s t f x
           | strip_fun _ f = (f,[])
         and check_arg s t f x = 
-            if Termtab.defined s x then
+            if Termset.member s x then
               strip_fun s f |> apsnd (curry op :: x)
             else (t,[])  
     
@@ -1193,8 +1193,8 @@ begin
         val _ = assert (pairs_eq pre_pairs post_pairs) 
           "Parameters in precondition do not match postcondition"
     
-        val aa_set = pre_pairs |> Termtab2.keys |> map fst |> Termtab.make_set
-        val ca_set = pre_pairs |> Termtab2.keys |> map snd |> Termtab.make_set
+        val aa_set = pre_pairs |> Termtab2.keys |> map fst |> Termset.make
+        val ca_set = pre_pairs |> Termtab2.keys |> map snd |> Termset.make
     
         val (a,leading_RETURN) = strip_leading_RETURN aa_set a
         val (c,leading_return) = strip_leading_return ca_set c
@@ -1217,7 +1217,7 @@ begin
         val _ = assert (not (has_duplicates op aconv cargs)) "Duplicate concrete arguments"
     
         val argpairs = aargs ~~ cargs
-        val ap_set = Termtab2.make_set argpairs
+        val ap_set = Termtab2.make (map (rpair ()) argpairs)
         val _ = assert (pairs_eq pre_pairs ap_set) "Arguments from pre/postcondition do not match operation's arguments"
     
         val pre_rels = map (the o (Termtab2.lookup pre_pairs)) argpairs
@@ -1244,12 +1244,12 @@ begin
     
         val argrels = pre_rels ~~ keep
 
-        val aa_set = Termtab.make_set aargs
-        val ca_set = Termtab.make_set cargs
+        val aa_set = Termset.make aargs
+        val ca_set = Termset.make cargs
 
         fun is_precond t =
-          (exists_subterm (Termtab.defined ca_set) t andalso fail "Premise contains concrete argument")
-          orelse exists_subterm (Termtab.defined aa_set) t
+          (exists_subterm (Termset.member ca_set) t andalso fail "Premise contains concrete argument")
+          orelse exists_subterm (Termset.member aa_set) t
 
         val (preconds, prems) = split is_precond prems  
     

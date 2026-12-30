@@ -84,10 +84,10 @@ ML \<open> structure Program_Variables
     end  
 
     fun abstract_vars (AbsInfo (nsvs, (_,statev))) t = let
-      val frees = Term.add_frees t [] |> map Free |> Termtab.make_set
+      val frees = Term.add_frees t [] |> map Free |> Termset.make
       
       fun absv (nss,v) = 
-        if Termtab.defined frees v then abstract_var statev (nss,v)
+        if Termset.member frees v then abstract_var statev (nss,v)
         else I
     
       val t = fold absv nsvs t

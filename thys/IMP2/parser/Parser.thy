@@ -479,7 +479,7 @@ subsection \<open>Parser for IMP Programs\<close>
       fun keywords ctxt = let 
         val kws = ctxt |> Context.Proof |> Opr_Data.get |> keywords_of_tab 
         val kws = (kws @ fixed_keywords)
-          |> Symtab.make_set |> Symtab.keys
+          |> Symset.make |> Symset.dest
           |> map (fn x => ((x,Position.none),Keyword.no_spec))
       in
         Keyword.add_keywords kws Keyword.empty_keywords

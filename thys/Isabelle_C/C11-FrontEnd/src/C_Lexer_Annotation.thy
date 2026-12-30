@@ -216,11 +216,11 @@ fun command_files keywords name path =
 
 fun command_category ks =
   let
-    val tab = Symtab.make_set ks;
+    val set = Symset.make ks;
     fun pred keywords name =
       (case lookup_command keywords name of
         NONE => false
-      | SOME {kind, ...} => Symtab.defined tab kind);
+      | SOME {kind, ...} => Symset.member set kind);
   in pred end;
 
 
