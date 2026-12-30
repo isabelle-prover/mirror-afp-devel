@@ -15,12 +15,16 @@ structure Constructor_Funs : CONSTRUCTOR_FUNS = struct
 
 val enabled = Attrib.setup_config_bool @{binding "constructor_funs"} (K false)
 
+fun eq_unfold ((i, th), (i', th')) = i = i' andalso Thm.eq_thm_prop (th, th')
+
 structure Data = Generic_Data
 (
   type T = term list * (int * thm) list * Symset.T
   val empty = ([], [], Symset.empty)
   fun merge ((ts1, unfolds1, s1), (ts2, unfolds2, s2)) =
-    (ts1 @ ts2, unfolds1 @ unfolds2, Symset.merge (s1, s2))
+   (Library.merge (op aconv) (ts1, ts2),
+    Library.merge eq_unfold (unfolds1, unfolds2),
+    Symset.merge (s1, s2))
 )
 
 fun lenient_unvarify t =
@@ -62,8 +66,8 @@ fun mk_funs {T, ctrs, ...} lthy =
       Local_Theory.declaration {syntax = false, pervasive = true, pos = \<^here>}
         (fn phi =>
           Data.map (fn (ts, unfolds, s) =>
-            (map (Morphism.term phi) ts' @ ts,
-             map (morph_unfold phi) unfolds' @ unfolds,
+            (fold_rev (Library.update (op aconv) o Morphism.term phi) ts' ts,
+             fold_rev (Library.update eq_unfold o morph_unfold phi) unfolds' unfolds,
              if Symset.member s typ_name then error ("Duplicate entry " ^ quote typ_name)
              else Symset.insert typ_name s)))
 
