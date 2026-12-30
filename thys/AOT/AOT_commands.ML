@@ -146,13 +146,12 @@ fun AOT_note_definitions thms = Local_Theory.background_theory
     (map Drule.export_without_context (flat thms))))
 
 structure AOT_DefinedConstants = Theory_Data (
-  type T = Termtab.set
-  val empty = Termtab.empty
-  val extend = I
-  val merge = Termtab.merge (K true)
+  type T = Termset.T
+  val empty = Termset.empty
+  val merge = Termset.merge
 );
 fun AOT_note_defined_constant const =
-  Local_Theory.background_theory (AOT_DefinedConstants.map (Termtab.insert_set const))
+  Local_Theory.background_theory (AOT_DefinedConstants.map (Termset.insert const))
 
 fun AOT_read_prop nonterminal ctxt prop = (let
     val ctxt' = Config.put Syntax.root nonterminal ctxt

@@ -56,7 +56,7 @@ fun drop_while p = snd o chop_prefix p
 (* The control symbols that have a code in the symbol tables (etc/symbols), such as \<^emph>, \<^sub>
    or \<^bsub>, are shown by the editor as one glyph; the others, such as \<^term>, are shown by their
    name. This determines the logical length of a control symbol. *)
-val control_codes : Symtab.set Lazy.lazy =
+val control_codes : Symset.T Lazy.lazy =
   Lazy.lazy (fn () =>
     let
       fun files () =
@@ -74,11 +74,11 @@ val control_codes : Symtab.set Lazy.lazy =
              else NONE
          | [] => NONE)
     in
-      fold (fn path => fold (fn l => (case control_name l of SOME n => Symtab.insert_set n | NONE => I))
-                            (split_lines (File.read path))) (files ()) Symtab.empty
+      fold (fn path => fold (fn l => (case control_name l of SOME n => Symset.insert n | NONE => I))
+                            (split_lines (File.read path))) (files ()) Symset.empty
     end)
 
-fun has_code name = Symtab.defined (Lazy.force control_codes) name
+fun has_code name = Symset.member (Lazy.force control_codes) name
 
 fun err pos msg = error ("Grid table: " ^ msg ^ Position.here pos)
 

@@ -42,9 +42,9 @@ fun bnf_name_qualified bnf =
 (* The sessions whose theories get automatic interpretations of their own BNFs. *)
 structure Natural_Functor_Sessions = Theory_Data
 (
-  type T = Symtab.set
-  val empty = Symtab.empty
-  val merge = Symtab.merge (K true)
+  type T = Symset.T
+  val empty = Symset.empty
+  val merge = Symset.merge
 )
 
 (* Set while the setup interprets the BNFs present when it runs. *)
@@ -58,7 +58,7 @@ structure Setup_Running = Theory_Data
 fun theory_session thy = Long_Name.qualifier (Context.theory_long_name thy)
 
 fun natural_functor_session thy =
-  Natural_Functor_Sessions.map (Symtab.insert_set (theory_session thy)) thy
+  Natural_Functor_Sessions.map (Symset.insert (theory_session thy)) thy
 
 (* A BNF is interpreted automatically by the setup, or in the theory defining it if that
    theory's session is registered; BNFs merged in from imports are left to requests. *)
@@ -71,7 +71,7 @@ fun automatic bnf lthy =
        | NONE => false)
   in
     Setup_Running.get thy orelse
-      defined_here andalso Symtab.defined (Natural_Functor_Sessions.get thy) (theory_session thy)
+      defined_here andalso Symset.member (Natural_Functor_Sessions.get thy) (theory_session thy)
   end
 
 fun when_automatic interpretation bnf lthy =
@@ -81,9 +81,9 @@ fun when_automatic interpretation bnf lthy =
    none. *)
 structure Interpreted = Generic_Data
 (
-  type T = Symtab.set
-  val empty = Symtab.empty
-  val merge = Symtab.merge (K true)
+  type T = Symset.T
+  val empty = Symset.empty
+  val merge = Symset.merge
 )
 
 fun interpretation_key locale bnf i =
@@ -92,11 +92,11 @@ fun interpretation_key locale bnf i =
      Binding.long_name_of (name_of_bnf bnf), string_of_int i]
 
 fun is_interpreted key lthy =
-  Symtab.defined (Interpreted.get (Context.Proof lthy)) key
+  Symset.member (Interpreted.get (Context.Proof lthy)) key
 
 fun mark_interpreted key =
   Local_Theory.background_theory
-    (Context.theory_map (Interpreted.map (Symtab.insert_set key)))
+    (Context.theory_map (Interpreted.map (Symset.insert key)))
 
 (* Unfold the locale and close every remaining goal with `tac`. Only the first unfolding is used:
    after a failure, backtracking through the alternatives of `intro_locales` takes exponential

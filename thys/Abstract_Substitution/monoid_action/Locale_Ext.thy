@@ -112,9 +112,9 @@ fun reaching deps names =
       Symtab.fold (fn (name, ds) => fold (fn (dep, _) => Symtab.cons_list (dep, name)) ds) deps
         Symtab.empty;
     fun up name set =
-      if Symtab.defined set name then set
-      else fold up (Symtab.lookup_list importing name) (Symtab.insert_set name set);
-  in fold up names Symtab.empty end;
+      if Symset.member set name then set
+      else fold up (Symtab.lookup_list importing name) (Symset.insert name set);
+  in fold up names Symset.empty end;
 
 
 (* anchors *)
@@ -497,7 +497,7 @@ fun prepare_instances kind ctxt deps (source : source) base is_fixed strict anch
   let
     val thy = Proof_Context.theory_of ctxt;
     (*only the instances of the anchors' locales are looked up*)
-    val keep = Symtab.defined (reaching deps (map (#2 o #1) anchors));
+    val keep = Symset.member (reaching deps (map (#2 o #1) anchors));
     val walks =
       distinct (op =) (map #target stated)
       |> map (fn target => (target, instances' thy deps keep (target, Morphism.identity)));

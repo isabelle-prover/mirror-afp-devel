@@ -89,7 +89,7 @@ type init_thy_simpsets = (Proof.context -> Proof.context) Symtab.table;
    cache: cache_simpset, 
    thy_simpsets: thy_simpsets option,
    init_thy_simpsets: init_thy_simpsets,
-   processing: Termtab.set (* prevent looping of simprocs *)
+   processing: Termset.T (* prevent looping of simprocs *)
    }\<close>}
 
 val empty_cc = make_cached_calculation {
@@ -98,7 +98,7 @@ val empty_cc = make_cached_calculation {
   cache = empty_css (), 
   thy_simpsets = NONE,
   init_thy_simpsets = Symtab.empty,
-  processing = Termtab.empty }
+  processing = Termset.empty }
 
 val merge_cc = Utils.fast_merge (fn (cc1, cc2) => 
       make_cached_calculation {
@@ -107,7 +107,7 @@ val merge_cc = Utils.fast_merge (fn (cc1, cc2) =>
         cache = Utils.fast_merge merge_css (get_cache cc1, get_cache cc2),
         thy_simpsets = NONE,
         init_thy_simpsets = Symtab.merge (K true) (get_init_thy_simpsets cc1, get_init_thy_simpsets cc2),
-        processing = Termtab.empty
+        processing = Termset.empty
       })
 
 structure Cached_Data = Generic_Data (
@@ -141,10 +141,10 @@ fun put_time_warp_simpset select ctxt =
 fun put_time_warp_simpset' name = put_time_warp_simpset (fn tab => the (Symtab.lookup tab name))
   
 fun processing ctxt t =
-  Termtab.defined (get_processing (Cached_Data.get (Context.Proof ctxt))) t
+  Termset.member (get_processing (Cached_Data.get (Context.Proof ctxt))) t
 
 fun register t =
-  Context.proof_map (Cached_Data.map (map_processing (Termtab.insert_set t)))
+  Context.proof_map (Cached_Data.map (map_processing (Termset.insert t)))
 
 fun check_and_register t ctxt =
   if processing ctxt t 

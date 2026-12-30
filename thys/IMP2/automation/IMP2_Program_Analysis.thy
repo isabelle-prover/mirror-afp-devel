@@ -90,16 +90,16 @@ begin
     in
       Subgoal_Focus_Some.FOCUS_SOME_PREMS is_modifies (fn {context=ctxt, prems, concl, ...} => let
       
-        val sts = map (#2 o dest_modifies o Thm.prop_of) prems |> Termtab.make_set
+        val sts = map (#2 o dest_modifies o Thm.prop_of) prems |> Termset.make
   
-        fun collect_vars (a$b) = if Termtab.defined sts a then Termtab.insert_set b else collect_vars a o collect_vars b
+        fun collect_vars (a$b) = if Termset.member sts a then Termset.insert b else collect_vars a o collect_vars b
           | collect_vars (Abs (_,_,t)) = collect_vars t
           | collect_vars _ = I
             
         val vars = 
-          Termtab.empty
+          Termset.empty
           |> collect_vars (Thm.term_of concl) o fold collect_vars (map Thm.prop_of prems)
-          |> Termtab.keys 
+          |> Termset.dest 
           |> map (Thm.cterm_of ctxt)
   
         val ctxt_bb = Named_Simpsets.put @{named_simpset vcg_bb} ctxt  

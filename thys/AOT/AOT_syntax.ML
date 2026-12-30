@@ -363,7 +363,7 @@ fun isDefinedConst ctxt name = let
     {proper = true, strict = true} ctxt) name) unmarkedName
   val defined = case cons of
     SOME cons =>
-      Termtab.defined (AOT_DefinedConstants.get (Proof_Context.theory_of ctxt)) cons
+      Termset.member (AOT_DefinedConstants.get (Proof_Context.theory_of ctxt)) cons
       orelse (case cons of Const (name,_) => name = \<^const_name>\<open>AOT_concrete\<close>
                                       | _ => false)
     | _ => false
