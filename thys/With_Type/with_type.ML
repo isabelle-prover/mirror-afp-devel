@@ -123,7 +123,7 @@ fun unoverload_type_local ctxt tvars thm = let
   val bad_tvars = inter (op=) (distinct (op=) tvars_hyps) tvars
   val _ = null bad_tvars orelse
           raise THM ("unoverload_type_local: context assumptions contain type variables " ^
-                String.concatWith ", " (map string_of_indexname bad_tvars) ^
+                String.concatWith ", " (map Term.string_of_vname bad_tvars) ^
                 " that we are trying to unoverload", 0, [thm])
   val thm_no_assm = fold Thm.implies_intr chyps thm
   val (tfree_subst, thm_no_tfree) = Thm.varifyT_global' TFrees.empty thm_no_assm 

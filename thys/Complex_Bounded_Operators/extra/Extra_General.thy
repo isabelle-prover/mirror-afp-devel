@@ -81,7 +81,7 @@ attribute_setup internalize_sort' = \<open>let
 fun find_tvar thm v = let
   val tvars = Term.add_tvars (Thm.prop_of thm) []
   val tv = case find_first (fn (n,sort) => n=v) tvars of
-              SOME tv => tv | NONE => raise THM ("Type variable " ^ string_of_indexname v ^ " not found", 0, [thm])
+              SOME tv => tv | NONE => raise THM ("Type variable " ^ Term.string_of_vname v ^ " not found", 0, [thm])
 in 
 TVar tv
 end
