@@ -283,12 +283,11 @@ fun generate_sat_problem ctxt locale_thm profs sp_clauses extra_clauses =
             simp_prove allowed_results_ctxt goal
           end
         val toposort_table =
-              profs
-              |> map unanimity_of
-              |> Unanimitytab.make_set
-              |> Unanimitytab.keys
-              |> map (fn r => (r, prove_toposort_eq r))
-              |> Unanimitytab.make
+          Unanimitytab.build (profs |> fold (fn prof => fn tab =>
+            let val r = unanimity_of prof in
+              if Unanimitytab.defined tab r then tab
+              else Unanimitytab.update (r, prove_toposort_eq r) tab
+            end))
       in
         val get_toposort_thm = Unanimitytab.lookup toposort_table #> the
       end
