@@ -584,7 +584,7 @@ fun column_errors {seconds} ({nstates, nterms = nt, nnts, finals, trans, prods, 
     (* the items of each state: its kernel, then the slots of the nonterminals that are
        left corners of those after the dot of the kernel (for the start item, the
        nonterminal whose goto is final, or all) *)
-    val final_set = Inttab.make_set finals;
+    val final_set = Intset.make finals;
     fun closure j kernel =
       let
         val reach = Array.array (nnts, false);
@@ -598,7 +598,7 @@ fun column_errors {seconds} ({nstates, nterms = nt, nnts, finals, trans, prods, 
             if m <> 0 then []
             else
               (case filter (fn A => (case goto j (nt + 1 + A) of
-                  SOME b => Inttab.defined final_set b | NONE => false)) (0 upto nnts - 1) of
+                  SOME b => Intset.member final_set b | NONE => false)) (0 upto nnts - 1) of
                 [] => 0 upto nnts - 1
               | As => As)
           else the_list (Option.mapPartial nonterm (nxt (p, m)));

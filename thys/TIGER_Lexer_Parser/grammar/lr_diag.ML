@@ -224,10 +224,10 @@ fun error_pairs ctxt ({spelled, hide, columns, vec, replay, ...}: coverage) (vie
     val (v, dep, _) = dest_view view;
     val nt = #nterms v;
     val r = LR_Reach.run {hide = hide, seconds = seconds} v;
-    val dep_tab = Inttab.make_set (map (fn (s, z) => s * (nt + 1) + z) dep);
+    val dep_set = Intset.make (map (fn (s, z) => s * (nt + 1) + z) dep);
     val on_columns =
       if columns then
-        filter (fn {state, look, ...} => Inttab.defined dep_tab (state * (nt + 1) + look))
+        filter (fn {state, look, ...} => Intset.member dep_set (state * (nt + 1) + look))
           (#reached r)
       else [];
     val (on_columns, pruned) =

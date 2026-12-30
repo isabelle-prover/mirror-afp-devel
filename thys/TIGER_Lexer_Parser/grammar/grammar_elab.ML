@@ -94,8 +94,8 @@ fun elaborate (exp: expansion)
     (** terminal-decl tables **)
     val fixed_tab =
       Symtab.make (map_filter (fn Fixed p => SOME p | _ => NONE) terminal_decls);
-    val class_tab =
-      Symtab.make_set
+    val class_set =
+      Symset.make
         (map_filter (fn Class b => SOME (Binding.name_of b) | _ => NONE) terminal_decls);
 
     fun source_of (n, pos) = Input.source false n (pos, pos);
@@ -108,7 +108,7 @@ fun elaborate (exp: expansion)
       productions |> maps (fn (_, alts) =>
         maps (map_filter (fn (Ref rp, _) => SOME rp | _ => NONE) o fst) alts);
     fun ext_ref (n, pos) =
-      if is_local n orelse Symtab.defined class_tab n orelse not (Long_Name.is_qualified n)
+      if is_local n orelse Symset.member class_set n orelse not (Long_Name.is_qualified n)
       then NONE
       else
         (case try (check_grammar lthy) (Long_Name.qualifier n, pos) of
@@ -268,7 +268,7 @@ fun elaborate (exp: expansion)
       if is_generated n then ()
       else if is_local n then report_nt_ref (n, pos)
       else if is_nt n then ()
-      else if Symtab.defined class_tab n then ()
+      else if Symset.member class_set n then ()
       else if class_parseable (n, pos) then ()
       else error ("Undeclared symbol " ^ quote n ^ ": neither a nonterminal of "
         ^ quote (Binding.name_of name) ^ ", a terminal in the terminals block, \
